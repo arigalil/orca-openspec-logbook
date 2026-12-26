@@ -1,6 +1,7 @@
 import type {
   ArtifactStatus,
   Change,
+  ChangeSession,
   TimingAmounts,
   TimingBreakdown,
   TimingItem,
@@ -73,7 +74,7 @@ function artifacts({
  * Two of them, `add-openspec-panel` and `update-readme`, have no goal, as a change looks whose agent wrote none,
  * and so have two of the archived ones.
  * The counts are written out, as the CLI reports them; a test checks them against the tasks. Their tasks'
- * costs come from their breakdowns (see `withTaskCosts` and `sampleChanges`).
+ * costs come from their breakdowns, and their sessions from a list of their own (see `completed` and `sampleChanges`).
  */
 const activeSamples: readonly Change[] = [
   {
@@ -263,7 +264,8 @@ const activeSamples: readonly Change[] = [
  *   UTC−11 to UTC+11: its row and its page show both days;
  * - `note-panel-limits`: archived without tasks, with a timing log whose requests are all priced, so it
  *   has a cost, and an archive time on its folder's date, at midday UTC.
- * Their tasks' costs come from their breakdowns (see `withTaskCosts` and `sampleArchivedChanges`).
+ * Their tasks' costs come from their breakdowns, and their sessions from a list of their own (see `completed` and
+ * `sampleArchivedChanges`).
  */
 const archivedSamples: readonly Change[] = [
   {
@@ -1057,12 +1059,65 @@ function withTaskCosts(changes: readonly Change[]): readonly Change[] {
   })
 }
 
+/**
+ * The sessions of the sample changes, by key: each one's id, minutes of working time and, where the change has one, cost,
+ * which add up to the change's own. Their titles are in src/entities/chat/samples.ts, by these ids, but for two that Orca
+ * doesn't list. Those that the Sessions footer lists too have the first 8 characters of their ids there. A session on a
+ * change without a busy time has none either, as in a log whose first turn still runs.
+ */
+const sessionAmounts: Readonly<
+  Record<string, readonly (readonly [string, number, number?])[]>
+> = {
+  'add-view-switcher': [['sample-n', 0]],
+  'add-openspec-panel': [
+    ['5c1e07a4', 58, 29],
+    ['8d20b6f1', 14, 7.2],
+    ['1a923ee0', 1, 0.3],
+  ],
+  'add-data-worker': [['sample-w', 0]],
+  'show-change-time': [
+    ['3f7ab912', 712_000 / minute, 5.2],
+    ['c04be8d7', 88_102 / minute, 0.6579],
+  ],
+  'archive/2026-12-11-pin-header-and-scroll-body': [
+    ['71d3c5e8', 232, 716],
+    ['sample-w', 8, 20],
+  ],
+  'archive/2026-12-10-show-archive-dates': [
+    ['sample-e', 520_000 / minute, 2.58],
+  ],
+  'archive/2026-12-09-try-html-panel': [['e8025b9d', 125_000 / minute]],
+  'archive/2026-12-08-note-panel-limits': [
+    ['2b6f90ca', 380_000 / minute, 1.35],
+  ],
+}
+
+/** The sessions of the sample change `change`, all of which wrote their last line as it was archived or last changed. */
+function sessionsOf(change: Change): ChangeSession[] {
+  const lastAt = Date.parse(change.archivedAt ?? change.lastModified)
+  return (sessionAmounts[changeKey(change)] ?? []).map(
+    ([id, minutes, cost]) => ({
+      id,
+      busyMs: Math.round(minutes * minute),
+      ...(cost === undefined ? {} : { cost }),
+      lastAt,
+    })
+  )
+}
+
+/** `changes` with their tasks' costs (see `withTaskCosts`) and their sessions. */
+const completed = (changes: readonly Change[]): readonly Change[] =>
+  withTaskCosts(changes).map((change) => {
+    const sessions = sessionsOf(change)
+    return sessions.length === 0 ? change : { ...change, sessions }
+  })
+
 /** The project the sample changes are work on, this plugin, named where a worktree's name would be. */
 export const sampleProject = 'OpenSpec Logbook'
 
-/** The placeholder active changes (see `activeSamples`), with their tasks' costs. */
-export const sampleChanges: readonly Change[] = withTaskCosts(activeSamples)
+/** The placeholder active changes (see `activeSamples`), with their tasks' costs and their sessions. */
+export const sampleChanges: readonly Change[] = completed(activeSamples)
 
-/** The placeholder archived changes (see `archivedSamples`), with their tasks' costs. */
+/** The placeholder archived changes (see `archivedSamples`), with their tasks' costs and their sessions. */
 export const sampleArchivedChanges: readonly Change[] =
-  withTaskCosts(archivedSamples)
+  completed(archivedSamples)

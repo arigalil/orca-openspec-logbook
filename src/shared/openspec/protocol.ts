@@ -141,6 +141,24 @@ export type OpenChat = Chat & { status: ChatStatus; terminalId?: string }
 /** A closed chat that worked on a change, last active at `activeAt`, in milliseconds since the epoch. */
 export type EarlierChat = Chat & { activeAt: number }
 
+/** What Orca knows of one session that worked on the change whose page shows. */
+export type LinkedChat = {
+  /** The session as the change's log names it: the first 8 characters of its id. */
+  session: string
+  /** Its title, or its agent's name while it has none, cut to 300 characters. Left out where Orca doesn't list it. */
+  title?: string
+  /** How it is doing: set only while it is open in Orca, in whichever worktree. */
+  status?: ChatStatus
+  /** The id of its terminal, for `openspec.focusChat`, where Orca knows it. */
+  terminalId?: string
+}
+
+/**
+ * What the panel may say when it asks for the chats: the key of the change whose page shows, for its sessions too. The
+ * worker reads a `change` that isn't text as not said.
+ */
+export type ChatsInput = { change?: string }
+
 /** The most of each that an answer lists: open chats, earlier ones, and the changes of one chat. */
 export const chatLimits = { open: 10, earlier: 10, changes: 3 }
 
@@ -157,6 +175,11 @@ export type ChatsAnswer =
       earlier: EarlierChat[]
       /** How many of those there are, those left out of `earlier` too. */
       earlierCount: number
+      /**
+       * The sessions that the log of the change the request named holds, one entry for each, in whichever worktree it
+       * ran. Left out when the request named no change, and when Orca couldn't look them up.
+       */
+      linked?: LinkedChat[]
     }
   /** Nowhere to read changes from, for the same reasons as the active changes: the footer then lists no chat. */
   | Exclude<ChangesAnswer, { kind: 'changes' }>
@@ -255,9 +278,13 @@ declare module 'orca' {
     }
     /**
      * Reads the worktree's chats, open and closed, from Orca, each with the changes it worked on. A request of
-     * its own, so the changes never wait for Orca's lists, or fail with them.
+     * its own, so the changes never wait for Orca's lists, or fail with them. With the key of the change whose page
+     * shows, it also looks up that change's sessions, among those of every worktree (see `LinkedChat`).
      */
-    'openspec.chats': { output: ChatsAnswer & ForWorkspace }
+    'openspec.chats': {
+      input: ChatsInput | undefined
+      output: ChatsAnswer & ForWorkspace
+    }
     /**
      * Shows an open chat in Orca, on the person's press, as clicking its terminal does. `focused` is false when the
      * person has gone elsewhere meanwhile.

@@ -21,6 +21,7 @@ export {
   localDaysAgo,
   localTime,
   mostChats,
+  mostSessions,
   openChat,
   pinTimeZone,
   sixArchived,

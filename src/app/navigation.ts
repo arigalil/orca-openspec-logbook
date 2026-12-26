@@ -155,8 +155,10 @@ function closeAbout(): void {
 
 /** The (i) button's press: shows the About page, which checks for a new release, or leaves it. */
 export function switchAbout(): void {
-  if (read(showAbout)) closeAbout()
-  else {
+  if (read(showAbout)) {
+    closeAbout()
+    readPageChats()
+  } else {
     openAbout()
     void checkVersions()
   }
@@ -209,6 +211,23 @@ export function showsTabs(): boolean {
     && !read(showAbout)
     && read(openChange) === ''
   )
+}
+
+/**
+ * The key of the worktree's change whose page shows, or '' while none does: also over the sample changes, and while the
+ * About page or the gallery shows in its place. That change's sessions are read with the chats (see `readChats`).
+ */
+export function pageOnShow(): string {
+  return read(dataSource) === 'worktree'
+    && !read(showGallery)
+    && !read(showAbout)
+    ? read(openChange)
+    : ''
+}
+
+/** Reads the chats at once for the change's page that now shows, if one does, as only then are its sessions looked up. */
+export function readPageChats(): void {
+  if (pageOnShow() !== '') void readChats()
 }
 
 /** How long Refresh waits for the workspace's note, in milliseconds: Orca mostly gives it in under 100. */
@@ -279,11 +298,13 @@ export function showAllActive(): void {
 
 /**
  * Opens the page of the change keyed `key` (see `changeKey`) in place of the list, and reads its list at once where
- * that lacks the change, as it can for one opened from the Sessions footer (see `readOpenPage`).
+ * that lacks the change, as it can for one opened from the Sessions footer (see `readOpenPage`). The change's sessions
+ * are looked up at once too.
  */
 export function open(key: string): void {
   showPage(key)
   readOpenPage()
+  readPageChats()
 }
 
 /**

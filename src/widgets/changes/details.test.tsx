@@ -20,6 +20,7 @@ import {
   layoutSize,
   layoutWeight,
   mostChats,
+  mostSessions,
   mountPage,
   mountPanel,
   mountWith,
@@ -2928,16 +2929,20 @@ test('keeps 1,000 tasks of 2,000 characters within what Orca takes, over no sess
       )
       for (const details of [false, true]) {
         const { item, left } = allOpen(name, groups, details)
+        // On the page itself too: those that worked on the change.
+        const { sessions, linked } = mostSessions(letter.repeat(512))
         for (const chats of [
           undefined,
-          mostChats([name, 'second', 'third'], letter.repeat(512)),
+          mostChats([name, 'second', 'third'], letter.repeat(512), linked),
         ]) {
           const view = await mountPage({
-            item,
+            item: chats ? { ...item, sessions } : item,
             left,
             amount: details ? 'time' : 'none',
             ...(chats ? { chats } : {}),
           })
+          if (chats)
+            assert.ok(view.find({ testId: 'change-page-sessions-more' }))
           const of = `${count} groups of "${letter}", details ${details}, ${chats ? 'with' : 'without'} sessions`
           assert.deepEqual(view.errors, [], of)
           assert.ok(

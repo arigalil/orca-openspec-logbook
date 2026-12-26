@@ -327,6 +327,45 @@ test("one archived sample change was archived on the day after its folder's date
   )
 })
 
+// change-page, "Sessions on a sample change's page"
+test("every sample change's sessions add up to its busy time and its cost", () => {
+  for (const change of [...sampleChanges, ...sampleArchivedChanges]) {
+    const { name, busyMs, cost, sessions = [] } = change
+    if (busyMs === undefined) {
+      assert.ok(
+        sessions.every((session) => session.busyMs === 0),
+        `${name}: no time of their own`
+      )
+      continue
+    }
+    assert.equal(
+      sessions.reduce((sum, session) => sum + session.busyMs, 0),
+      busyMs,
+      `${name}: busy time`
+    )
+    const costs = sessions.map((session) => session.cost)
+    if (cost === undefined)
+      assert.ok(
+        costs.every((own) => own === undefined),
+        `${name}: no cost`
+      )
+    else
+      assert.equal(
+        costs
+          .reduce<number>((sum, own) => sum + (own ?? Number.NaN), 0)
+          .toFixed(4),
+        cost.toFixed(4),
+        `${name}: cost`
+      )
+    // As the worker lists them.
+    assert.deepEqual(
+      [...sessions].sort((a, b) => b.busyMs - a.busyMs),
+      sessions,
+      name
+    )
+  }
+})
+
 test("every sample change's time breakdown adds up to its busy time and its tasks' times", () => {
   const all = [...sampleChanges, ...sampleArchivedChanges]
   const timed = all

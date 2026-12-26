@@ -3,6 +3,7 @@ import { assert, hostError, mockHost, test } from 'orca/testing'
 import type { ChangeMemory } from '../../entities/change'
 import type {
   Change,
+  ChangeSession,
   TimingAmounts,
   TimingBreakdown,
   TimingItem,
@@ -22,6 +23,7 @@ import {
   layoutSize,
   layoutWeight,
   mostChats,
+  mostSessions,
   mountPage,
   mountPanel,
   nextRead,
@@ -1541,7 +1543,8 @@ function longBreakdown(
 
 /**
  * Shows the Spent view of the change "long", or `name`, whose time is `time`, with its `phases` and the branches of its
- * `footer` open. Each of its tasks says `words`.
+ * `footer` open. Each of its tasks says `words`, and `worked` are the sessions that worked on the change, none unless
+ * given.
  */
 async function showLong(
   beat: () => void,
@@ -1551,8 +1554,9 @@ async function showLong(
     words = 'x'.repeat(2000),
     phases = {},
     footer = {},
+    worked,
     ...more
-  }: { name?: string; words?: string } & Pick<
+  }: { name?: string; words?: string; worked?: ChangeSession[] } & Pick<
     ChangeMemory,
     'phases' | 'footer'
   > &
@@ -1565,6 +1569,7 @@ async function showLong(
     ...change(name, [group('1. Long', ...tasks)]),
     busyMs: time.ms,
     cost: time.pricedCost,
+    ...(worked ? { sessions: worked } : {}),
   }
   const view = await mountPage({
     item,
@@ -1883,6 +1888,7 @@ test('keeps items with long texts within what Orca takes, over no sessions and t
     }))
     return { ...time, use, phases }
   }
+  const { sessions, linked } = mostSessions('任'.repeat(512))
   await withSpentViews(async (beat) => {
     for (const item of [
       { kind: 'artifact', file: words, op: words, ...amounts },
@@ -1900,7 +1906,7 @@ test('keeps items with long texts within what Orca takes, over no sessions and t
           [
             'long',
             { models: true },
-            mostChats(['long', 'second', 'third'], '任'.repeat(512)),
+            mostChats(['long', 'second', 'third'], '任'.repeat(512), linked),
           ],
         ] as const) {
           const phases = { [words]: true, propose: true, apply: true }
@@ -1910,7 +1916,8 @@ test('keeps items with long texts within what Orca takes, over no sessions and t
             phases,
             footer: { ...footer },
             amount,
-            ...(chats ? { chats } : {}),
+            // On the page itself too: those that worked on the change.
+            ...(chats ? { chats, worked: sessions } : {}),
           }
           const view = await showLong(beat, timeOf(item), more)
           const shown = nodes(view).filter(({ key }) =>

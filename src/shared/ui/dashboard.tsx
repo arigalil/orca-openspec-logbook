@@ -111,12 +111,13 @@ export function countCell(
  * past its 1px (see `afterLine`). Each cell keeps 8px of space above and below its two lines of text,
  * as much as before a line, so the lines between the cells reach past the text at both ends. The row
  * is 56px tall, the text's 40px and that space, because Orca's vertical Separator is as tall as the
- * height its row is given. Right under it comes the progress, from edge to edge whatever the `inset`:
+ * height its row is given. Under it comes the progress, from edge to edge whatever the `inset`:
  * the line, and the tasks and percentage under it (see
  * `progressRow`), with `progress.start` at the start under the line. An 8px space, keyed
- * `<id>-dashboard-before-progress`, sets the line apart from the cells; it stays close enough to read
+ * `<id>-dashboard-after-cells`, sets the line apart from the cells; it stays close enough to read
  * as their sum.
- * Without `progress`, there is no line.
+ * Without `progress`, there is no line. Any `rows`, a node with a key of its own, come between the two: under that
+ * space, and right above the line.
  *
  * A cell with `info` has, 4px after its heading, an `xs` icon button keyed `info.key` showing Orca's info
  * icon, ghost, or outlined while `info.on`, named `info.label`, which Orca also shows as its tooltip, that
@@ -141,18 +142,20 @@ export function countCell(
  * Keys: `<id>-dashboard` for the dashboard, `<id>-dashboard-cells` for the row of cells, with its
  * indent, `<id>-dashboard-<cell>` for each cell, `<id>-dashboard-line-<cell>` for the line before it,
  * `<id>-dashboard-before-line-<cell>` and `<id>-dashboard-after-line-<cell>` for the spaces around that
- * line, `<id>-dashboard-before-progress` for the space above the progress, and `progress.key` for the
+ * line, `<id>-dashboard-after-cells` for the space under the cells, and `progress.key` for the
  * progress.
  */
 export function dashboard({
   id,
   cells,
+  rows = null,
   progress,
   tabs,
   inset,
 }: {
   id: string
   cells: readonly DashboardCell[]
+  rows?: OrcaNode
   progress: {
     key: string
     checked: number
@@ -251,13 +254,10 @@ export function dashboard({
           )}
         </Box>
       </Box>
-      {progress ? (
-        <Box
-          key={`${id}-dashboard-before-progress`}
-          height={8}
-          shrink={false}
-        />
+      {rows !== null || progress ? (
+        <Box key={`${id}-dashboard-after-cells`} height={8} shrink={false} />
       ) : null}
+      {rows}
       {progress ? progressRow(progress) : null}
       {tabs === 'below' ? space : null}
     </Box>

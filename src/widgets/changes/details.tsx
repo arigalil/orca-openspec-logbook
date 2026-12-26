@@ -782,7 +782,7 @@ export function changeDetails({
   }))
   // Every group here has tasks, so one without rows is collapsed.
   const isBranchOpen = (index: number) => branches[index].rows.length > 0
-  const counts = rowsThatFit(branches, pageRoom())
+  const counts = rowsThatFit(branches, pageRoom(change))
   const openGroups = counts.filter(
     (shown, index) => shown !== undefined && isBranchOpen(index)
   ).length

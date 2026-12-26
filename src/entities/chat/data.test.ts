@@ -1,7 +1,11 @@
 import { read } from 'orca'
 import type { TestPanel } from 'orca/testing'
 import { assert, hostError, mockHost, test } from 'orca/testing'
-import type { ChatsAnswer, ForWorkspace } from '../../shared/openspec'
+import type {
+  ChatsAnswer,
+  ForWorkspace,
+  LinkedChat,
+} from '../../shared/openspec'
 import {
   chatRequests,
   chatsAnswer,
@@ -21,7 +25,11 @@ import type { ChatReadsContext } from './data'
 import {
   chatReads,
   forgetChats,
+  goError,
+  goToChat,
   isChatNews,
+  isLinkedNews,
+  linkedChat,
   readChats,
   shownChats,
   startChatReads,
@@ -58,6 +66,8 @@ async function withReads(
   startChatReads({
     isVisible: () => true,
     isForAnotherWorktree: () => false,
+    openChange: () => '',
+    isMissing: () => false,
     ...context,
   })
   forgetChats()
@@ -365,4 +375,316 @@ test('remembers the last 50 chats whose changes were hidden, and none that show 
       [true, false]
     )
   })
+})
+
+// The sessions of the change whose page shows (change-page, "Keeping a change's sessions current" and "Sessions that
+// can't be looked up").
+
+/** An answer to a read that named a change, whose log names the sessions `linked`, with the footer's `open` chats. */
+const linkedAnswer =
+  (linked: LinkedChat[] | undefined, open = [openChat('a')]) =>
+  () => ({
+    ...chatsAnswer(open),
+    ...(linked === undefined ? {} : { linked }),
+  })
+
+test("holds what a read found of the page's sessions, and keeps their titles alone once the page is left", async () => {
+  let page = 'archive/old'
+  const working: LinkedChat = {
+    session: 'aaaaaaaa',
+    title: 'Elsewhere',
+    status: 'working',
+    terminalId: 't1',
+  }
+  await withReads(
+    [
+      linkedAnswer([
+        working,
+        { session: 'bbbbbbbb', title: 'Closed' },
+        { session: 'cccccccc' },
+      ]),
+      linkedAnswer(undefined),
+    ],
+    async () => {
+      const ids = ['aaaaaaaa', 'bbbbbbbb', 'cccccccc']
+      const known = () => ids.map((id) => linkedChat(id, false))
+      assert.deepEqual(
+        known(),
+        ids.map((session) => ({ session })),
+        'before the first read'
+      )
+      await readChats()
+      assert.deepEqual(known(), [
+        working,
+        { session: 'bbbbbbbb', title: 'Closed' },
+        { session: 'cccccccc' },
+      ])
+      assert.deepEqual(shown(), [['a'], ''], "the footer's part")
+      page = ''
+      await readChats()
+      assert.deepEqual(known(), [
+        { session: 'aaaaaaaa', title: 'Elsewhere' },
+        { session: 'bbbbbbbb', title: 'Closed' },
+        { session: 'cccccccc' },
+      ])
+      forgetChats()
+      assert.deepEqual(
+        known(),
+        ids.map((session) => ({ session }))
+      )
+    },
+    { openChange: () => page }
+  )
+})
+
+test("keeps the titles alone of the page's sessions that can't be looked up, and what is known after a failed read", async () => {
+  const open: LinkedChat = {
+    session: 'aaaaaaaa',
+    title: 'Elsewhere',
+    status: 'idle',
+  }
+  await withReads(
+    [
+      linkedAnswer([open]),
+      () => {
+        throw hostError('action_failed', 'busy')
+      },
+      () => ({
+        ...linkedAnswer([{ session: 'aaaaaaaa' }])(),
+        workspaceId: 'there',
+      }),
+      // Orca refused the list of every worktree.
+      linkedAnswer(undefined, [openChat('b')]),
+      linkedAnswer([open]),
+      linkedAnswer([{ session: 'aaaaaaaa' }]),
+    ],
+    async () => {
+      await readChats()
+      await readChats()
+      assert.deepEqual(linkedChat('aaaaaaaa', false), open, 'a failed read')
+      await readChats()
+      assert.deepEqual(linkedChat('aaaaaaaa', false), open, 'another worktree')
+      await readChats()
+      assert.deepEqual(
+        linkedChat('aaaaaaaa', false),
+        { session: 'aaaaaaaa', title: 'Elsewhere' },
+        'it may have closed since'
+      )
+      assert.deepEqual(shown(), [['b'], ''], 'the footer goes on, no warning')
+      await readChats()
+      assert.deepEqual(linkedChat('aaaaaaaa', false), open, 'found again')
+      await readChats()
+      assert.deepEqual(
+        linkedChat('aaaaaaaa', false),
+        { session: 'aaaaaaaa', title: 'Elsewhere' },
+        'closed, and no longer listed'
+      )
+    },
+    {
+      openChange: () => 'add-scan',
+      isForAnotherWorktree: ({ workspaceId }) => workspaceId === 'there',
+    }
+  )
+})
+
+test("goes by the footer's word on a session it lists, before and after the page's sessions are read", async () => {
+  await withReads(
+    [
+      () =>
+        chatsAnswer(
+          [
+            openChat('aaaaaaaa-1', { status: 'needs-you', terminalId: 't1' }),
+            openChat('bbbbbbbb-2', { title: 'long '.repeat(100) }),
+          ],
+          [earlierChat('cccccccc-3', 1)]
+        ),
+    ],
+    async () => {
+      await readChats()
+      assert.deepEqual(linkedChat('aaaaaaaa', false), {
+        session: 'aaaaaaaa',
+        title: 'Chat aaaaaaaa-1',
+        status: 'needs-you',
+        terminalId: 't1',
+      })
+      assert.equal(linkedChat('bbbbbbbb', false).title?.length, 300)
+      assert.deepEqual(linkedChat('cccccccc', false), {
+        session: 'cccccccc',
+        title: 'Chat cccccccc-3',
+      })
+      assert.deepEqual(
+        linkedChat('aaaaaaaa', true),
+        { session: 'aaaaaaaa' },
+        'over the sample changes, the sample chats alone'
+      )
+      assert.deepEqual(linkedChat('sample-w', true), {
+        session: 'sample-w',
+        title: "Load the worktree's changes in a worker",
+        status: 'working',
+      })
+    }
+  )
+})
+
+test("tells news of another worktree's agent by the sessions of the page that shows", async () => {
+  let page = 'add-scan'
+  const running = deferred<ChatsAnswer>()
+  const linked: LinkedChat[] = [
+    { session: 'aaaaaaaa', title: 'Works', status: 'working' },
+    { session: 'bbbbbbbb', title: 'Closed' },
+  ]
+  await withReads(
+    [linkedAnswer(linked), () => running.promise],
+    async () => {
+      const news = (sessionId?: string, state: 'working' | 'done' = 'done') =>
+        isLinkedNews({ ...(sessionId ? { sessionId } : {}), state })
+      assert.equal(news('aaaaaaaa-1'), false, 'nothing read yet')
+      await readChats()
+      assert.equal(news('aaaaaaaa-1'), true)
+      assert.equal(news('aaaaaaaa-1', 'working'), false, 'as its row says')
+      assert.equal(news('bbbbbbbb-2', 'working'), true, 'opened again')
+      assert.equal(news('cccccccc-3'), false, 'not one of the change')
+      assert.equal(news(), false)
+      const all = readChats()
+      assert.equal(news('aaaaaaaa-1', 'working'), true, 'a read may be older')
+      assert.equal(news('cccccccc-3'), false)
+      running.resolve(linkedAnswer(linked)())
+      await all
+      page = ''
+      assert.equal(news('aaaaaaaa-1'), false, 'no page shows')
+    },
+    { openChange: () => page }
+  )
+})
+
+test("says why a chat wasn't shown where its button was pressed, until the chats there change", async () => {
+  let page = 'add-scan'
+  const linked: LinkedChat[] = [
+    { session: 'aaaaaaaa', title: 'Works', status: 'working' },
+  ]
+  const closed: LinkedChat[] = [{ session: 'aaaaaaaa', title: 'Works' }]
+  await withReads(
+    [
+      linkedAnswer(linked),
+      linkedAnswer(closed),
+      linkedAnswer(closed, [openChat('b')]),
+      linkedAnswer(linked, [openChat('b')]),
+      linkedAnswer(linked, [openChat('b')]),
+      linkedAnswer(undefined, [openChat('b')]),
+      linkedAnswer(undefined, [openChat('c')]),
+    ],
+    async () => {
+      await readChats()
+      // The mocked host has no such terminal to show.
+      await goToChat('t1', 'add-scan')
+      const reason = read(goError)?.reason
+      assert.ok(reason)
+      assert.deepEqual(read(goError), { reason, page: 'add-scan' })
+      await readChats()
+      assert.equal(read(goError)?.page, 'add-scan', "the footer's changed")
+      await readChats()
+      assert.equal(read(goError), null, "the page's changed")
+      await goToChat('t2')
+      assert.deepEqual(read(goError), { reason })
+      page = ''
+      await readChats()
+      assert.deepEqual(read(goError), { reason }, 'the page was left')
+      await readChats()
+      assert.equal(read(goError), null)
+    },
+    { openChange: () => page }
+  )
+})
+
+test("keeps what is known of the page's sessions while the worker finds no log under its change's key", async () => {
+  let page = 'add-scan'
+  let missing = false
+  const open: LinkedChat = {
+    session: 'aaaaaaaa',
+    title: 'Elsewhere',
+    status: 'working',
+    terminalId: 't1',
+  }
+  const closed = { session: 'aaaaaaaa', title: 'Elsewhere' }
+  await withReads(
+    [
+      linkedAnswer([open]),
+      linkedAnswer([]),
+      linkedAnswer([]),
+      linkedAnswer([]),
+      linkedAnswer([open]),
+      linkedAnswer([]),
+    ],
+    async () => {
+      const known = () => linkedChat('aaaaaaaa', false)
+      await readChats()
+      await readChats()
+      await readChats()
+      assert.deepEqual(known(), open, 'its change may have moved')
+      missing = true
+      await readChats()
+      assert.deepEqual(known(), closed, 'its change is nowhere')
+      missing = false
+      await readChats()
+      assert.deepEqual(known(), open)
+      page = 'no-log'
+      await readChats()
+      assert.deepEqual(known(), closed, "another change's page")
+    },
+    { openChange: () => page, isMissing: () => missing }
+  )
+})
+
+test("says why a chat wasn't shown once the reads under way have landed, as one may find it closed", async () => {
+  const older = deferred<ChatsAnswer>()
+  const closed = linkedAnswer([{ session: 'aaaaaaaa', title: 'Works' }])
+  await withReads(
+    [
+      linkedAnswer([{ session: 'aaaaaaaa', title: 'Works', status: 'idle' }]),
+      () => older.promise,
+      closed,
+    ],
+    async ({ asked }) => {
+      await readChats()
+      const running = readChats()
+      const press = goToChat('t1', 'add-scan')
+      // Orca has refused the press by the time the read that ran before it lands.
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      assert.equal(read(goError), null)
+      older.resolve(closed())
+      await Promise.all([running, press])
+      assert.equal(asked(), 3, 'one more after the one that ran')
+      assert.equal(read(goError)?.page, 'add-scan')
+      assert.equal(linkedChat('aaaaaaaa', false).status, undefined)
+      await readChats()
+      assert.equal(read(goError)?.page, 'add-scan', 'nothing new')
+    },
+    { openChange: () => 'add-scan' }
+  )
+})
+
+test('counts the same state of an agent that no read finds open as news once', async () => {
+  const lost: LinkedChat = { session: 'aaaaaaaa', title: 'Somewhere' }
+  await withReads(
+    [
+      linkedAnswer([lost]),
+      linkedAnswer([{ ...lost, status: 'idle' }]),
+      linkedAnswer([lost]),
+    ],
+    async () => {
+      const news = (state: 'working' | 'done') =>
+        isLinkedNews({ sessionId: 'aaaaaaaa-1', state })
+      await readChats()
+      assert.deepEqual(
+        [news('working'), news('working'), news('done'), news('done')],
+        [true, false, true, false]
+      )
+      // Found open by a later read, it is news by its status again, also once it closed.
+      await readChats()
+      assert.deepEqual([news('done'), news('working')], [false, true])
+      await readChats()
+      assert.deepEqual([news('done'), news('done')], [true, false])
+    },
+    { openChange: () => 'add-scan' }
+  )
 })

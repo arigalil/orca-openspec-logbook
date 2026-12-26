@@ -18,6 +18,7 @@ import {
   changePageContent,
   changePageReading,
   changePageTitle,
+  changeSessions,
   spentCell,
   timeAndCost,
 } from '../../widgets/changes'
@@ -35,6 +36,8 @@ import { notFound } from './not-found'
  * - "Tasks": its checked tasks of all of them, as the lists' dashboards count them (see `countCell`): their
  *   number alone once all are checked, else yellow, the work stopped part way, "+" and the number
  *   left after it.
+ *
+ * Under them come the sessions that worked on the change, where its log names any (see `changeSessions`).
  *
  * Its progress, keyed `change-page-progress-<change>` after the change's key (see `changeKey`), is the
  * change's: under the line, its time and cost at the start (see `timeAndCost`), the days it was archived on
@@ -83,6 +86,7 @@ function archivedChangeDashboard(
   return dashboard({
     id: 'change-page',
     cells,
+    rows: changeSessions({ id: 'change-page', change }),
     progress,
     tabs: 'below',
     inset: slot / 2,

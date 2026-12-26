@@ -406,7 +406,7 @@ test('draws the dashboard 12px in, as a row of cells that each follow a line and
     if (space) {
       assert.deepEqual(
         [space.key, space.props?.height, space.props?.shrink],
-        ['change-page-dashboard-before-progress', 8, false]
+        ['change-page-dashboard-after-cells', 8, false]
       )
     } else assert.deepEqual(below, [], 'no space without a progress line')
     if (progress)

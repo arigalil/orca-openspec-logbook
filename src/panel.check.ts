@@ -10,6 +10,7 @@ import type {
   ChatsAnswer,
   DocumentId,
   HookState,
+  LinkedChat,
   PluginOrigin,
   VersionsAnswer,
 } from './shared/openspec'
@@ -246,6 +247,91 @@ const longPage = (): CheckScenario => {
 }
 
 /**
+ * The page of a change under way with the sessions that worked on it, in the worktree "workspace-main", while rows show
+ * `amount` at their end: one that is open here and works, one that is open in another worktree and needs the person, and
+ * one that Orca doesn't list, closed for two days; or, with `most`, five with long titles, one of them open, more than
+ * the page lists, over an amount that isn't known of one.
+ */
+const pageSessions = ({
+  amount,
+  most = false,
+}: {
+  amount: 'none' | 'cost'
+  most?: boolean
+}): CheckScenario => {
+  const minutes = most ? [312, 75, 20, 9, 1] : [75, 9, 0.3]
+  const item = {
+    ...worker(3),
+    goal: 'Read the changes of the worktree in a worker',
+    created: '2026-12-14',
+    busyMs: minutes.reduce((sum, own) => sum + own * 60_000, 0),
+    ...(most ? {} : { cost: 17.35 }),
+    sessions: minutes.map((own, n) => ({
+      id: `${n}a923ee0`,
+      busyMs: own * 60_000,
+      ...(most && n === 1 ? {} : { cost: [15.2, 2.07, 0.08, 1, 1][n] }),
+      lastAt: Date.now() - n * 24 * 3_600_000,
+    })),
+  }
+  const long =
+    'A session whose title is far too long for its row, as its first message often is'
+  const linked: LinkedChat[] = most
+    ? minutes.map((_, n) => ({
+        session: `${n}a923ee0`,
+        title: `${n + 1}. ${long}`,
+        ...(n === 2 ? { status: 'idle' as const, terminalId: 't' } : {}),
+      }))
+    : [
+        {
+          session: '0a923ee0',
+          title: 'Read the changes in a worker',
+          status: 'working',
+          terminalId: 't0',
+        },
+        {
+          session: '1a923ee0',
+          title: "Check the worker's reads",
+          status: 'needs-you',
+          terminalId: 't1',
+        },
+        { session: '2a923ee0' },
+      ]
+  const scope = { changes: {}, page: item.name }
+  return {
+    persisted: {
+      plugin: {
+        dataSource: 'worktree',
+        rowAmount: amount,
+        memory: {
+          scopes: { 'worktree:workspace-main': scope },
+          recent: ['worktree:workspace-main'],
+        },
+      },
+    },
+    events: [{ event: 'workspace.changed', payload: focus('workspace-main') }],
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0'),
+      'openspec.changes': { kind: 'changes', changes: [item] },
+      'openspec.chats': {
+        ...chatsAnswer(
+          most
+            ? []
+            : [
+                openChat('0a923ee0-1', {
+                  title: 'Read the changes in a worker',
+                  status: 'working',
+                  changes: [item.name],
+                }),
+              ]
+        ),
+        linked,
+      },
+    },
+  }
+}
+
+/**
  * The Archived tab once the person hid the lists' tasks, over busy times: finished changes, the longest first, one that
  * stopped part way, one without a timing log and one without tasks; and a session on an active change, whose row in the
  * footer ends in the same way.
@@ -413,6 +499,16 @@ export default defineCheck({
   'workspace with a note': notedWorkspace,
   'change page, goal': expandedRows({ page: true }),
   'change page, more tasks than fit': longPage(),
+  'change page, sessions': pageSessions({ amount: 'none' }),
+  'change page, sessions with costs': pageSessions({ amount: 'cost' }),
+  'change page, more sessions than it lists': pageSessions({
+    amount: 'none',
+    most: true,
+  }),
+  'change page, more sessions with costs': pageSessions({
+    amount: 'cost',
+    most: true,
+  }),
   'proposal on a page': sampleDocument('add-data-worker', 'proposal'),
   'proposal with a table': sampleDocument(
     'archive/2026-12-08-note-panel-limits',

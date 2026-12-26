@@ -123,6 +123,22 @@ export function archiveReadRunning(): boolean {
  */
 const missingPage = atom('')
 
+/**
+ * Whether the page keyed `key` lacks its change, both lists having been looked in (see `missingPage`): for the reads of
+ * the chats, which look up the sessions of the page's change.
+ */
+export function isMissing(key: string): boolean {
+  return read(missingPage) === key
+}
+
+/** What else has to happen once the open page has followed its change (see `followChange`): `setup` says. */
+let pageMoved: () => void = () => {}
+
+/** Has `call` run each time the open page has followed its change to a new key, in place of what ran before. */
+export function onPageMoved(call: () => void): void {
+  pageMoved = call
+}
+
 /** Notes that the open page keyed `key` lacks its change, or, for '', that none does (see `missingPage`). */
 function noteMissing(key: string): void {
   if (read(missingPage) !== key) set(missingPage, key)
@@ -310,7 +326,8 @@ function settleArchivedPage(): void {
 /**
  * Has the open page keyed `from` show the change keyed `to`, the same change where a read found it (see
  * `movePage`). What was read of its time and its documents goes along, to be read again by the next heartbeat (see
- * `refreshTimes` and `refreshDocuments`), so its Spent view or a document's shows at once.
+ * `refreshTimes` and `refreshDocuments`), so its Spent view or a document's shows at once. Its sessions, which another
+ * slice reads, are looked up under the new key at once (see `onPageMoved`).
  */
 function followChange(from: string, to: string): void {
   const { [from]: time, ...times } = read(timingData)
@@ -322,6 +339,7 @@ function followChange(from: string, to: string): void {
   moveDocuments(from, to)
   movePage(from, to)
   noteMissing('')
+  pageMoved()
 }
 
 /**
