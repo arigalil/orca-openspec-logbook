@@ -361,7 +361,7 @@ test("draws the list's dashboard as a change's page draws the change's", async (
   assert.deepEqual(rows('change-page'), [
     'none',
     'change-page-dashboard-cells',
-    'change-page-dashboard-before-progress',
+    'change-page-dashboard-after-cells',
     'change-page-progress-add-data-worker',
     8,
   ])

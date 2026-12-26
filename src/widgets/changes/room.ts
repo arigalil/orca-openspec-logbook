@@ -5,12 +5,17 @@ import type { OrcaNode } from 'orca'
 import { read } from 'orca'
 import { dataSource } from '../../entities/change'
 import { footerContent } from '../../entities/chat'
+import type { Change } from '../../shared/openspec'
 import { mutedLine, openBranchNodes } from '../../shared/ui'
+import { sessionRows } from './session-rows'
 
 /** The most elements and texts, nodes in Orca's count, that Orca takes in a layout. */
 export const mostInLayout = 5000
 
-/** The nodes that a change's page takes at most around the rows of its view, but for the Sessions footer. */
+/**
+ * The nodes that a change's page takes at most around the rows of its view, but for its sessions (see
+ * `changeSessionsNodes`) and the Sessions footer.
+ */
 export const pageNodes = 150
 
 /**
@@ -91,9 +96,38 @@ export function sessionsNodes({ allOpen }: { allOpen: boolean }): number {
   )
 }
 
-/** The nodes that a change's page and the Sessions footer under it, as it shows now, leave to the rows of its view. */
-export const pageRoom = (): number =>
-  mostInLayout - pageNodes - sessionsNodes({ allOpen: false })
+/**
+ * What the sessions of `change` take on its page (see `changeSessions`, which draws them): their box, 16 for an open
+ * one's row and 14 for a closed one's, more with a long title, and the lines that count the others and say what failed.
+ * Without sessions, nothing.
+ */
+export function changeSessionsNodes(change: Change): number {
+  const { rows, more, failed } = sessionRows(change)
+  if (rows.length === 0) return 0
+  // An open one's title is also in the name of its button.
+  const listed = rows.map(({ title, status }) =>
+    rowNodes({
+      row: 'leaf',
+      nodes: status === undefined ? 14 : 16,
+      texts: status === undefined ? [title] : [title, title],
+    })
+  )
+  return [
+    1,
+    ...listed,
+    more > 0 ? lineNodes : 0,
+    failed === undefined
+      ? 0
+      : rowNodes({ row: 'leaf', nodes: lineNodes, texts: [failed] }),
+  ].reduce((sum, nodes) => sum + nodes, 0)
+}
+
+/** The nodes that the page of `change` and the Sessions footer under it, as they show now, leave to the rows of its view. */
+export const pageRoom = (change: Change): number =>
+  mostInLayout
+  - pageNodes
+  - changeSessionsNodes(change)
+  - sessionsNodes({ allOpen: false })
 
 /**
  * A branch of a view's tree (see `treeNode`), in the nodes it takes at most: its `own` row, and each of the `rows`

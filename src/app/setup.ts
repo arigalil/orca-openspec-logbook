@@ -8,9 +8,11 @@ import {
   focusedWorktree,
   forgetWorktree,
   isForAnotherWorktree,
+  isMissing,
   isUnread,
   localDate,
   noteSamplesLoaded,
+  onPageMoved,
   placeOpenPage,
   readArchived,
   readOpenPage,
@@ -24,6 +26,7 @@ import {
   chatReads,
   forgetChats,
   isChatNews,
+  isLinkedNews,
   pulse,
   readChats,
   startChatReads,
@@ -37,7 +40,9 @@ import {
 } from '../entities/workspace'
 import { learnMode } from './dev-tools'
 import {
+  pageOnShow,
   placeTab,
+  readPageChats,
   readShown,
   resumeAbout,
   showAbout,
@@ -93,7 +98,10 @@ function localToday(): string {
  * read once more, at once, when Orca says that the agent of one has a new status (`agent.status.changed`, which
  * needs `agent:read` and comes for every worktree): for the focused worktree, or one the event doesn't name, and
  * only when that status is news to the footer (see `isChatNews`). One that comes while the panel is hidden has
- * the first heartbeat after it read them.
+ * the first heartbeat after it read them. While a change's page shows, each read of the chats also looks up that
+ * change's sessions, whichever worktree they ran in, and the event counts for those of them in another worktree too (see
+ * `isLinkedNews`). A page that opens has them read at once, so also the one left open that the first context names, and
+ * one that follows its change into the archive or back.
  *
  * The workspace's note, which Orca tells of no change to, is read with the changes as the panel opens and as Orca
  * focuses another worktree, but only while it can show: in a visible panel, while the tabs do (see `showsTabs`). The
@@ -115,8 +123,8 @@ function localToday(): string {
  * and was never read, or whose busy time a read of the changes found changed (see `refreshTimes`), and the
  * documents whose views do, by the change's last-modified time (see `refreshDocuments`).
  *
- * While a chat in the footer needs the person, each heartbeat has its mark pulse, over the sample changes too (see
- * `pulse`).
+ * While a chat in the footer or on a change's page needs the person, each heartbeat has its mark pulse, over the sample
+ * changes too (see `pulse`).
  *
  * It keeps the local day and the time zone too (see `today`): as the panel opens, and on the heartbeat
  * that finds either changed.
@@ -124,7 +132,13 @@ function localToday(): string {
 export function setup(ctx: PanelContext): void {
   // The reads and the check an earlier run of the panel left running.
   dropReads()
-  startChatReads({ isVisible: () => read(ctx.visible), isForAnotherWorktree })
+  startChatReads({
+    isVisible: () => read(ctx.visible),
+    isForAnotherWorktree,
+    openChange: pageOnShow,
+    isMissing,
+  })
+  onPageMoved(readPageChats)
   const canShowNote = () => read(ctx.visible) && showsTabs()
   startNoteReads({ canShow: canShowNote, isForAnotherWorktree })
   dropChecks()
@@ -194,6 +208,8 @@ export function setup(ctx: PanelContext): void {
         }
         // The active changes may have been read by now, with no page known yet to look for the change of.
         if (read(ctx.visible)) readOpenPage()
+        // The chats were asked for by now too, without the sessions of that page's change.
+        readPageChats()
       }
       // The hook that the About page shows is the one of the worktree focused.
       if (!first && read(showAbout)) checkWhenVisible()
@@ -211,7 +227,7 @@ export function setup(ctx: PanelContext): void {
         event.workspaceListId !== undefined
         && id !== undefined
         && event.workspaceListId !== id
-      if (!elsewhere && isChatNews(event)) void readChats()
+      if (elsewhere ? isLinkedNews(event) : isChatNews(event)) void readChats()
     })
   )
   if (read(dataSource) === 'worktree') {

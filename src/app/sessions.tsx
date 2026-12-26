@@ -1,13 +1,5 @@
 import type { OrcaNode } from 'orca'
-import {
-  Box,
-  derived,
-  IconButton,
-  RelativeTime,
-  read,
-  Separator,
-  Text,
-} from 'orca'
+import { Box, derived, IconButton, read, Separator, Text } from 'orca'
 import {
   activeListState,
   changeKey,
@@ -20,14 +12,12 @@ import type { Chats } from '../entities/chat'
 import {
   footerChoice,
   goError,
-  goToChat,
   isChatOpen,
   shownChats,
   toggleChat,
   toggleEarlier,
   toggleFooter,
 } from '../entities/chat'
-import type { ChatStatus } from '../shared/openspec'
 import type { LeafMark } from '../shared/ui'
 import {
   boxedMark,
@@ -40,7 +30,14 @@ import {
   slot,
   treeNode,
 } from '../shared/ui'
-import { changeStatus, chatMark, rowEnd } from '../widgets/changes'
+import {
+  agoText,
+  changeStatus,
+  chatButton,
+  chatMark,
+  rowEnd,
+  statusWords,
+} from '../widgets/changes'
 import { activeView, openChange, openFromFooter } from './navigation'
 
 // The Sessions footer: the chats with coding agents that the focused worktree has, and the changes each worked
@@ -49,27 +46,10 @@ import { activeView, openChange, openFromFooter } from './navigation'
 type OpenChat = Chats['open'][number]
 type EarlierChat = Chats['earlier'][number]
 
-/** What an open chat's row ends with, by how it is doing. Its mark is `chatMark`'s. */
-const statusWords: Readonly<Record<ChatStatus, string>> = {
-  working: 'working',
-  'needs-you': 'needs you',
-  idle: 'idle',
-}
-
 /** Muted 12px text. */
 const muted = (text: string): OrcaNode => (
   <Text size="xs" muted>
     {text}
-  </Text>
-)
-
-/**
- * How long ago `at` was, muted, "5m ago", which Orca keeps current. A RelativeTime takes no size, but has that of the
- * text it stands in, here 12px, and it needs its own `muted`, as it sets its own color.
- */
-const agoText = (at: number): OrcaNode => (
-  <Text size="xs">
-    <RelativeTime at={at} format="short" muted />
   </Text>
 )
 
@@ -190,28 +170,6 @@ function chatNode({
   })
 }
 
-/**
- * The button at the end of an open chat's row, keyed `sessions-go-<id>`, that shows the chat in Orca, as clicking its
- * terminal does. It is the one that opens a change's page, in line with it, and disabled where Orca doesn't know the
- * chat's terminal, as for a sample chat. A closed chat has no terminal to show, and so no button.
- */
-function goButton({ id, title, terminalId }: OpenChat): OrcaNode {
-  return (
-    <IconButton
-      key={`sessions-go-${id}`}
-      icon="open-external"
-      label={`Open the session ${title}`}
-      tooltip="Open session"
-      size="xs"
-      variant="ghost"
-      onPress={() => {
-        if (terminalId !== undefined) void goToChat(terminalId)
-      }}
-      {...(terminalId === undefined ? { disabled: true } : {})}
-    />
-  )
-}
-
 /** Where a chat's title starts, whose row starts `inset` in: after its chevron and its mark. */
 const titleStart = (inset: number) => inset + slot + markWidth
 
@@ -252,7 +210,7 @@ function openStatus({ open, openCount }: Chats): OrcaNode {
 
 /**
  * The room after the heading's marks, which puts the last one over the middle of the buttons that end the open chats'
- * rows (see `goButton`). None after "+2": that count ends at the edge, as that of "Earlier" does, and with the room
+ * rows (see `chatButton`). None after "+2": that count ends at the edge, as that of "Earlier" does, and with the room
  * too, "Sessions" wouldn't fit in a panel 220px wide.
  */
 function statusRoom({ openCount }: Chats): OrcaNode[] {
@@ -281,12 +239,12 @@ function openRows(
           ),
         ]
   const notShown = read(goError)
-  if (notShown !== '')
+  if (notShown !== null && notShown.page === undefined)
     failed.push(
       mutedLine(
         'sessions-go-failed',
         labelStart,
-        `Couldn't open the session: ${notShown}`
+        `Couldn't open the session: ${notShown.reason}`
       )
     )
   if (!chats) return failed
@@ -298,7 +256,13 @@ function openRows(
       inset,
       mark: chatMark(chat.status),
       end: muted(statusWords[chat.status]),
-      button: [goButton(chat)],
+      button: [
+        chatButton({
+          key: `sessions-go-${chat.id}`,
+          title: chat.title,
+          terminalId: chat.terminalId,
+        }),
+      ],
       last: left === 0 && i === chats.open.length - 1,
     })
   })

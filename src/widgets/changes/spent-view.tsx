@@ -538,14 +538,14 @@ type ItemLabel = { prefix?: string; text: string; after?: string }
  * the rows of the phases and the items end with what they ran on (see `shareText`), whose names can be long.
  */
 function spentRoom({
-  key,
+  change,
   breakdown,
   parts,
   itemLabel,
   shareOnly,
   isOpen,
 }: {
-  key: string
+  change: Change
   breakdown: TimingBreakdown
   parts: readonly FooterPart[]
   itemLabel: (item: TimingItem) => ItemLabel
@@ -555,6 +555,7 @@ function spentRoom({
     phase: (phase: TimingPhase) => boolean
   }
 }): { items: (number | undefined)[]; leaves: number[]; openPhases: number } {
+  const key = changeKey(change)
   const ranOn = ({ use }: TimingAmounts) =>
     shareOnly ? useLabel(use) : undefined
   const itemNodes = (item: TimingItem) => {
@@ -600,7 +601,7 @@ function spentRoom({
   }))
   const counts = rowsThatFit(
     [...footer, ...phases],
-    pageRoom() - spentNodes.divider
+    pageRoom(change) - spentNodes.divider
   )
   const items = counts.slice(footer.length)
   return {
@@ -722,7 +723,7 @@ export function spentView({
   const footerChoices = read(state.footerChoices)
   const parts = footerParts(breakdown, measure, shareOnly)
   const { items, leaves, openPhases } = spentRoom({
-    key,
+    change,
     breakdown,
     parts,
     itemLabel,

@@ -11,6 +11,7 @@ export type {
   ChangesAnswer,
   ChatStatus,
   ChatsAnswer,
+  ChatsInput,
   DocumentAnswer,
   DocumentId,
   EarlierChat,
@@ -18,6 +19,7 @@ export type {
   HookState,
   InstallAnswer,
   Installable,
+  LinkedChat,
   ListInput,
   ModeAnswer,
   NoteAnswer,
@@ -38,6 +40,7 @@ export type { PricedRow, Rate } from './rates'
 export { costOf, rates } from './rates'
 export { shortened } from './text'
 export type {
+  ChangeSession,
   Price,
   TimingAmounts,
   TimingBreakdown,
@@ -56,6 +59,7 @@ export {
   minuteDuration,
   readTimingLog,
   roundedHours,
+  sessionAmounts,
   taskCosts,
   taskTimes,
   timingBreakdown,

@@ -8,6 +8,7 @@ import {
   writeFile,
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 import { assert, test } from 'orca/testing'
 import type { Change } from '../shared/openspec'
 import {
@@ -1024,6 +1025,69 @@ test("reads a change's cost from the requests its `timing.jsonl` records", async
       )
     }
   )
+})
+
+test('reads the sessions of a change, active or archived, from its `timing.jsonl`, and none without one', async () => {
+  const line = (s: string, minute: number, ms: number) =>
+    JSON.stringify({
+      t: `2026-12-19T10:${String(minute).padStart(2, '0')}:00.000Z`,
+      s,
+      e: 'prompt',
+      ms,
+    })
+  await withChanges(
+    {
+      'two/timing.jsonl': [
+        [line('aaaaaaaa', 1, 20_000), line('bbbbbbbb', 0, 75_000)].join('\n'),
+        1,
+      ],
+      // The same session, with its own time on each change.
+      'archive/2026-12-18-one/timing.jsonl': [line('aaaaaaaa', 2, 5_000), 1],
+      'no-log/proposal.md': ['# Proposal', 1],
+      'no-event/timing.jsonl': ['not json\n', 1],
+    },
+    async (changesDir) => {
+      const found = [
+        ...readChanges(changesDir),
+        ...readArchive(changesDir).changes,
+      ].map(({ name, sessions }) => [
+        name,
+        sessions?.map(({ id, busyMs }) => [id, busyMs]),
+      ])
+      assert.deepEqual(Object.fromEntries(found), {
+        two: [
+          ['bbbbbbbb', 75_000],
+          ['aaaaaaaa', 20_000],
+        ],
+        '2026-12-18-one': [['aaaaaaaa', 5_000]],
+        'no-log': undefined,
+        'no-event': undefined,
+      })
+    }
+  )
+})
+
+test('splits each archived change of this repository between its sessions, which add up to its own time and cost', () => {
+  const { changes } = readArchive(
+    fileURLToPath(new URL('../../openspec/changes', import.meta.url))
+  )
+  const logged = changes.filter(({ sessions }) => sessions !== undefined)
+  assert.ok(logged.length >= 30, `${logged.length} changes with a log`)
+  for (const { name, busyMs, cost, sessions = [] } of logged) {
+    const sum = (of: (session: (typeof sessions)[number]) => number) =>
+      sessions.reduce((total, session) => total + of(session), 0)
+    assert.equal(
+      sum((session) => session.busyMs),
+      busyMs,
+      name
+    )
+    if (cost !== undefined)
+      assert.equal(
+        sum((session) => session.cost ?? 0).toFixed(6),
+        cost.toFixed(6),
+        name
+      )
+  }
 })
 
 test('gives no busy time for a linked `timing.jsonl`', async () => {

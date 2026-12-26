@@ -3,9 +3,11 @@ import { localDate } from '../entities/change'
 import type {
   ArtifactStatus,
   Change,
+  ChangeSession,
   ChatsAnswer,
   EarlierChat,
   HookState,
+  LinkedChat,
   OpenChat,
   PluginOrigin,
   Task,
@@ -238,9 +240,13 @@ export const agentEvent = (
 
 /**
  * The most chats the Sessions footer lists, each on `changes`, three at most, with lines that count what was left out.
- * With a `title`, each chat has that one.
+ * With a `title`, each chat has that one. `linked` is what the answer says of the sessions of a page's change, if any.
  */
-export function mostChats(changes: string[], title?: string): ChatsAnswer {
+export function mostChats(
+  changes: string[],
+  title?: string,
+  linked?: LinkedChat[]
+): ChatsAnswer {
   const ten = Array.from({ length: 10 }, (_, n) => n)
   const more = { moreChanges: 1, ...(title === undefined ? {} : { title }) }
   return chatsAnswer(
@@ -251,6 +257,31 @@ export function mostChats(changes: string[], title?: string): ChatsAnswer {
       ...earlierChat(`earlier-${n}`, n + 1, ...changes),
       ...more,
     })),
-    { openCount: 11, earlierCount: 11 }
+    { openCount: 11, earlierCount: 11, ...(linked ? { linked } : {}) }
   )
+}
+
+/**
+ * More sessions of a change than its page lists, `title` on each: `sessions` for the change, and `linked` for the answer
+ * to `openspec.chats` that finds all of them open. Three of them and a line are the most that a page shows of them.
+ */
+export function mostSessions(title: string): {
+  sessions: ChangeSession[]
+  linked: LinkedChat[]
+} {
+  const ids = Array.from({ length: 5 }, (_, n) => `${n}a923ee0`)
+  return {
+    sessions: ids.map((id, n) => ({
+      id,
+      busyMs: (n + 1) * 600_000,
+      cost: n + 1,
+      lastAt: Date.now(),
+    })),
+    linked: ids.map((session) => ({
+      session,
+      title,
+      status: 'needs-you',
+      terminalId: `terminal of ${session}`,
+    })),
+  }
 }
