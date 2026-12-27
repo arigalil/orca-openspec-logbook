@@ -66,7 +66,7 @@ Run it in the background and go on when it ends. Don't judge a held run by `gh p
 
 1. Wait for `release.yml` on that merge commit.
 2. `git fetch origin --tags`, then check that the tag `v<version>` is on that commit and that `gh release view v<version>` shows a published release with the notes.
-3. Report both pull requests, the version, the link to the release, and what is left for the person: what was never looked at in Orca, and that Orca's catalogs get a release only at their word (see "CI and releases" in `CLAUDE.md`).
+3. Look once whether https://orca.dev/plugins/arigalil/orca-openspec-logbook shows the version: Orca's community catalog lists a release by itself, mostly within half an hour (see "CI and releases" in `CLAUDE.md`). Then report both pull requests, the version, the link to the release, whether the catalog lists it yet, with the page's link, and what is left for the person: what was never looked at in Orca.
 
 ## User arguments
 
