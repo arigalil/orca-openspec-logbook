@@ -1,5 +1,11 @@
 # openspec-logbook
 
+## 0.17.0
+
+### Minor Changes
+
+- 91361af: The plugin has an icon: a green book with a tick on its cover. It shows beside the plugin's name in Orca's settings and at the top of the About page. The panel's tab in the right sidebar now shows a book too, where it showed layers before.
+
 ## 0.16.0
 
 ### Minor Changes
