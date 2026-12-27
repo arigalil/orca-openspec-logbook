@@ -1,4 +1,9 @@
-export { pluginName, pluginSentence, repositoryUrl } from './about'
+export {
+  pluginIcon,
+  pluginName,
+  pluginSentence,
+  repositoryUrl,
+} from './about'
 export type { KnownVersions } from './versions'
 export {
   availableUpdate,

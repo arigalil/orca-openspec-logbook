@@ -4,3 +4,5 @@
 export const pluginName = 'OpenSpec Logbook'
 export const pluginSentence = "Follow OpenSpec work in Orca's right sidebar."
 export const repositoryUrl = 'https://github.com/arigalil/orca-openspec-logbook'
+/** The plugin's icon, by its path from the plugin's folder, as Orca's `Image` takes it too. */
+export const pluginIcon = 'images/icon.png'

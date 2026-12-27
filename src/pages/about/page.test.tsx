@@ -1,5 +1,6 @@
 import type { MockRequests, TestPanel, TreeSnapshot } from 'orca/testing'
 import { assert, mockHost, test } from 'orca/testing'
+import { pluginIcon } from '../../entities/release'
 import type {
   HookState,
   InstallAnswer,
@@ -60,7 +61,8 @@ const aboutButton = (view: TestPanel) => {
 
 /**
  * What one of the page's two parts reads, in order: a name, a badge, a line or a command each as it is, a
- * callout's title after its colour, a busy indicator in round brackets, and a button in square ones.
+ * callout's title after its colour, a busy indicator in round brackets, and a button in square ones. An image reads
+ * as its `alt`, as a screen reader takes it, so as nothing where that is empty.
  */
 function part(view: TestPanel, what: 'plugin' | 'hook'): string[] {
   const words = (node: TreeSnapshot | string | null): string =>
@@ -72,6 +74,7 @@ function part(view: TestPanel, what: 'plugin' | 'hook'): string[] {
   const lines = (node: TreeSnapshot): string[] => {
     const { props } = node
     if (node.type === 'Spinner') return [`(${props?.label})`]
+    if (node.type === 'Image') return props?.alt ? [`${props.alt}`] : []
     if (node.type === 'CodeView') return [`${props?.code}`]
     if (node.type === 'Button')
       return [
@@ -195,6 +198,52 @@ test('names the plugin, its version and what it does, and links to its repositor
     link,
     'Up to date.',
   ])
+  await done(view)
+})
+
+test("starts with the plugin's icon, in a place of its own above the name, whatever is known of the versions", async () => {
+  const firstRows = (view: TestPanel) =>
+    nodes(view)
+      .filter(({ key }) => key === 'about-plugin')
+      .flatMap(({ children }) => boxes(children))
+      .slice(0, 2)
+      .map(({ key, props, children }) => [
+        key,
+        props?.width,
+        props?.height,
+        props?.shrink,
+        boxes(children).map((child) => [
+          child.type,
+          child.props?.src,
+          child.props?.alt,
+        ])[0],
+      ])
+  const icon = ['about-plugin-icon', 48, 48, false, ['Image', pluginIcon, '']]
+  const gate = deferred<VersionsAnswer>()
+  const waiting = await panelOver({ 'openspec.versions': () => gate.promise })
+  await start(waiting, 'about-button')
+  assert.deepEqual(firstRows(waiting)[0], icon, 'before the first answer')
+  gate.resolve(versions('0.5.0'))
+  await waiting.settled()
+  await done(waiting)
+  for (const answer of [
+    versions('0.5.0'),
+    versions('0.5.1'),
+    versions(null, { origin: 'development' }),
+  ]) {
+    const view = await openAbout(answer)
+    const [first, second] = firstRows(view)
+    assert.deepEqual([first, second?.[0]], [icon, 'about-plugin-title'])
+    await done(view)
+  }
+})
+
+test("moves a part's version under its name where it doesn't fit beside it, so the name stays whole", async () => {
+  const view = await openAbout(versions('0.16.10', { hook: hookAt('0.16.10') }))
+  const wraps = ['plugin', 'hook'].map(
+    (what) => view.find({ testId: `about-${what}-title` })?.props.wrap
+  )
+  assert.deepEqual(wraps, [true, true])
   await done(view)
 })
 

@@ -37,7 +37,7 @@ https://github.com/arigalil/orca-openspec-logbook
 
 Add `#v<version>` to the URL to pin a [release](https://github.com/arigalil/orca-openspec-logbook/releases). From a terminal, `orca plugin install arigalil/orca-openspec-logbook` does the same (on Linux, Orca's command is `orca-ide`). Orca then shows what the plugin can access (see [Permissions](#permissions)). It runs only once you approve it.
 
-Open the panel from its icon (layers) in the right sidebar's activity bar.
+Open the panel from its icon (book) in the right sidebar's activity bar.
 
 To update, press the (i) button at the top of the panel, then the plugin's **Update** button. From a terminal, `orca plugin update arigalil.openspec-logbook` does the same. An update moves you to the latest release, also when you pinned one in the URL. If the new version asks for more access, Orca keeps the one you have until you review the update in **Settings → Plugins**.
 
@@ -133,4 +133,4 @@ Orca names the publisher after where the plugin is installed from: the repositor
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The book in the plugin's icon follows the outline of [Lucide](https://lucide.dev)'s `book`, under the ISC license, whose text is in [`images/icon.svg`](images/icon.svg).

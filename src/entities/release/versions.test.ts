@@ -11,7 +11,7 @@ import {
   mountPanel,
   versions,
 } from '../../testing'
-import { pluginName, pluginSentence, repositoryUrl } from './about'
+import { pluginIcon, pluginName, pluginSentence, repositoryUrl } from './about'
 import {
   availableUpdate,
   checking,
@@ -34,8 +34,8 @@ test("names the plugin as its manifest does, which the panel can't read", () => 
     )
   )
   assert.deepEqual(
-    [pluginName, pluginSentence, repositoryUrl],
-    [manifest.name, manifest.description, manifest.repository]
+    [pluginName, pluginSentence, repositoryUrl, pluginIcon],
+    [manifest.name, manifest.description, manifest.repository, manifest.icon]
   )
 })
 
