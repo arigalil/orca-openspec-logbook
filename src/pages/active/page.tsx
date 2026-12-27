@@ -1,12 +1,10 @@
 import type { OrcaNode } from 'orca'
 import { read } from 'orca'
-import type { ActiveListing } from '../../entities/change'
 import {
   activeListState,
   busyTotal,
   costTotal,
   isDone,
-  listedActive,
   panelData,
   spentTotal,
   taskCounts,
@@ -25,8 +23,7 @@ import {
 } from '../../widgets/changes'
 
 /**
- * The dashboard of the active changes that the list shows, `listed`, whichever of the tab's states lists
- * them (see `dashboard`), under the tabs that switch the lists:
+ * The active changes' dashboard (see `dashboard`), under the tabs that switch the lists:
  * - "Spent": the busy times of those with a timing log added up (see `spentTotal`). With a time, an info
  *   button after its heading, keyed `changes-spent-info`, steps what each change's, group's and task's row
  *   shows at its end: busy times, costs or nothing. When some have a cost, their costs added up show at the
@@ -46,23 +43,23 @@ import {
  * a line before "Spent" over the middle of the chevrons that start the
  * list's rows below it, and the text of its first cell over the rows' names (see `changesContent`).
  */
-function activeDashboard(listed: readonly Change[], end: RowEnd): OrcaNode {
-  const spent = spentTotal(listed)
-  const { checked, total } = taskCounts(listed)
-  const done = listed.filter(isDone).length
+function activeDashboard(changes: readonly Change[], end: RowEnd): OrcaNode {
+  const spent = spentTotal(changes)
+  const { checked, total } = taskCounts(changes)
+  const done = changes.filter(isDone).length
   const cells: DashboardCell[] = [
     spentCell({
       time: spent === '–' ? undefined : spent,
-      busyMs: busyTotal(listed),
-      cost: costTotal(listed),
+      busyMs: busyTotal(changes),
+      cost: costTotal(changes),
       infoKey: spent === '–' ? undefined : 'changes-spent-info',
       end,
     }),
-    { cell: 'changes', heading: 'Changes', ...countCell(done, listed.length) },
+    { cell: 'changes', heading: 'Changes', ...countCell(done, changes.length) },
     tasksCell({
       checked,
       total,
-      infoKey: canHideTasks(listed) ? 'changes-tasks-info' : undefined,
+      infoKey: canHideTasks(changes) ? 'changes-tasks-info' : undefined,
       end,
     }),
   ]
@@ -76,72 +73,44 @@ function activeDashboard(listed: readonly Change[], end: RowEnd): OrcaNode {
 }
 
 /**
- * The Active tab's page, for the tabs layout: the button that expands or collapses the listed
- * changes' details (see `changesToggle`), ending the tabs' row; their dashboard, once a read of the
- * changes works (see `activeDashboard`); and the list of the active changes that `listing` names, or
- * what takes its place (see `changesContent`), as the tab's state says (see `listedActive`). `onOpen` opens a
- * change's page.
- *
- * With nothing to list, an empty state takes the list's place: without active changes, one whose
- * button calls `onShowArchived` to show the archived changes; for "todo" with no task left, or "done"
- * with no change done, one whose button calls `onShowAll` to list them all.
+ * The Active tab's page, for the tabs layout: the button that expands or collapses the active
+ * changes' details (see `changesToggle`), ending the tabs' row; their dashboard, once a read of them
+ * works (see `activeDashboard`); and the list of them all, done or not, in the worker's order, or what takes
+ * its place (see `changesContent`). `onOpen` opens a change's page, and `onShowArchived` shows the archived
+ * changes, from the button of an empty list.
  */
 export function activePage({
   state,
-  listing,
   onOpen,
   onShowArchived,
-  onShowAll,
 }: {
   state: ChangeListState
-  listing: ActiveListing
   onOpen: (key: string) => void
   onShowArchived: () => void
-  onShowAll: () => void
 }): { end: OrcaNode; dashboard: OrcaNode[]; body: OrcaNode } {
   const { changes } = read(panelData)
-  const listed = listedActive(changes, listing)
   const list = activeListState()
-  const end = rowEnd(listed)
-  // A pencil stands for changes being worked on, a check mark for work done, and a flag for the finish
-  // that no change has reached yet.
-  const noChanges = {
-    icon: 'edit',
-    title: 'No active changes',
-    description: 'New changes will show up here.',
-    button: 'Archived changes',
-    onPress: onShowArchived,
-  } as const
-  const emptyStates = {
-    all: noChanges,
-    todo: {
-      icon: 'check',
-      title: 'Nothing to do',
-      description: 'Changes show up here while they have unchecked tasks.',
-      button: 'Active changes',
-      onPress: onShowAll,
-    },
-    done: {
-      icon: 'flag',
-      title: 'Nothing done yet',
-      description: 'Changes show up here once all their tasks are checked.',
-      button: 'Active changes',
-      onPress: onShowAll,
-    },
-  } as const
+  const end = rowEnd(changes)
   return {
-    end: changesToggle({ id: 'changes', changes: listed, state }),
-    dashboard: list.kind === 'changes' ? [activeDashboard(listed, end)] : [],
+    end: changesToggle({ id: 'changes', changes, state }),
+    dashboard: list.kind === 'changes' ? [activeDashboard(changes, end)] : [],
     body: changesContent({
       id: 'changes',
-      changes: listed,
+      changes,
       list,
       state,
       end,
       onOpen,
       reading: 'Reading changes',
       failed: "Couldn't read changes",
-      empty: changes.length === 0 ? noChanges : emptyStates[listing],
+      // A pencil stands for changes being worked on.
+      empty: {
+        icon: 'edit',
+        title: 'No active changes',
+        description: 'New changes will show up here.',
+        button: 'Archived changes',
+        onPress: onShowArchived,
+      },
     }),
   }
 }

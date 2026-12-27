@@ -21,7 +21,6 @@ import {
   reload,
   remount,
   rootKeys,
-  showAll,
   showTab,
   task,
   text,
@@ -147,7 +146,6 @@ test("shows a change's goal under its name with its facts after it, whole and as
   await view.press({ testId: 'change-page-back' })
 
   // "A change without a goal": its facts alone, right under its name, and starting with a capital or a number.
-  await showAll(view)
   await openPage(view, 'no-goal')
   assert.deepEqual(
     [underName().inset, look(underName().paragraph)],
@@ -305,8 +303,6 @@ test("shows an active change's time spent, number of tasks, next task and progre
       lastModified: daysAgo(1),
     },
   ])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   // The busy time first. The next task is the first one left, in the order of the list. Under the cells,
   // the progress row starts with the busy time and the cost, a dot apart, as the change's row in the list does.
   assert.equal(
@@ -382,8 +378,6 @@ test('draws the dashboard 12px in, as a row of cells that each follow a line and
       },
     ]
   )
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   /** Checks the dashboard of the change keyed `key` on its page, and gives its cells' headings. */
   const checkDashboard = (key: string) => {
     const dashboard = nodes(view).find(
@@ -545,7 +539,6 @@ test('draws the dashboard 12px in, as a row of cells that each follow a line and
 
 test('shows the page again when the panel shows again, and goes back to the tab it was opened from', async () => {
   let view = await mountWith([worker(3), change('add-view-switcher')])
-  await showAll(view)
   await openPage(view, 'add-view-switcher')
   view = await remount(view)
   assert.equal(pageTitle(view), 'add-view-switcher Active')
@@ -561,7 +554,7 @@ test('shows the page again when the panel shows again, and goes back to the tab 
       view.find({ testId: 'tab-active' })?.props.current,
       text(view, 'tab-active'),
     ],
-    [true, 'Todo']
+    [true, 'Active']
   )
   await done(view)
 })

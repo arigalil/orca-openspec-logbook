@@ -17,7 +17,7 @@ import type { PageTitle } from '../shared/ui'
 import { badgedTitle, tabStrip, underTitle } from '../shared/ui'
 import { header } from './header'
 import type { Tab } from './navigation'
-import { activeView, activeViewNames, pressTab, tabs } from './navigation'
+import { showTab, tabs } from './navigation'
 import { sessions } from './sessions'
 import { worktreeName } from './setup'
 
@@ -88,9 +88,8 @@ function workspaceFacts({
  * `badgedTitle`), and under them, as wide as the panel, a muted line of facts about the changes that show (see
  * `underTitle` and `workspaceFacts`). Over the worktree's changes, the workspace's note comes before the facts, when it
  * has one, in full color, as a change's goal does on its page (see `workspaceNote`). While the worktree's changes show and no worktree is named, there is no title, and
- * the header holds its buttons alone. Then the tabs, the Active one named after its state, "Active",
- * "Todo" or "Done" (see `activeView`), and pressed as `pressTab` says, their row ending with the page's
- * `end`, such as the button that expands or collapses the listed changes' details (see
+ * the header holds its buttons alone. Then the tabs, each shown by a press (see `showTab`), their row ending
+ * with the page's `end`, such as the button that expands or collapses the listed changes' details (see
  * `changesToggle`), as the artifacts' row ends with the one for a change's groups; then the page's
  * `dashboard` rows and its `body`, and the footer (see `sessions`).
  *
@@ -138,9 +137,9 @@ export function tabsLayout({
     tabs: tabs.map(({ id, name }) => ({
       rowKey: `tab-${id}`,
       slotKey: `tab-slot-${id}`,
-      name: id === 'active' ? activeViewNames[read(activeView)] : name,
+      name,
       current: id === tab,
-      onPress: () => pressTab(id),
+      onPress: () => showTab(id),
     })),
   })
   const bodyBox = (

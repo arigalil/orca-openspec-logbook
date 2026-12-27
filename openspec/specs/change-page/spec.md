@@ -542,9 +542,9 @@ Pressing the back button SHALL close the change's page and show the Changes view
 - **THEN** the Archived tab shows, selected
 
 #### Scenario: Back from a page that followed its change
-- **GIVEN** the person opened the page for "add-data-worker" from the Active tab in its "Done" state, and the page followed the change into the archive
+- **GIVEN** the person opened the page for "add-data-worker" from the Active tab, and the page followed the change into the archive
 - **WHEN** the person presses the back button
-- **THEN** the Active tab shows, selected, still in its "Done" state
+- **THEN** the Active tab shows, selected
 - **AND** its list has no row for "add-data-worker"
 
 ### Requirement: Change page content

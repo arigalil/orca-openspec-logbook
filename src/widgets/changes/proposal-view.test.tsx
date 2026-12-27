@@ -26,7 +26,6 @@ import {
   openPage,
   pressArtifact,
   pressEntry,
-  showAll,
   showDocument,
   showTab,
   startOf,
@@ -798,7 +797,6 @@ test("ends the Artifacts row with a button that opens the change's proposal, and
 test("shows a sample change's own proposal at once, its button disabled, asking the worker for nothing", async () => {
   await withDocuments(async (beat) => {
     const { view, host } = await mountDocuments(oneChange(), {})
-    await showAll(view)
     await onPages(
       view,
       sampleChanges.map(({ name }) => name),

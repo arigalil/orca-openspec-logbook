@@ -21,7 +21,6 @@ import {
   pressArtifact,
   pressEntry,
   rootKeys,
-  showAll,
   startOf,
   stripEnd,
   task,
@@ -172,8 +171,6 @@ test("shows a change's Artifacts row on its page under the pinned strip, from th
 
 test("starts a change's strip, progress line and groups at its page's left edge", async () => {
   const view = await mountWith([worker(3), change('add-view-switcher')])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   await openPage(view, 'add-data-worker')
   await view.press({ testId: 'change-page-expander-add-data-worker:2:1' })
   // Where each row starts (see `startOf`): the tasks under the group titles, which follow the chevrons.
@@ -301,8 +298,6 @@ test('opens the page of a change without artifacts with no strip under the dashb
     { ...research, artifacts: [] },
     { ...change('try-notes'), artifacts: [] },
   ])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   await openPage(view, 'try-research')
   assert.deepEqual(rootKeys(view), [
     'header',
@@ -515,8 +510,6 @@ test('steps the groups from the title row: collapsed, then the first incomplete 
     ]),
     change('one-group', [group('1. One', task('1.1', false))]),
   ])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   const toggle = (name: string) =>
     view.find({ testId: `change-page-groups-${name}` })
   /** The button as [its icon, its name, its tooltip]. */

@@ -57,7 +57,6 @@ import {
   remount,
   rootKeys,
   rowKeys,
-  showAll,
   showDetails,
   showTab,
   sixArchived,
@@ -102,7 +101,7 @@ const detailRows = (view: TestPanel, key: string) =>
 
 // Change rows, their done marks and expanding a change.
 
-test("opens on the sample changes to do, one row each, alone in the scrolling body, with the first incomplete one's details", async () => {
+test("opens on the sample changes, one row each, alone in the scrolling body, with the first incomplete one's details", async () => {
   const view = await mountPanel()
   const drawn = nodes(view)
   const list = drawn.find((node) => node.key === 'changes-list')
@@ -116,11 +115,13 @@ test("opens on the sample changes to do, one row each, alone in the scrolling bo
   assert.deepEqual(
     rowKeys(view).filter((key) => key.startsWith('changes-row-')),
     [
+      'changes-row-add-view-switcher',
+      'changes-row-add-openspec-panel',
       'changes-row-add-data-worker',
       'changes-row-show-change-time',
       'changes-row-update-readme',
     ],
-    'those with tasks left: not add-openspec-panel, whose tasks are all checked, nor add-view-switcher, without any'
+    'also the one whose tasks are all checked, and the one without any'
   )
   // The first with an unchecked task shows its details.
   assert.deepEqual(shownDetails(view), ['add-data-worker'])
@@ -148,8 +149,6 @@ test('shows each change as a row with its details button, name and task count, a
     ]),
     change('plan-notes'),
   ])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   // With the current change's details hidden, as the person can leave them: the rows alone.
   await hideDetails(view, 'write-notes')
   assert.deepEqual(
@@ -352,7 +351,6 @@ async function mountChats(
   })
   await mounted.view.emit('workspace.changed', focus('workspace-main'))
   await mounted.view.settled()
-  await showAll(mounted.view)
   return mounted
 }
 
@@ -508,7 +506,6 @@ test('marks a change with several chats on it once, by the most urgent one', asy
 
 test('marks the sample changes that the sample chats are on, and no archived one', async () => {
   const view = await mountPanel()
-  await showAll(view)
   const keys = listed(view)
   assert.deepEqual(
     Object.fromEntries(
@@ -605,8 +602,6 @@ test("keeps every row's name and count in place whatever the mark after the name
 
 test("shows and hides a change's details under its row, for several changes at once", async () => {
   const view = await mountWith([worker(), change('add-view-switcher')])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   const details = (name: string) =>
     view.find({ testId: `changes-details-${name}` })
 
@@ -672,8 +667,6 @@ test("opens on the first incomplete change's details, and follows the work until
     group('1. Worker entry', task('1.1', true), task('1.2', true)),
   ])
   const view = await mountWith([...others, worker(), readme])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
 
   // Passing over a change without tasks and a finished one, the first with an unchecked task shows
   // its details: the work to do next.
@@ -847,7 +840,6 @@ test('says in the details of a change without tasks, or with nothing else to say
     ],
     [archived('2026-12-17-nothing', oneTask)]
   )
-  await showAll(view)
   for (const name of ['try-notes', 'no-tasks-yet', 'nothing'])
     await showDetails(view, name)
   /** The rows in the details of `key`, and their texts, as [their words, their size, whether they are muted]. */
@@ -999,8 +991,6 @@ test("starts a change's details with its goal, whole and muted, where its name s
 
 test("ends an open change's details with a divider, 4px from either side, that meets their guide", async () => {
   const view = await mountWith([worker(), change('add-view-switcher')])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   const node = (key: string) => nodes(view).find((item) => item.key === key)
   // The divider's box, the last row beside the guide, as [its height, how it places the line, whether
   // it keeps its size, what it holds]: 4px of space, then the 1px line at its bottom.
@@ -1132,8 +1122,6 @@ test("shows every change's details from the end of the tabs, then hides them all
     worker(),
     change('update-readme', [group('1. Docs', task('1.1', false))]),
   ])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   await view.emit('workspace.changed', {
     context: {
       workspaceId: 'workspace-1',
@@ -1318,8 +1306,6 @@ test("opens a change's page from the button at the end of its row, active or arc
       archived('old-experiment'),
     ]
   )
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   /**
    * Checks the open button of the change keyed `key`, opens its page, titled `title` (its name and its badge), with it
    * alone, and goes back to the details as they were: once as its details are, and once with them shown or hidden.
@@ -1899,7 +1885,6 @@ test('expands only the first changes that fit in what Orca accepts, and says how
       changes[0].archived ? changes : []
     )
     if (changes[0].archived) await showTab(view, 'archived')
-    else await showAll(view)
     const count = fitting(view, changes.length)
     assert.ok(
       count > 0 && count < changes.length,
@@ -2187,8 +2172,6 @@ test("shows and hides the listed changes' details alone from the changes button,
     archived('2026-12-13-given-up', oneTask(false)),
   ]
   const view = await mountWith(active, archive)
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   const newest = 'archive/2026-12-17-f'
   await showTab(view, 'archived')
   await pressDetails(view, newest)

@@ -23,8 +23,7 @@ function largestOf(changes: readonly Change[]): LargestAmounts {
 
 /**
  * What a full bar of a time or a cost stands for in a row of each list, while the lists hide their tasks: the largest
- * amounts of all the active changes, whichever of them the Active tab lists, so a bar keeps its length from one of the
- * tab's states to the next and in the Sessions footer, and those of the archived changes.
+ * amounts of all the active changes, for the Active tab and the Sessions footer alike, and those of the archived ones.
  */
 export const largestAmounts = derived(
   (): { active: LargestAmounts; archive: LargestAmounts } => {

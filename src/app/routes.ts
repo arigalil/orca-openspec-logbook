@@ -12,12 +12,10 @@ import { changeListState } from '../widgets/changes'
 import { bareLayout, changeLayout, tabsLayout } from './layouts'
 import type { Tab } from './navigation'
 import {
-  activeView,
   back,
   open,
   openChange,
   showAbout,
-  showAllActive,
   showGallery,
   shownTab,
   showTab,
@@ -61,10 +59,8 @@ export const routeTable: {
       tab: 'active',
       ...activePage({
         state: changesList,
-        listing: read(activeView),
         onOpen: open,
         onShowArchived: () => showTab('archived'),
-        onShowAll: showAllActive,
       }),
     }),
   archived: () =>

@@ -4,7 +4,7 @@ import { archived, change } from '../../testing'
 import { panelData } from './data'
 import { largestAmounts } from './largest'
 
-// change-list, "Bar of a time or a cost"
+// change-list, "Share shown by a row's bar"
 test('takes the longest time and the highest cost, of whichever changes have them, for each list apart', () => {
   set(panelData, {
     changes: [

@@ -77,13 +77,10 @@ export {
   shownScope,
   showPage,
 } from './memory'
-export type { ActiveListing } from './progress'
 export {
   currentChange,
   currentGroup,
-  hasTasksLeft,
   isDone,
-  listedActive,
   shownGroups,
   taskCounts,
 } from './progress'

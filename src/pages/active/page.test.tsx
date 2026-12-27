@@ -23,7 +23,6 @@ import {
   pressEmptySwitch,
   reload,
   rootKeys,
-  showAll,
   showTab,
   sixArchived,
   tabs,
@@ -102,9 +101,9 @@ test('sums up the listed changes under the tabs, active or archived, without a p
   ]
   const view = await mountWith(active, archive)
   const dashboard = () => text(view, 'changes-dashboard')
-  // Each state of the Active tab sums up the changes it lists, from the busy times of those with a log
-  // added up, and of their changes and tasks those done, then how many are left.
-  assert.equal(dashboard(), 'Spent 13m Changes 0/1 +1 Tasks 2/6 +4')
+  // All the active changes, done or not: the busy times of those with a log added up, and of the changes and
+  // tasks those done, then how many are left. A change without tasks isn't done.
+  assert.equal(dashboard(), 'Spent 1h 26m Changes 2/4 +2 Tasks 6/10 +4')
   /** A cell's texts after its heading, as [its words, its tone, its size]. */
   const counts = (cell: string) =>
     view
@@ -112,32 +111,6 @@ test('sums up the listed changes under the tabs, active or archived, without a p
       .filter((item) => item.path.includes(`/changes-dashboard-${cell}/`))
       .map((item) => [item.text, item.props.tone, item.props.size])
       .slice(-2)
-  assert.deepEqual(
-    counts('tasks'),
-    [
-      ['2/6', 'warning', 'md'],
-      ['+4', 'warning', 'xs'],
-    ],
-    'yellow on "Todo" too'
-  )
-  // On "Done", every change and task it lists is: their numbers alone.
-  await showTab(view, 'active')
-  assert.equal(dashboard(), 'Spent 1h 13m Changes 2 Tasks 4')
-  assert.deepEqual(
-    view
-      .findAll({ type: 'Text' })
-      .filter(
-        (item) =>
-          item.path.includes('/changes-dashboard-tasks/')
-          || item.path.includes('/changes-dashboard-changes/')
-      )
-      .map((item) => item.props.tone),
-    [undefined, undefined, undefined, undefined],
-    'not with every change and task done'
-  )
-  // "Active" counts those done. A change without tasks isn't.
-  await showTab(view, 'active')
-  assert.equal(dashboard(), 'Spent 1h 26m Changes 2/4 +2 Tasks 6/10 +4')
   // Yellow, Orca's warning tone, while changes or tasks are left, and then how many are, small, in the same yellow.
   assert.deepEqual(counts('changes'), [
     ['2/4', 'warning', 'md'],
@@ -176,6 +149,14 @@ test('sums up the listed changes under the tabs, active or archived, without a p
   )
   await showTab(view, 'active')
   assert.equal(dashboard(), 'Spent 1h 13m Changes 2/3 +1 Tasks 4')
+  // "All done": both numbers alone, in the default color.
+  await reload(view, [active[1], active[3]], [finished])
+  assert.equal(dashboard(), 'Spent 1h 13m Changes 2 Tasks 4')
+  assert.deepEqual(
+    [...counts('changes'), ...counts('tasks')].map(([, tone]) => tone),
+    [undefined, undefined, undefined, undefined],
+    'not with every change and task done'
+  )
   // Without a logged change, a dash.
   await reload(view, active, [undated])
   await showTab(view, 'archived')
@@ -227,11 +208,6 @@ test("adds the listed changes' costs after their time spent, small and green, ac
       .filter((item) => item.path.includes('/changes-dashboard-spent/'))
       .map((item) => [item.text, item.props.tone, item.props.size])
       .at(-1)
-  // On "Todo", the one change with tasks left.
-  assert.equal(dashboard(), 'Spent 13m $2 Changes 0/1 +1 Tasks 2/6 +4')
-  await showTab(view, 'active')
-  await showTab(view, 'active')
-  // On "Active", all three.
   assert.equal(dashboard(), 'Spent 1h 27m $12 Changes 1/3 +2 Tasks 5/9 +4')
   assert.deepEqual(costText(), ['$12', 'success', 'xs'])
   // And on the Archived tab.
@@ -244,7 +220,6 @@ test("adds the listed changes' costs after their time spent, small and green, ac
 test('shows zeros under the tabs for an empty list, and no dashboard on Specs', async () => {
   const view = await mountWith([])
   const rows = () => rootKeys(view)
-  // Archived first, as a press on the Active tab while it shows would step it to its next state.
   for (const [tab, shown] of [
     ['archived', 'Spent – Changes 0 Tasks 0'],
     ['active', 'Spent – Changes 0 Tasks 0'],
@@ -345,7 +320,7 @@ test("draws the list's dashboard as a change's page draws the change's", async (
   // whose chevrons start the rows under it. Its first cell's text then starts 24px in, 12px, the 1px
   // line and 11px, where the rows' names start, right after those buttons.
   assert.deepEqual(start(changeRow(view, 'add-data-worker')), atEdge)
-  // On "Todo", as on the Archived tab, three cells.
+  // Three cells, as on the Archived tab.
   assert.deepEqual(cells('changes'), [
     12,
     ...lined(['Spent', 'Changes', 'Tasks']),
@@ -380,10 +355,7 @@ test("draws the list's dashboard as a change's page draws the change's", async (
 
 test('shows an empty state without active changes, whose button puts the archived ones in its place', async () => {
   const view = await mountWith([], sixArchived())
-  assert.deepEqual(
-    [emptyState(view), tabs(view)],
-    [noActive, tabsOn('active', 'Active')]
-  )
+  assert.deepEqual([emptyState(view), tabs(view)], [noActive, tabsOn('active')])
   const button = view.find({ testId: 'changes-empty-switch' })
   assert.deepEqual(
     [button?.type, button?.props.size, button?.props.variant],
@@ -395,7 +367,7 @@ test('shows an empty state without active changes, whose button puts the archive
     [
       sixArchived().map((item) => `archive/${item.name}`),
       null,
-      tabsOn('archived', 'Active'),
+      tabsOn('archived'),
     ],
     'as the Archived tab does'
   )
@@ -409,11 +381,7 @@ test('shows one empty state at a time without any change, each tab its own', asy
     [noArchived, 'archived'],
     [noActive, 'active'],
   ] as const) {
-    // Without changes, the Active tab is named "Active" (see `activeView`).
-    assert.deepEqual(
-      [emptyState(view), tabs(view)],
-      [shown, tabsOn(tab, 'Active')]
-    )
+    assert.deepEqual([emptyState(view), tabs(view)], [shown, tabsOn(tab)])
     assert.equal(view.findAll({ type: 'EmptyState' }).length, 1)
     assert.equal(
       view.find({ testId: 'changes-list' }),
@@ -425,162 +393,27 @@ test('shows one empty state at a time without any change, each tab its own', asy
   await done(view)
 })
 
-/**
- * The empty state of "Todo" while no change has tasks left, as [its icon, its title, its description,
- * its button's text].
- */
-const nothingToDo = [
-  'check',
-  'Nothing to do',
-  'Changes show up here while they have unchecked tasks.',
-  'Active changes',
-]
-
-/** The same for "Done" while no change is. */
-const nothingDone = [
-  'flag',
-  'Nothing done yet',
-  'Changes show up here once all their tasks are checked.',
-  'Active changes',
-]
-
-test('lists on "Todo" only the changes with tasks left, not those done or without tasks', async () => {
+test('lists every active change, done, under way or without tasks, also once a reload finds the last task checked', async () => {
   const tidyUp = change('tidy-up', [
     group('1. Work', task('1.1', true), task('1.2', true)),
   ])
-  const readme = change('update-readme', [group('1. Docs', task('1.1', false))])
-  const view = await mountWith([
-    worker(),
-    tidyUp,
-    change('add-view-switcher'),
-    readme,
-  ])
+  const notes = change('add-view-switcher')
+  const all = ['add-data-worker', 'tidy-up', 'add-view-switcher']
+  const view = await mountWith([worker(), tidyUp, notes])
   assert.deepEqual(
-    [tabs(view), listed(view)],
-    [tabsOn('active'), ['add-data-worker', 'update-readme']]
+    [tabs(view), listed(view), emptyState(view)],
+    [tabsOn('active'), all, null]
   )
-  // The button at the end of the tabs expands the listed changes alone: once all are listed, the
-  // others' details are still hidden.
+  await reload(view, [worker(6), tidyUp, notes])
+  assert.deepEqual(
+    [tabs(view), listed(view), emptyState(view)],
+    [tabsOn('active'), all, null]
+  )
+  // The button at the end of the tabs acts on them all.
   await view.press({ testId: 'changes-toggle' })
-  await showAll(view)
   assert.deepEqual(
-    ['add-data-worker', 'tidy-up', 'add-view-switcher', 'update-readme'].map(
-      (name) => detailsShown(view, name)
-    ),
-    [true, false, false, true]
-  )
-  await done(view)
-})
-
-test('opens on "Active" while no change has tasks left, and on "Todo" shows an empty state whose button lists them all', async () => {
-  // One change done, and one without tasks.
-  const view = await mountWith([
-    change('tidy-up', [group('1. Work', task('1.1', true))]),
-    change('add-notes'),
-  ])
-  const all = ['tidy-up', 'add-notes']
-  assert.deepEqual(
-    [tabs(view), listed(view), emptyState(view)],
-    [tabsOn('active', 'Active'), all, null]
-  )
-  // Nothing to expand on "Todo", and nothing for its dashboard to count.
-  await showTab(view, 'active')
-  assert.deepEqual(
-    [
-      tabs(view),
-      listed(view),
-      emptyState(view),
-      view.find({ testId: 'changes-toggle' }),
-    ],
-    [tabsOn('active'), [], nothingToDo, null]
-  )
-  assert.equal(text(view, 'changes-dashboard'), 'Spent – Changes 0 Tasks 0')
-  await pressEmptySwitch(view)
-  assert.deepEqual(
-    [tabs(view), listed(view), emptyState(view)],
-    [tabsOn('active', 'Active'), all, null]
-  )
-  // Without any change at all, "Todo" shows the empty state that "Active" does.
-  await showTab(view, 'active')
-  await reload(view, [])
-  assert.deepEqual([tabs(view), emptyState(view)], [tabsOn('active'), noActive])
-  await done(view)
-})
-
-test('follows the reads with its default state until the person chooses one, which lasts one panel run', async () => {
-  const view = await mountWith([worker()])
-  assert.deepEqual(
-    [tabs(view), listed(view)],
-    [tabsOn('active'), ['add-data-worker']]
-  )
-  // Its last task checked, no change has tasks left, as none has in a change without tasks: "Active"
-  // lists them all.
-  await reload(view, [worker(6), change('add-notes')])
-  assert.deepEqual(
-    [tabs(view), listed(view)],
-    [tabsOn('active', 'Active'), ['add-data-worker', 'add-notes']]
-  )
-  // A new change to do: "Todo" lists it alone.
-  const next = [
-    worker(6),
-    change('add-view-switcher', [group('1. Work', task('1.1', false))]),
-  ]
-  await reload(view, next)
-  assert.deepEqual(
-    [tabs(view), listed(view)],
-    [tabsOn('active'), ['add-view-switcher']]
-  )
-  // Once the person chooses, here "Done", reads leave their choice as it is.
-  await showTab(view, 'active')
-  await reload(view, [worker()])
-  await reload(view, next)
-  assert.deepEqual(
-    [tabs(view), listed(view)],
-    [tabsOn('active', 'Done'), ['add-data-worker']]
-  )
-  // The next panel run starts on the default again, as the choice isn't kept.
-  const kept = view.persisted.plugin
-  await done(view)
-  const again = await mountWith(next, [], { persisted: { plugin: kept } })
-  assert.deepEqual(
-    [tabs(again), listed(again)],
-    [tabsOn('active'), ['add-view-switcher']]
-  )
-  await done(again)
-})
-
-test('lists on "Done" only the done changes, and without any shows an empty state whose button lists them all', async () => {
-  const tidyUp = change('tidy-up', [group('1. Work', task('1.1', true))])
-  const view = await mountWith([worker(), tidyUp, change('add-view-switcher')])
-  await showTab(view, 'active')
-  assert.deepEqual(
-    [tabs(view), listed(view), emptyState(view)],
-    [tabsOn('active', 'Done'), ['tidy-up'], null]
-  )
-  // None done: nothing to expand, and nothing for its dashboard to count.
-  await reload(view, [worker(), change('add-view-switcher')])
-  assert.deepEqual(
-    [
-      tabs(view),
-      listed(view),
-      emptyState(view),
-      view.find({ testId: 'changes-toggle' }),
-    ],
-    [tabsOn('active', 'Done'), [], nothingDone, null]
-  )
-  assert.equal(text(view, 'changes-dashboard'), 'Spent – Changes 0 Tasks 0')
-  await pressEmptySwitch(view)
-  assert.deepEqual(
-    [tabs(view), listed(view)],
-    [tabsOn('active', 'Active'), ['add-data-worker', 'add-view-switcher']]
-  )
-  // Without any change at all, "Done" shows the empty state that "Active" does.
-  await showTab(view, 'active')
-  await showTab(view, 'active')
-  await reload(view, [])
-  assert.deepEqual(
-    [tabs(view), emptyState(view)],
-    [tabsOn('active', 'Done'), noActive]
+    all.map((name) => detailsShown(view, name)),
+    [true, true, true]
   )
   await done(view)
 })
