@@ -21,7 +21,7 @@ import {
   openPage,
   reload,
   rootKeys,
-  sampleTodo,
+  sampleActive,
   showTab,
   sixArchived,
   stripEnd,
@@ -63,36 +63,24 @@ test('shows the active changes, the archived ones or the specs, one at a time, f
   await done(view)
 })
 
-test('names the Active tab after its state, which a press on the tab while it shows steps from "Todo" to "Done", "Active" and "Todo" again', async () => {
+// "Press on the selected tab"
+test('changes nothing on a press on the tab that shows', async () => {
   const tidyUp = change('tidy-up', [group('1. Work', task('1.1', true))])
   const view = await mountWith(
     [worker(), tidyUp, change('add-view-switcher')],
-    sixArchived().slice(0, 1)
+    sixArchived()
   )
-  const toDo = ['add-data-worker']
-  // "Todo" while any change has tasks left: those alone, neither the done one nor the one without tasks.
-  assert.deepEqual([tabs(view), listed(view)], [tabsOn('active'), toDo])
-  for (const [name, shown] of [
-    ['Done', ['tidy-up']],
-    ['Active', ['add-data-worker', 'tidy-up', 'add-view-switcher']],
-    ['Todo', toDo],
-  ] as const) {
-    await showTab(view, 'active')
-    assert.deepEqual(
-      [tabs(view), listed(view)],
-      [tabsOn('active', name), shown],
-      name
-    )
+  for (const tab of ['active', 'archived', 'specs'] as const) {
+    await showTab(view, tab)
+    // The same body, by its key, keeps how far it is scrolled.
+    const shown = () => [tabs(view), rootKeys(view), listed(view)]
+    const before = shown()
+    assert.deepEqual(before[0], tabsOn(tab))
+    const asked = changeRequests(view.host).length
+    await showTab(view, tab)
+    assert.deepEqual(shown(), before, tab)
+    assert.equal(changeRequests(view.host).length, asked, 'nor reads anything')
   }
-  // From another tab, a press only shows the Active tab, in the state it was left in.
-  await showTab(view, 'active')
-  await showTab(view, 'archived')
-  assert.deepEqual(tabs(view), tabsOn('archived', 'Done'))
-  await showTab(view, 'active')
-  assert.deepEqual(
-    [tabs(view), listed(view)],
-    [tabsOn('active', 'Done'), ['tidy-up']]
-  )
   await done(view)
 })
 
@@ -245,7 +233,7 @@ test("shows the tabs neither on a change's page nor under the component gallery"
 
 test('opens on the tab the person left showing, and on the active changes until the first press', async () => {
   const view = await mountPanel()
-  const samples = sampleTodo
+  const samples = sampleActive
   const archivedSamples = sampleArchivedChanges.map(
     (item) => `archive/${item.name}`
   )

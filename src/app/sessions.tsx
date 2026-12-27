@@ -4,7 +4,6 @@ import {
   activeListState,
   changeKey,
   dataSource,
-  listedActive,
   panelData,
   readChangeKey,
 } from '../entities/change'
@@ -38,7 +37,7 @@ import {
   rowEnd,
   statusWords,
 } from '../widgets/changes'
-import { activeView, openChange, openFromFooter } from './navigation'
+import { openChange, openFromFooter } from './navigation'
 
 // The Sessions footer: the chats with coding agents that the focused worktree has, and the changes each worked
 // on. It is drawn here, as the header is, since it stands in two layouts and its buttons act on the navigation.
@@ -54,13 +53,11 @@ const muted = (text: string): OrcaNode => (
 )
 
 /**
- * What the rows of the changes under the chats end with: what those of the Active tab do, in the state it is on, also
- * while another view shows (see `rowEnd`). So a change ends in one way in both places, even where that tab's list keeps
- * its tasks, though the person hid them, as nothing could take their place (see `canHideTasks`).
+ * What the rows of the changes under the chats end with: what those of the Active tab do, also while another view shows
+ * (see `rowEnd`). So a change ends in one way in both places, even where that tab's list keeps its tasks, though the
+ * person hid them, as nothing could take their place (see `canHideTasks`).
  */
-const activeRowEnd = derived(() =>
-  rowEnd(listedActive(read(panelData).changes, read(activeView)))
-)
+const activeRowEnd = derived(() => rowEnd(read(panelData).changes))
 
 /**
  * The row of the change keyed `change` (see `changeKey`) under the chat `chat`, `inset` in: a bullet, the change's

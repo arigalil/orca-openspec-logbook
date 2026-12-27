@@ -38,7 +38,6 @@ import {
   progress,
   reload,
   remount,
-  showAll,
   showTab,
   sizeOf,
   startOf,
@@ -423,8 +422,6 @@ test("shows the view of the entry pressed in a change's strip, and of the artifa
     change('second', work()),
     change('empty', []),
   ])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   /** The keys of the rows under the strip of the change whose page shows: its view's. */
   const under = () =>
     detailKeys(view, 'change-page').filter(
@@ -793,7 +790,6 @@ test('fills the lines of changes and groups in yellow while tasks are left, and 
   }
   const partly = ['warning', ['warning', 'accent', 'warning', null]]
   const whole = ['accent', ['accent', 'accent']]
-  await showAll(view)
   assert.deepEqual(
     [await fills('active-part', 3), await fills('active-done', 1)],
     [partly, whole]
@@ -813,8 +809,6 @@ test("shows the share of checked tasks as a line in the dashboard on a change's 
       name: ['under-way', 'further-along', 'no-tasks'][i],
     }))
   )
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   /** The progress row keyed `key` as [where it starts, its padding above and below, its height, its alignment]. */
   const placement = (key: string) => {
     const row = nodes(view).find((node) => node.key === key)
@@ -989,8 +983,6 @@ test('draws a full line as a full Progress with a muted 100%, and an empty one a
       group('1. To do', task('1.1', false), task('1.2', false)),
     ]),
   ])
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   /** The texts of a page's progress row, each as [its words, its size, its tone], with 'muted' for a muted one. */
   const texts = (name: string) =>
     view
@@ -1075,7 +1067,6 @@ test("starts a change's progress row with its busy time, all muted, and the coun
     // "No time at all".
     change('no-time', eleven),
   ])
-  await showAll(view)
   assert.deepEqual(await underLine(view, 'logged'), [
     ['1h 13m', 'muted'],
     ['2/11 · 18%', 'muted'],
@@ -1312,7 +1303,6 @@ test('names a Spent cell for what rows show, and shows that alone in it: Busy, t
     [{ ...change('active-logged', work()), busyMs: 60_000, cost: 0.5 }],
     [{ ...archived('2026-12-17-logged', work()), busyMs: 125_000, cost: 1.25 }]
   )
-  await showAll(view)
   const cell = (id: string) => text(view, `${id}-dashboard-spent`)
   // Nothing at the rows' ends: the time, and the cost small at the cell's end.
   assert.equal(cell('changes'), 'Spent 1m $0.50')
@@ -1335,11 +1325,15 @@ test('names a Spent cell for what rows show, and shows that alone in it: Busy, t
   assert.equal(cell('changes'), 'Spent 2m $1')
   await done(view)
   // With neither a time nor a cost, "Spent" and a dash, whatever rows show.
-  const empty = await mountWith([], [], {
-    persisted: { plugin: { rowAmount: 'cost' } },
-  })
-  assert.equal(text(empty, 'changes-dashboard-spent'), 'Spent –')
-  await done(empty)
+  const noLog = await mountWith(
+    [change('no-log', [group('1. Work', task('1.1', true))])],
+    [],
+    {
+      persisted: { plugin: { rowAmount: 'cost' } },
+    }
+  )
+  assert.equal(text(noLog, 'changes-dashboard-spent'), 'Spent –')
+  await done(noLog)
   // A change page without a log has no button to step them, and its rough span is no busy time: "Spent"
   // over the span, whatever rows show.
   for (const rowAmount of ['time', 'cost']) {
@@ -1350,7 +1344,6 @@ test('names a Spent cell for what rows show, and shows that alone in it: Busy, t
         persisted: { plugin: { rowAmount } },
       }
     )
-    await showAll(spanOnly)
     await openPage(spanOnly, 'span-only')
     assert.deepEqual(
       [
@@ -1380,7 +1373,6 @@ test('rounds a busy time of 10h or more to whole hours under "Spent", after a sm
       },
     ]
   )
-  await showAll(view)
   const cell = (id: string) => text(view, `${id}-dashboard-spent`)
   /** The Spent cell's "≈", as [its words, its size, whether muted], or undefined without one. */
   const mark = (id: string) =>
@@ -1422,7 +1414,6 @@ test('rounds a busy time of 10h or more to whole hours under "Spent", after a sm
     { ...change('quick-one', work()), busyMs: 13 * 60_000, cost: 6 },
     { ...change('long-unpriced', work()), busyMs: hours(2, 0) },
   ])
-  await showAll(short)
   await openPage(short, 'quick-one')
   assert.deepEqual(
     [
@@ -2363,8 +2354,6 @@ test("keeps a task's details shown when the panel shows again", async () => {
 
 test("shows the sample changes' pages as the spec's cases", async () => {
   const view = await mountPanel()
-  // "Active", as "Todo" lists only the changes with tasks left.
-  await showAll(view)
   await onPages(
     view,
     [

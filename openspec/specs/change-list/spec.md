@@ -423,11 +423,11 @@ Orca draws a panel only up to a certain size. When the details of every listed c
 - **THEN** no change's details show
 
 ### Requirement: List dashboard
-Between the tabs and the list, the Active and Archived tabs SHALL show a dashboard that sums up the list: a row of cells, each a muted heading over a larger value, with no progress row under them. Both tabs' cells are "Spent", "Changes" and "Tasks", on each of the Active tab's states. Every cell SHALL be as wide as the others, whatever its text, and a heading or value too long for its cell SHALL end in an ellipsis.
+Between the tabs and the list, the Active and Archived tabs SHALL show a dashboard that sums up the list: a row of cells, each a muted heading over a larger value, with no progress row under them. Both tabs' cells are "Spent", "Changes" and "Tasks". Every cell SHALL be as wide as the others, whatever its text, and a heading or value too long for its cell SHALL end in an ellipsis.
 
 #### Scenario: The active changes' dashboard
 - **GIVEN** three active changes, one of them with every task checked, two of them with timing logs adding up to 1 hour 13 minutes and costs adding up to $4.36, and 5 of their 9 tasks checked, and rows show nothing at their end
-- **WHEN** the Active tab is shown on "Active"
+- **WHEN** the Active tab is shown
 - **THEN** its dashboard shows "1h 13m" and "$4" under "Spent", "1/3" and "+2" under "Changes" and "5/9" and "+4" under "Tasks"
 - **AND** no progress row shows under them
 
@@ -484,25 +484,10 @@ A list dashboard SHALL have a vertical line before each of its cells, the first 
 
 #### Scenario: Rough spans left out
 - **GIVEN** two active changes, one with a timing log of 13 minutes and one with no log and a rough span of 3 days
-- **WHEN** the Active tab is shown on "Active"
+- **WHEN** the Active tab is shown
 - **THEN** its dashboard shows "13m" under "Spent"
 
-### Requirement: List dashboard of each Active state
-On the Active tab, the dashboard SHALL sum up the changes that the tab's state lists, with the same cells on "Active", "Todo" and "Done": "Spent", "Changes" and "Tasks".
-
-#### Scenario: Each state's dashboard
-- **GIVEN** four active changes, with no costs: one with a timing log of 13 minutes and 2 of its 6 tasks checked; two with every task checked, with 3 and 1 tasks and timing logs of 1 hour and 5 minutes; and one without tasks or a log
-- **WHEN** the Active tab is on "Todo", "Done" and "Active" in turn
-- **THEN** on "Todo" its dashboard shows "13m" under "Spent", "0/1" and "+1" under "Changes" and "2/6" and "+4" under "Tasks"
-- **AND** on "Done" it shows "1h 05m" under "Spent", "2" under "Changes" and "4" under "Tasks", and no other cell
-- **AND** on "Active" it shows "1h 18m" under "Spent", "2/4" and "+2" under "Changes" and "6/10" and "+4" under "Tasks"
-
-#### Scenario: A state with nothing listed
-- **GIVEN** active changes, none with every task checked
-- **WHEN** the Active tab is on "Done"
-- **THEN** its dashboard shows "–" under "Spent", and "0" under "Changes" and "Tasks"
-
-### Requirement: Tasks left in a list dashboard
+### Requirement: Numbers left in a list dashboard
 A list dashboard's "Tasks" SHALL show in the warning color, with the number of unchecked tasks after "+" at the cell's right end in the same color, while any listed task is unchecked, and in the default color, alone, once every one is checked. Its "Changes" SHALL show so too, with the number of changes not done, while any listed change isn't done.
 
 #### Scenario: Tasks left
@@ -510,10 +495,10 @@ A list dashboard's "Tasks" SHALL show in the warning color, with the number of u
 - **WHEN** the Archived tab is shown
 - **THEN** its dashboard shows "6/8" under "Tasks" in the warning color, and "+2" in the same color
 
-#### Scenario: On the Todo state
-- **GIVEN** active changes listed on "Todo" with 2 of their 6 tasks checked
-- **WHEN** the Active tab is on "Todo"
-- **THEN** its dashboard shows "2/6" under "Tasks" in the warning color, and "+4" in the same color
+#### Scenario: On the Active tab
+- **GIVEN** two active changes, one with every task checked and one with 2 of its 6 tasks checked
+- **WHEN** the Active tab is shown
+- **THEN** its dashboard shows "+1" under "Changes" and "+4" under "Tasks", both in the warning color
 
 ### Requirement: When the list dashboard shows
 The dashboard SHALL show once the tab's changes have been read, and SHALL keep the last numbers read while a later read runs or after one fails. Before a first read has worked, while there is nowhere to read changes from, and on the Specs tab, no dashboard SHALL show. The tabs SHALL stay in place as it comes and goes.
@@ -560,7 +545,7 @@ While a list dashboard's "Spent" has a time, an info button SHALL follow its hea
 - **AND** the button's accessible name reads "Show times", and it no longer looks pressed
 
 #### Scenario: Nothing to show
-- **GIVEN** the Active tab on "Done" shows "–" under "Spent"
+- **GIVEN** no active change has a timing log, so the Active tab shows "–" under "Spent"
 - **WHEN** it is shown
 - **THEN** no button follows "Spent"
 
@@ -682,15 +667,14 @@ A dashboard's "Spent" cell SHALL follow what rows show at their end (see "Times 
 - **WHEN** the Archived tab is shown
 - **THEN** its first cell shows "4h 26m" under "Busy", with no cost
 
-
 #### Scenario: Costs
 - **GIVEN** the same changes, and rows show costs
 - **WHEN** the Archived tab is shown
 - **THEN** its first cell shows "$12" under "Cost"
 
 #### Scenario: Neither
-- **GIVEN** rows show costs, and the Active tab on "Done" lists no change
-- **WHEN** it is shown
+- **GIVEN** rows show costs, and no active change has a timing log
+- **WHEN** the Active tab is shown
 - **THEN** its first cell shows "–" under "Spent"
 
 #### Scenario: A rough span
@@ -724,12 +708,12 @@ A list dashboard's "Changes" and "Tasks", and a change dashboard's "Tasks", SHAL
 
 #### Scenario: Some left
 - **GIVEN** the Active tab lists 3 changes, 1 of them with every task checked, and 5 of their 9 tasks checked
-- **WHEN** it is shown on "Active"
+- **WHEN** it is shown
 - **THEN** its dashboard shows "1/3" under "Changes" and "5/9" under "Tasks", both in the warning color
 - **AND** "+2" and "+4" at the right ends of those cells, small and in the warning color too
 
 #### Scenario: All done
-- **GIVEN** the Active tab on "Done" lists 2 changes with 4 tasks, all checked
+- **GIVEN** the Active tab lists 2 changes with 4 tasks, all checked
 - **WHEN** it is shown
 - **THEN** its dashboard shows "2" under "Changes" and "4" under "Tasks", with no number left
 
@@ -777,7 +761,7 @@ An info button SHALL follow the "Tasks" heading in a list's dashboard, but for a
 - **THEN** its rows' tasks are hidden too
 
 ### Requirement: Rows while tasks are hidden
-While tasks are hidden, a change's row in a list SHALL end with its task count, muted, then a dot, its busy time or its cost, whichever the lists' rows show, and a bar (see "Bar of a time or a cost"), before its open button. A change without tasks SHALL show no count and no dot. A change without that time or cost, or with a time that rounds to 0 seconds, SHALL show its muted count alone. The count SHALL be written as "Count colors" says.
+While tasks are hidden, a change's row in a list SHALL end with its task count, muted, then a dot, its busy time or its cost, whichever the lists' rows show, and a bar (see "Share shown by a row's bar"), before its open button. A change without tasks SHALL show no count and no dot. A change without that time or cost, or with a time that rounds to 0 seconds, SHALL show its muted count alone. The count SHALL be written as "Count colors" says.
 
 #### Scenario: Busy times
 - **GIVEN** tasks are hidden, rows show busy times, and a change has 3 minutes 5 seconds of busy time and 2 of its 11 tasks checked
@@ -824,8 +808,8 @@ While tasks are hidden, a row's time or cost SHALL show in the success color onc
 - **WHEN** its row is shown
 - **THEN** its time and its bar show in the warning color
 
-### Requirement: Bar of a time or a cost
-The bar after a row's time or cost SHALL be filled to its share of the largest one: among all active changes, whichever of its states the Active tab is on, for an active change, and among the archived changes that the tab lists for an archived one. An amount above 0 SHALL fill some of it, and one under the largest SHALL not fill it all. Its accessible name SHALL read "<share>% of the longest time" or "<share>% of the highest cost".
+### Requirement: Share shown by a row's bar
+The bar after a row's time or cost SHALL be filled to its share of the largest one: among all active changes for an active change, and among the archived changes that the tab lists for an archived one. An amount above 0 SHALL fill some of it, and one under the largest SHALL not fill it all. Its accessible name SHALL read "<share>% of the longest time" or "<share>% of the highest cost".
 
 #### Scenario: Shares of the largest
 - **GIVEN** tasks are hidden, rows show busy times, and three archived changes took 4 hours, 1 hour and 2 minutes
@@ -839,10 +823,10 @@ The bar after a row's time or cost SHALL be filled to its share of the largest o
 - **THEN** their bars are full, filled to 80% and filled to 2%
 - **AND** the second one's accessible name reads "80% of the highest cost"
 
-#### Scenario: The same on each state
+#### Scenario: An active change
 - **GIVEN** tasks are hidden, rows show busy times, and two active changes: a finished one that took 2 hours, and one with tasks left that took 30 minutes
-- **WHEN** the Active tab is on "Active" and then on "Todo"
-- **THEN** the second change's bar is filled to 25% on both, though "Todo" lists that change alone
+- **WHEN** the Active tab is shown
+- **THEN** the second change's bar is filled to 25%, whatever the archived changes took
 
 #### Scenario: Nearly the largest
 - **GIVEN** two archived changes that cost $100 and $99.90, tasks are hidden, and rows show costs

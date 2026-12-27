@@ -162,7 +162,7 @@ While the lists' rows show their tasks, and busy times or costs, as the button i
 - **THEN** the change's row under the session ends with "11/15" and its progress line
 
 ### Requirement: A session's change while tasks are hidden
-While the rows of the Active tab hide their tasks (see change-list's "Rows while tasks are hidden"), a session's change that isn't archived SHALL end as its row there does: its task count, muted, then a dot, its busy time or cost and a bar, in the same colors and filled as far. While that tab's list, on the state it is on, keeps its tasks (see change-list's "Lists that keep their tasks"), the session's change SHALL keep its own too. An archived change SHALL still end with "archived".
+While the rows of the Active tab hide their tasks (see change-list's "Rows while tasks are hidden"), a session's change that isn't archived SHALL end as its row there does: its task count, muted, then a dot, its busy time or cost and a bar, in the same colors and filled as far. While that tab's list keeps its tasks (see change-list's "Lists that keep their tasks"), the session's change SHALL keep its own too. An archived change SHALL still end with "archived".
 
 #### Scenario: Tasks hidden
 - **GIVEN** a session worked on "add-session-footer", which took 31 minutes so far and has 11 of 15 tasks done, and the longest active change took 2 hours 4 minutes

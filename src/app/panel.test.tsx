@@ -51,7 +51,7 @@ import {
   pressDetails,
   pressEntry,
   rootKeys,
-  sampleTodo,
+  sampleActive,
   scopeMemory,
   text,
   withHeartbeats,
@@ -707,7 +707,7 @@ test("switches between the sample changes and the worktree's from the About page
   const view = await mountPanel({ host })
 
   // First show: the sample changes, and a ghost switch offering the worktree's.
-  assert.deepEqual([listed(view), requests(view)], [sampleTodo, []])
+  assert.deepEqual([listed(view), requests(view)], [sampleActive, []])
   await pressAbout(view)
   assert.deepEqual(dataSwitch(view), offersWorktree)
   await view.press({ testId: 'data-switch' })
@@ -731,7 +731,7 @@ test("switches between the sample changes and the worktree's from the About page
     [offersWorktree, ['openspec.changes']]
   )
   await pressAbout(view)
-  assert.deepEqual(listed(view), sampleTodo)
+  assert.deepEqual(listed(view), sampleActive)
   assert.equal(view.persisted.plugin.dataSource, 'sample')
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
@@ -759,7 +759,7 @@ test('opens on the changes the person chose last, across panel runs', async () =
     host: mockHost(),
     persisted: { plugin: kept },
   })
-  assert.deepEqual([listed(again), requests(again)], [sampleTodo, []])
+  assert.deepEqual([listed(again), requests(again)], [sampleActive, []])
   await again.unmount()
 })
 
@@ -791,7 +791,7 @@ test('draws the gallery and data switches while the worker says `pnpm run dev` r
   await view.settled()
   assert.deepEqual(
     [listed(view), allRequests(view)],
-    [sampleTodo, ['openspec.mode']],
+    [sampleActive, ['openspec.mode']],
     'on the sample changes'
   )
   assert.deepEqual(await toolsShown(view), bothTools)
@@ -888,7 +888,7 @@ test("keeps the last answer's tools when the worker can't say", async () => {
   await view.settled()
   assert.deepEqual(
     [listed(view), allRequests(view)],
-    [sampleTodo, ['openspec.mode']]
+    [sampleActive, ['openspec.mode']]
   )
   assert.deepEqual(await toolsShown(view), [])
   await view.unmount()
@@ -1217,7 +1217,7 @@ test('refreshes the sample changes without asking the worker', async () => {
   })
   const view = await mountPanel({ host })
   await view.press({ role: 'button', label: 'Refresh' })
-  assert.deepEqual([requests(view), listed(view)], [[], sampleTodo])
+  assert.deepEqual([requests(view), listed(view)], [[], sampleActive])
   await view.unmount()
 })
 
@@ -1805,7 +1805,7 @@ test('leaves the sample changes and their open page as they are when another wor
     ['add-data-worker Active', []]
   )
   await view.press({ testId: 'change-page-back' })
-  assert.deepEqual(listed(view), sampleTodo)
+  assert.deepEqual(listed(view), sampleActive)
   await view.unmount()
 })
 
@@ -2308,7 +2308,7 @@ test('drops late reads also when no new ones follow them', async () => {
   archive.land(2, archiveAnswer(['2026-12-17-late']))
   await Promise.all([reloading, switching])
   // On Active, as no tab was chosen for them.
-  assert.deepEqual(bodyLines(view), sampleTodo)
+  assert.deepEqual(bodyLines(view), sampleActive)
   await showTab(view, 'archived')
   assert.deepEqual(bodyLines(view), sampleArchivedChanges.map(changeKey))
   assert.equal(requests(view).length, 6, 'and nothing was read for them')
@@ -4570,12 +4570,9 @@ test('goes back from a page that followed its change to the Active tab as it was
   await withHeartbeats(async (beat) => {
     const { view, archive, move, next, asked } = await mountOnPage(beat)
     await view.press({ testId: 'change-page-back' })
-    // From "Active", the tab's state while no change has tasks left, through "Todo" to "Done".
-    await showTab(view, 'active')
-    await showTab(view, 'active')
     assert.deepEqual(
-      [text(view, 'tab-active'), listed(view)],
-      ['Done', ['add-data-worker']]
+      [currentTab(view), listed(view)],
+      ['active', ['add-data-worker', 'update-readme']]
     )
     await openPage(view, 'add-data-worker')
     move()
@@ -4601,8 +4598,8 @@ test('goes back from a page that followed its change to the Active tab as it was
 
     await view.press({ testId: 'change-page-back' })
     assert.deepEqual(
-      [currentTab(view), text(view, 'tab-active'), listed(view)],
-      ['active', 'Done', []]
+      [currentTab(view), listed(view)],
+      ['active', ['update-readme']]
     )
     await next()
     assert.deepEqual(asked(), ['openspec.changes'], 'the active changes alone')

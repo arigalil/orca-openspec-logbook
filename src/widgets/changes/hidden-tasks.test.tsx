@@ -18,7 +18,6 @@ import {
   openPage,
   reload,
   remount,
-  showAll,
   showTab,
   task,
   text,
@@ -53,7 +52,6 @@ async function mountHidden(
     hidden(rowAmount)
   )
   if (inArchive) await showTab(view, 'archived')
-  else await showAll(view)
   return view
 }
 
@@ -171,7 +169,6 @@ test("puts the bars in the progress lines' column, and ends every row's text bef
   }
   const view = await mountHidden(changes, 'time')
   const shown = await mountWith(changes)
-  await showAll(shown)
   for (const { name } of changes) {
     assert.deepEqual(badge(view, name), ['sm', false, 'Text', 24, 0], name)
     assert.deepEqual(
@@ -228,7 +225,7 @@ test('shows the amount and its bar green for a finished change, and yellow for a
   await done(view)
 })
 
-// "Bar of a time or a cost"
+// "Share shown by a row's bar"
 
 const three = [
   { name: '2026-12-17-long', busyMs: 240 * minute, cost: 50 },
@@ -264,22 +261,14 @@ test('fills each bar to its share of the longest time or the highest cost, and n
   await done(costs)
 })
 
-test("measures an active change's bar by all the active ones, whichever the tab lists, and never by the archive", async () => {
+test("measures an active change's bar by all the active ones, and never by the archive", async () => {
   const active = [
     { ...worker(6), name: 'finished', busyMs: 120 * minute },
     { ...worker(2), name: 'to-do', busyMs: 30 * minute },
   ]
   const view = await mountWith(active, three, hidden('time'))
-  assert.equal(
-    text(view, 'changes-row-finished'),
-    undefined,
-    'the tab starts on "Todo", which leaves it out'
-  )
-  assert.deepEqual(barsOf(view, active.slice(1)), [
-    ['25% of the longest time', 25],
-  ])
-  await showAll(view)
-  assert.deepEqual(barsOf(view, active.slice(1)), [
+  assert.deepEqual(barsOf(view, active), [
+    ['100% of the longest time', 100],
     ['25% of the longest time', 25],
   ])
   await done(view)
@@ -336,7 +325,6 @@ test('hides the tasks of the rows on both tabs, and shows them again, with the b
   )
   assert.equal(cellText(view, 'tasks'), 'Tasks 2/4 +2', 'the cell counts on')
   await showTab(view, 'active')
-  await showAll(view)
   assert.deepEqual(
     [button(view, 'tasks'), text(view, 'changes-row-active-paid')],
     [show, 'active-paid 2/4 · 3m']
@@ -415,7 +403,6 @@ test('keeps the tasks of a list without a cost while rows show costs, and hides 
     ['1/2', 'warning'],
     ['1 of 2 tasks done', 50, 'warning'],
   ]
-  await showAll(view)
   assert.deepEqual(rowEndOf(view, 'unpriced'), kept)
   assert.deepEqual(rowEndOf(view, 'finished')[0], ['3', 'success'])
   assert.deepEqual(

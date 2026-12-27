@@ -34,7 +34,6 @@ import {
   pressAbout,
   pressDataSwitch,
   remount,
-  showAll,
   showTab,
   sizeOf,
   startOf,
@@ -455,8 +454,6 @@ test("shows a change's busy time or cost before its count, as its row in the lis
       ],
     }
   )
-  // The list starts with the changes that have tasks left.
-  await showAll(view)
   /** The words of a change's row under the chat, and in the list, where the mark of the chat on it follows its name. */
   const words = (key: string) =>
     [`sessions-change-a-${key}`, `changes-row-${key}`].map((row) =>
@@ -612,11 +609,12 @@ test("keeps the count and the progress line of a chat's change while rows show c
   await done(view)
 })
 
-test("ends a change in one way in the footer and in the list on each of the Active tab's states, with the tasks hidden", async () => {
-  // "Todo" lists no change with a busy time, so it keeps its tasks, while "Done" and "Active" hide theirs.
+test('ends a change in one way in the footer and in the list, with the tasks hidden', async () => {
+  // One change with a busy time is enough for all to hide their tasks, those without one too.
   const changes = [
     change('to-do', [tasksOf(1, 4)]),
     { ...change('finished', [tasksOf(5, 5)]), busyMs: 60 * 60_000 },
+    { ...change('under-way', [tasksOf(2, 6)]), busyMs: 30 * 60_000 },
     change('finished-no-log', [tasksOf(2, 2)]),
     { ...change('no-tasks'), busyMs: 6 * 60_000 },
   ]
@@ -628,33 +626,14 @@ test("ends a change in one way in the footer and in the list on each of the Acti
       plugin: { rowTasks: false },
     }
   )
-  const seen: Record<string, string[]> = {}
-  for (const state of ['Todo', 'Done', 'Active']) {
-    assert.equal(text(view, 'tab-active'), state)
-    seen[state] = listed(view)
-    for (const name of listed(view)) {
-      assert.deepEqual(
-        rowEnds(view, `sessions-change-a-${name}`),
-        rowEnds(view, `changes-row-${name}`),
-        name
-      )
-    }
-    if (state === 'Todo')
-      assert.deepEqual(rowEnds(view, 'sessions-change-a-to-do')[0], [
-        '1/4',
-        'warning',
-      ])
-    if (state === 'Active')
-      assert.deepEqual(rowEnds(view, 'sessions-change-a-to-do'), [
-        ['1/4', 'muted'],
-      ])
-    await showTab(view, 'active')
-  }
-  assert.deepEqual(seen, {
-    Todo: ['to-do'],
-    Done: ['finished', 'finished-no-log'],
-    Active: names,
-  })
+  assert.deepEqual(listed(view), names)
+  for (const name of names)
+    assert.deepEqual(
+      rowEnds(view, `sessions-change-a-${name}`),
+      rowEnds(view, `changes-row-${name}`),
+      name
+    )
+  assert.deepEqual(rowEnds(view, 'sessions-change-a-to-do'), [['1/4', 'muted']])
   await done(view)
 })
 

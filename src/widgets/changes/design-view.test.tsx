@@ -25,7 +25,6 @@ import {
   openPage,
   pressArtifact,
   pressEntry,
-  showAll,
   showDocument,
   showTab,
   startOf,
@@ -795,7 +794,6 @@ test("shows a sample change's own design at once, its button disabled, asking th
       assert.ok(rowsUnder(view, key).length > 4, key)
       assert.equal(button(view, key)?.props.disabled, true)
     }
-    await showAll(view)
     const active = new Map(sampleChanges.map((item) => [item.name, item]))
     await onPages(view, [...active.keys()], (key) =>
       look(key, active.get(key) as Change)

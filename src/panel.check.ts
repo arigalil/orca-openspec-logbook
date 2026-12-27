@@ -107,9 +107,8 @@ const markedList: CheckScenario = {
 /**
  * Active changes with their details shown, one for each thing those can say: a goal and a day, a goal of 80
  * characters, as long as agents are told to write one at most, which takes several lines, a day alone, a goal over
- * "No tasks yet.", that line alone, and neither a goal nor a day. Every task is checked, as the Active tab opens on
- * "Todo", without the changes that have no tasks, while one is left. With `page`, the page of the one with the long
- * goal, under way.
+ * "No tasks yet.", that line alone, and neither a goal nor a day. The one with the long goal is under way, and the
+ * others with tasks are done. With `page`, the page of the one under way.
  */
 const expandedRows = ({
   page = false,
@@ -121,7 +120,7 @@ const expandedRows = ({
   const created = '2026-12-14'
   const noTasks = { completedTasks: 0, totalTasks: 0, taskGroups: [] }
   const changes = [
-    { ...worker(page ? 3 : 6), created, goal },
+    { ...worker(3), created, goal },
     {
       ...worker(6),
       name: 'a-short-goal',

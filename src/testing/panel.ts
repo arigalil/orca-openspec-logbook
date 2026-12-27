@@ -9,12 +9,7 @@ import type {
 import { assert, mockHost, mount } from 'orca/testing'
 import { switchData } from '../app/navigation'
 import type { ChangeMemory, RowAmount } from '../entities/change'
-import {
-  changeKey,
-  hasTasksLeft,
-  panelData,
-  sampleChanges,
-} from '../entities/change'
+import { changeKey, panelData, sampleChanges } from '../entities/change'
 import type { FooterChoice } from '../entities/chat'
 import type { KnownVersions } from '../entities/release'
 import * as panel from '../panel'
@@ -476,32 +471,13 @@ export const tabs = (view: TestPanel) =>
     .filter((item) => item.path.includes('/tabs/'))
     .map((item) => [item.text, item.props.current])
 
-/**
- * The same, as they are while the tab `shown` shows, with the Active tab named `active`: "Todo" while
- * any active change has tasks left, and otherwise "Active" (see `activeView`).
- */
-export const tabsOn = (
-  shown: 'active' | 'archived' | 'specs',
-  active = 'Todo'
-) =>
+/** The same, as they are while the tab `shown` shows. */
+export const tabsOn = (shown: 'active' | 'archived' | 'specs') =>
   [
-    [active, 'active'],
+    ['Active', 'active'],
     ['Archived', 'archived'],
     ['Specs', 'specs'],
   ].map(([name, tab]) => [name, tab === shown])
-
-/** On the Active tab, lists every active change: steps the tab on to its "Active" state. */
-export async function showAll(view: TestPanel) {
-  const name = () => view.find({ testId: 'tab-active' })?.text
-  assert.equal(
-    view.find({ testId: 'tab-active' })?.props.current,
-    true,
-    'on the Active tab'
-  )
-  for (let presses = 0; presses < 2 && name() !== 'Active'; presses++)
-    await view.press({ testId: 'tab-active' })
-  assert.equal(name(), 'Active')
-}
 
 /** Opens a change's page, by the change's key, from the open button that ends its row. */
 export const openPage = (view: TestPanel, key: string) =>
@@ -607,10 +583,10 @@ export function changeRow(
   return box?.props?.direction === 'row' ? box : boxes(box?.children)[0]
 }
 
-/** The changes listed, by key, in order. */
-/** The keys of the sample changes that "Todo" lists, those with tasks left, as the panel opens on them. */
-export const sampleTodo = sampleChanges.filter(hasTasksLeft).map(changeKey)
+/** The keys of the sample changes, in the order that the Active tab lists them. */
+export const sampleActive = sampleChanges.map(changeKey)
 
+/** The changes listed, by key, in order. */
 export const listed = (view: TestPanel) =>
   rowKeys(view)
     .filter((key) => key.startsWith('changes-row-'))
