@@ -4,6 +4,7 @@
   "name": "OpenSpec Logbook",
   "version": "0.16.0",
   "description": "Follow OpenSpec work in Orca's right sidebar.",
+  "icon": "images/icon.png",
   "license": "MIT",
   "repository": "https://github.com/arigalil/orca-openspec-logbook",
   "engines": {
@@ -17,7 +18,7 @@
       {
         "id": "openspec",
         "title": "OpenSpec Logbook",
-        "icon": "layers",
+        "icon": "book",
         "entry": "src/panel.tsx",
         "ui": "components"
       }

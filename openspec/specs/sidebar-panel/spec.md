@@ -1,7 +1,7 @@
 # sidebar-panel Specification
 
 ## Purpose
-The OpenSpec panel in Orca's right sidebar: the place where people follow OpenSpec work without leaving Orca. This capability covers the panel's own tab in the sidebar, its header and Refresh control, the Active, Archived and Specs tabs under the header, and each tab's empty state. What the Active and Archived tabs list belongs to the `change-list` capability.
+The OpenSpec panel in Orca's right sidebar: the place where people follow OpenSpec work without leaving Orca. This capability covers the plugin's icon, the panel's own tab in the sidebar, its header and Refresh control, the Active, Archived and Specs tabs under the header, and each tab's empty state. What the Active and Archived tabs list belongs to the `change-list` capability.
 
 ## Requirements
 
@@ -15,6 +15,34 @@ The plugin SHALL add a panel titled "OpenSpec Logbook" to Orca's right sidebar, 
 #### Scenario: Tab tooltip
 - **WHEN** the person hovers over the OpenSpec Logbook tab
 - **THEN** the tooltip reads "OpenSpec Logbook"
+
+### Requirement: Icon of the panel's tab
+The panel's tab in the right sidebar's activity bar SHALL show Orca's built-in book icon, in the color that the theme gives the icons of the other tabs.
+
+#### Scenario: In the activity bar
+- **WHEN** the person looks at the right sidebar's activity bar
+- **THEN** the OpenSpec Logbook tab shows a book, drawn in lines as the icons of Orca's own tabs are
+
+#### Scenario: Beside another OpenSpec plugin
+- **GIVEN** another plugin whose tab shows Orca's layers icon
+- **WHEN** both tabs show in the activity bar
+- **THEN** the two icons differ
+
+### Requirement: The plugin's icon
+The plugin SHALL have an icon of its own, which Orca shows beside its name: a light green book with a dark green tick on its cover, on a dark green square with rounded corners. The tick SHALL stand out from the book, and the book from the square, with a contrast of at least 4.5 to 1.
+
+#### Scenario: In the list of plugins
+- **WHEN** the person finds OpenSpec Logbook in Orca's Settings → Plugins
+- **THEN** the green book with the tick shows beside its name
+
+#### Scenario: Dark and light themes
+- **WHEN** the person switches Orca from a dark theme to a light one
+- **THEN** the icon keeps its colors
+- **AND** nothing shows around its rounded corners but the theme's background
+
+#### Scenario: A small size
+- **WHEN** the icon shows 24px wide
+- **THEN** the book, the tick on its cover and the gap of its pages can be told apart
 
 ### Requirement: Title and Refresh in the header
 The panel SHALL show a header at its top. It SHALL start with the title row of what shows, the one above the tabs (see "Title row above the tabs"), a change's (see `change-page`) or "About" (see `about-page`), and an icon-only Refresh button, then the About button (see `about-page`), SHALL end the title's line. Where there is no title to show, the header SHALL show its buttons alone, in the same place. Off the About page, "OpenSpec Logbook" SHALL show only as the sample project's name.

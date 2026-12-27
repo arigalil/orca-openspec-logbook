@@ -5,8 +5,8 @@
 // but for those under `.git`, `.orca` and `node_modules`. This repo's root also holds `openspec/`, so
 // loading the root would start the panel over at every task ticked in a `tasks.md` and every run of the
 // timing hook, which keeps its state there, where an installed copy redraws the ticked rows alone. So this
-// loads a copy of only what the plugin is made of (`parts`), in `.orca/dev/`, and copies each save there
-// while it runs.
+// loads a copy of only what the plugin is made of (`parts`: the manifest, its icon and `src/`), in
+// `.orca/dev/`, and copies each save there while it runs.
 //
 // The copy also gets `.orca/dev-tools`, the marker the worker's `openspec.mode` looks for, until `orca
 // plugin dev watch` ends: then the panel hides the tools from its next show. `.orca/` is gitignored, so no
@@ -30,8 +30,11 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const copy = join(root, '.orca', 'dev')
 const marker = join(copy, '.orca', 'dev-tools')
-/** What Orca loads: the manifest, and the panel's and the worker's code. */
-const parts = ['orca-plugin.json', 'src']
+/**
+ * What Orca loads: the manifest, the icon it names, without which Orca refuses the plugin, and the panel's and the
+ * worker's code. The icon is copied with the next save of the others, as only they are watched.
+ */
+const parts = ['orca-plugin.json', 'images/icon.png', 'src']
 
 /** The files among `parts` in the folder `base`, by their paths in it. */
 function filesIn(base) {

@@ -36,18 +36,32 @@ The header SHALL end with an icon-only (i) button, right after the Refresh butto
 - **THEN** the panel opens on the tab or the change's page that was under it
 
 ### Requirement: The plugin on the About page
-The header SHALL read "About" while the About page shows. Under it, the page SHALL start with the plugin's name, "OpenSpec Logbook", and the version that runs, then show one sentence on what the plugin does, and the URL of its repository as a link that opens in the browser.
+The header SHALL read "About" while the About page shows. Under it, the page SHALL start with the plugin's icon (see `sidebar-panel`), then, under it, the plugin's name, "OpenSpec Logbook", and the version that runs, then show one sentence on what the plugin does, and the URL of its repository as a link that opens in the browser.
 
 #### Scenario: Name, version and URL
 - **GIVEN** version 0.5.0 of the plugin runs
 - **WHEN** the About page shows
 - **THEN** the panel's first line reads "About"
-- **AND** the line under it reads "OpenSpec Logbook" with "v0.5.0" beside it
+- **AND** the plugin's icon shows under it, and the line under the icon reads "OpenSpec Logbook" with "v0.5.0" beside it
 - **AND** a link reads "github.com/arigalil/orca-openspec-logbook"
 
 #### Scenario: Opening the repository
 - **WHEN** the person presses the link, and allows the site if Orca asks
 - **THEN** the repository opens in their browser
+
+#### Scenario: A narrow panel
+- **GIVEN** a panel 220px wide
+- **WHEN** the About page shows
+- **THEN** the plugin's name shows whole on one line, under the icon
+- **AND** its version shows beside it or, where there is no room for it there, right under it
+
+#### Scenario: While the icon loads
+- **WHEN** the About page shows and Orca hasn't loaded the icon yet
+- **THEN** the icon's place is kept, so nothing under it moves once it shows
+
+#### Scenario: A screen reader
+- **WHEN** a screen reader reads the About page
+- **THEN** it reads the plugin's name once, and nothing for the icon
 
 ### Requirement: The timing hook on the About page
 The About page SHALL say what the timing hook does, and show the version that Claude Code has installed for the focused worktree, or why there is none to show: it isn't installed there, it is turned off, or Claude Code wasn't found.

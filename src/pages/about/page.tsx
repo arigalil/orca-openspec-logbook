@@ -7,6 +7,7 @@ import {
   Code,
   CodeView,
   Heading,
+  Image,
   Link,
   read,
   Separator,
@@ -20,6 +21,7 @@ import {
   installing,
   knownVersions,
   outcomes,
+  pluginIcon,
   pluginName,
   pluginSentence,
   pluginVersion,
@@ -59,12 +61,19 @@ const part = (what: Installable, rows: OrcaNode[]): OrcaNode => (
 
 /**
  * The first line of a part: the name of what it is about, and right after it its version's badge, or none for ''.
- * A heading of the third level would draw the name in capitals. The gap between the two is the one with which
- * "OpenSpec Logbook" and its badge stay on one line in the narrowest panel, 220px.
+ * A heading of the third level would draw the name in capitals. The badge moves under the name where it doesn't fit
+ * beside it, as the name would break otherwise: in the narrowest panel, 220px, "OpenSpec Logbook" and "v0.16.0"
+ * need 1px more than there is.
  */
 function partTitle(what: Installable, name: string, version: string): OrcaNode {
   return (
-    <Box key={`about-${what}-title`} direction="row" align="center" gap="xs">
+    <Box
+      key={`about-${what}-title`}
+      direction="row"
+      align="center"
+      gap="xs"
+      wrap
+    >
       <Heading level={2}>{name}</Heading>
       {version === '' ? null : <Badge>{versionLabel(version)}</Badge>}
     </Box>
@@ -222,12 +231,24 @@ const originNotes: Readonly<Record<Exclude<PluginOrigin, 'git'>, string>> = {
 }
 
 /**
- * The plugin's part: its name with the version that runs, what it does, the link to its repository, and how
- * its copy is updated.
+ * The plugin's icon, in a row of its own, as the name and its badge need the whole width of a narrow panel.
+ * The box keeps its place while Orca loads it, so the link under it never moves. It has no `alt`: the name comes
+ * right after it.
+ */
+const pluginIconRow: OrcaNode = (
+  <Box key="about-plugin-icon" width={48} height={48} shrink={false}>
+    <Image src={pluginIcon} alt="" />
+  </Box>
+)
+
+/**
+ * The plugin's part: its icon, its name with the version that runs, what it does, the link to its repository, and
+ * how its copy is updated.
  */
 function pluginPart(): OrcaNode {
   const origin = read(knownVersions).installed?.origin
   return part('plugin', [
+    pluginIconRow,
     partTitle('plugin', pluginName, read(pluginVersion)),
     note('about-plugin-about', pluginSentence),
     <Text key="about-plugin-link" size="xs">
@@ -311,7 +332,8 @@ function hookPart(): OrcaNode {
  * the timing hook's, and whether the last check for a new release failed. What a new check finds out replaces
  * what is shown, which stays until then; before the first answer ever, a busy indicator stands for it.
  *
- * Keys: `about-title`, `about-plugin`, `about-hook`, `about-reading` and `about-check-failed`.
+ * Keys: `about-title`, `about-plugin`, `about-plugin-icon` for the icon's box, `about-hook`, `about-reading` and
+ * `about-check-failed`.
  */
 export function aboutPage(): { title: PageTitle; body: OrcaNode } {
   const { failed, installed } = read(knownVersions)
