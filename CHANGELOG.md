@@ -1,5 +1,11 @@
 # openspec-logbook
 
+## 0.18.0
+
+### Minor Changes
+
+- 0893e41: The Active tab lists every active change, and always reads "Active". Its "Todo" and "Done" states are gone: the tab opened on "Todo" while any change had tasks left, so finished changes and those without tasks were hidden until you pressed the tab again. A finished change still stands out by its green count, and the dashboard's "Changes" says how many are done.
+
 ## 0.17.0
 
 ### Minor Changes
