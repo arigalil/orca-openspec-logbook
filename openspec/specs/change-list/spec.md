@@ -6,7 +6,7 @@ The lists of OpenSpec changes in the panel's Changes view: the active ones on th
 ## Requirements
 
 ### Requirement: Change rows
-The Active tab SHALL show one row per active change. Each row shows a details button at the row's start, the change's name and, at the row's end, its task count, the count's progress line and an open button. The count reads as "Count colors" says. While tasks are hidden, the row's end is as "Rows while tasks are hidden" says. The name SHALL show as plain text on one line, ending in an ellipsis when it is too long. A change without tasks SHALL show neither a count nor a progress line.
+The Active tab SHALL show one row per active change. Each row shows a details button at the row's start, the change's name and, at the row's end, its task count, its progress line and an open button. The count reads as "Count colors" says. While tasks are hidden, the row's end is as "Rows while tasks are hidden" says. The name SHALL show as plain text on one line, ending in an ellipsis when it is too long. A change without tasks SHALL show no count, nor a line if its artifacts aren't known.
 
 #### Scenario: A row per change
 - **GIVEN** the panel has three active changes
@@ -36,9 +36,9 @@ The Active tab SHALL show one row per active change. Each row shows a details bu
 - **AND** "16" shows in the success color
 
 #### Scenario: A change without tasks
-- **GIVEN** a change with no tasks
+- **GIVEN** a change with no tasks, whose proposal is done
 - **WHEN** its row is shown
-- **THEN** the row shows no count and no progress line
+- **THEN** the row shows no count, and its progress line in the same column as other changes'
 - **AND** it still ends with an open button, as other changes' rows do
 
 #### Scenario: Long names
@@ -46,6 +46,11 @@ The Active tab SHALL show one row per active change. Each row shows a details bu
 - **WHEN** its row is shown
 - **THEN** the name ends in an ellipsis, on a single line
 - **AND** the task count, its progress line and the open button keep their full width
+
+#### Scenario: Without tasks on another schema
+- **GIVEN** a change on a schema other than spec-driven, with no tasks
+- **WHEN** its row is shown
+- **THEN** the row shows no count and no progress line, and still ends with an open button
 
 ### Requirement: Expanding a change
 Pressing a change row's details button SHALL show the change's details under its row, and pressing it again SHALL hide them. The button's accessible name SHALL read "Show details for <name>" while the details are hidden and "Hide details for <name>" while they show. Several changes can show their details at once. Pressing a change's name SHALL do nothing.
@@ -107,12 +112,12 @@ When a change has no tasks, its details SHALL show the line "No tasks yet.", mut
 - **THEN** the details show "No tasks yet." alone
 
 ### Requirement: Count progress line
-Each count, a change's in the lists and a group's on the change's page alike, SHALL be followed by a progress line filled to the share of its tasks that are checked, but for a change's in the lists while tasks are hidden (see "Rows while tasks are hidden"). The line SHALL be empty while no task is checked and full once every task is checked. While some but not all tasks are checked, it SHALL be neither empty nor full. The line's accessible name SHALL read "<checked> of <total> tasks done".
+Each count, a change's in the lists and a group's on the change's page alike, SHALL be followed by a progress line, but for a change's while tasks are hidden (see "Rows while tasks are hidden"). A group's line SHALL be filled to the share of its tasks that are checked, and a change's to its progress (see "Parts of a change's progress"). A line SHALL be full only once every task is checked, and a group's empty only while none is. Its accessible name SHALL read "<checked> of <total> tasks done".
 
 #### Scenario: Work under way
 - **GIVEN** a change with 2 of its 11 tasks checked
 - **WHEN** its row is shown
-- **THEN** its count "2/11" is followed by a line filled to 18%
+- **THEN** its count "2/11" is followed by a line filled to 55%
 - **AND** the line's accessible name reads "2 of 11 tasks done"
 
 #### Scenario: Nothing checked
@@ -127,7 +132,7 @@ Each count, a change's in the lists and a group's on the change's page alike, SH
 - **THEN** its count "16" is followed by a full line
 
 #### Scenario: One task of many checked
-- **GIVEN** a change with 1 of its 300 tasks checked
+- **GIVEN** a group with 1 of its 300 tasks checked
 - **WHEN** its row is shown
 - **THEN** its line is not empty
 
@@ -136,19 +141,29 @@ Each count, a change's in the lists and a group's on the change's page alike, SH
 - **WHEN** its row is shown
 - **THEN** its line is not full
 
+#### Scenario: A planned change with nothing checked
+- **GIVEN** a change whose proposal, specs and design are done, with 0 of its 11 tasks checked
+- **WHEN** its row is shown
+- **THEN** its count "11", muted, is followed by a line filled to 45%
+
 ### Requirement: Progress line colors
-A progress line of a change or a group, active or archived, SHALL be filled in the warning color while some of its tasks are unchecked, and in the theme's accent color once every task is checked.
+A progress line of a change or a group, active or archived, SHALL be filled in the warning color while some of its tasks are unchecked or it has none, and in the theme's accent color once every task is checked. Of a progress row's line in parts, that is the tasks' part (see change-page's "Colors of a progress line's parts").
 
 #### Scenario: Tasks left
 - **GIVEN** an active change and an archived one, each with 3 of its 5 tasks checked: 2 of 2 in its first group, and 1 of 3 in its second
 - **WHEN** their rows and their pages are shown
-- **THEN** each change's own line, its progress row's and its second group's are partly filled, in the warning color
+- **THEN** each change's own line, its progress row's part for the tasks and its second group's line are partly filled, in the warning color
 - **AND** its first group's line is full, in the accent color
 
 #### Scenario: Every task checked
 - **GIVEN** an active change and an archived one, each with every task checked
 - **WHEN** their rows and their pages are shown
 - **THEN** their lines, their groups' and their progress rows' are full, in the accent color
+
+#### Scenario: No tasks yet
+- **GIVEN** a change whose proposal is done, without tasks yet
+- **WHEN** its row is shown
+- **THEN** its line is partly filled, in the warning color
 
 ### Requirement: Count colors
 A count in a change's or a group's row SHALL read `<checked>/<total>` in the warning color while some but not all tasks are checked, only `<total>`, muted, while none is checked, and only `<total>` in the success color once every task is checked. While tasks are hidden, a change's count in the lists SHALL be written so too, but always muted.
@@ -550,7 +565,7 @@ While a list dashboard's "Spent" has a time, an info button SHALL follow its hea
 - **THEN** no button follows "Spent"
 
 ### Requirement: Times at the end of rows
-While rows show busy times, a change's row with a busy time SHALL show it before its count, muted, then a dot, or alone without a count, unless tasks are hidden. On a change's page, a group's row SHALL show its tasks' busy times added up (see "A task's busy time") before its count in the same way, and a task's row its own busy time, muted, before its details expander. A row without one, or with one that rounds to 0 seconds, SHALL show none. Every list and change page SHALL share the choice.
+While rows show busy times, a change's row with a busy time SHALL show it before its count, muted, then a dot, or no dot without a count, unless tasks are hidden. On a change's page, a group's row SHALL show its tasks' busy times added up (see "A task's busy time") before its count in the same way, and a task's row its own busy time, muted, before its details expander. A row without one, or with one that rounds to 0 seconds, SHALL show none. Every list and change page SHALL share the choice.
 
 #### Scenario: A change, a group and a task
 - **GIVEN** the times show, and an archived change with 3 minutes 5 seconds of busy time and 2 of its 4 tasks checked, whose page shows a group "1. Work" with 2 of 3 tasks checked, of which task 1.1 has 1 minute and task 1.2 2 minutes 5 seconds of busy time
@@ -569,6 +584,11 @@ While rows show busy times, a change's row with a busy time SHALL show it before
 - **GIVEN** the person showed the times on the Archived tab, and an active change has a busy time of 1 hour 13 minutes and 16 tasks, all checked
 - **WHEN** the person shows the Active tab
 - **THEN** the active change's row ends with "1h 13m · 16"
+
+#### Scenario: A change without tasks
+- **GIVEN** the times show, and an active change without tasks has 6 minutes of busy time and a proposal
+- **WHEN** its row is shown
+- **THEN** the row ends with "6m", with no dot after it, and the change's progress line
 
 ### Requirement: Guides take no room
 A guide SHALL take no room of its own: every row it runs beside SHALL keep its place, and the line SHALL run through the space before what each row shows, crossing no text, mark or button.
@@ -1066,3 +1086,55 @@ While a change's details show, in the Active or the Archived list, a guide SHALL
 - **GIVEN** the Active tab lists a change whose details show
 - **WHEN** it is shown
 - **THEN** the change's line is in the column of the dashboard's first line
+
+### Requirement: Parts of a change's progress
+A change's progress, active or archived, SHALL have four parts: its proposal, its specs and its design, 15% each, and its tasks, the rest, filled to the share of them that are checked. An artifact that is done or skipped SHALL fill its part, and so SHALL a missing one once the change has tasks. The whole SHALL be 100% only once every task is checked. A change whose artifacts aren't known, as on a schema other than spec-driven, SHALL have its tasks as its only part.
+
+#### Scenario: Still being planned
+- **GIVEN** a change whose proposal and design are done, without specs and tasks yet
+- **WHEN** its progress shows
+- **THEN** it is 30%
+
+#### Scenario: Planned, with no task checked
+- **GIVEN** a change whose proposal, specs and design are done, with 0 of its 11 tasks checked
+- **WHEN** its progress shows
+- **THEN** it is 45%
+
+#### Scenario: Work under way
+- **GIVEN** a change whose proposal, specs and design are done, with 2 of its 11 tasks checked
+- **WHEN** its progress shows
+- **THEN** it is 55%
+
+#### Scenario: Skipped specs
+- **GIVEN** a change that skips specs, whose proposal and design are done, without tasks yet
+- **WHEN** its progress shows
+- **THEN** it is 45%
+
+#### Scenario: Planned without a design
+- **GIVEN** a change with a proposal and specs but no design, with 4 of its 4 tasks checked
+- **WHEN** its progress shows
+- **THEN** it is 100%
+
+#### Scenario: Nearly done
+- **GIVEN** a change with 299 of its 300 tasks checked
+- **WHEN** its progress shows
+- **THEN** it is 99%
+
+#### Scenario: Another schema
+- **GIVEN** a change on a schema other than spec-driven, with 1 of its 4 tasks checked
+- **WHEN** its progress shows
+- **THEN** it is 25%
+
+### Requirement: Progress line of a change without tasks
+In the lists, the progress line of a change without tasks SHALL be filled to the change's progress (see "Parts of a change's progress"), and empty while none of its artifacts is done. A line that isn't empty SHALL have the accessible name "<done> of <all> planning artifacts done", its skipped ones counted as done.
+
+#### Scenario: Only a proposal
+- **GIVEN** a change whose proposal is done, without specs, design and tasks yet
+- **WHEN** its row is shown
+- **THEN** its line is filled to 15%
+- **AND** the line's accessible name reads "1 of 3 planning artifacts done"
+
+#### Scenario: Just created
+- **GIVEN** a change whose folder holds no artifact yet
+- **WHEN** its row is shown
+- **THEN** its line is empty

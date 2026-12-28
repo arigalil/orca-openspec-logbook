@@ -105,7 +105,7 @@ test("opens an archived change's page from its row, with its name alone in the t
   ])
   assert.equal(
     text(view, `change-page-progress-archive/${name}`),
-    `${archiveDate('2026-12-17')} 3 · 100%`,
+    `Proposal Specs Design Tasks ${archiveDate('2026-12-17')} 3 · 100%`,
     'the date from its name'
   )
   assert.ok(
@@ -158,13 +158,13 @@ test("shows an archived change's time spent, archive date, number of tasks and p
   // with too, and the date as Orca writes its own, without the year while it is the current one.
   assert.equal(
     await dashboard(`${year}-12-17-show-actual-changes`),
-    `Spent ~1d Archived Dec 17 Tasks 2 ~1d Dec 17 2 · 100%`
+    `Spent ~1d Archived Dec 17 Tasks 2 Proposal Specs Design Tasks ~1d Dec 17 2 · 100%`
   )
   // Archived with tasks left: the number says how many were done, as in the change's row in the list.
   // The busy time from its log.
   assert.equal(
     await dashboard(`${year}-03-09-try-html-panel`),
-    `Spent 2m Archived Mar 9 Tasks 1/3 +2 2m Mar 9 1/3 · 33%`
+    `Spent 2m Archived Mar 9 Tasks 1/3 +2 Proposal Specs Design Tasks 2m Mar 9 1/3 · 33%`
   )
   // Its tasks left in yellow, Orca's warning tone, as its row's count.
   await openPage(view, `archive/${year}-03-09-try-html-panel`)
@@ -181,16 +181,16 @@ test("shows an archived change's time spent, archive date, number of tasks and p
   await view.press({ testId: 'change-page-back' })
   assert.equal(
     await dashboard('2019-01-01-note-panel-limits'),
-    'Spent – Archived Jan 1, 2019 Tasks 0'
+    'Spent – Archived Jan 1, 2019 Tasks 0 Proposal Specs Design Tasks Jan 1, 2019'
   )
   // A folder named by hand may have a date that isn't one, shown as it is, or none.
   assert.equal(
     await dashboard(`${year}-13-01-slip-of-the-pen`),
-    `Spent – Archived ${year}-13-01 Tasks 0`
+    `Spent – Archived ${year}-13-01 Tasks 0 Proposal Specs Design Tasks ${year}-13-01`
   )
   assert.equal(
     await dashboard('old-experiment'),
-    'Spent – Archived Unknown Tasks 0/1 +1 0/1 · 0%'
+    'Spent – Archived Unknown Tasks 0/1 +1 Proposal Specs Design Tasks 0/1 · 0%'
   )
   // None checked: the count stays yellow, as the work stopped before it began, and all are left.
   await openPage(view, 'archive/old-experiment')
@@ -276,10 +276,10 @@ test("puts when an archived change was archived in the middle of its page's prog
       },
       // "Another day".
       logged(`${year}-12-19-tidy-up`, `${year}-12-20T00:03`, 73 * 60_000),
-      // "A change without tasks": no progress row to show the time in.
+      // "A change without tasks": nothing after the time.
       {
         ...archived(`${year}-12-18-no-tasks`),
-        archivedAt: localTime(`${year}-12-18T10:00`),
+        archivedAt: localTime(`${year}-12-18T13:57`),
       },
       // "Across a year", without a busy time.
       logged(`${year - 1}-12-31-tidy-up`, `${year}-01-01T00:03`),
@@ -291,23 +291,23 @@ test("puts when an archived change was archived in the middle of its page's prog
   const dashboard = (name: string) => readDashboard(view, `archive/${name}`)
   assert.equal(
     await dashboard(`${year}-12-19-show-spent-times`),
-    'Spent 1h 13m $12 Archived Dec 19 Tasks 1 1h 13m · $12 Dec 19, 13:57 1 · 100%'
+    'Spent 1h 13m $12 Archived Dec 19 Tasks 1 Proposal Specs Design Tasks 1h 13m · $12 Dec 19, 13:57 1 · 100%'
   )
   assert.equal(
     await dashboard(`${year}-12-19-tidy-up`),
-    'Spent 1h 13m Archived Dec 19 Tasks 1 1h 13m Dec 19 → Dec 20, 00:03 1 · 100%'
+    'Spent 1h 13m Archived Dec 19 Tasks 1 Proposal Specs Design Tasks 1h 13m Dec 19 → Dec 20, 00:03 1 · 100%'
   )
   assert.equal(
     await dashboard(`${year - 1}-12-31-tidy-up`),
-    `Spent – Archived Dec 31, ${year - 1} Tasks 1 Dec 31, ${year - 1} → Jan 1, 00:03 1 · 100%`
+    `Spent – Archived Dec 31, ${year - 1} Tasks 1 Proposal Specs Design Tasks Dec 31, ${year - 1} → Jan 1, 00:03 1 · 100%`
   )
   assert.equal(
     await dashboard('old-experiment'),
-    'Spent 13m Archived Unknown Tasks 1 13m Dec 12, 16:40 1 · 100%'
+    'Spent 13m Archived Unknown Tasks 1 Proposal Specs Design Tasks 13m Dec 12, 16:40 1 · 100%'
   )
   assert.equal(
     await dashboard(`${year}-12-18-no-tasks`),
-    'Spent – Archived Dec 18 Tasks 0'
+    'Spent – Archived Dec 18 Tasks 0 Proposal Specs Design Tasks Dec 18, 13:57'
   )
   await done(view)
 })

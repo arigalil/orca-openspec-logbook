@@ -349,7 +349,7 @@ test('keeps the tasks of a list without a busy time, with no button, and hides t
   )
   assert.deepEqual(rowEndOf(view, 'no-log'), [
     ['1/3', 'warning'],
-    ['1 of 3 tasks done', 33, 'warning'],
+    ['1 of 3 tasks done', 63, 'warning'],
   ])
   assert.deepEqual(
     [cellText(view, 'spent'), cellText(view, 'tasks')],
@@ -373,7 +373,7 @@ test('keeps the tasks of a list whose log holds no time yet, and hides them once
   const view = await mountWith([started(0)], [], hidden())
   assert.deepEqual(rowEndOf(view, 'started'), [
     ['1/2', 'warning'],
-    ['1 of 2 tasks done', 50, 'warning'],
+    ['1 of 2 tasks done', 73, 'warning'],
   ])
   assert.deepEqual(
     [cellText(view, 'spent'), button(view, 'tasks')],
@@ -401,7 +401,7 @@ test('keeps the tasks of a list without a cost while rows show costs, and hides 
   })
   const kept = [
     ['1/2', 'warning'],
-    ['1 of 2 tasks done', 50, 'warning'],
+    ['1 of 2 tasks done', 73, 'warning'],
   ]
   assert.deepEqual(rowEndOf(view, 'unpriced'), kept)
   assert.deepEqual(rowEndOf(view, 'finished')[0], ['3', 'success'])

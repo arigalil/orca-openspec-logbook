@@ -44,7 +44,10 @@ test("shows a change's dashboard, strip and task groups on its page, the progres
     text(view, 'change-page-artifacts-add-data-worker'),
     'Tasks Log Artifacts'
   )
-  assert.equal(text(view, 'change-page-progress-add-data-worker'), '3/6 · 50%')
+  assert.equal(
+    text(view, 'change-page-progress-add-data-worker'),
+    'Proposal Specs Design Tasks 3/6 · 50%'
+  )
   assert.ok(page.includes('task-add-data-worker:2:1'), 'the current group open')
   assert.ok(
     !page.some(
@@ -285,6 +288,7 @@ test('opens the page of a change without tasks, with its artifact strip and "No 
   await openPage(view, 'add-view-switcher')
   assert.equal(pageTitle(view), 'add-view-switcher Active')
   assert.deepEqual(detailKeys(view, 'change-page'), [
+    'progress-add-view-switcher',
     'artifacts-add-view-switcher',
     'no-tasks-add-view-switcher',
   ])

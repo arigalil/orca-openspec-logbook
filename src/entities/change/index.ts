@@ -84,10 +84,13 @@ export {
   shownScope,
   showPage,
 } from './memory'
+export type { PlanningPart } from './progress'
 export {
+  changeProgress,
   currentChange,
   currentGroup,
   isDone,
+  planningParts,
   shownGroups,
   taskCounts,
 } from './progress'

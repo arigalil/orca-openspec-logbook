@@ -188,7 +188,7 @@ A change's dashboard SHALL have a vertical line before each of its cells, the fi
 #### Scenario: A change without tasks
 - **GIVEN** an active change without tasks
 - **WHEN** its page shows
-- **THEN** its dashboard shows "0" under "Tasks", with no "Next" and no progress row
+- **THEN** its dashboard shows "0" under "Tasks", with no "Next"
 
 #### Scenario: Archived with tasks left
 - **GIVEN** an archived change with 2 of its 3 tasks checked
@@ -553,10 +553,10 @@ Where an archived change has an archive time (see the `panel-data` spec), the mi
 - **THEN** its progress row reads "~1d" at the start and "Dec 17" in the middle
 
 #### Scenario: A change without tasks
-- **GIVEN** an archived change without tasks, with an archive time
+- **GIVEN** the year is 2026, and an archived change in the folder `2026-12-18-tidy-up`, archived at 13:57 local time on Dec 18, with a proposal and no tasks
 - **WHEN** its page shows
-- **THEN** no progress row shows, and so no archive time
-- **AND** its dashboard shows its folder's date under "Archived"
+- **THEN** its progress row shows "Dec 18, 13:57" in the middle and nothing at the end
+- **AND** its dashboard shows "Dec 18" under "Archived"
 
 ### Requirement: Following a change back from the archive
 When the page of an archived change of a worktree shows and a reload no longer finds the change among the archived ones, but finds an active change with its folder's name, with or without the archive date, that change's page SHALL show in place of the archived one, without a press. While the archive still has the change, its archived page SHALL stay, also where the change may only be too old for the Archived tab's list.
@@ -2362,7 +2362,7 @@ A design with more parts than the panel can set aside for one SHALL show whole a
 - **AND** the panel goes on updating
 
 ### Requirement: Change progress row
-The dashboard of a change with tasks SHALL end with a progress row: a progress line filled as a count's line is (see change-list's "Count progress line") and as wide as the artifact strip, with "<count> · <percent>%" under its right end, the change's count as `<checked>/<total>`, or `<total>` once all are checked, and the line's share in whole percent. These SHALL stay muted. A change without tasks SHALL show no progress row.
+A change's dashboard SHALL end with a progress row: a progress line as wide as the artifact strip (see "Progress line in parts"), with "<count> · <percent>%" under its right end, muted: the change's count as `<checked>/<total>`, or `<total>` once all are checked, and the share of its tasks alone that are checked, in whole percent, 0 only for none and 100 only for all. A change without tasks SHALL show nothing there, and no progress row at all if its artifacts aren't known.
 
 #### Scenario: Work under way
 - **GIVEN** a change with 2 of its 11 tasks checked
@@ -2382,7 +2382,17 @@ The dashboard of a change with tasks SHALL end with a progress row: a progress l
 - **THEN** their progress rows read "1/300 · 1%" and "299/300 · 99%"
 
 #### Scenario: A change without tasks
-- **GIVEN** a change with no tasks
+- **GIVEN** an active change with no tasks and no timing log, created today, whose proposal is done
+- **WHEN** its page shows
+- **THEN** its dashboard ends with a progress row, with "<1d" under its line's left end and nothing under its right end
+
+#### Scenario: Nothing checked
+- **GIVEN** a change whose proposal, specs and design are done, with 0 of its 11 tasks checked
+- **WHEN** its page shows
+- **THEN** its progress row reads "0/11 · 0%" at the end, under a line whose first three parts are full
+
+#### Scenario: Without tasks on another schema
+- **GIVEN** a change on a schema other than spec-driven, with no tasks
 - **WHEN** its page shows
 - **THEN** its dashboard has no progress row
 
@@ -2445,3 +2455,73 @@ When an archived change's progress row can't hold its time, its archive date and
 - **GIVEN** a panel too narrow for an archived change's progress row
 - **WHEN** its page shows
 - **THEN** its archive date shows whole in the middle, and the time and the count end in an ellipsis
+
+### Requirement: Progress line in parts
+The progress line of a change's page SHALL be drawn as the parts of the change's progress (see change-list's "Parts of a change's progress"), apart by small gaps, in the order of the Artifacts row with the tasks last, all of one width, whatever each counts for. An artifact's part SHALL be full once the artifact counts as done, and empty before. The tasks' part SHALL be filled as a group's line is. A change with its tasks as the only part SHALL have one unbroken line.
+
+#### Scenario: Work under way
+- **GIVEN** a change whose proposal, specs and design are done, with 2 of its 11 tasks checked
+- **WHEN** its page shows
+- **THEN** its progress line shows three full parts, then one filled to 18%
+- **AND** each of the four takes a quarter of the line
+
+#### Scenario: Still being planned
+- **GIVEN** a change whose proposal and design are done, without specs and tasks yet
+- **WHEN** its page shows
+- **THEN** the first and the third part of its line are full, and the second and the last are empty
+
+#### Scenario: Skipped and missing artifacts
+- **GIVEN** a change that skips specs and has no design, with 0 of its 4 tasks checked
+- **WHEN** its page shows
+- **THEN** the first three parts of its line are full and the last is empty
+
+#### Scenario: Another schema
+- **GIVEN** a change on a schema other than spec-driven, with 1 of its 3 tasks checked
+- **WHEN** its page shows
+- **THEN** its progress line is one unbroken line, filled to 33%
+
+#### Scenario: The lists' lines
+- **GIVEN** the same changes in the lists and in the Sessions footer
+- **WHEN** their rows show
+- **THEN** each has one unbroken line, filled to the change's progress
+
+### Requirement: Headers of a progress line's parts
+Each part of a page's progress line SHALL have a header right over it, from where the part starts, in small muted text: "Proposal", "Specs", "Design" and "Tasks". A header too long for its part SHALL stay on one line and end in an ellipsis, and SHALL NOT change the part's width. One unbroken line SHALL have no header.
+
+#### Scenario: Parts of a change
+- **GIVEN** a change whose proposal and design are done, without specs and tasks yet
+- **WHEN** its page shows
+- **THEN** the parts of its line have the headers "Proposal", "Specs", "Design" and "Tasks" over them, full or empty
+
+#### Scenario: Narrow panel
+- **GIVEN** a panel 220px wide, where "Proposal" is wider than its part
+- **WHEN** a change's page shows
+- **THEN** that header ends in an ellipsis over its part
+- **AND** the part is still as wide as the others
+
+#### Scenario: Another schema
+- **GIVEN** a change on a schema other than spec-driven, with 1 of its 3 tasks checked
+- **WHEN** its page shows
+- **THEN** its progress line has no header
+
+### Requirement: Colors of a progress line's parts
+An artifact's part of a page's progress line SHALL be filled in the theme's accent color, whatever color the tasks' part has. The tasks' part SHALL be filled as change-list's "Progress line colors" says.
+
+#### Scenario: Tasks left
+- **GIVEN** a change whose proposal, specs and design are done, with 2 of its 11 tasks checked
+- **WHEN** its page shows
+- **THEN** the first three parts of its progress line are in the accent color
+- **AND** the filled share of the last is in the warning color
+
+#### Scenario: Every task checked
+- **GIVEN** a change whose proposal, specs and design are done, with every task checked
+- **WHEN** its page shows
+- **THEN** all four parts of its progress line are in the accent color
+
+### Requirement: Names of a progress line's parts
+Each part of a page's progress line that isn't empty SHALL have an accessible name: an artifact's its name and "done", as in "Proposal done", or its name and "skipped" where the artifact is skipped, or missing from a change with tasks, and the tasks' "<checked> of <total> tasks done".
+
+#### Scenario: Work under way
+- **GIVEN** a change that skips specs, whose proposal and design are done, with 2 of its 11 tasks checked
+- **WHEN** its page shows
+- **THEN** the parts of its line are named "Proposal done", "Specs skipped", "Design done" and "2 of 11 tasks done"

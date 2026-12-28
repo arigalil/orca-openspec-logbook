@@ -519,11 +519,11 @@ function spentFooter({
  * footer's divider with the space after it. With long texts, a row counts for more (see `rowNodes`).
  */
 export const spentNodes = {
-  phase: 17,
-  item: 22,
+  phase: 18,
+  item: 23,
   tickedWith: 16,
   branch: 13,
-  leaf: 22,
+  leaf: 23,
   divider: 3,
 }
 

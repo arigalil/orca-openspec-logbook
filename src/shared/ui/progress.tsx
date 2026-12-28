@@ -2,22 +2,25 @@ import type { BoxProps, OrcaNode } from 'orca'
 import { Box, Progress, Text } from 'orca'
 import { slot } from './layout'
 
-/** The height of a progress line: 5px, a little taller than the 4px memory bar in Orca's own resource popover. */
-const progressHeight = 5
+/** The height of a progress line: 6px, a little taller than the 4px memory bar in Orca's own resource popover. */
+const progressHeight = 6
 
 /**
  * The strips that fill a progress line, by key: boxes without a height, of which only the top and bottom borders
- * show, 2px of a tone in all, as a box's background has only a faint tint of it. Three fill the line's 5px, but at a
- * fractional zoom Orca rounds the width of borders down, by almost half at most, and five fill it at any.
+ * show, 2px of a tone in all, as a box's background has only a faint tint of it. Three fill the line's 6px, but at a
+ * fractional zoom Orca rounds the width of borders down, by almost half at most, and six fill it at any.
  */
-const fillStrips = ['fill-1', 'fill-2', 'fill-3', 'fill-4', 'fill-5'] as const
+const fillStrips = [1, 2, 3, 4, 5, 6].map((n) => `fill-${n}`)
 
 /** What a progress line is filled in: the theme's accent, or yellow, which is Orca's warning tone. */
 type LineFill = 'accent' | 'warning'
 
-/** What fills the line of `checked` of `total` tasks: yellow, as their count's text, while some are left, else the accent. */
+/**
+ * What fills the line of `checked` of `total` tasks: yellow, as their count's text, while some are left or there are
+ * none yet, else the accent.
+ */
 function lineFill(checked: number, total: number): LineFill {
-  return checked < total ? 'warning' : 'accent'
+  return total > 0 && checked >= total ? 'accent' : 'warning'
 }
 
 /**
@@ -65,24 +68,31 @@ export function countLabel(checked: number, total: number): string {
  * while some are, and only the total, muted, before any is (see `countText`). Then, 8px on, a small
  * progress line as wide as a task's details expander and ending at the right edge as the expanders
  * do, so every count's text ends at the same place and its line spans the expanders' column. No border
- * or fill. A change without tasks shows no count at all.
- * The line is yellow while some tasks are left (see `lineFill`).
+ * or fill. Without tasks there is no count, and the line stands alone in its place.
+ * The line is yellow while some tasks are left or there are none (see `lineFill`).
+ *
+ * The line is filled to `percent`, by default the share of the tasks that are checked, and named `label` for screen
+ * readers, by default by its tasks: a change's line in the lists stands for more than its tasks.
  */
 export function countBadge({
   key,
   checked,
   total,
+  percent = progressPercent(checked, total),
+  label = tasksLabel(checked, total),
 }: {
   key: string
   checked: number
   total: number
+  percent?: number
+  label?: string
 }): OrcaNode {
   return (
     <Box key={key} direction="row" align="center" gap="sm" shrink={false}>
-      {countText(checked, total)}
+      {total === 0 ? null : countText(checked, total)}
       {progressLine({
-        percent: progressPercent(checked, total),
-        label: tasksLabel(checked, total),
+        percent,
+        label,
         size: { width: slot },
         fill: lineFill(checked, total),
       })}
@@ -102,11 +112,11 @@ export function progressPercent(checked: number, total: number): number {
 }
 
 /**
- * A progress line sized by `size`, 5px tall with round ends, filled to `percent` (see `progressPercent`) in `fill`,
+ * A progress line sized by `size`, 6px tall with round ends, filled to `percent` (see `progressPercent`) in `fill`,
  * by default the theme's accent, as Orca's Progress is, on a track of muted background. A full line keeps that color:
  * only the count beside it turns green. An empty one is the track alone.
  *
- * Progress itself is always 8px tall, and no part of it cut to 5px has even ends. So it only names the line `label`
+ * Progress itself is always 8px tall, and no part of it cut to 6px has even ends. So it only names the line `label`
  * for screen readers, with its value, and the strips under it draw the fill (see `fillStrips`). All of them stand
  * on the box's bottom edge, and what goes past its top is cut off, as a box with a `scroll` clips what it holds. It
  * has to be the top: there is no scrolling up to what sticks out there, so no scrollbar shows. The box's round ends
@@ -201,13 +211,29 @@ export function shareBadge({
 }
 
 /**
+ * A part of a progress row's line before its tasks (see `progressRow`): the `title` over it, whether it
+ * is `full` or empty, and its name for screen readers while it is full.
+ */
+export type ProgressPart = {
+  key: string
+  title: string
+  full: boolean
+  label: string
+}
+
+/**
  * A full-width progress row keyed `key`: a progress
  * line (see `progressLine`) across the row, then, 4px under it, `start`, when given, at the left end,
  * and, ending at the right edge, the tasks and the share of them that are checked, as "3/16 · 18%",
  * or "16 · 100%" once all are (see `countLabel` and `progressPercent`). Both are muted 12px text,
- * also once every task is checked: unlike a count, the row doesn't turn green. With no tasks, the
- * line is empty and the count reads "0 · 0%", as 0 of 0 would otherwise count as full.
- * The line is yellow while some tasks are left (see `lineFill`).
+ * also once every task is checked: unlike a count, the row doesn't turn green. Without tasks, the
+ * line is empty and there is nothing at the right end.
+ * The tasks' line is yellow while some are left (see `lineFill`).
+ *
+ * With `parts`, the line is a row of lines, 4px apart: one for each part, full or empty, and then the tasks' own, all
+ * of one width. Each has its title 4px over it, in muted 12px text, which ends in an
+ * ellipsis where the part is too narrow for it. A full part is in the accent, as it is done, whatever the tasks' line is in.
+ * The text under them stays about the tasks: it says how full the last line is.
  *
  * With `middle`, also muted 12px text, the row under the line has three parts: `start` and the count in two
  * boxes of equal share on either side, and `middle` between them at its own width, so it stands in the
@@ -217,26 +243,54 @@ export function progressRow({
   key,
   checked,
   total,
+  parts = [],
   start,
   middle,
 }: {
   key: string
   checked: number
   total: number
+  parts?: readonly ProgressPart[]
   start?: string
   middle?: string
 }): OrcaNode {
-  const counted = Math.max(total, 1)
-  const label = `${countLabel(checked, total)} · ${progressPercent(checked, counted)}%`
+  // 0 of 0 would count as full.
+  const percent = total === 0 ? 0 : progressPercent(checked, total)
+  const label =
+    total === 0 ? undefined : `${countLabel(checked, total)} · ${percent}%`
+  const tasks = progressLine({
+    percent,
+    label: tasksLabel(checked, total),
+    size: { width: '100%' },
+    fill: lineFill(checked, total),
+  })
   return (
     <Box key={key} direction="row" align="center" gap="none">
       <Box grow width={0} gap="xs">
-        {progressLine({
-          percent: progressPercent(checked, counted),
-          label: tasksLabel(checked, counted),
-          size: { width: '100%' },
-          fill: lineFill(checked, counted),
-        })}
+        {parts.length === 0 ? (
+          tasks
+        ) : (
+          <Box direction="row" gap="xs">
+            {parts.map(({ key, title, full, label }) => (
+              <Box key={key} grow width={0} minWidth={0} gap="xs">
+                <Text size="xs" muted truncate>
+                  {title}
+                </Text>
+                {progressLine({
+                  percent: full ? 100 : 0,
+                  label,
+                  size: { width: '100%' },
+                })}
+              </Box>
+            ))}
+            <Box grow width={0} minWidth={0} gap="xs">
+              <Text size="xs" muted truncate>
+                Tasks
+              </Text>
+              {tasks}
+            </Box>
+          </Box>
+        )}
         {middle === undefined ? (
           <Box
             direction="row"
@@ -248,9 +302,11 @@ export function progressRow({
                 {start}
               </Text>
             )}
-            <Text size="xs" muted>
-              {label}
-            </Text>
+            {label === undefined ? null : (
+              <Text size="xs" muted>
+                {label}
+              </Text>
+            )}
           </Box>
         ) : (
           <Box direction="row" align="center" gap="sm">
@@ -267,9 +323,11 @@ export function progressRow({
               </Text>
             </Box>
             <Box grow width={0} minWidth={0} direction="row" justify="end">
-              <Text size="xs" muted truncate>
-                {label}
-              </Text>
+              {label === undefined ? null : (
+                <Text size="xs" muted truncate>
+                  {label}
+                </Text>
+              )}
             </Box>
           </Box>
         )}
