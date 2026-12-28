@@ -11,7 +11,12 @@ import {
 } from '../../entities/change'
 import type { Change, Task, TaskGroup } from '../../shared/openspec'
 import { costText, isDocumentId, roundedHours } from '../../shared/openspec'
-import type { CellInfo, DashboardCell, ProgressPart } from '../../shared/ui'
+import type {
+  CellInfo,
+  DashboardCell,
+  LeafMark,
+  ProgressPart,
+} from '../../shared/ui'
 import {
   cellAddition,
   childInset,
@@ -24,6 +29,7 @@ import {
   tabStrip,
   treeNode,
 } from '../../shared/ui'
+import { chatMark, chatStatusOf, statusWords } from './chat-status'
 import { designToggle, designView } from './design-view'
 import { oneLine, openDocumentButton } from './document-view'
 import { eventsView } from './events-view'
@@ -43,8 +49,8 @@ import {
 } from './state'
 
 /**
- * The start of a change's progress row, on its page: its time, without a label (see
- * `changeTimeText`), then, when it has one, its cost (see `costText`), a dot apart, as in "1h 13m · $12".
+ * A change's time, without a label (see `changeTimeText`), then, when it has one, its cost (see `costText`), a dot
+ * apart, as in "1h 13m · $12": the start of its page's progress row, unless a chat is on it (see `progressStart`).
  */
 export function timeAndCost(change: Change): string | undefined {
   const parts = [
@@ -52,6 +58,21 @@ export function timeAndCost(change: Change): string | undefined {
     change.cost === undefined ? undefined : costText(change.cost),
   ].filter((part) => part !== undefined)
   return parts.length === 0 ? undefined : parts.join(' · ')
+}
+
+/**
+ * What the progress row of an active change's page starts with: how the open chat on the change is doing, its mark and
+ * then its status in words, as on the chat's row in the Sessions footer (see `chatStatusOf`), or, without one, the
+ * change's time and cost (see `timeAndCost`). The page's "Spent" cell shows those either way.
+ */
+export function progressStart(change: Change): {
+  start: string | undefined
+  mark?: LeafMark
+} {
+  const status = chatStatusOf(change)
+  return status === undefined
+    ? { start: timeAndCost(change) }
+    : { start: statusWords[status], mark: chatMark(status) }
 }
 
 /**

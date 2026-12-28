@@ -2,10 +2,16 @@
 // what it pins, its dashboard, and its warning once a reload no longer finds the change. What an archived
 // change's page has alike is tested here for both.
 
-import type { TreeSnapshot } from 'orca/testing'
+import type { TestPanel, TreeSnapshot } from 'orca/testing'
 import { assert, test } from 'orca/testing'
-import type { ArtifactStatus } from '../../shared/openspec'
+import type {
+  ArtifactStatus,
+  Change,
+  ChatStatus,
+  ChatsAnswer,
+} from '../../shared/openspec'
 import {
+  agentEvent,
   archived,
   artifacts,
   boxes,
@@ -13,10 +19,14 @@ import {
   chatsAnswer,
   detailKeys,
   done,
+  earlierChat,
   footerRows,
   group,
   localDaysAgo,
+  markIn,
+  mountChats,
   mountPage,
+  mountPanel,
   mountWith,
   nodes,
   openArchived,
@@ -34,6 +44,7 @@ import {
   showTab,
   task,
   text,
+  withHeartbeats,
   worker,
 } from '../../testing'
 
@@ -288,9 +299,9 @@ test("shows an active change's time spent, number of tasks, next task and progre
     group('3. Wire Refresh', task('3.1', false)),
   ]
   const view = await mountWith([
-    // "A change under way", with 1 hour 13 minutes of busy time and its cost.
+    // "A change under way", with 1 hour 13 minutes of busy time and its cost, and no session on it.
     {
-      ...change('add-data-worker', groups),
+      ...change('load-changes', groups),
       lastModified: daysAgo(3),
       busyMs: 73 * 60_000,
       cost: 4.5,
@@ -304,7 +315,7 @@ test("shows an active change's time spent, number of tasks, next task and progre
       created: localDaysAgo(11),
     },
     // Without either, a dash.
-    { ...change('add-view-switcher'), lastModified: daysAgo(11) },
+    { ...change('just-created'), lastModified: daysAgo(11) },
     // Not started: no task checked yet.
     {
       ...change('not-started', [
@@ -316,12 +327,12 @@ test("shows an active change's time spent, number of tasks, next task and progre
   // The busy time first. The next task is the first one left, in the order of the list. Under the cells,
   // the progress row starts with the busy time and the cost, a dot apart, as the change's row in the list does.
   assert.equal(
-    await readDashboard(view, 'add-data-worker'),
+    await readDashboard(view, 'load-changes'),
     'Spent 1h 13m $5 Tasks 2/5 +3 Next 2.2 Proposal Specs Design Tasks 1h 13m · $5 2/5 · 40%'
   )
   // Its count in yellow, Orca's warning tone, while tasks are left, and then how many are, small and yellow
   // too, as in the lists' dashboards; its cost after its time, small and green.
-  await openPage(view, 'add-data-worker')
+  await openPage(view, 'load-changes')
   /** The texts of the dashboard's cell `cell` after its heading, as [their words, their tone, their size]. */
   const cellTexts = (cell: string) =>
     view
@@ -337,7 +348,7 @@ test("shows an active change's time spent, number of tasks, next task and progre
   assert.deepEqual(cellTexts('spent').at(-1), ['$5', 'success', 'xs'])
   // The time and cost at the left end of the row under the line, and the count at the right one.
   const progress = nodes(view).find(
-    (node) => node.key === 'change-page-progress-add-data-worker'
+    (node) => node.key === 'change-page-progress-load-changes'
   )
   const under = boxes(boxes(progress?.children).at(-1)?.children).at(-1)
   assert.deepEqual(
@@ -346,9 +357,9 @@ test("shows an active change's time spent, number of tasks, next task and progre
       view
         .findAll({ type: 'Text' })
         .filter((item) =>
-          item.path.includes('/change-page-progress-add-data-worker/')
+          item.path.includes('/change-page-progress-load-changes/')
         )
-        .slice(progressTitles(view, 'add-data-worker').length)
+        .slice(progressTitles(view, 'load-changes').length)
         .map((item) => item.text),
     ],
     ['between', ['1h 13m · $5', '2/5 · 40%']]
@@ -363,7 +374,7 @@ test("shows an active change's time spent, number of tasks, next task and progre
   assert.deepEqual(tasksTone(), ['2', undefined])
   await view.press({ testId: 'change-page-back' })
   assert.equal(
-    await readDashboard(view, 'add-view-switcher'),
+    await readDashboard(view, 'just-created'),
     'Spent – Tasks 0 Proposal Specs Design Tasks'
   )
   // Before any task is checked, as the lists' dashboards count them: none of them, all left.
@@ -656,6 +667,207 @@ test("draws a change's progress as its proposal, specs, design and tasks, with t
   })
   assert.equal(await shown('other-schema-empty'), null)
   await done(view)
+})
+
+// How the open chat on the change is doing, at the start of its progress row (see `progressStart`): change-page,
+// "Session's status in the progress row", "Following a session's status" and "Change time".
+
+/** What the page of the change `name` has under its progress line: the chat's mark, as `markIn` has it, and its texts. */
+const underLine = (view: TestPanel, name: string) => {
+  const key = `change-page-progress-${name}`
+  const texts = view
+    .findAll({ type: 'Text' })
+    .filter(({ path }) => path.includes(`/${key}/`))
+    .slice(progressTitles(view, name).length)
+    .filter((item) => item.text !== '●')
+  assert.ok(
+    texts.every(({ props }) => props.muted),
+    'all muted'
+  )
+  return [markIn(view, `${key}-mark`), ...texts.map((item) => item.text)]
+}
+
+/** A change named `name` with 2 of its 11 tasks done, and 1h 13m of busy time that cost $12.35. */
+const underWay = (name: string): Change => ({
+  ...change(name, [
+    group(
+      '1. Work',
+      ...Array.from({ length: 11 }, (_, n) => task(`1.${n + 1}`, n < 2))
+    ),
+  ]),
+  busyMs: 73 * 60_000,
+  cost: 12.35,
+})
+
+test("starts a change's progress row with the status of the open chat on it, in place of its time and cost", async () => {
+  const on = (id: string, status: ChatStatus) =>
+    openChat(id, { status, changes: ['add-scan'] })
+  for (const [chats, start] of [
+    [[on('a', 'working')], ['yellow', 'working']],
+    [[on('a', 'needs-you')], ['pulse 9', 'needs you']],
+    [[on('a', 'idle')], ['gray', 'idle']],
+    // The worker lists the most urgent first.
+    [
+      [on('b', 'needs-you'), on('a', 'working')],
+      ['pulse 9', 'needs you'],
+    ],
+    // It worked on this one, and went on to another.
+    [
+      [openChat('a', { status: 'working', changes: ['second', 'add-scan'] })],
+      [null, '1h 13m · $12'],
+    ],
+    // On no change: it explores, or no log names it.
+    [[openChat('a', { status: 'working' })], [null, '1h 13m · $12']],
+    [[], [null, '1h 13m · $12']],
+  ] as const) {
+    const view = await mountPage({
+      item: underWay('add-scan'),
+      chats: chatsAnswer([...chats]),
+    })
+    assert.deepEqual(underLine(view, 'add-scan'), [...start, '2/11 · 18%'])
+    // The time and the cost are in the first cell, whatever starts the row.
+    assert.match(
+      text(view, 'change-page-dashboard') ?? '',
+      /^Spent 1h 13m \$12 /
+    )
+    // The footer's own mark and words.
+    const [first] = chats
+    if (first?.changes[0] === 'add-scan') {
+      assert.equal(start[0], markIn(view, `sessions-mark-${first.id}`))
+      assert.ok(footerRows(view)[0]?.endsWith(start[1]), start[1])
+      await view.press({ testId: 'sessions-toggle' })
+      assert.deepEqual(
+        underLine(view, 'add-scan'),
+        [...start, '2/11 · 18%'],
+        'with the footer collapsed too'
+      )
+    }
+    await done(view)
+  }
+})
+
+test("shows a chat's status under the line of a change without tasks, with nothing at the end, and none where there is no line", async () => {
+  const chats = chatsAnswer([
+    openChat('a', { status: 'working', changes: ['planning'] }),
+  ])
+  const planning = await mountPage({
+    item: change(
+      'planning',
+      [],
+      artifacts({
+        proposal: 'done',
+        specs: 'ready',
+        design: 'ready',
+        tasks: 'blocked',
+      })
+    ),
+    chats,
+  })
+  assert.deepEqual(underLine(planning, 'planning'), ['yellow', 'working'])
+  await done(planning)
+  const unknown = await mountPage({ item: change('planning', [], []), chats })
+  assert.equal(progress(unknown, 'planning'), null)
+  assert.equal(markIn(unknown, 'change-page-progress-planning-mark'), null)
+  await done(unknown)
+})
+
+test('shows the status of the sample chats on the pages of the sample changes they are on', async () => {
+  const view = await mountPanel()
+  for (const [name, start] of [
+    ['add-view-switcher', ['pulse 9', 'needs you']],
+    ['add-data-worker', ['yellow', 'working']],
+    ['show-change-time', [null, '13m · $6']],
+  ] as const) {
+    await openPage(view, name)
+    assert.deepEqual(underLine(view, name).slice(0, 2), start)
+    await view.press({ testId: 'change-page-back' })
+  }
+  await done(view)
+})
+
+test("follows the chat on the change whose page shows, in step with the footer's mark, and gives the time back once none is on it", async () => {
+  const count = '2/11 · 18%'
+  const on = (status: ChatStatus) => [
+    openChat('a', { status, changes: ['add-scan', 'tidy-up'] }),
+  ]
+  await withHeartbeats(async (step) => {
+    let answer: () => ChatsAnswer = () => chatsAnswer(on('working'))
+    const { view, draws } = await mountChats(() => answer(), {
+      changes: [underWay('add-scan'), underWay('tidy-up')],
+    })
+    await openPage(view, 'add-scan')
+    // One at a time, so a read that a beat starts lands before the next.
+    const beat = async (seconds = 1) => {
+      for (let i = 0; i < seconds; i++) {
+        step()
+        await view.settled()
+      }
+    }
+    /** What is under the line, and how often the panel was drawn since. The mark is always the footer's own. */
+    const now = () => {
+      const [mark, ...words] = underLine(view, 'add-scan')
+      if (mark !== null)
+        assert.equal(mark, markIn(view, 'sessions-mark-a'), "the footer's")
+      return [mark, ...words, draws()]
+    }
+    const become = async (
+      status: ChatStatus,
+      state: 'working' | 'waiting' | 'done'
+    ) => {
+      answer = () => chatsAnswer(on(status))
+      await view.emit('agent.status.changed', agentEvent('a', state))
+      draws()
+    }
+    // The first read of a minute sets "synced", which draws once.
+    await beat(5)
+    now()
+    for (let i = 0; i < 4; i++) {
+      await beat()
+      assert.deepEqual(
+        now(),
+        ['yellow', 'working', count, 0],
+        'no beat draws a page whose chat needs nobody'
+      )
+    }
+    await become('needs-you', 'waiting')
+    for (const look of ['pulse 6', 'pulse 9', 'pulse 6', 'pulse 9']) {
+      await beat()
+      assert.deepEqual(
+        now(),
+        [look, 'needs you', count, 1],
+        'one draw a second, as for the footer alone'
+      )
+    }
+    await become('idle', 'done')
+    assert.deepEqual(now(), ['gray', 'idle', count, 0])
+    await beat(3)
+    assert.deepEqual(now(), ['gray', 'idle', count, 0])
+
+    // A read that fails leaves what the last one found.
+    await become('working', 'working')
+    answer = () => {
+      throw new Error('no answer')
+    }
+    await beat(5)
+    assert.match(text(view, 'sessions-failed') ?? '', /no answer/)
+    assert.deepEqual(now().slice(0, 3), ['yellow', 'working', count])
+
+    // It goes on to the other change, and comes back.
+    answer = () =>
+      chatsAnswer([
+        openChat('a', { status: 'working', changes: ['tidy-up', 'add-scan'] }),
+      ])
+    await beat(5)
+    assert.deepEqual(now().slice(0, 3), [null, '1h 13m · $12', count])
+    answer = () => chatsAnswer(on('working'))
+    await beat(5)
+    assert.deepEqual(now().slice(0, 3), ['yellow', 'working', count])
+    // Its terminal is closed.
+    answer = () => chatsAnswer([], [earlierChat('a', 0, 'add-scan')])
+    await beat(5)
+    assert.deepEqual(now().slice(0, 3), [null, '1h 13m · $12', count])
+    await done(view)
+  })
 })
 
 // The remembered page: a second mount with what the first persisted stands for the panel shown again

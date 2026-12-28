@@ -1,6 +1,8 @@
 import type { BoxProps, OrcaNode } from 'orca'
 import { Box, Progress, Text } from 'orca'
 import { slot } from './layout'
+import type { LeafMark } from './tree'
+import { boxedMark } from './tree'
 
 /** The height of a progress line: 6px, a little taller than the 4px memory bar in Orca's own resource popover. */
 const progressHeight = 6
@@ -222,6 +224,41 @@ export type ProgressPart = {
 }
 
 /**
+ * What a progress row starts with under its line: `text`, muted 12px, cut with an ellipsis where it doesn't fit for
+ * `truncate`, and else whole. With a `mark`, that comes first, 4px before the text, in a box keyed `<key>-mark` that
+ * keeps its width (see `boxedMark`), so the text starts at one place whatever the mark, and as it changes.
+ */
+function rowStart({
+  key,
+  text,
+  mark,
+  truncate,
+}: {
+  key: string
+  text: string
+  mark: LeafMark | undefined
+  truncate: boolean
+}): OrcaNode {
+  const words = (
+    <Text size="xs" muted {...(truncate ? { truncate } : {})}>
+      {text}
+    </Text>
+  )
+  if (mark === undefined) return words
+  return (
+    <Box
+      direction="row"
+      align="center"
+      gap="xs"
+      {...(truncate ? {} : { shrink: false })}
+    >
+      {boxedMark(`${key}-mark`, mark)}
+      {words}
+    </Box>
+  )
+}
+
+/**
  * A full-width progress row keyed `key`: a progress
  * line (see `progressLine`) across the row, then, 4px under it, `start`, when given, at the left end,
  * and, ending at the right edge, the tasks and the share of them that are checked, as "3/16 · 18%",
@@ -229,6 +266,7 @@ export type ProgressPart = {
  * also once every task is checked: unlike a count, the row doesn't turn green. Without tasks, the
  * line is empty and there is nothing at the right end.
  * The tasks' line is yellow while some are left (see `lineFill`).
+ * With a `mark`, `start` has it before its text (see `rowStart`).
  *
  * With `parts`, the line is a row of lines, 4px apart: one for each part, full or empty, and then the tasks' own, all
  * of one width. Each has its title 4px over it, in muted 12px text, which ends in an
@@ -245,6 +283,7 @@ export function progressRow({
   total,
   parts = [],
   start,
+  mark,
   middle,
 }: {
   key: string
@@ -252,6 +291,7 @@ export function progressRow({
   total: number
   parts?: readonly ProgressPart[]
   start?: string
+  mark?: LeafMark
   middle?: string
 }): OrcaNode {
   // 0 of 0 would count as full.
@@ -297,11 +337,9 @@ export function progressRow({
             justify={start === undefined ? 'end' : 'between'}
             gap="sm"
           >
-            {start === undefined ? null : (
-              <Text size="xs" muted>
-                {start}
-              </Text>
-            )}
+            {start === undefined
+              ? null
+              : rowStart({ key, text: start, mark, truncate: false })}
             {label === undefined ? null : (
               <Text size="xs" muted>
                 {label}
@@ -311,11 +349,9 @@ export function progressRow({
         ) : (
           <Box direction="row" align="center" gap="sm">
             <Box grow width={0} minWidth={0}>
-              {start === undefined ? null : (
-                <Text size="xs" muted truncate>
-                  {start}
-                </Text>
-              )}
+              {start === undefined
+                ? null
+                : rowStart({ key, text: start, mark, truncate: true })}
             </Box>
             <Box shrink={false}>
               <Text size="xs" muted>

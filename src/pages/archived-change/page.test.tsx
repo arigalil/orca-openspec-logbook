@@ -18,10 +18,13 @@ import {
   group,
   landed,
   localTime,
+  markIn,
+  mountChats,
   mountPanel,
   mountWith,
   nodes,
   openArchived,
+  openChat,
   openPage,
   pinTimeZone,
   readDashboard,
@@ -252,6 +255,32 @@ test('lists no sessions between its cells and its progress line, while the foote
     footerRows(view).some((row) => row?.includes('Chat old')),
     footerRows(view).join('\n')
   )
+  await done(view)
+})
+
+// change-page, "Session's status in the progress row": "An archived change"
+test('starts the progress row with the time, and shows no status, though an open chat just archived the change', async () => {
+  const name = '2026-12-24-tidy-up'
+  const { view } = await mountChats(
+    () =>
+      chatsAnswer([
+        openChat('a', { status: 'working', changes: [`archive/${name}`] }),
+      ]),
+    {
+      changes: [],
+      archive: [
+        {
+          ...archived(name, [group('1. Work', task('1.1', true))]),
+          busyMs: 9 * 60_000,
+        },
+      ],
+    }
+  )
+  await openArchived(view, name)
+  const row = `change-page-progress-archive/${name}`
+  assert.match(text(view, row) ?? '', / 9m Dec 24.* 1 · 100%$/)
+  assert.equal(markIn(view, `${row}-mark`), null)
+  assert.ok(footerRows(view)[0]?.endsWith('working'))
   await done(view)
 })
 

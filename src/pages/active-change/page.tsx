@@ -19,8 +19,8 @@ import {
   changePageReading,
   changePageTitle,
   progressParts,
+  progressStart,
   spentCell,
-  timeAndCost,
 } from '../../widgets/changes'
 import { notFound } from './not-found'
 
@@ -37,9 +37,9 @@ import { notFound } from './not-found'
  * - "Next": the number of the change's first unchecked task, while it has one.
  *
  * Its progress, keyed `change-page-progress-<change>` after the change's key (see `changeKey`), is the
- * change's: its line in parts, its proposal, specs, design and tasks (see `progressParts`), and under it, its time
- * and cost at the start (see `timeAndCost`) and its tasks' count at the end, or nothing there without tasks. A change
- * of which the panel knows neither artifacts nor tasks shows none.
+ * change's: its line in parts, its proposal, specs, design and tasks (see `progressParts`), and under it, at the
+ * start, how the open chat on it is doing, or without one its time and cost (see `progressStart`), and its tasks' count
+ * at the end, or nothing there without tasks. A change of which the panel knows neither artifacts nor tasks shows none.
  *
  * Its cells start half a `slot` in, as the lists' do: a line before "Spent" under the middle of the
  * title row's back button and over the middle of the chevrons that start the groups' rows, and the
@@ -76,7 +76,7 @@ function activeChangeDashboard(
           checked,
           total,
           parts: progressParts(change),
-          start: timeAndCost(change),
+          ...progressStart(change),
         }
   return dashboard({
     id: 'change-page',

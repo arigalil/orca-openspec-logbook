@@ -8,6 +8,7 @@ import { defineCheck } from 'orca/testing'
 import { sampleDesigns } from './entities/change'
 import type {
   ChangeEvent,
+  ChatStatus,
   ChatsAnswer,
   DocumentId,
   HookState,
@@ -281,6 +282,49 @@ const notedWorkspace: CheckScenario = {
       note: 'Retry the payments that failed, with a growing delay, and log each retry we make',
     },
   },
+}
+
+/**
+ * The page of a change with 12 of its 48 tasks done, a time and a cost, with an open chat on it of the given `status`,
+ * or, without one, none.
+ */
+const sessionOnPage = (status?: ChatStatus): CheckScenario => {
+  const name = 'add-session-status'
+  const groups = Array.from({ length: 4 }, (_, n) =>
+    group(
+      `${n + 1}. Part ${n + 1}`,
+      ...Array.from({ length: 12 }, (_, i) =>
+        task(`${n + 1}.${i + 1}`, n === 0)
+      )
+    )
+  )
+  const scope = { changes: {}, page: name }
+  return {
+    persisted: {
+      plugin: {
+        dataSource: 'worktree',
+        sessions: { open: true, earlier: false },
+        memory: {
+          scopes: { 'worktree:workspace-main': scope },
+          recent: ['worktree:workspace-main'],
+        },
+      },
+    },
+    events: [{ event: 'workspace.changed', payload: focus('workspace-main') }],
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0'),
+      'openspec.changes': {
+        kind: 'changes',
+        changes: [
+          { ...change(name, groups), busyMs: 73 * 60_000, cost: 12.35 },
+        ],
+      },
+      'openspec.chats': chatsAnswer([
+        openChat('a', status ? { status, changes: [name] } : {}),
+      ]),
+    },
+  }
 }
 
 /**
@@ -590,6 +634,10 @@ export default defineCheck({
     page: 'archive/2026-12-18-designed',
     archive: true,
   }),
+  'change page, no session on it': sessionOnPage(),
+  'change page, session working': sessionOnPage('working'),
+  'change page, session needs you': sessionOnPage('needs-you'),
+  'change page, session idle': sessionOnPage('idle'),
   'change page, more tasks than fit': longPage(),
   'proposal on a page': sampleDocument('add-data-worker', 'proposal'),
   'proposal with a table': sampleDocument(

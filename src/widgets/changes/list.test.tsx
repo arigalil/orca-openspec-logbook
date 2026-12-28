@@ -2,14 +2,7 @@
 
 import type { TestPanel, TreeSnapshot } from 'orca/testing'
 import { assert, mockHost, mount, test } from 'orca/testing'
-import type {
-  Change,
-  ChangesAnswer,
-  ChatsAnswer,
-  ListInput,
-  OpenChat,
-  Unchanged,
-} from '../../shared/openspec'
+import type { Change, ChatsAnswer, OpenChat } from '../../shared/openspec'
 import { openBranchNodes } from '../../shared/ui'
 import {
   agentEvent,
@@ -40,8 +33,9 @@ import {
   listed,
   localTime,
   look,
+  markIn,
   mostChats,
-  mountCounting,
+  mountChats,
   mountPanel,
   mountWith,
   nodes,
@@ -398,29 +392,6 @@ test("shows the time or cost of a change without tasks before its line, with no 
 
 // The mark of the chat on a change (see `statusOn`).
 
-/**
- * The mark in the box keyed `key`, on a change's row or in the footer's heading: 'yellow' or 'gray', for a dot of text,
- * or 'pulse' and the width of the one that pulses, an image, such as 'pulse 9'; null without a box.
- */
-function markIn(view: TestPanel, key: string): string | null {
-  const box = nodes(view).find((node) => node.key === key)
-  if (!box) return null
-  const [mark] = boxes(box.children)
-  if (!mark) return 'none'
-  if (mark.type === 'Text') {
-    if (mark.children?.[0] !== '●') return 'another'
-    return mark.props?.tone === 'warning'
-      ? 'yellow'
-      : mark.props?.muted
-        ? 'gray'
-        : 'another'
-  }
-  const own = boxes(mark.children)[0]
-  return boxes(own?.children)[0]?.type === 'Image'
-    ? `pulse ${own?.props?.width}`
-    : 'another'
-}
-
 /** The marks on the rows of the changes keyed `keys`, as `markIn` has them. */
 const marksOn = (view: TestPanel, ...keys: string[]) =>
   keys.map((key) => markIn(view, `changes-dot-${key}`))
@@ -428,34 +399,6 @@ const marksOn = (view: TestPanel, ...keys: string[]) =>
 /** A change named `name` with one task to do. */
 const todo = (name: string) =>
   change(name, [group('1. Work', task('1.1', false))])
-
-/**
- * Mounts the counting panel on a worktree's `changes` and `archive`, whose chats are what `chats` gives, and shows all
- * the active changes.
- */
-async function mountChats(
-  chats: () => ChatsAnswer | Promise<ChatsAnswer>,
-  { changes, archive = [] }: { changes: Change[]; archive?: Change[] }
-) {
-  const host = mockHost({
-    requests: {
-      'openspec.mode': { dev: true },
-      'openspec.changes': (input: unknown): ChangesAnswer | Unchanged =>
-        (input as ListInput | undefined)?.have === 'v1'
-          ? { kind: 'unchanged' }
-          : { kind: 'changes', changes, version: 'v1' },
-      'openspec.archive': { kind: 'changes', changes: archive, older: 0 },
-      'openspec.chats': chats,
-    },
-  })
-  const mounted = await mountCounting({
-    host,
-    persisted: { plugin: { dataSource: 'worktree' } },
-  })
-  await mounted.view.emit('workspace.changed', focus('workspace-main'))
-  await mounted.view.settled()
-  return mounted
-}
 
 test("marks the change that an open chat is on with the footer's mark, in step with it, until the chat is closed", async () => {
   let open = [
