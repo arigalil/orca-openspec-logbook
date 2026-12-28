@@ -33,8 +33,8 @@ function endWidth(buttons: number): number {
  * own. A vertical divider, a 1px line as tall as the tabs, comes between the last tab and them, 4px
  * from each. A null button leaves its place empty, so the others keep theirs; while all of them are
  * null, there is no divider either, but their room stays empty, so the tabs keep their places when
- * the buttons come or go. A strip without tabs draws its buttons alone, at the right end, with no
- * divider.
+ * the buttons come or go. An empty `end` keeps no room: the tabs take the strip's whole width. A strip without tabs
+ * draws its buttons alone, at the right end, with no divider.
  *
  * The panel's own tabs and a change's artifacts (see `artifactStrip`) are both drawn by it, so they
  * look the same. Keys: `key` for the strip, and each tab's own.
@@ -96,25 +96,27 @@ export function tabStrip({
           )
         )}
       </Box>
-      <Box
-        direction="row"
-        justify="end"
-        gap="xs"
-        width={endWidth(end.length)}
-        height={slot}
-        shrink={false}
-      >
-        {end.some(Boolean)
-          ? [
-              ...(tabs.length > 0
-                ? [<Separator orientation="vertical" />]
-                : []),
-              ...end.map(
-                (button) => button ?? <Box width={slot} shrink={false} />
-              ),
-            ]
-          : []}
-      </Box>
+      {end.length > 0 && (
+        <Box
+          direction="row"
+          justify="end"
+          gap="xs"
+          width={endWidth(end.length)}
+          height={slot}
+          shrink={false}
+        >
+          {end.some(Boolean)
+            ? [
+                ...(tabs.length > 0
+                  ? [<Separator orientation="vertical" />]
+                  : []),
+                ...end.map(
+                  (button) => button ?? <Box width={slot} shrink={false} />
+                ),
+              ]
+            : []}
+        </Box>
+      )}
     </Box>
   )
 }

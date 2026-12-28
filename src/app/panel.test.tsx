@@ -4358,7 +4358,7 @@ test("keeps a followed change's Spent view and its time in sight, and reads the 
       },
     })
     await openPage(view, 'add-data-worker')
-    await view.press({ testId: 'change-page-artifact-add-data-worker:spent' })
+    await view.press({ testId: 'change-page-artifact-add-data-worker:log' })
     beat()
     await view.settled()
     assert.ok(

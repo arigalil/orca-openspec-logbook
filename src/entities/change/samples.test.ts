@@ -10,6 +10,7 @@ import { pinTimeZone } from '../../testing'
 import { changeKey } from './keys'
 import { archivedDayText, changeTimeText } from './labels'
 import { sampleDesigns } from './sample-designs'
+import { sampleEvents } from './sample-events'
 import { sampleProposals } from './sample-proposals'
 import {
   sampleArchivedChanges,
@@ -449,4 +450,79 @@ test("every sample change's time breakdown adds up to its busy time and its task
       )
     }
   }
+})
+
+// panel-data, "Sample changes' events"
+test("every sample change's events start its phases, write its documents and tick its tasks, as its time breakdown has them", () => {
+  assert.deepEqual(
+    Object.keys(sampleEvents).sort(),
+    Object.keys(sampleTimings).sort(),
+    'some for each sample change with a busy time'
+  )
+  const kinds = new Set<string>()
+  for (const [key, { phases, ms, wallMs }] of Object.entries(sampleTimings)) {
+    const answer = sampleEvents[key]
+    assert.equal(answer.kind, 'events')
+    if (answer.kind !== 'events') continue
+    const events = [...answer.events].reverse()
+    for (const event of events)
+      kinds.add(
+        [
+          event.kind,
+          event.kind === 'document' ? event.op : '',
+          event.kind === 'task' && !event.done ? 'unticked' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+      )
+    assert.deepEqual(
+      events.flatMap((event) => (event.kind === 'phase' ? [event.phase] : [])),
+      phases.flatMap(({ phase }) => (phase === undefined ? [] : [phase])),
+      `${key}: phases`
+    )
+    const items = phases.flatMap((phase) => phase.items)
+    const unique = (names: string[]) => [...new Set(names)].sort()
+    assert.deepEqual(
+      unique(events.flatMap((it) => (it.kind === 'document' ? [it.file] : []))),
+      unique(items.flatMap((it) => (it.kind === 'artifact' ? [it.file] : []))),
+      `${key}: documents`
+    )
+    // Those that the log leaves ticked.
+    const ticked = new Map(
+      events.flatMap((it) =>
+        it.kind === 'task' ? [[it.id, it.done] as const] : []
+      )
+    )
+    assert.deepEqual(
+      unique([...ticked].flatMap(([id, isDone]) => (isDone ? [id] : []))),
+      unique(items.flatMap((it) => (it.kind === 'task' ? [it.id] : []))),
+      `${key}: tasks`
+    )
+    // In order from the log's first line on, over the time that the breakdown gives.
+    const times = events.map(({ at }) => at)
+    assert.deepEqual(
+      times,
+      [...times].sort((a, b) => a - b),
+      `${key}: in order`
+    )
+    assert.equal(times[0], answer.start, `${key}: from the first line`)
+    assert.ok(times[times.length - 1] <= wallMs, `${key}: within its wall time`)
+    assert.ok(times[times.length - 1] >= ms, `${key}: past its busy time`)
+    assert.equal(
+      events.filter(({ kind }) => kind === 'archived').length,
+      key.startsWith('archive/') ? 1 : 0,
+      `${key}: archived`
+    )
+  }
+  // "Every look"
+  assert.deepEqual([...kinds].sort(), [
+    'archived',
+    'document created',
+    'document edited',
+    'phase',
+    'prompt',
+    'stop',
+    'task',
+    'task unticked',
+  ])
 })

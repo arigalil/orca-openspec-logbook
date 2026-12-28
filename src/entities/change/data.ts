@@ -15,6 +15,12 @@ import {
   moveDocuments,
   startDocumentViews,
 } from './documents'
+import {
+  dropEventsReads,
+  forgetEvents,
+  moveEvents,
+  startEventsViews,
+} from './events'
 import { changeKey, isArchiveOf, readChangeKey } from './keys'
 import { forgetGone, movePage, shownPage } from './memory'
 import { sampleArchivedChanges, sampleChanges, sampleTimings } from './samples'
@@ -325,9 +331,9 @@ function settleArchivedPage(): void {
 
 /**
  * Has the open page keyed `from` show the change keyed `to`, the same change where a read found it (see
- * `movePage`). What was read of its time and its documents goes along, to be read again by the next heartbeat (see
- * `refreshTimes` and `refreshDocuments`), so its Spent view or a document's shows at once. Its sessions, which another
- * slice reads, are looked up under the new key at once (see `onPageMoved`).
+ * `movePage`). What was read of its time, its events and its documents goes along, to be read again by the next heartbeat
+ * (see `refreshTimes`, `refreshEvents` and `refreshDocuments`), so its Spent view, its Events view or a document's shows
+ * at once. Its sessions, which another slice reads, are looked up under the new key at once (see `onPageMoved`).
  */
 function followChange(from: string, to: string): void {
   const { [from]: time, ...times } = read(timingData)
@@ -336,6 +342,7 @@ function followChange(from: string, to: string): void {
       ...times,
       [to]: { ...time, reading: false, readAt: null },
     })
+  moveEvents(from, to)
   moveDocuments(from, to)
   movePage(from, to)
   noteMissing('')
@@ -455,6 +462,7 @@ export function dropReads(): void {
   archiveReading = false
   soughtPage = ''
   newestTimingReads.clear()
+  dropEventsReads()
   dropDocumentReads()
 }
 
@@ -469,6 +477,7 @@ export function forgetWorktree(): void {
   set(syncedAt, { changes: null, archive: null })
   set(panelData, { changes: [], archive: [] })
   set(timingData, {})
+  forgetEvents()
   forgetDocuments()
   noteMissing('')
 }
@@ -586,9 +595,13 @@ export async function readChangeTime(
  */
 let drawnSpentViews = new Map<string, number | undefined>()
 
-/** Starts a new drawing pass: the Spent views and the documents' views it draws note themselves again (see `noteSpentView`). */
+/**
+ * Starts a new drawing pass: the Spent, Events and documents' views it draws note themselves again (see
+ * `noteSpentView`).
+ */
 export function startDrawing(): void {
   drawnSpentViews = new Map()
+  startEventsViews()
   startDocumentViews()
 }
 

@@ -85,8 +85,8 @@ export async function mountCounting(
 /**
  * The requests for changes, their archive or their time that the panel sent the worker, in order: all but
  * `openspec.mode`, which each panel run sends (see `learnMode`), the About page's (see `aboutRequests`), the
- * footer's (see `chatRequests`), the documents' (see `documentRequests`) and the workspace's note's (see
- * `noteRequests`).
+ * footer's (see `chatRequests`), the documents' (see `documentRequests`), the events' (see `eventRequests`) and the
+ * workspace's note's (see `noteRequests`).
  */
 export function changeRequests(
   host: MockHost
@@ -97,6 +97,7 @@ export function changeRequests(
     'openspec.install',
     'openspec.chats',
     'openspec.document',
+    'openspec.events',
     'openspec.note',
   ]
   return (
@@ -130,6 +131,13 @@ export function chatRequests(host: MockHost): number {
   return (host.callsOf('plugin.request') as { name: string }[]).filter(
     (call) => call.name === 'openspec.chats'
   ).length
+}
+
+/** The keys of the changes whose events the panel asked the worker for, in order. */
+export function eventRequests(host: MockHost): string[] {
+  return (host.callsOf('plugin.request') as { name: string; input?: unknown }[])
+    .filter((call) => call.name === 'openspec.events')
+    .map((call) => (call.input as { key: string }).key)
 }
 
 /** How many times the panel asked the worker for the focused workspace's note. */
@@ -411,6 +419,12 @@ export function boxes(children: TreeSnapshot['children']): TreeSnapshot[] {
     (child): child is TreeSnapshot =>
       typeof child === 'object' && child !== null
   )
+}
+
+/** The image that marks a done task, as its props: its check mark, for a dark theme, as the tests' panel has. */
+export const checkMark = {
+  src: 'src/shared/ui/green-check-dark.png',
+  alt: 'Done',
 }
 
 /** What an element looks like, and all in it: its type and props, whatever its key and its words. */
@@ -787,16 +801,23 @@ export function openBranches(view: TestPanel, prefix: string): number[] {
     .map((button) => Number(button.key?.slice(prefix.length + 1)))
 }
 
-/** Presses the entry `entry` of the strip of the change whose page shows: `tasks`, `spent` or `artifacts`. */
+/** Presses the entry `entry` of the strip of the change whose page shows: `tasks`, `log` or `artifacts`. */
 export const pressEntry = (
   view: TestPanel,
   key: string,
-  entry: 'tasks' | 'spent' | 'artifacts'
+  entry: 'tasks' | 'log' | 'artifacts'
 ) => view.press({ testId: `change-page-artifact-${key}:${entry}` })
 
 /** Presses the artifact `artifact` in the Artifacts row of the change whose page shows. */
 export const pressArtifact = (view: TestPanel, key: string, artifact: string) =>
   view.press({ testId: `change-page-artifact-choice-${key}:${artifact}` })
+
+/** Presses the entry `entry` in the Log row of the change whose page shows. */
+export const pressLog = (
+  view: TestPanel,
+  key: string,
+  entry: 'spent' | 'events'
+) => view.press({ testId: `change-page-log-choice-${key}:${entry}` })
 
 /** Opens the page of each change keyed `keys` in turn, calls `check` with the key while it shows, and goes back. */
 export async function onPages(

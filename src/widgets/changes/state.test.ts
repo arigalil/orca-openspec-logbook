@@ -12,6 +12,7 @@ import { archived, change } from '../../testing'
 import {
   changeListState,
   chooseArtifact,
+  chooseLog,
   chooseView,
   rowAmount,
   rowEnd,
@@ -153,21 +154,49 @@ test("keeps the artifact chosen in a change's Artifacts row while another view s
   )
 })
 
-// change-page, "Remembered view": "A view saved before the Artifacts entry"
-test('reads views saved before the strip had two levels as it shows them now, and keeps them through a press', () => {
+// change-page, "Log row": "The last choice comes back" and "Another change"
+test("keeps the entry chosen in a change's Log row while another view shows, so Log shows it again", () => {
+  reset()
+  const state = changeListState()
+  chooseArtifact('add-data-worker', 'design')
+  chooseView('add-data-worker', 'log')
+  assert.equal(read(state.logViews)['add-data-worker'], undefined, 'none yet')
+  chooseLog('add-data-worker', 'events')
+  const chosen = () => [
+    read(state.views)['add-data-worker'],
+    read(state.logViews)['add-data-worker'],
+    read(state.artifacts)['add-data-worker'],
+  ]
+  assert.deepEqual(chosen(), ['log', 'events', 'design'])
+  chooseView('add-data-worker', 'tasks')
+  assert.deepEqual(chosen(), ['tasks', 'events', 'design'])
+  chooseView('add-data-worker', 'log')
+  assert.deepEqual(chosen(), ['log', 'events', 'design'])
+  assert.equal(read(state.logViews)['update-readme'], undefined)
+})
+
+// change-page, "Remembered view": "A view saved before the Artifacts entry", and "A Spent view saved before the Log entry"
+test('reads views saved by an earlier strip as this one shows them, and keeps them through a press', () => {
   reset()
   rememberChange('add-data-worker', () => ({ view: 'design' }))
   rememberChange('update-readme', () => ({ view: 'time' }))
   const state = changeListState()
   assert.deepEqual(read(state.views), {
     'add-data-worker': 'artifacts',
-    'update-readme': 'spent',
+    'update-readme': 'log',
   })
+  assert.deepEqual(read(state.logViews), { 'update-readme': 'spent' })
   assert.deepEqual(read(state.artifacts), { 'add-data-worker': 'design' })
   chooseView('add-data-worker', 'tasks')
   assert.equal(
     read(state.artifacts)['add-data-worker'],
     'design',
     "pressing Tasks keeps the saved view's artifact"
+  )
+  chooseView('update-readme', 'tasks')
+  assert.equal(
+    read(state.logViews)['update-readme'],
+    'spent',
+    "and the saved view's entry of the Log row"
   )
 })

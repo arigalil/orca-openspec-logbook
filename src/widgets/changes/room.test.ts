@@ -213,13 +213,13 @@ test('counts a row for more than its nodes once its texts are long, by their cha
     rowNodes({ row: 'leaf', nodes: 10, texts, key: 'long' })
   assert.equal(leaf(), 10)
   assert.equal(
-    leaf('1.1', 'x'.repeat(394), undefined, '1.1'),
+    leaf('1.1', 'x'.repeat(344), undefined, '1.1'),
     10,
-    'up to 400 characters'
+    'up to 350 characters'
   )
-  assert.equal(leaf('x'.repeat(401)), 11)
+  assert.equal(leaf('x'.repeat(351)), 11)
   assert.equal(
-    leaf('x'.repeat(200), 'x'.repeat(400)),
+    leaf('x'.repeat(200), 'x'.repeat(350)),
     12,
     'one for each 100 more'
   )
@@ -228,7 +228,7 @@ test('counts a row for more than its nodes once its texts are long, by their cha
     ['x', 'ж', '任', '😀'].map((letter) =>
       leaf(letter.repeat(1200 / letter.length))
     ),
-    [18, 26, 35, 26]
+    [19, 26, 36, 26]
   )
 })
 
@@ -240,7 +240,7 @@ test("counts the change's name with a row's texts, for a branch more often than 
       texts: ['x'.repeat(100)],
       key: 'n'.repeat(length),
     })
-  assert.deepEqual([nodes('leaf', 40), nodes('branch', 40)], [10, 10])
+  assert.deepEqual([nodes('leaf', 30), nodes('branch', 30)], [10, 10])
   assert.deepEqual([nodes('leaf', 60), nodes('branch', 60)], [10, 12])
-  assert.deepEqual([nodes('leaf', 255), nodes('branch', 255)], [13, 25])
+  assert.deepEqual([nodes('leaf', 255), nodes('branch', 255)], [14, 26])
 })

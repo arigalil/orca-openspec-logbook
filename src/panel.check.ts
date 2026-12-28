@@ -7,6 +7,7 @@ import type { CheckScenario } from 'orca/testing'
 import { defineCheck } from 'orca/testing'
 import { sampleDesigns } from './entities/change'
 import type {
+  ChangeEvent,
   ChatsAnswer,
   DocumentId,
   HookState,
@@ -464,6 +465,91 @@ const unreadDocument = (document: DocumentId): CheckScenario => ({
   },
 })
 
+/** The Events view of the sample change keyed `key`, on its page, which shows at once (see `sampleDocument`). */
+const sampleEventsView = (key: string): CheckScenario => {
+  const changes = { [key]: { view: 'log', log: 'events' } }
+  const tab = key.startsWith('archive/') ? 'archived' : 'active'
+  const scope = { changes, tab, page: key }
+  return {
+    persisted: {
+      plugin: { memory: { scopes: { sample: scope }, recent: ['sample'] } },
+    },
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0'),
+    },
+  }
+}
+
+/**
+ * The Events view of a worktree's change with a log of 1,000 lines, over the longest footer: the worker sends the 500
+ * latest, and the page shows as many of them as a layout takes. Its branch changes once it shows, which has the panel
+ * read the worktree again, and with it the events, as a check has no heartbeat.
+ */
+const longEvents = (): CheckScenario => {
+  const name = 'rewrite-the-importer'
+  const minute = 60_000
+  const tasks = Array.from({ length: 1000 }, (_, i) =>
+    task(
+      `1.${i + 1}`,
+      true,
+      `Move part ${i + 1} over, with its tests, and remove the old one`
+    )
+  )
+  const events = tasks.slice(500).map(
+    ({ id }, i): ChangeEvent => ({
+      at: (500 + i) * minute,
+      kind: 'task',
+      id,
+      done: true,
+    })
+  )
+  const scope = {
+    changes: { [name]: { view: 'log', log: 'events' } },
+    page: name,
+  }
+  const on = (branch: string) => {
+    const payload = focus('workspace-main')
+    return {
+      event: 'workspace.changed' as const,
+      payload: { context: payload.context && { ...payload.context, branch } },
+    }
+  }
+  return {
+    persisted: {
+      plugin: {
+        dataSource: 'worktree',
+        sessions: { open: true, earlier: true },
+        memory: {
+          scopes: { 'worktree:workspace-main': scope },
+          recent: ['worktree:workspace-main'],
+        },
+      },
+    },
+    events: [on('main'), on('importer')],
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0'),
+      'openspec.changes': {
+        kind: 'changes',
+        changes: [
+          {
+            ...change(name, [group('1. Every part', ...tasks)]),
+            busyMs: 999 * minute,
+          },
+        ],
+      },
+      'openspec.events': {
+        kind: 'events',
+        start: 0,
+        events: events.reverse(),
+        older: 500,
+      },
+      'openspec.chats': longest,
+    },
+  }
+}
+
 /** As many chats as the footer lists at most, each with a title too long for its row and as many changes as fit. */
 const tenOf = <T>(make: (n: number) => T): T[] =>
   Array.from({ length: 10 }, (_, n) => make(n))
@@ -526,6 +612,11 @@ export default defineCheck({
     openDecisions('add-openspec-panel')
   ),
   'design not read yet': unreadDocument('design'),
+  'events on a page': sampleEventsView('add-openspec-panel'),
+  'events of an archived change': sampleEventsView(
+    'archive/2026-12-08-note-panel-limits'
+  ),
+  'events, more than fit': longEvents(),
   'sessions, earlier chats shown': footer({ open: true, earlier: true }),
   'sessions, collapsed': footer({ open: false, earlier: false }),
   'sessions, longest': worktreeFooter(longest),

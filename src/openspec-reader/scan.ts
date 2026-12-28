@@ -10,6 +10,7 @@ import type {
   Change,
   DocumentAnswer,
   DocumentId,
+  EventsAnswer,
   Task,
   TaskGroup,
   TimingAnswer,
@@ -17,11 +18,13 @@ import type {
 import {
   archiveTime,
   busyTime,
+  changeEvents,
   costOf,
   documentFiles,
   isCalendarDate,
   logCost,
   longestDocument,
+  mostEvents,
   readTimingLog,
   sessionAmounts,
   shortened,
@@ -819,4 +822,29 @@ export function readTiming(
   const breakdown =
     log === undefined ? undefined : timingBreakdown(readTimingLog(log), costOf)
   return breakdown ? { kind: 'timing', breakdown } : { kind: 'no-log' }
+}
+
+/**
+ * One change's latest events (see `changeEvents` and `mostEvents`), from the `timing.jsonl` in its folder (see
+ * `changeFolder`), and the time of that log's first line. `no-log` for a key that names no change, a change without a
+ * log, or a log without an event.
+ */
+export function readEvents(
+  changesDir: string,
+  key: string
+): Extract<EventsAnswer, { kind: 'events' | 'no-log' }> {
+  const folder = changeFolder(changesDir, key)
+  const log =
+    folder === undefined ? undefined : readOptional(`${folder}/timing.jsonl`)
+  const lines = readTimingLog(log ?? '')
+  const events = changeEvents(lines)
+  const [first] = lines
+  if (first === undefined || events.length === 0) return { kind: 'no-log' }
+  const latest = events.slice(0, mostEvents)
+  return {
+    kind: 'events',
+    start: first.at,
+    events: latest,
+    older: events.length - latest.length,
+  }
 }

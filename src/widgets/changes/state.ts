@@ -1,6 +1,6 @@
 import type { ReadonlyAtom } from 'orca'
 import { derived, read, set } from 'orca'
-import type { ChangeMemory, RowAmount } from '../../entities/change'
+import type { ChangeMemory, LogView, RowAmount } from '../../entities/change'
 import {
   changeView,
   rememberChange,
@@ -18,8 +18,8 @@ import type { Change } from '../../shared/openspec'
  * showed (true) or hid (false) themselves, by `<change>`, the task groups the person opened (true) or collapsed (false)
  * themselves, by `<change>\n<title>\n<index>` (see `groupKey`), and the tasks showing their details,
  * as `<change>:<n>:<i>` for the ith task of the nth shown group, the view the person chose for each
- * change in its artifact strip and the artifact chosen in its Artifacts row, both by `<change>` (see
- * `chooseView` and `chooseArtifact`), what rows show at their end and the Spent views measure (see `rowAmount`), the phases of
+ * change in its artifact strip and those chosen in its Artifacts row and its Log row, all by `<change>` (see
+ * `chooseView`, `chooseArtifact` and `chooseLog`), what rows show at their end and the Spent views measure (see `rowAmount`), the phases of
  * Spent views the person opened (true) or collapsed (false), by `<change>\n<phase>` (see `choosePhase`), and the
  * branches of Spent views' footers they opened or collapsed, by `<change>\n<branch>` (see `chooseFooter`), and the
  * sections of proposals they opened or collapsed, by `<change>\n<title>\n<index>` (see `chooseSection`), and
@@ -27,7 +27,8 @@ import type { Change } from '../../shared/openspec'
  * `changeKey`), so an active and an archived change in folders of the same name each keep their own.
  * Changes missing from `detailChoices` follow the current change, and groups missing from
  * `groupChoices` the current group, so a list nobody has touched shows the work to do next, and
- * changes missing from `views` show Tasks, and those missing from `artifacts` their first artifact.
+ * changes missing from `views` show Tasks, those missing from `artifacts` their first artifact, and those missing from
+ * `logViews` Spent.
  *
  * The list and the change pages share one, so a change shows the same choices in both. They change
  * only through the functions below, which remember them.
@@ -38,6 +39,7 @@ export type ChangeListState = {
   taskDetails: ReadonlyAtom<readonly string[]>
   views: ReadonlyAtom<Readonly<Record<string, string>>>
   artifacts: ReadonlyAtom<Readonly<Record<string, string>>>
+  logViews: ReadonlyAtom<Readonly<Record<string, LogView>>>
   rowAmount: ReadonlyAtom<RowAmount>
   phaseChoices: ReadonlyAtom<Readonly<Record<string, boolean>>>
   footerChoices: ReadonlyAtom<Readonly<Record<string, boolean>>>
@@ -87,6 +89,14 @@ export function changeListState(): ChangeListState {
         rememberedChanges().flatMap(([key, memory]) => {
           const { artifact } = changeView(memory)
           return artifact ? [[key, artifact]] : []
+        })
+      )
+    ),
+    logViews: derived(() =>
+      Object.fromEntries(
+        rememberedChanges().flatMap(([key, memory]) => {
+          const { log } = changeView(memory)
+          return log ? [[key, log]] : []
         })
       )
     ),
@@ -262,9 +272,9 @@ export function stepRowAmount(end: RowEnd): void {
 
 /**
  * Shows the view `view` of the change keyed `key`, by its entry's id in the change's artifact strip,
- * `tasks`, `artifacts` or `spent`, as the person chose on the change's page. The
- * artifact chosen in its Artifacts row stays, so Artifacts shows it again, even one saved as the view
- * before the strip had two levels (see `changeView`).
+ * `tasks`, `log` or `artifacts`, as the person chose on the change's page. What was chosen in its
+ * Artifacts row and in its Log row stays, so each shows it again, even one saved as the view by an
+ * earlier version (see `changeView`).
  */
 export function chooseView(key: string, view: string): void {
   rememberChange(key, (memory) => ({ ...memory, ...changeView(memory), view }))
@@ -276,6 +286,14 @@ export function chooseView(key: string, view: string): void {
  */
 export function chooseArtifact(key: string, artifact: string): void {
   rememberChange(key, (memory) => ({ ...memory, view: 'artifacts', artifact }))
+}
+
+/**
+ * Shows the view `log` of the change keyed `key` in its Log row, `spent` or `events`, and so its Log view, as the
+ * person chose on its page.
+ */
+export function chooseLog(key: string, log: LogView): void {
+  rememberChange(key, (memory) => ({ ...memory, view: 'log', log }))
 }
 
 /**

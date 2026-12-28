@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { Box } from 'orca'
+import type { TreeSnapshot } from 'orca/testing'
 import { assert, mount, test } from 'orca/testing'
 import { boxes, nodes } from '../../testing'
 import { childInset, type LeafMark, treeNode } from './tree'
@@ -22,13 +23,16 @@ test("starts a child's lead under its parent's label: a chevron 10px before it, 
   )
 })
 
+const mountLeaf = (mark: LeafMark) =>
+  mount(() => (
+    <Box>{treeNode({ key: 'leaf', lead: { mark }, text: 'Label' })}</Box>
+  ))
+
 /** The texts a leaf with `mark` draws before its text, and their tones, in a mounted panel. */
 async function markOf(
   mark: LeafMark
 ): Promise<{ text: string; muted?: unknown; tone?: unknown }[]> {
-  const view = await mount(() => (
-    <Box>{treeNode({ key: 'leaf', lead: { mark }, text: 'Label' })}</Box>
-  ))
+  const view = await mountLeaf(mark)
   const row = view.find({ testId: 'leaf' })
   assert.ok(row, 'the row shows')
   return view
@@ -41,31 +45,55 @@ async function markOf(
     }))
 }
 
-test("draws a leaf's mark: a green dot when done, a muted circle when not", async () => {
-  assert.deepEqual(await markOf({ done: true }), [
-    { text: '●', muted: undefined, tone: 'success' },
-  ])
+/**
+ * What the box of a leaf's `mark` holds, for a mark that is an image. Checks that the box is 16 by 24px, as any other
+ * mark's, that the image is `file(theme)` in each of the two themes, named `alt`, and that both files are pictures, from
+ * the plugin's folder, where the tests run.
+ */
+async function imageMark(
+  mark: LeafMark,
+  { file, alt }: { file: (theme: 'dark' | 'light') => string; alt: string }
+): Promise<TreeSnapshot | undefined> {
+  const view = await mountLeaf(mark)
+  const [box] = boxes(nodes(view).find(({ key }) => key === 'leaf')?.children)
+  assert.deepEqual([box?.props?.width, box?.props?.height], [16, 24])
+  const images = () =>
+    nodes(view)
+      .filter(({ type }) => type === 'Image')
+      .map(({ props }) => props)
+  assert.deepEqual(images(), [{ src: file('dark'), alt }])
+  await view.emit('theme', { colorScheme: 'light' })
+  assert.deepEqual(images(), [{ src: file('light'), alt }])
+  assert.deepEqual([view.errors, view.warnings], [[], []])
+  await view.unmount()
+  for (const theme of ['dark', 'light'] as const)
+    assert.match(readFileSync(file(theme), 'utf8'), /^.PNG/, theme)
+  return boxes(box?.children)[0]
+}
+
+test("draws a task's mark: a check mark in the green of the theme when done, a muted circle when not", async () => {
+  const sign = await imageMark(
+    { done: true },
+    { file: (theme) => `src/shared/ui/green-check-${theme}.png`, alt: 'Done' }
+  )
+  // As wide as the circle's character.
+  assert.deepEqual(sign?.props, { width: 10, shrink: false })
+  assert.deepEqual(await markOf({ done: true }), [], 'no text beside it')
   assert.deepEqual(await markOf({ done: false }), [
     { text: '○', muted: true, tone: undefined },
   ])
 })
 
 test('draws the dot that pulses, full or small, as one image around the same middle, in the yellow of the theme', async () => {
+  // One file for both sizes: Orca would load a second one at every other beat.
   const file = (theme: 'dark' | 'light') =>
     `src/shared/ui/yellow-dot-${theme}.png`
   for (const [pulse, width] of [
     ['full', 9],
     ['small', 6],
   ] as const) {
-    const mark = { dot: 'warning', pulse } as const
-    const view = await mount(() => (
-      <Box>{treeNode({ key: 'leaf', lead: { mark }, text: 'Label' })}</Box>
-    ))
-    // The mark's box, as any other's, in it the dot's, and in that the image's.
-    const drawn = () =>
-      boxes(nodes(view).find(({ key }) => key === 'leaf')?.children)[0]
-    assert.deepEqual([drawn()?.props?.width, drawn()?.props?.height], [16, 24])
-    const place = boxes(drawn()?.children)[0]
+    const place = await imageMark({ dot: 'warning', pulse }, { file, alt: '' })
+    // The dot's box, and in it the image's.
     assert.deepEqual(place?.props, {
       direction: 'row',
       width: 10,
@@ -73,20 +101,7 @@ test('draws the dot that pulses, full or small, as one image around the same mid
       shrink: false,
     })
     assert.deepEqual(boxes(place?.children)[0]?.props, { width, shrink: false })
-    // One file for both sizes: Orca would load a second one at every other beat.
-    const images = () =>
-      nodes(view)
-        .filter(({ type }) => type === 'Image')
-        .map(({ props }) => props)
-    assert.deepEqual(images(), [{ src: file('dark'), alt: '' }])
-    await view.emit('theme', { colorScheme: 'light' })
-    assert.deepEqual(images(), [{ src: file('light'), alt: '' }])
-    assert.deepEqual([view.errors, view.warnings], [[], []])
-    await view.unmount()
   }
-  // From the plugin's folder, where the tests run.
-  for (const theme of ['dark', 'light'] as const)
-    assert.match(readFileSync(file(theme), 'utf8'), /^.PNG/, theme)
 })
 
 test('draws a dot in its tone, or muted, a bullet, muted, and a blank mark as nothing', async () => {
@@ -251,4 +266,62 @@ test('puts a tail right after the text, which is shortened before it, in a box t
     [before?.props, boxes(rest?.children).map(({ key }) => key)[1]],
     [{ shrink: false }, 'tail']
   )
+})
+
+test("draws a leaf's text in medium weight only where that is asked for", async () => {
+  const texts = async (more: Partial<Parameters<typeof treeNode>[0]>) => {
+    const view = await mount(() => (
+      <Box>
+        {treeNode({
+          key: 'leaf',
+          lead: { mark: { done: false } },
+          prefix: '1.1',
+          inlinePrefix: true,
+          text: 'Label',
+          ...more,
+        })}
+      </Box>
+    ))
+    assert.deepEqual([view.errors, view.warnings], [[], []])
+    const found = nodes(view)
+      .filter(({ type }) => type === 'Text')
+      .map(({ props }) => [props?.muted ?? false, props?.weight])
+    await view.unmount()
+    return found
+  }
+  // The mark, then the line and the number in it, which keeps its weight.
+  assert.deepEqual(await texts({}), [
+    [true, undefined],
+    [false, undefined],
+    [true, undefined],
+  ])
+  assert.deepEqual(await texts({ medium: true }), [
+    [true, undefined],
+    [false, 'medium'],
+    [true, 'regular'],
+  ])
+})
+
+test('ends a line at its prefix where it has no text, or at what comes after it', async () => {
+  const words = async (after?: string) => {
+    const view = await mount(() => (
+      <Box>
+        {treeNode({
+          key: 'leaf',
+          lead: { mark: { kind: 'blank' } },
+          prefix: '3.4',
+          inlinePrefix: true,
+          text: '',
+          ...(after === undefined ? {} : { after }),
+        })}
+      </Box>
+    ))
+    const line = nodes(view).find(({ type }) => type === 'Text')
+    await view.unmount()
+    return line?.children?.map((part) =>
+      typeof part === 'string' ? part : part?.children?.join('')
+    )
+  }
+  assert.deepEqual(await words(), ['3.4'])
+  assert.deepEqual(await words('unticked'), ['3.4', '\u00a0·\u00a0unticked'])
 })

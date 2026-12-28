@@ -9,6 +9,7 @@ import {
   readOpenPage,
   readWorktree,
   refreshDocuments,
+  refreshEvents,
   refreshTimes,
   rememberTab,
   sampleArchivedChanges,
@@ -18,6 +19,7 @@ import {
   shownScope,
   showPage,
   staleDocuments,
+  staleEvents,
   staleTimes,
 } from '../entities/change'
 import { forgetChats, readChats } from '../entities/chat'
@@ -200,9 +202,10 @@ const noteWaitMs = 2000
 /**
  * Reads the focused worktree's changes: its archived ones while they show (see `showsArchive`), and its
  * active ones whatever does, so a press on Active shows them at once, as they are now, and then
- * the time of each change whose Spent view shows (see `refreshTimes`) and the documents whose views do
- * (see `refreshDocuments`), all of them read again. It also reads the worktree's chats, and the workspace's note
- * while that can show (see `readNote`). None of the others waits for the note, and this doesn't wait for the chats.
+ * the time of each change whose Spent view shows (see `refreshTimes`), the events of each whose Events view does (see
+ * `refreshEvents`) and the documents whose views do (see `refreshDocuments`), all of them read again. It also reads the
+ * worktree's chats, and the workspace's note while that can show (see `readNote`). None of the others waits for the
+ * note, and this doesn't wait for the chats.
  *
  * For `fresh`, the Refresh button's read, the worker reads each of those lists past what it remembers
  * of it (see `readWorktree`): the person's way out, should what it remembers ever be wrong. That read ends once the
@@ -215,6 +218,7 @@ export async function readShown({
   fresh?: boolean
 } = {}): Promise<void> {
   staleTimes()
+  staleEvents()
   staleDocuments()
   void readChats()
   const note = readNote()
@@ -224,6 +228,7 @@ export async function readShown({
     ...(showsArchive() ? [readArchived({ fresh })] : []),
   ])
   refreshTimes()
+  refreshEvents()
   refreshDocuments()
   await noteWaited
 }

@@ -4,6 +4,7 @@ export {
   readArchive,
   readChanges,
   readDocument,
+  readEvents,
   readerMemory,
   readTiming,
 } from './scan'

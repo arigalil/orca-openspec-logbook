@@ -7,8 +7,8 @@ import { dataSource } from './source'
  * (true) or hid (false) its details, the groups they opened (true) or collapsed (false), by
  * `<title>\n<index>` (the index among the groups of that title, from 0), the tasks showing their
  * details, by `<n>:<i>`, the ith task of the nth shown group, from 1, the view chosen in its artifact
- * strip, by the entry's id (`tasks`, `artifacts` or `spent`), the artifact chosen in its Artifacts row,
- * by its id, such as `design`, the phases of its Spent view they opened (true) or collapsed
+ * strip, by the entry's id (`tasks`, `log` or `artifacts`), the artifact chosen in its Artifacts row,
+ * by its id, such as `design`, the entry chosen in its Log row (`log`), the phases of its Spent view they opened (true) or collapsed
  * (false), by name, '' for the lines before its first phase, the branches of that view's footer they
  * opened or collapsed, by id (`models`, `tokens` or `wall`), and the sections of its proposal they opened or
  * collapsed, by `<title>\n<index>`, as its groups are, and the rows of its design (`design`): its sections, by
@@ -16,10 +16,10 @@ import { dataSource } from './source'
  * taken for, as none holds a line break.
  * A choice the person never made has no
  * entry, so the change and its groups follow the current change and the current group, its view is
- * Tasks, its artifact the first it can show, its phases follow the phase that started last, its
+ * Tasks, its artifact the first it can show, its Log row's entry Spent, its phases follow the phase that started last, its
  * footer's branches are collapsed, and its proposal's and its design's sections open, and
  * the design's decisions collapsed. A
- * memory saved before the strip had two levels can hold another view: read it with `changeView`.
+ * memory saved by an earlier version can hold another view: read it with `changeView`.
  */
 export type ChangeMemory = {
   details?: boolean
@@ -27,30 +27,37 @@ export type ChangeMemory = {
   tasks?: readonly string[]
   view?: string
   artifact?: string
+  log?: LogView
   phases?: Readonly<Record<string, boolean>>
   footer?: Readonly<Record<string, boolean>>
   sections?: Readonly<Record<string, boolean>>
   design?: Readonly<Record<string, boolean>>
 }
 
+/** The entries of a change's Log row, by id: its Spent view and its Events view. */
+export type LogView = 'spent' | 'events'
+
 /**
- * The view and the artifact a change's memory holds, as the strip shows them (see `ChangeMemory`). A
- * view saved before the strip had two levels reads as it shows now: `time` as `spent`, and an
- * artifact's id, such as `design`, as `artifacts` with that artifact, unless one is stored already.
+ * The view, the artifact and the Log row's entry a change's memory holds, as its strip and rows show them (see
+ * `ChangeMemory`). A view that an earlier version saved from an entry of the strip's own reads as it shows now: `spent`,
+ * and the older `time`, as `log` with Spent, and an artifact's id, such as `design`, as `artifacts` with that artifact,
+ * each unless the row has a choice stored already.
  */
 export function changeView({
   view,
   artifact,
-}: ChangeMemory): Pick<ChangeMemory, 'view' | 'artifact'> {
+  log,
+}: ChangeMemory): Pick<ChangeMemory, 'view' | 'artifact' | 'log'> {
   if (
     view === undefined
     || view === 'tasks'
     || view === 'artifacts'
-    || view === 'spent'
+    || view === 'log'
   )
-    return { view, artifact }
-  if (view === 'time') return { view: 'spent', artifact }
-  return { view: 'artifacts', artifact: artifact ?? view }
+    return { view, artifact, log }
+  if (view === 'spent' || view === 'time')
+    return { view: 'log', artifact, log: log ?? 'spent' }
+  return { view: 'artifacts', artifact: artifact ?? view, log }
 }
 
 /**
@@ -153,6 +160,7 @@ function compact({
   tasks,
   view,
   artifact,
+  log,
   phases,
   footer,
   sections,
@@ -164,6 +172,7 @@ function compact({
     ...(tasks && tasks.length > 0 ? { tasks } : {}),
     ...(view ? { view } : {}),
     ...(artifact ? { artifact } : {}),
+    ...(log ? { log } : {}),
     ...(phases && Object.keys(phases).length > 0 ? { phases } : {}),
     ...(footer && Object.keys(footer).length > 0 ? { footer } : {}),
     ...(sections && Object.keys(sections).length > 0 ? { sections } : {}),

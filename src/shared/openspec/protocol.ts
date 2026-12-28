@@ -1,5 +1,6 @@
 // The panel <-> worker contract, declared once: src/panel.tsx asks and src/worker.ts answers.
 import type { Change } from './change'
+import type { ChangeEvent } from './events'
 import type { TimingBreakdown } from './timing'
 
 /**
@@ -25,7 +26,7 @@ export type Unchanged = { kind: 'unchanged' }
 /**
  * Which workspace the worker read for: the id of the one Orca's context named as the request arrived, or
  * `null` when it named none, or one without an id. Each answer of `openspec.changes`, `openspec.archive`,
- * `openspec.timing`, `openspec.document`, `openspec.chats` and `openspec.note` carries it, as Orca may focus another
+ * `openspec.timing`, `openspec.events`, `openspec.document`, `openspec.chats` and `openspec.note` carries it, as Orca may focus another
  * workspace while the panel's read is on its way, and tell the panel only later. An answer without it, as a test may write it, names no workspace.
  */
 export type ForWorkspace = { workspaceId?: string | null }
@@ -68,6 +69,25 @@ export type TimingAnswer =
   /** The change's time split by phase and item, from its `timing.jsonl` (see `timingBreakdown`). */
   | { kind: 'timing'; breakdown: TimingBreakdown }
   /** The worktree holds no change of that key, or the change has no log with a timed event. */
+  | { kind: 'no-log' }
+  /** Nowhere to read from, for the same reasons as the active changes. */
+  | Exclude<ChangesAnswer, { kind: 'changes' }>
+
+/**
+ * How many events of a change an answer holds at most, the latest ones. An event's row counts for 17 of the 5,000 nodes of a
+ * layout, so no more than 294 ever show, and with their names cut (see `ChangeEvent`) these stay far under Orca's limits
+ * for an answer.
+ */
+export const mostEvents = 500
+
+/** What the worker found of one change's events in that worktree. */
+export type EventsAnswer =
+  /**
+   * The change's events, the latest first (see `changeEvents`), at most `mostEvents` of them, with how many `older` ones
+   * were left out. `start` is the time of its log's first line, in milliseconds since the epoch.
+   */
+  | { kind: 'events'; start: number; events: ChangeEvent[]; older: number }
+  /** The worktree holds no change of that key, or the change has no log with an event. */
   | { kind: 'no-log' }
   /** Nowhere to read from, for the same reasons as the active changes. */
   | Exclude<ChangesAnswer, { kind: 'changes' }>
@@ -258,6 +278,14 @@ declare module 'orca' {
     'openspec.timing': {
       input: { key: string }
       output: TimingAnswer & ForWorkspace
+    }
+    /**
+     * Reads one change's events, by the same key. A request of its own, as only the Events view needs them, and they
+     * change more often than its time does: with each line of its log.
+     */
+    'openspec.events': {
+      input: { key: string }
+      output: EventsAnswer & ForWorkspace
     }
     /**
      * Reads one of a change's documents, by the same key. A request of its own, as only the view that shows it needs
