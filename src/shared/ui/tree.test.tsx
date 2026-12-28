@@ -71,17 +71,18 @@ async function imageMark(
   return boxes(box?.children)[0]
 }
 
-test("draws a task's mark: a check mark in the green of the theme when done, a muted circle when not", async () => {
-  const sign = await imageMark(
-    { done: true },
-    { file: (theme) => `src/shared/ui/green-check-${theme}.png`, alt: 'Done' }
-  )
-  // As wide as the circle's character.
-  assert.deepEqual(sign?.props, { width: 10, shrink: false })
-  assert.deepEqual(await markOf({ done: true }), [], 'no text beside it')
+test("draws a task's mark as text: a dot in the success tone when done, a muted circle when not", async () => {
+  assert.deepEqual(await markOf({ done: true }), [
+    { text: '●', muted: undefined, tone: 'success' },
+  ])
   assert.deepEqual(await markOf({ done: false }), [
     { text: '○', muted: true, tone: undefined },
   ])
+  for (const done of [true, false]) {
+    const view = await mountLeaf({ done })
+    assert.deepEqual(view.findAll({ type: 'Image' }), [], `${done}: no image`)
+    await view.unmount()
+  }
 })
 
 test('draws the dot that pulses, full or small, as one image around the same middle, in the yellow of the theme', async () => {

@@ -16,8 +16,8 @@ import {
   boxes,
   change,
   changeRequests,
-  checkMark,
   deferred,
+  doneMark,
   drawn,
   eventRequests,
   focus,
@@ -242,7 +242,7 @@ test("shows each line of a change's log as a row, the latest first, with its tim
     await showEvents(view, 'logged', beat)
     // "From an idea to its first task", "A phase", "A document" and "A ticked task"
     assert.deepEqual(said(view, 'logged'), [
-      'Done 1.1 Read the folders +2h 05m',
+      '● 1.1 Read the folders +2h 05m',
       'Apply +33m',
       'Prompt +30m',
       'Turn ended +27m',
@@ -281,18 +281,19 @@ test("shows each line of a change's log as a row, the latest first, with its tim
       assert.deepEqual(time?.slice(1), [true, undefined, false], 'muted, whole')
       return all.slice(0, -1)
     }
-    // A task: its text in full color, its number muted, after the check mark.
+    // A task: its text in full color, its number muted, after the green dot.
     assert.deepEqual(looks(0), [
+      ['●', false, undefined, false],
       ['1.1 Read the folders', false, undefined, true],
       ['1.1', true, undefined, false],
     ])
     assert.deepEqual(
       view
-        .findAll({ type: 'Image' })
-        .flatMap(({ path, props }) =>
-          path.includes('/change-page-event-') ? [props] : []
+        .findAll({ type: 'Text' })
+        .flatMap(({ path, props, text }) =>
+          text === '●' && path.includes('/change-page-event-') ? [props] : []
         ),
-      [checkMark]
+      [doneMark]
     )
     // A phase: a little bolder, with no mark.
     assert.deepEqual(looks(1), [['Apply', false, 'medium', true]])
@@ -336,10 +337,10 @@ test('shows a task unticked with its hollow circle, one gone from the list by it
       'Archived +8m',
       '○ 3.4 · unticked +7m',
       // "A task gone from the list"
-      'Done 3.4 +6m',
+      '● 3.4 +6m',
       // "A task unticked"
       '○ 1.2 Read the events · unticked +5m',
-      'Done 1.2 Read the events +4m',
+      '● 1.2 Read the events +4m',
       // "The same document again and again"
       '• design.md · edited +3m',
       '• design.md · edited +2m',
@@ -395,8 +396,8 @@ test('starts the marks where a group starts its title, and ends each row with it
       assert.deepEqual(row.words, rows[0].words)
       assert.deepEqual(row.more, [], 'nothing after the time')
     }
-    // "A long text": one line, which ends in an ellipsis.
-    assert.deepEqual(looksIn(eventRows(view, 'logged')[0])[0], [
+    // "A long text": one line, which ends in an ellipsis, after the task's mark.
+    assert.deepEqual(looksIn(eventRows(view, 'logged')[0])[1], [
       '1.1 Read the folders',
       false,
       undefined,
@@ -423,7 +424,7 @@ test('shows no amount at the end of an event, whatever rows show elsewhere', asy
       await showEvents(view, 'logged', beat)
       shown.push(said(view, 'logged'))
     }
-    const rows = ['Done 1.1 Read the folders +5m', 'Prompt +0m']
+    const rows = ['● 1.1 Read the folders +5m', 'Prompt +0m']
     assert.deepEqual(shown, [rows, rows, rows])
   })
 })
@@ -516,7 +517,7 @@ test('reads the events only while their view shows, and again once the change wa
       await landed(view)
     }
     assert.deepEqual(said(view, 'logged'), [
-      'Done 1.1 Read the folders +5m',
+      '● 1.1 Read the folders +5m',
       'Prompt +0m',
     ])
     assert.deepEqual(eventRequests(host), ['logged', 'logged'])
@@ -763,7 +764,7 @@ test('shows the latest events that fit, a line that counts the others, and makes
     })
     await showEvents(view, 'long', beat)
     const collapsed = said(view, 'long')
-    assert.equal(collapsed[0], 'Done 1.1000 +8h 19m')
+    assert.equal(collapsed[0], '● 1.1000 +8h 19m')
     assert.ok(
       collapsed.length > 250 && collapsed.length < 294,
       `${collapsed.length} shown`

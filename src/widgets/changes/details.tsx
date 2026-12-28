@@ -654,7 +654,8 @@ export function changeDetails({
   // the text, shortened to fit, and at the right edge a details expander. While its details show, the
   // row shows the task's full text instead, each line on its own and wrapped to fit, with the mark,
   // the number and the expander level with its first line. The expander shows a plus while they
-  // are hidden and a minus while they show, so it reads apart from the chevrons on the left. While the
+  // are hidden and a minus while they show, so it reads apart from the chevrons on the left. Its name says when the task
+  // is done, for screen readers: the mark, being text, takes no name. While the
   // archive's times show, the task's busy time comes before the expander, muted, when it has one; while
   // its details show, at the end of its full text instead, after a dot.
   const taskNode = (task: Task, taskKey: string, inset: number): OrcaNode[] => {
@@ -690,7 +691,7 @@ export function changeDetails({
         <IconButton
           key={`${id}-expander-${taskKey}`}
           icon={open ? 'remove' : 'add'}
-          label={`${open ? 'Hide' : 'Show'} details for task ${task.id}`}
+          label={`${open ? 'Hide' : 'Show'} details for task ${task.id}${task.done ? ', done' : ''}`}
           tooltip={expanderTooltip(open)}
           size="xs"
           variant="ghost"

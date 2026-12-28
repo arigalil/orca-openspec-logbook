@@ -17,11 +17,10 @@ export const pageNodes = 150
  * What a row may say before it counts for more than its nodes, and what counts for a node past that. Orca also limits a
  * layout's size: to 512 KiB, with a byte for each character of a text or a property, and to 640 KiB in UTF-8, with the
  * elements' keys. That is 104 characters and 131 bytes for each of `mostInLayout` nodes, and what a row's elements are
- * made of leaves at least this much of it to what the row says: least in the row of a done task, whose check mark is an
- * image with a path. The second limit is on the message that brings Orca the layout. The test kit and `orca plugin
- * check` don't know it, so tests measure it with `weightOf` (src/testing/).
+ * made of leaves at least this much of it to what the row says. The second limit is on the message that brings Orca the
+ * layout. The test kit and `orca plugin check` don't know it, so tests measure it with `weightOf` (src/testing/).
  */
-const freeLength = { characters: 350, bytes: 400 }
+const freeLength = { characters: 400, bytes: 490 }
 const nodeLength = { characters: 100, bytes: 128 }
 
 /**

@@ -11,10 +11,10 @@ import {
   boxes,
   change,
   changeRequests,
-  checkMark,
   deferred,
   detailsShown,
   done,
+  doneMark,
   drawn,
   goBack,
   group,
@@ -689,17 +689,21 @@ test('shows a task item with its mark, number and first line, an artifact with a
         ])
     assert.deepEqual(
       view
-        .findAll({ type: 'Image' })
-        .filter(({ path }) =>
-          path.includes('/change-page-time-item-logged:2:1/')
+        .findAll({ type: 'Text' })
+        .filter(
+          ({ path, text }) =>
+            text === '●' && path.includes('/change-page-time-item-logged:2:1/')
         )
         .map(({ props }) => props),
-      [checkMark]
+      [doneMark]
     )
-    assert.deepEqual(texts('logged:2:1')[0], ['1.1', 'muted'])
+    assert.deepEqual(texts('logged:2:1').slice(0, 2), [
+      ['●', 'success'],
+      ['1.1', 'muted'],
+    ])
     assert.equal(
       text(view, 'change-page-time-item-logged:2:1'),
-      'Done 1.1 Add the rows of the Spent view 2m'
+      '● 1.1 Add the rows of the Spent view 2m'
     )
     // One mark however it was written: the text after a dot says how.
     assert.deepEqual(
