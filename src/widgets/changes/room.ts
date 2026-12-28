@@ -11,7 +11,7 @@ import { mutedLine, openBranchNodes } from '../../shared/ui'
 export const mostInLayout = 5000
 
 /** The nodes that a change's page takes at most around the rows of its view, but for the Sessions footer. */
-export const pageNodes = 150
+export const pageNodes = 175
 
 /**
  * What a row may say before it counts for more than its nodes, and what counts for a node past that. Orca also limits a
@@ -66,7 +66,7 @@ export const lineNodes = 4
  * What the Sessions footer draws at most, as Orca counts a layout (see `sessions` in src/app/sessions.tsx, which draws
  * it): 73 for its box, divider, space and heading with its six marks, each in a box and at most the dot that pulses, an
  * image in two boxes of its own (see `leafMark`), and its guide, the row of its earlier chats with their divider and
- * guide, and the two lines about what failed; then 23 for each chat, 24 for each of their changes with its amount,
+ * guide, and the two lines about what failed; then 23 for each chat, 25 for each of their changes with its amount,
  * count and button, both more with a long title or name (see `rowNodes`), and 4 for each line that counts some left
  * out. Without a footer, nothing.
  *
@@ -83,7 +83,7 @@ export function sessionsNodes({ allOpen }: { allOpen: boolean }): number {
     rowNodes({ row: 'branch', nodes: 23, texts: [title, title, title] })
   )
   const changes = content.changes.map((key) =>
-    rowNodes({ row: 'leaf', nodes: 24, texts: [key, key, key], key })
+    rowNodes({ row: 'leaf', nodes: 25, texts: [key, key, key], key })
   )
   return [...chats, ...changes].reduce(
     (sum, nodes) => sum + nodes,

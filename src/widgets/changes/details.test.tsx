@@ -31,11 +31,13 @@ import {
   openPage,
   pageRows,
   pinTimeZone,
+  planningLines,
   pressArtifact,
   pressChevron,
   pressDetails,
   pressEntry,
   progress,
+  progressTitles,
   reload,
   remount,
   showTab,
@@ -803,10 +805,10 @@ test("writes an artifact's name as its id with a capital first letter", () => {
   )
 })
 
-/** Before any task is checked: a plain 5px pill of muted background, with no border and no fill. */
-const empty = ['empty', 5, 'full', 'muted', undefined, 0]
+/** Before any task is checked: a plain 6px pill of muted background, with no border and no fill. */
+const empty = ['empty', 6, 'full', 'muted', undefined, 0]
 
-/** The tone that fills the progress line in the row keyed `key`, or null for an empty line. */
+/** The tone that fills the progress line in the row keyed `key`, the tasks' of one in parts, or null for an empty line. */
 function fillOf(view: TestPanel, key: string): unknown {
   const all = (node: TreeSnapshot): TreeSnapshot[] => [
     node,
@@ -814,7 +816,10 @@ function fillOf(view: TestPanel, key: string): unknown {
   ]
   const row = nodes(view).find((node) => node.key === key)
   const line =
-    row && all(row).find((node) => boxes(node.children)[0]?.type === 'Progress')
+    row
+    && all(row)
+      .filter((node) => boxes(node.children)[0]?.type === 'Progress')
+      .at(-1)
   return boxes(line?.children)[1]?.props?.border ?? null
 }
 
@@ -900,8 +905,8 @@ test("shows the share of checked tasks as a line in the dashboard on a change's 
     ['100%', bar(33, 2, 6)],
     '2/6 · 33%',
   ])
-  // From the page's left edge, as the artifact strip, and taking the whole row: the line
-  // across it, and 4px under it the tasks and the percentage, muted 12px text, at the right edge.
+  // From the page's left edge, as the artifact strip, and taking the whole row: the line's parts
+  // across it, 4px apart, and 4px under it the tasks and the percentage, muted 12px text, at the right edge.
   const row = nodes(view).find(
     (node) => node.key === 'change-page-progress-under-way'
   )
@@ -921,11 +926,12 @@ test("shows the share of checked tasks as a line in the dashboard on a change's 
       whole?.props?.width,
       whole?.props?.direction,
       whole?.props?.gap,
-      line?.props?.width,
+      line?.props?.direction,
+      line?.props?.gap,
       under?.props?.direction,
       under?.props?.justify,
     ],
-    [true, 0, undefined, 'xs', '100%', 'row', 'end']
+    [true, 0, undefined, 'xs', 'row', 'xs', 'row', 'end']
   )
   const label = view
     .findAll({ type: 'Text' })
@@ -939,10 +945,13 @@ test("shows the share of checked tasks as a line in the dashboard on a change's 
   ])
   await goBack(view)
   await openPage(view, 'no-tasks')
-  assert.equal(
-    progress(view, 'no-tasks'),
-    null,
-    'none for a change without tasks, as it has no count'
+  assert.deepEqual(
+    [progress(view, 'no-tasks'), planningLines(view, 'no-tasks')],
+    [
+      [['100%', empty], ''],
+      ['Proposal done', 'Specs done', 'Design done'],
+    ],
+    'its planning alone for a change without tasks, with no count'
   )
   await done(view)
 })
@@ -1040,11 +1049,12 @@ test('draws a full line as a full Progress with a muted 100%, and an empty one a
       group('1. To do', task('1.1', false), task('1.2', false)),
     ]),
   ])
-  /** The texts of a page's progress row, each as [its words, its size, its tone], with 'muted' for a muted one. */
+  /** The texts under the line of a page's progress row, each as [its words, its size, its tone], with 'muted' for a muted one. */
   const texts = (name: string) =>
     view
       .findAll({ type: 'Text' })
       .filter((item) => item.path.includes(`/change-page-progress-${name}/`))
+      .slice(progressTitles(view, name).length)
       .map((item) => [
         item.text,
         item.props.size,
@@ -1088,6 +1098,8 @@ async function underLine(
   const texts = view
     .findAll({ type: 'Text' })
     .filter((item) => item.path.includes(`/change-page-progress-${key}/`))
+    // After those over the line.
+    .slice(progressTitles(view, key).length)
     .map((item): [string | undefined, string] => [
       item.text,
       String(item.props.tone ?? (item.props.muted ? 'muted' : 'full')),
@@ -1643,6 +1655,7 @@ test("starts a change's progress row with its time and cost, a dot apart, and an
       .filter((item) =>
         item.path.includes(`/change-page-progress-archive/${name}/`)
       )
+      .slice(progressTitles(view, `archive/${name}`).length)
       .map(({ props }) => props.truncate ?? false),
     [true, false, true]
   )
@@ -2140,6 +2153,7 @@ test('says "No tasks yet." under the artifacts of a change without task groups',
   const view = await mountWith([change('add-view-switcher', [], states)])
   await openPage(view, 'add-view-switcher')
   assert.deepEqual(detailKeys(view, 'change-page'), [
+    'progress-add-view-switcher',
     'artifacts-add-view-switcher',
     'no-tasks-add-view-switcher',
   ])
@@ -2977,6 +2991,8 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
       { ...change('long', groups), ...more },
       // Without artifacts, the groups' button is in its title's line.
       { ...bare, ...more },
+      // Without tasks, the planning alone.
+      { ...change('planned'), ...more },
     ],
     [
       {
@@ -2997,7 +3013,7 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
     )
   }
   const sizes: number[] = []
-  await onPages(view, ['long', 'bare'], () => sizes.push(around()))
+  await onPages(view, ['long', 'bare', 'planned'], () => sizes.push(around()))
   // The Log row and the space under it are around its view's rows.
   await openPage(view, 'long')
   await pressEntry(view, 'long', 'log')

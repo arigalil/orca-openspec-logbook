@@ -5,12 +5,13 @@ import {
   changeKey,
   changeTimeText,
   currentGroup,
+  planningParts,
   rowAmountText,
   shownGroups,
 } from '../../entities/change'
 import type { Change, Task, TaskGroup } from '../../shared/openspec'
 import { costText, isDocumentId, roundedHours } from '../../shared/openspec'
-import type { CellInfo, DashboardCell } from '../../shared/ui'
+import type { CellInfo, DashboardCell, ProgressPart } from '../../shared/ui'
 import {
   cellAddition,
   childInset,
@@ -51,6 +52,20 @@ export function timeAndCost(change: Change): string | undefined {
     change.cost === undefined ? undefined : costText(change.cost),
   ].filter((part) => part !== undefined)
   return parts.length === 0 ? undefined : parts.join(' · ')
+}
+
+/**
+ * The parts of the line of a change's progress row, on its page, before its tasks (see `planningParts`): one for each
+ * of its planning artifacts, full once that is done or was left out, and named so for screen readers, as in "Proposal
+ * done" and "Specs skipped". None for a change whose artifacts the panel doesn't know, whose line then stays whole.
+ */
+export function progressParts(change: Change): ProgressPart[] {
+  return planningParts(change).map(({ id, state }) => ({
+    key: id,
+    title: artifactName(id),
+    full: state !== 'missing',
+    label: `${artifactName(id)} ${state}`,
+  }))
 }
 
 /** What a Spent cell's info button is named before each press, by what rows show next (see `nextRowAmount`). */
@@ -284,7 +299,7 @@ export function taskNodes(
 }
 
 /**
- * What a group's row counts for at most in a layout (see `rowNodes`), in the change keyed `key`. It draws 13 nodes, 6
+ * What a group's row counts for at most in a layout (see `rowNodes`), in the change keyed `key`. It draws 13 nodes, 7
  * more once a task is checked, for the fill of its count's line, and 3 more with a busy time or a cost before its count
  * (`timed`). Its title is in its chevron's name too.
  */
@@ -293,7 +308,7 @@ export function groupNodes(
   { key, timed }: { key: string; timed: boolean }
 ): number {
   const nodes =
-    13 + (group.tasks.some(({ done }) => done) ? 6 : 0) + (timed ? 3 : 0)
+    13 + (group.tasks.some(({ done }) => done) ? 7 : 0) + (timed ? 3 : 0)
   return rowNodes({
     row: 'branch',
     nodes,

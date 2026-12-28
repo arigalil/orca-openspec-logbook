@@ -552,7 +552,7 @@ test("ends a chat's change as its row on the Active tab once the lists hide thei
   assert.deepEqual(row(), [
     ['31m ·', 'muted'],
     ['11/15', 'warning'],
-    ['11 of 15 tasks done', 73, 'warning'],
+    ['11 of 15 tasks done', 85, 'warning'],
   ])
   await view.press({ testId: 'changes-tasks-info' })
   const hidden = [
@@ -586,7 +586,7 @@ test("keeps the count and the progress line of a chat's change while no active c
   )
   assert.deepEqual(rowEnds(view, 'sessions-change-a-no-log'), [
     ['4/12', 'warning'],
-    ['4 of 12 tasks done', 33, 'warning'],
+    ['4 of 12 tasks done', 63, 'warning'],
   ])
   await done(view)
 })
@@ -602,7 +602,7 @@ test("keeps the count and the progress line of a chat's change while rows show c
   )
   const kept = [
     ['4/12', 'warning'],
-    ['4 of 12 tasks done', 33, 'warning'],
+    ['4 of 12 tasks done', 63, 'warning'],
   ]
   assert.deepEqual(rowEnds(view, 'sessions-change-a-unpriced'), kept)
   assert.deepEqual(rowEnds(view, 'changes-row-unpriced'), kept)
@@ -689,10 +689,16 @@ test("lists a chat's changes under it, with the counts the list shows, or archiv
   // The count and its line are drawn as the list draws them.
   const badge = (key: string) =>
     boxes(node(view, key)?.children).map((child) => [child.type, child.props])
-  assert.deepEqual(
-    badge('sessions-count-a-add-data-worker'),
-    badge('changes-count-add-data-worker')
-  )
+  for (const key of ['add-data-worker', 'no-tasks'])
+    assert.deepEqual(
+      badge(`sessions-count-a-${key}`),
+      badge(`changes-count-${key}`),
+      key
+    )
+  // Without tasks, the line of what is planned stands alone, in both.
+  const planned = [['3 of 3 planning artifacts done', 45, 'warning']]
+  assert.deepEqual(rowEnds(view, 'sessions-change-a-no-tasks'), planned)
+  assert.deepEqual(rowEnds(view, 'changes-row-no-tasks'), planned)
   assert.deepEqual(
     tones(view, 'sessions-change-a-archive/2026-12-24-add-about-page').at(-1),
     ['archived', 'muted']
@@ -1063,7 +1069,7 @@ test('draws no more nodes than a page counts for it as it shows, and a list as i
     heading < 100 && open > 1000 && some > open + 500 && whole > some + 200,
     counts.join()
   )
-  assert.equal(whole, 2061)
+  assert.equal(whole, 2121)
 })
 
 test('counts for more with long titles and names, and for as much at least as they use up of a layout', async () => {
@@ -1073,7 +1079,7 @@ test('counts for more with long titles and names, and for as much at least as th
     'Fix the login bug in the settings page, then write a test for it'
   const ten = Array.from({ length: 10 }, (_, n) => n)
   for (const [chats, most] of [
-    [mostChats(names('n', 59), usual), 2061],
+    [mostChats(names('n', 59), usual), 2121],
     // The longest names, then the longest titles, over no changes: in letters of 1 byte, and of 3.
     ...['n', '任'].map(
       (letter) => [mostChats(names(letter, 254), usual)] as const

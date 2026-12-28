@@ -30,6 +30,7 @@ import {
   pinTimeZone,
   pressAbout,
   pressDataSwitch,
+  progress,
   startOf,
   task,
   text,
@@ -74,7 +75,7 @@ async function mountUnchanged(listed: Change) {
     view,
     draws,
     shown: () => [
-      text(view, `change-page-progress-${listed.name}`),
+      progress(view, listed.name)?.[1],
       changeRequests(view.host).length,
     ],
     beat: async (seconds: number) => {

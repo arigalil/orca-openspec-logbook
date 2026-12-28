@@ -1,4 +1,4 @@
-export { spentCell, tasksCell, timeAndCost } from './details'
+export { progressParts, spentCell, tasksCell, timeAndCost } from './details'
 export { changeStatus, changesContent, changesToggle, chatMark } from './list'
 export {
   changePageArtifacts,

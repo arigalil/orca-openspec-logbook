@@ -897,15 +897,54 @@ export function countLine(view: TestPanel, testId: string) {
   return describeLine(boxes(badge?.children)[1])
 }
 
-/** The full-width progress row of a change's page, as [its line (see `describeLine`), its text]; null without one. */
-export function progress(view: TestPanel, name: string) {
+/**
+ * The parts of a page's progress row, the tasks' last, each as the texts and boxes from its title to its line, or its
+ * one line alone without parts.
+ */
+function progressParts(view: TestPanel, name: string): TreeSnapshot[][] {
   const row = nodes(view).find(
     (node) => node.key === `change-page-progress-${name}`
   )
-  if (!row) return null
-  const line = boxes(boxes(row.children).at(-1)?.children)[0]
-  return [describeLine(line), text(view, `change-page-progress-${name}`)]
+  const line = boxes(boxes(row?.children).at(-1)?.children)[0]
+  if (!line) return []
+  return line.props?.direction === 'row'
+    ? boxes(line.children).map((part) => boxes(part.children))
+    : [[line]]
 }
+
+/** The line of each of those parts. */
+const progressLines = (view: TestPanel, name: string): TreeSnapshot[] =>
+  progressParts(view, name).flatMap((part) => part.slice(-1))
+
+/** The titles over the parts of a page's progress row, the tasks' last; none over a line without parts. */
+export const progressTitles = (view: TestPanel, name: string) =>
+  progressParts(view, name).flatMap((part) =>
+    part.slice(0, -1).map(({ children }) => String(children))
+  )
+
+/**
+ * The full-width progress row of a change's page, as [its line (see `describeLine`), the text under it]; null without
+ * one. Of a line in parts, the line is the tasks' (see `planningLines` for the others).
+ */
+export function progress(view: TestPanel, name: string) {
+  const line = progressLines(view, name).at(-1)
+  if (!line) return null
+  const words = text(view, `change-page-progress-${name}`) ?? ''
+  const over = progressTitles(view, name).join(' ')
+  return [describeLine(line), words.slice(over.length).trim()]
+}
+
+/** The parts of a page's progress row before its tasks, each as its name, such as "Proposal done", or 'empty'. */
+export const planningLines = (view: TestPanel, name: string) =>
+  progressLines(view, name)
+    .slice(0, -1)
+    .map((line) => boxes(line.children)[0]?.props?.label ?? 'empty')
+
+/** What fills each part of a page's progress row, the tasks' last: a tone, or 'empty'. */
+export const progressFills = (view: TestPanel, name: string) =>
+  progressLines(view, name).map(
+    (line) => boxes(line.children).at(-1)?.props?.border ?? 'empty'
+  )
 
 /** Orca's Progress for `checked` of `total` tasks, filled to `value` percent, its label hidden. */
 export const bar = (value: number, checked: number, total: number) => [

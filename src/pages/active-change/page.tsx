@@ -2,6 +2,7 @@ import type { OrcaNode } from 'orca'
 import { read } from 'orca'
 import {
   changeKey,
+  changeProgress,
   changeTimeText,
   currentGroup,
   isSought,
@@ -17,6 +18,7 @@ import {
   changePageContent,
   changePageReading,
   changePageTitle,
+  progressParts,
   spentCell,
   timeAndCost,
 } from '../../widgets/changes'
@@ -35,8 +37,9 @@ import { notFound } from './not-found'
  * - "Next": the number of the change's first unchecked task, while it has one.
  *
  * Its progress, keyed `change-page-progress-<change>` after the change's key (see `changeKey`), is the
- * change's: under the line, its time and cost at the start (see `timeAndCost`) and its tasks' count at the
- * end. A change without tasks shows none.
+ * change's: its line in parts, its proposal, specs, design and tasks (see `progressParts`), and under it, its time
+ * and cost at the start (see `timeAndCost`) and its tasks' count at the end, or nothing there without tasks. A change
+ * of which the panel knows neither artifacts nor tasks shows none.
  *
  * Its cells start half a `slot` in, as the lists' do: a line before "Spent" under the middle of the
  * title row's back button and over the middle of the chevrons that start the groups' rows, and the
@@ -66,14 +69,15 @@ function activeChangeDashboard(
     ...(next ? [{ cell: 'next', heading: 'Next', value: next.id }] : []),
   ]
   const progress =
-    total > 0
-      ? {
+    changeProgress(change) === undefined
+      ? null
+      : {
           key: `change-page-progress-${changeKey(change)}`,
           checked,
           total,
+          parts: progressParts(change),
           start: timeAndCost(change),
         }
-      : null
   return dashboard({
     id: 'change-page',
     cells,

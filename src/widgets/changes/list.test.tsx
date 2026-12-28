@@ -15,6 +15,7 @@ import {
   agentEvent,
   archived,
   around,
+  artifacts,
   bar,
   boxes,
   change,
@@ -199,30 +200,26 @@ test('shows each change as a row with its details button, name and task count, a
   )
   assert.deepEqual(countLine(view, 'changes-count-write-notes'), [
     24,
-    bar(18, 2, 11),
+    bar(55, 2, 11),
   ])
   assert.deepEqual(
     countLine(view, 'changes-count-add-openspec-panel'),
     [24, bar(100, 16, 16)],
     'full, and white'
   )
-  assert.equal(view.find({ testId: 'changes-count-plan-notes' }), null)
-  // Either line is as wide as a task's expander, keeps its width and comes last in its box, 8px after
+  // A change without tasks has its line alone.
+  assert.deepEqual(count(view, 'changes-count-plan-notes'), [plain])
+  // Every line is as wide as a task's expander, keeps its width and comes last in its box, 8px after
   // the count, so the counts end at the same place.
   const badges = nodes(view).filter((node) =>
     node.key?.startsWith('changes-count-')
   )
   assert.deepEqual(
     badges.map((node) => {
-      const [, line, ...rest] = boxes(node.children)
-      return [
-        node.props?.gap,
-        line?.props?.width,
-        line?.props?.shrink,
-        rest.length,
-      ]
+      const line = boxes(node.children).at(-1)
+      return [node.props?.gap, line?.props?.width, line?.props?.shrink]
     }),
-    Array(2).fill(['sm', 24, false, 0])
+    Array(3).fill(['sm', 24, false])
   )
   // Each name is plain 12px text that ends in an ellipsis when its room runs out, a change without
   // tasks' too; the count keeps its width (see above).
@@ -290,6 +287,112 @@ test('shows each change as a row with its details button, name and task count, a
       ['open-external', `Open ${name}`, 'xs'],
     ])
   )
+  await done(view)
+})
+
+/** The end of a change's row in the list: its words, its line's name and percent or `empty`, and what fills the line. */
+function endOf(view: TestPanel, name: string) {
+  const badge = nodes(view).find(({ key }) => key === `changes-count-${name}`)
+  const line = boxes(badge?.children).at(-1)
+  const [progress, ...strips] = boxes(line?.children)
+  return {
+    words: text(view, `changes-row-${name}`)?.slice(name.length).trim(),
+    line: progress
+      ? [progress.props?.label, progress.props?.value]
+      : line && 'empty',
+    fill: strips.at(-1)?.props?.border,
+  }
+}
+
+/** Artifacts with a file for each of `done`, and the others still to write, but for `skipped` specs. */
+const planned = (done: readonly string[], skipped = false) =>
+  artifacts({
+    proposal: done.includes('proposal') ? 'done' : 'ready',
+    specs: done.includes('specs') ? 'done' : skipped ? 'skipped' : 'ready',
+    design: done.includes('design') ? 'done' : 'ready',
+    tasks: done.includes('tasks') ? 'done' : 'blocked',
+  })
+
+// "Progress line of a change without tasks", "Count progress line", "Change rows" and "Progress line colors"
+test("fills a change's line to all of its progress, its planning too, with no count without tasks", async () => {
+  const todo = [group('1. Work', ...Array(11).fill(task('1.1', false)))]
+  const view = await mountWith([
+    change('created', [], planned([])),
+    change('proposed', [], planned(['proposal'])),
+    change('designed', [], planned(['proposal', 'design'])),
+    change('no-specs', [], planned(['proposal', 'design'], true)),
+    change('to-do', todo),
+    // Its artifacts aren't known, so there is nothing to say of it.
+    change('other-schema', [], []),
+    change('other-schema-to-do', todo, []),
+  ])
+  const planning = (done: number, value: number) => ({
+    words: '',
+    line: [`${done} of 3 planning artifacts done`, value],
+    fill: 'warning',
+  })
+  assert.deepEqual(endOf(view, 'created'), {
+    words: '',
+    line: 'empty',
+    fill: undefined,
+  })
+  assert.deepEqual(endOf(view, 'proposed'), planning(1, 15))
+  assert.deepEqual(endOf(view, 'designed'), planning(2, 30))
+  assert.deepEqual(endOf(view, 'no-specs'), planning(3, 45))
+  assert.deepEqual(endOf(view, 'to-do'), {
+    words: '11',
+    line: ['0 of 11 tasks done', 45],
+    fill: 'warning',
+  })
+  assert.deepEqual(count(view, 'changes-count-to-do').at(-1), [
+    '11',
+    'xs',
+    'muted',
+  ])
+  assert.deepEqual(endOf(view, 'other-schema'), {
+    words: '',
+    line: undefined,
+    fill: undefined,
+  })
+  assert.deepEqual(endOf(view, 'other-schema-to-do').line, 'empty')
+  // Every row still ends with its open button.
+  for (const key of listed(view))
+    assert.equal(
+      boxes(changeRow(view, key)?.children).at(-1)?.key,
+      `changes-open-${key}`
+    )
+  await done(view)
+})
+
+// "Times at the end of rows": "A change without tasks"
+test("shows the time or cost of a change without tasks before its line, with no dot, where the others' counts end", async () => {
+  const spent = { busyMs: 6 * 60_000, cost: 2 }
+  const view = await mountWith([
+    { ...change('proposed', [], planned(['proposal'])), ...spent },
+    { ...change('other-schema', [], []), ...spent },
+  ])
+  for (const [amount, words] of [
+    ['time', '6m'],
+    ['cost', '$2'],
+  ]) {
+    await view.press({ testId: 'changes-spent-info' })
+    assert.deepEqual(
+      endOf(view, 'proposed'),
+      {
+        words,
+        line: ['1 of 3 planning artifacts done', 15],
+        fill: 'warning',
+      },
+      amount
+    )
+    assert.equal(endOf(view, 'other-schema').words, words, amount)
+    // 8px before the line, as a count is.
+    assert.equal(
+      nodes(view).find(({ key }) => key === 'changes-time-proposed')?.props
+        ?.gap,
+      'sm'
+    )
+  }
   await done(view)
 })
 
@@ -2015,7 +2118,7 @@ test('counts the Sessions footer, all of it open, so expanding the first changes
   const most = await expandOver(longest)
   assert.deepEqual(
     [none.footer, most.footer],
-    [0, 2030],
+    [0, 2090],
     'the most it can draw but for a failed read'
   )
   assert.equal(none.count, 100, 'all of them without a footer')

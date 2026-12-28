@@ -4,8 +4,10 @@
 
 import type { TreeSnapshot } from 'orca/testing'
 import { assert, test } from 'orca/testing'
+import type { ArtifactStatus } from '../../shared/openspec'
 import {
   archived,
+  artifacts,
   boxes,
   change,
   chatsAnswer,
@@ -21,6 +23,10 @@ import {
   openChat,
   openPage,
   pageTitle,
+  planningLines,
+  progress,
+  progressFills,
+  progressTitles,
   readDashboard,
   reload,
   remount,
@@ -311,7 +317,7 @@ test("shows an active change's time spent, number of tasks, next task and progre
   // the progress row starts with the busy time and the cost, a dot apart, as the change's row in the list does.
   assert.equal(
     await readDashboard(view, 'add-data-worker'),
-    'Spent 1h 13m $5 Tasks 2/5 +3 Next 2.2 1h 13m · $5 2/5 · 40%'
+    'Spent 1h 13m $5 Tasks 2/5 +3 Next 2.2 Proposal Specs Design Tasks 1h 13m · $5 2/5 · 40%'
   )
   // Its count in yellow, Orca's warning tone, while tasks are left, and then how many are, small and yellow
   // too, as in the lists' dashboards; its cost after its time, small and green.
@@ -342,6 +348,7 @@ test("shows an active change's time spent, number of tasks, next task and progre
         .filter((item) =>
           item.path.includes('/change-page-progress-add-data-worker/')
         )
+        .slice(progressTitles(view, 'add-data-worker').length)
         .map((item) => item.text),
     ],
     ['between', ['1h 13m · $5', '2/5 · 40%']]
@@ -350,19 +357,19 @@ test("shows an active change's time spent, number of tasks, next task and progre
   // With none left, or none at all, there is no next one, and the count isn't yellow.
   assert.equal(
     await readDashboard(view, 'tidy-up'),
-    'Spent ~3d Tasks 2 ~3d 2 · 100%'
+    'Spent ~3d Tasks 2 Proposal Specs Design Tasks ~3d 2 · 100%'
   )
   await openPage(view, 'tidy-up')
   assert.deepEqual(tasksTone(), ['2', undefined])
   await view.press({ testId: 'change-page-back' })
   assert.equal(
     await readDashboard(view, 'add-view-switcher'),
-    'Spent – Tasks 0'
+    'Spent – Tasks 0 Proposal Specs Design Tasks'
   )
   // Before any task is checked, as the lists' dashboards count them: none of them, all left.
   assert.equal(
     await readDashboard(view, 'not-started'),
-    'Spent – Tasks 0/2 +2 Next 1.1 0/2 · 0%'
+    'Spent – Tasks 0/2 +2 Next 1.1 Proposal Specs Design Tasks 0/2 · 0%'
   )
   await openPage(view, 'not-started')
   assert.deepEqual(tasksTone(), ['0/2', 'warning'])
@@ -397,7 +404,7 @@ test('draws the dashboard 12px in, as a row of cells that each follow a line and
   const name = '2026-12-17-show-actual-changes'
   const active = worker(3)
   const view = await mountWith(
-    [active, change('no-tasks-yet')],
+    [active, change('no-tasks-yet'), change('other-schema', [], [])],
     [
       {
         ...archived(name, [group('1. Scan', task('1.1', true))]),
@@ -416,10 +423,10 @@ test('draws the dashboard 12px in, as a row of cells that each follow a line and
       { height: 8, shrink: false },
       'it ends with space before the tabs, which a long page leaves alone'
     )
-    // The cells and, 8px under them, the progress of a change with tasks, from the left edge.
-    const [space, progress, ...rest] = key === 'no-tasks-yet' ? [] : below
-    const progressKey =
-      key === 'no-tasks-yet' ? undefined : `change-page-progress-${key}`
+    // The cells and, 8px under them, the progress of a change with tasks or known artifacts, from the left edge.
+    const none = key === 'other-schema'
+    const [space, progress, ...rest] = none ? [] : below
+    const progressKey = none ? undefined : `change-page-progress-${key}`
     assert.deepEqual(
       [dashboard?.props?.gap, progress?.key, rest],
       ['none', progressKey, []]
@@ -547,6 +554,9 @@ test('draws the dashboard 12px in, as a row of cells that each follow a line and
   await openPage(view, 'no-tasks-yet')
   assert.deepEqual(checkDashboard('no-tasks-yet'), ['Spent', 'Tasks'])
   await view.press({ testId: 'change-page-back' })
+  await openPage(view, 'other-schema')
+  assert.deepEqual(checkDashboard('other-schema'), ['Spent', 'Tasks'])
+  await view.press({ testId: 'change-page-back' })
   await openArchived(view, name)
   assert.deepEqual(
     rootKeys(view),
@@ -558,6 +568,93 @@ test('draws the dashboard 12px in, as a row of cells that each follow a line and
     'Archived',
     'Tasks',
   ])
+  await done(view)
+})
+
+// change-page, "Progress line in parts", "Headers of a progress line's parts", "Colors of a progress line's parts", "Names of a progress line's parts" and
+// "Change progress row"
+test("draws a change's progress as its proposal, specs, design and tasks, with the tasks' count and percent alone", async () => {
+  const tasks = (checked: number, total: number) => [
+    group(
+      '1. Work',
+      ...Array.from({ length: total }, (_, n) =>
+        task(`1.${n + 1}`, n < checked)
+      )
+    ),
+  ]
+  const states = (
+    specs: ArtifactStatus,
+    design: ArtifactStatus,
+    after: ArtifactStatus = 'blocked'
+  ) => artifacts({ proposal: 'done', specs, design, tasks: after })
+  const view = await mountWith([
+    change('under-way', tasks(2, 11), states('skipped', 'done', 'done')),
+    // Planned without specs and design, with nothing checked yet.
+    change('to-do', tasks(0, 4), states('skipped', 'ready', 'done')),
+    change('all-done', tasks(4, 4)),
+    {
+      ...change('planning', [], states('ready', 'done')),
+      created: localDaysAgo(0),
+    },
+    // Its artifacts aren't known.
+    change('other-schema', tasks(1, 3), []),
+    change('other-schema-empty', [], []),
+  ])
+  /** The page's progress row: the titles over its parts, the names of the planning ones, what fills each part, its tasks' line as [width, name, percent], and its text. */
+  const shown = async (name: string) => {
+    await openPage(view, name)
+    const row = progress(view, name)
+    const parts = planningLines(view, name)
+    const fills = progressFills(view, name)
+    const titles = progressTitles(view, name)
+    await view.press({ testId: 'change-page-back' })
+    if (!row) return null
+    const [line, words] = row
+    const [width, [kind, label, , value]] = line as [unknown, unknown[]]
+    return {
+      titles,
+      parts,
+      fills,
+      tasks: [width, ...(kind === 'empty' ? ['empty'] : [label, value])],
+      words,
+    }
+  }
+  assert.deepEqual(await shown('under-way'), {
+    titles: ['Proposal', 'Specs', 'Design', 'Tasks'],
+    parts: ['Proposal done', 'Specs skipped', 'Design done'],
+    fills: ['accent', 'accent', 'accent', 'warning'],
+    tasks: ['100%', '2 of 11 tasks done', 18],
+    words: '2/11 · 18%',
+  })
+  assert.deepEqual(await shown('to-do'), {
+    titles: ['Proposal', 'Specs', 'Design', 'Tasks'],
+    parts: ['Proposal done', 'Specs skipped', 'Design skipped'],
+    fills: ['accent', 'accent', 'accent', 'empty'],
+    tasks: ['100%', 'empty'],
+    words: '0/4 · 0%',
+  })
+  assert.deepEqual(await shown('all-done'), {
+    titles: ['Proposal', 'Specs', 'Design', 'Tasks'],
+    parts: ['Proposal done', 'Specs done', 'Design done'],
+    fills: ['accent', 'accent', 'accent', 'accent'],
+    tasks: ['100%', '4 of 4 tasks done', 100],
+    words: '4 · 100%',
+  })
+  assert.deepEqual(await shown('planning'), {
+    titles: ['Proposal', 'Specs', 'Design', 'Tasks'],
+    parts: ['Proposal done', 'empty', 'Design done'],
+    fills: ['accent', 'empty', 'accent', 'empty'],
+    tasks: ['100%', 'empty'],
+    words: '<1d',
+  })
+  assert.deepEqual(await shown('other-schema'), {
+    titles: [],
+    parts: [],
+    fills: ['warning'],
+    tasks: ['100%', '1 of 3 tasks done', 33],
+    words: '1/3 · 33%',
+  })
+  assert.equal(await shown('other-schema-empty'), null)
   await done(view)
 })
 

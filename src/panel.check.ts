@@ -17,6 +17,7 @@ import type {
 import { parseDesign } from './shared/openspec'
 import {
   archived,
+  artifacts,
   change,
   chatsAnswer,
   earlierChat,
@@ -165,6 +166,89 @@ const expandedRows = ({
       'openspec.versions': versions('0.5.0'),
       'openspec.changes': { kind: 'changes', changes },
       'openspec.chats': chatsAnswer([]),
+    },
+  }
+}
+
+/**
+ * Changes at each step of their progress: just created, with a proposal, a proposal and a design, all of the planning,
+ * and then with tasks, none, some, all but one and all of them checked. Rows show busy times, which one change without
+ * tasks has too. With `page`, that change's page, and with `archive`, the same changes in the archive, on its tab.
+ */
+const progressSteps = ({
+  page,
+  archive = false,
+}: {
+  page?: string
+  archive?: boolean
+} = {}): CheckScenario => {
+  const planned = (...done: string[]) => {
+    const state = (id: string) => (done.includes(id) ? 'done' : 'ready')
+    return artifacts({
+      proposal: state('proposal'),
+      specs: state('specs'),
+      design: state('design'),
+      tasks: 'blocked',
+    })
+  }
+  const tasks = (checked: number) => [
+    group(
+      '1. Work',
+      ...Array.from({ length: 11 }, (_, n) => task(`1.${n + 1}`, n < checked))
+    ),
+  ]
+  const timed = { busyMs: 6 * 60_000, cost: 2 }
+  const changes = [
+    change('just-created', [], planned()),
+    change('proposed', [], planned('proposal')),
+    { ...change('designed', [], planned('proposal', 'design')), ...timed },
+    change('planned', [], planned('proposal', 'specs', 'design')),
+    change('to-do', tasks(0)),
+    { ...change('under-way', tasks(2)), ...timed },
+    change('nearly-done', tasks(10)),
+    change('all-done', tasks(11)),
+  ]
+  const scope = {
+    changes: Object.fromEntries(
+      changes.map(({ name }) => [name, { details: false }])
+    ),
+    ...(page === undefined ? {} : { page }),
+    tab: archive ? 'archived' : 'active',
+  }
+  const context = {
+    workspaceId: 'workspace-main',
+    branch: 'main',
+    displayName: 'main',
+    terminals: [],
+  }
+  return {
+    persisted: {
+      plugin: {
+        dataSource: 'worktree',
+        rowAmount: 'time',
+        memory: {
+          scopes: { 'worktree:workspace-main': scope },
+          recent: ['worktree:workspace-main'],
+        },
+      },
+    },
+    events: [{ event: 'workspace.changed', payload: { context } }],
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0'),
+      'openspec.changes': { kind: 'changes', changes: archive ? [] : changes },
+      'openspec.archive': {
+        kind: 'changes',
+        changes: changes.map((item) => ({
+          ...item,
+          name: `2026-12-18-${item.name}`,
+          archived: true,
+        })),
+        older: 0,
+      },
+      'openspec.chats': chatsAnswer([
+        openChat('a', { changes: ['designed', 'under-way'] }),
+      ]),
     },
   }
 }
@@ -495,8 +579,17 @@ export default defineCheck({
   'changes, sessions on them': markedList,
   'changes, expanded': expandedRows(),
   'changes, tasks hidden': hiddenTasks(),
+  'changes, each step of progress': progressSteps(),
+  'archive, each step of progress': progressSteps({ archive: true }),
   'workspace with a note': notedWorkspace,
   'change page, goal': expandedRows({ page: true }),
+  'change page, still planned': progressSteps({ page: 'designed' }),
+  'change page, under way': progressSteps({ page: 'under-way' }),
+  'change page, all done': progressSteps({ page: 'all-done' }),
+  'change page, archived without tasks': progressSteps({
+    page: 'archive/2026-12-18-designed',
+    archive: true,
+  }),
   'change page, more tasks than fit': longPage(),
   'proposal on a page': sampleDocument('add-data-worker', 'proposal'),
   'proposal with a table': sampleDocument(

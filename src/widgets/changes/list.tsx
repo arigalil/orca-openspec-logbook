@@ -14,12 +14,14 @@ import type { ListState, RowAmount } from '../../entities/change'
 import {
   archiveMonth,
   changeKey,
+  changeProgress,
   costTotal,
   currentChange,
   dataSource,
   isDone,
   isUnread,
   largestAmounts,
+  planningParts,
   readChangeKey,
   rowAmountText,
   spentTotal,
@@ -184,14 +186,23 @@ function amountStatus({
   )
 }
 
+/** The accessible name of the progress line of a change without tasks: "1 of 3 planning artifacts done", skipped ones too. */
+function planningLabel(change: Change): string {
+  const parts = planningParts(change)
+  const done = parts.filter(({ state }) => state !== 'missing').length
+  return `${done} of ${parts.length} planning artifacts done`
+}
+
 /**
  * What a change's row ends with, in the list and in the Sessions footer alike, as `end` says (see `rowEnd`): its task
- * count and progress line, when it has tasks, and before them, while rows show an amount, its busy time or its cost,
- * muted, and a dot, or the amount alone without a count, when it has a timing log. Null with neither. While the lists
- * hide their tasks, the two change places (see `amountStatus`).
+ * count, when it has tasks, and its progress line, filled to all of its progress, the planning of it too (see
+ * `changeProgress`), and before them, while rows show an amount, its busy time or its cost, muted, when it has a timing
+ * log, and a dot before a count. A change of which the panel knows neither artifacts nor tasks has no line, and null
+ * stands for one without an amount either. While the lists hide their tasks, the two change places (see
+ * `amountStatus`).
  *
- * Keys: `<id>-count-<key>` for the count, `<id>-time-<key>` for the box of both, and `<id>-amount-<key>` for an
- * amount with a bar.
+ * Keys: `<id>-count-<key>` for the count with its line, `<id>-time-<key>` for the box of both, and `<id>-amount-<key>`
+ * for an amount with a bar.
  */
 export function changeStatus({
   id,
@@ -206,13 +217,18 @@ export function changeStatus({
 }): OrcaNode {
   if (!end.tasks) return amountStatus({ id, key, change, amount: end.amount })
   const time = rowAmountText(end.amount, [change])
+  const { completedTasks: checked, totalTasks: total } = change
+  const percent = changeProgress(change)
   const count =
-    change.totalTasks === 0
+    percent === undefined
       ? null
       : countBadge({
           key: `${id}-count-${key}`,
-          checked: change.completedTasks,
-          total: change.totalTasks,
+          checked,
+          total,
+          percent,
+          // Its tasks name the line, as they follow all of the planning.
+          ...(total === 0 ? { label: planningLabel(change) } : {}),
         })
   if (time === undefined) return count
   return (
@@ -220,11 +236,12 @@ export function changeStatus({
       key={`${id}-time-${key}`}
       direction="row"
       align="center"
-      gap="xs"
+      // Without a count, the time ends where the counts do, 8px before the line.
+      gap={total === 0 ? 'sm' : 'xs'}
       shrink={false}
     >
       <Text size="xs" muted>
-        {count === null ? time : `${time} ·`}
+        {total === 0 ? time : `${time} ·`}
       </Text>
       {count}
     </Box>
@@ -280,11 +297,12 @@ function countThatFit(changes: readonly Change[]): number {
     - monthDividerNodes * monthStarts(changes).size
     // A change's row with its count and its open button.
     - 13 * changes.length
-    // The strips that fill a line (see `progressLine`): a count's, once a task is checked, or, while the lists hide
-    // their tasks, a busy time's or a cost's (see `amountStatus`).
-    - 5
+    // The strips that fill a line (see `progressLine`): a change's, once anything of it is done (see `changeProgress`),
+    // or, while the lists hide their tasks, a busy time's or a cost's (see `amountStatus`).
+    - 6
       * count(
-        (change) => change.completedTasks > 0 || change.busyMs !== undefined
+        (change) =>
+          (changeProgress(change) ?? 0) > 0 || change.busyMs !== undefined
       )
     // A busy time or a cost before the count, or after it, a box and a text (see `changeStatus`).
     - 3 * count((change) => change.busyMs !== undefined)
