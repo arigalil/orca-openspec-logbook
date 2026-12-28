@@ -8,7 +8,6 @@ import {
   writeFile,
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { fileURLToPath } from 'node:url'
 import { assert, test } from 'orca/testing'
 import type { Change } from '../shared/openspec'
 import { mostEvents, readTimingLog } from '../shared/openspec'
@@ -1029,67 +1028,52 @@ test("reads a change's cost from the requests its `timing.jsonl` records", async
   )
 })
 
-test('reads the sessions of a change, active or archived, from its `timing.jsonl`, and none without one', async () => {
-  const line = (s: string, minute: number, ms: number) =>
-    JSON.stringify({
-      t: `2026-12-19T10:${String(minute).padStart(2, '0')}:00.000Z`,
-      s,
-      e: 'prompt',
-      ms,
-    })
+// change-page, "Reading a change's events"
+test("reads when the last line of a change's `timing.jsonl` was written, active or archived, and leaves it out without one", async () => {
+  const line = (s: string, time: string, more = {}) =>
+    JSON.stringify({ t: `2026-12-19T${time}.000Z`, s, e: 'prompt', ...more })
   await withChanges(
     {
+      // Two sessions at once, of which the first in the file wrote last.
       'two/timing.jsonl': [
-        [line('aaaaaaaa', 1, 20_000), line('bbbbbbbb', 0, 75_000)].join('\n'),
+        [
+          line('aaaaaaaa', '10:01:30', { ms: 20_000 }),
+          line('bbbbbbbb', '10:00:00', { ms: 75_000 }),
+        ].join('\n'),
         1,
       ],
-      // The same session, with its own time on each change.
-      'archive/2026-12-18-one/timing.jsonl': [line('aaaaaaaa', 2, 5_000), 1],
+      // It goes on after it was archived.
+      'archive/2026-12-18-one/timing.jsonl': [
+        [
+          line('aaaaaaaa', '10:02:00', { e: 'phase', phase: 'archive' }),
+          line('aaaaaaaa', '10:07:00', { e: 'stop' }),
+        ].join('\n'),
+        1,
+      ],
       'no-log/proposal.md': ['# Proposal', 1],
       'no-event/timing.jsonl': ['not json\n', 1],
     },
     async (changesDir) => {
-      const found = [
-        ...readChanges(changesDir),
-        ...readArchive(changesDir).changes,
-      ].map(({ name, sessions }) => [
-        name,
-        sessions?.map(({ id, busyMs }) => [id, busyMs]),
-      ])
-      assert.deepEqual(Object.fromEntries(found), {
-        two: [
-          ['bbbbbbbb', 75_000],
-          ['aaaaaaaa', 20_000],
-        ],
-        '2026-12-18-one': [['aaaaaaaa', 5_000]],
-        'no-log': undefined,
-        'no-event': undefined,
-      })
+      const [one] = readArchive(changesDir).changes
+      assert.deepEqual(
+        [one?.archivedAt, one?.loggedAt],
+        ['2026-12-19T10:02:00.000Z', '2026-12-19T10:07:00.000Z']
+      )
+      const found = readChanges(changesDir)
+      assert.deepEqual(
+        Object.fromEntries(found.map(({ name, loggedAt }) => [name, loggedAt])),
+        {
+          two: '2026-12-19T10:01:30.000Z',
+          'no-log': undefined,
+          'no-event': undefined,
+        }
+      )
+      assert.deepEqual(
+        found.filter((change) => 'loggedAt' in change).map(({ name }) => name),
+        ['two']
+      )
     }
   )
-})
-
-test('splits each archived change of this repository between its sessions, which add up to its own time and cost', () => {
-  const { changes } = readArchive(
-    fileURLToPath(new URL('../../openspec/changes', import.meta.url))
-  )
-  const logged = changes.filter(({ sessions }) => sessions !== undefined)
-  assert.ok(logged.length >= 30, `${logged.length} changes with a log`)
-  for (const { name, busyMs, cost, sessions = [] } of logged) {
-    const sum = (of: (session: (typeof sessions)[number]) => number) =>
-      sessions.reduce((total, session) => total + of(session), 0)
-    assert.equal(
-      sum((session) => session.busyMs),
-      busyMs,
-      name
-    )
-    if (cost !== undefined)
-      assert.equal(
-        sum((session) => session.cost ?? 0).toFixed(6),
-        cost.toFixed(6),
-        name
-      )
-  }
 })
 
 test('gives no busy time for a linked `timing.jsonl`', async () => {

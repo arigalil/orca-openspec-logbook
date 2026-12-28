@@ -3,10 +3,7 @@
 // and reads only the focused worktree's `openspec` folder and the plugin's own.
 //
 // For the Sessions footer it asks Orca which chats with coding agents the focused worktree has, open and
-// closed: their titles, agents, states, ids and times, never what was said in them. For the change whose page shows, it
-// also asks for the past chats of every worktree, as a change's sessions may have run in another, and which chats are open
-// in the worktrees of those that still run. Of these it sends the panel only the ones that the change's timing log names.
-// It neither logs nor keeps any of them.
+// closed: their titles, agents, states, ids and times, never what was said in them. It neither logs nor keeps them.
 // When the person presses a chat's button there, it has Orca show that chat's terminal, and when they press the
 // button of a change's proposal or design, it has Orca open that file in an editor tab. That is all it does with
 // `workspace:write`, which would also let it rename workspaces, hide projects and run Orca's own actions.
@@ -37,7 +34,6 @@ import {
   readSessions,
   readTiming,
   sessionsMemory,
-  sessionsOfLog,
 } from './openspec-reader'
 import type {
   ArchiveAnswer,
@@ -50,7 +46,6 @@ import type {
   EventsAnswer,
   ForWorkspace,
   InstallAnswer,
-  LinkedChat,
   ModeAnswer,
   NoteAnswer,
   TimingAnswer,
@@ -62,7 +57,6 @@ import {
   chatStatuses,
   documentFiles,
   isDocumentId,
-  shortened,
 } from './shared/openspec'
 
 /** Whether `path` is a folder: `false` when nothing is there or it is a file. */
@@ -183,12 +177,6 @@ function documentInput(
   )
 }
 
-/** The change's key in a request for the chats (see `ChatsInput`), or `undefined` where it says none. */
-function chatsInput(input: unknown): string | undefined {
-  const change = (input as { change?: unknown } | null | undefined)?.change
-  return typeof change === 'string' ? change : undefined
-}
-
 /** Whether two lists hold the same changes, the very same objects, in the same order. */
 function isSameList(a: readonly Change[], b: readonly Change[]): boolean {
   return (
@@ -208,9 +196,6 @@ const listOpen = (orca: OrcaWorkerApi, workspaceId: string) =>
   orca.host.call('agents.list', { workspaceId })
 const listPast = (orca: OrcaWorkerApi, workspaceId: string) =>
   orca.host.call('agent.listSessions', { workspaceId, limit: PAST_CHATS_READ })
-/** The past chats of every workspace, those of removed worktrees too. */
-const listPastAnywhere = (orca: OrcaWorkerApi) =>
-  orca.host.call('agent.listSessions', { limit: PAST_CHATS_READ })
 
 /** The open chats' order: those that need the person, then those working, then the idle ones. */
 const statusOrder: readonly ChatStatus[] = ['needs-you', 'working', 'idle']
@@ -300,136 +285,6 @@ function listChats(
         ...named(changesOf(sessionId)),
       })),
     earlierCount: earlier.length,
-  }
-}
-
-/** Whether `sessionId` is the one that a log names `session`: by its first 8 characters. */
-const isSession = (sessionId: string | null | undefined, session: string) =>
-  sessionId?.slice(0, 8) === session
-
-/** The chat on `session` among those `open` in a worktree, the most urgent first where it is open in two terminals. */
-function openLink(
-  session: string,
-  open: readonly OpenRow[]
-): LinkedChat | undefined {
-  const row = byUrgency(open).find(({ sessionId }) =>
-    isSession(sessionId, session)
-  )
-  if (!row) return undefined
-  const title = row.title?.trim() || row.agent
-  return {
-    session,
-    ...(title ? { title: shortened(title) } : {}),
-    status: row.status,
-    ...(row.terminalId === null ? {} : { terminalId: row.terminalId }),
-  }
-}
-
-/** The same chat among the `past` ones of Orca's history, as closed. */
-function pastLink(
-  session: string,
-  past: readonly PastRow[]
-): LinkedChat | undefined {
-  const row = past.find(({ sessionId }) => isSession(sessionId, session))
-  return row && { session, title: shortened(row.title.trim() || row.agent) }
-}
-
-/**
- * What Orca knows of the `sessions` that a change's log names, one entry for each, found or not. It looks among the
- * chats `open` in the focused worktree, `workspaceId`, and the closed ones of the `past` of its history, both of which
- * the footer has read anyway, and only for one that isn't there among the past chats of every worktree. For the status
- * and the terminal of such a one that still runs, it asks for the chats open in the worktree that Orca files it under,
- * and, where it isn't among those, in all the others: its terminal may be in another worktree than its files, or Orca
- * may name none. One that runs and is found open nowhere counts as closed. It fails when Orca doesn't list the past
- * chats of every worktree.
- */
-async function linkChats(
-  orca: OrcaWorkerApi,
-  sessions: readonly string[],
-  {
-    workspaceId,
-    open,
-    past,
-  }: {
-    workspaceId: string
-    open: readonly OpenRow[]
-    past: readonly PastRow[]
-  }
-): Promise<LinkedChat[]> {
-  const closed = past.filter(({ running }) => !running)
-  const here = (session: string) =>
-    openLink(session, open) ?? pastLink(session, closed)
-  const missing = sessions.filter((session) => !here(session))
-  const { sessions: anywhere } =
-    missing.length === 0 ? { sessions: [] } : await listPastAnywhere(orca)
-
-  // Each worktree is asked once. One that closed before it is asked gives none.
-  const asked = new Set([workspaceId])
-  const elsewhere: OpenRow[] = []
-  const lookIn = async (workspaces: readonly string[]) => {
-    const further = [...new Set(workspaces)].filter((id) => !asked.has(id))
-    for (const id of further) asked.add(id)
-    const lists = await Promise.all(
-      further.map((id) =>
-        listOpen(orca, id).then(
-          ({ agents }) => agents,
-          () => []
-        )
-      )
-    )
-    elsewhere.push(...lists.flat())
-  }
-  /** The rows of the sessions that run, by Orca's word, and weren't found open yet. */
-  const lost = () =>
-    [...past, ...anywhere].filter(
-      ({ running, sessionId }) =>
-        running
-        && missing.some((session) => isSession(sessionId, session))
-        && !openLink(sessionId.slice(0, 8), elsewhere)
-    )
-  await lookIn(lost().flatMap((row) => row.workspaceId ?? []))
-  if (lost().length > 0) await lookIn(await localWorkspaces(orca))
-
-  return sessions.map(
-    (session) =>
-      here(session)
-      ?? openLink(session, elsewhere)
-      ?? pastLink(session, [...anywhere, ...past]) ?? { session }
-  )
-}
-
-/** The ids of the workspaces on this computer, whose sessions alone Orca lists as past ones, or none when it can't say. */
-async function localWorkspaces(orca: OrcaWorkerApi): Promise<string[]> {
-  try {
-    const { workspaces } = await orca.host.call('workspace.list')
-    return workspaces
-      .filter(({ hostId }) => hostId === null || hostId === 'local')
-      .map(({ id }) => id)
-  } catch {
-    return []
-  }
-}
-
-/**
- * How long the answer to `openspec.chats` waits for the sessions of the page's change, in milliseconds: the footer's
- * chats wait with it, and follow a new status within a second. Orca's calls for them mostly take a few.
- */
-const LINKS_WAIT_MS = 1000
-
-/** What `work` gives, or an error that says `late` once `ms` milliseconds have passed without it. */
-async function within<T>(
-  ms: number,
-  work: Promise<T>,
-  late: string
-): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const limit = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(late)), ms)
-  })
-  try {
-    return await Promise.race([work, limit])
-  } finally {
-    clearTimeout(timer)
   }
 }
 
@@ -716,12 +571,9 @@ export default function activate(orca: OrcaWorkerApi): void {
       return orca.host.call('terminal.focus', { terminalId })
     }
   )
-  // The sessions of the change whose page shows are looked up further (see `linkChats`). When that fails, the footer's
-  // part is answered as ever, and the reason is logged once while it stays the same, as the panel asks every few seconds.
-  let linkFailure: string | undefined
   orca.panels.handle(
     'openspec.chats',
-    async (input): Promise<ChatsAnswer & ForWorkspace> => {
+    async (): Promise<ChatsAnswer & ForWorkspace> => {
       const { workspaceId, found: openspec } =
         await findOpenspec('openspec.chats')
       if (typeof openspec !== 'string') return { ...openspec, workspaceId }
@@ -732,31 +584,13 @@ export default function activate(orca: OrcaWorkerApi): void {
         listPast(orca, workspaceId),
       ])
       const changesDir = `${openspec}/changes`
-      const memory = remembered(changesDir).sessions
-      const chats = listChats(
-        agents,
-        sessions,
-        readSessions(changesDir, memory)
-      )
-      const change = chatsInput(input)
-      if (change === undefined) return { ...chats, workspaceId }
-      try {
-        const linked = await within(
-          LINKS_WAIT_MS,
-          linkChats(orca, sessionsOfLog(changesDir, memory, change), {
-            workspaceId,
-            open: agents,
-            past: sessions,
-          }),
-          "Orca took too long to list the sessions of the page's change"
-        )
-        linkFailure = undefined
-        return { ...chats, linked, workspaceId }
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error)
-        if (reason !== linkFailure) orca.log(`openspec.chats: ${reason}`)
-        linkFailure = reason
-        return { ...chats, workspaceId }
+      return {
+        ...listChats(
+          agents,
+          sessions,
+          readSessions(changesDir, remembered(changesDir).sessions)
+        ),
+        workspaceId,
       }
     }
   )

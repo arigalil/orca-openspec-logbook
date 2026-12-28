@@ -26,7 +26,6 @@ import {
   longestDocument,
   mostEvents,
   readTimingLog,
-  sessionAmounts,
   shortened,
   splitArchiveName,
   taskCosts,
@@ -483,7 +482,8 @@ function changeOf({
   const costs = events === undefined ? {} : taskCosts(events, costOf)
   const archivedAt =
     archived && events !== undefined ? archiveTime(events) : undefined
-  const sessions = events === undefined ? [] : sessionAmounts(events, costOf)
+  // `readTimingLog` gives the events oldest first.
+  const loggedAt = events?.at(-1)?.at
   // Each task with its busy time and cost, when the log holds a tick of it.
   const taskGroups = tasks.taskGroups.map((group) => ({
     ...group,
@@ -509,7 +509,9 @@ function changeOf({
     ...(archivedAt === undefined
       ? {}
       : { archivedAt: new Date(archivedAt).toISOString() }),
-    ...(sessions.length === 0 ? {} : { sessions }),
+    ...(loggedAt === undefined
+      ? {}
+      : { loggedAt: new Date(loggedAt).toISOString() }),
   }
 }
 

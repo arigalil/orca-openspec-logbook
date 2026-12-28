@@ -1,0 +1,30 @@
+# Tasks
+
+## 1. The panel without the rows
+
+- [x] 1.1 Run `pnpm run types`, then `pnpm run typecheck`, `pnpm run lint`, `pnpm test`, `pnpm run check` and `pnpm run validate`. Verify that each exits 0, and write the number of tests that `pnpm test` reports at the end of this line, as the baseline. Baseline: 1,132 tests.
+- [x] 1.2 Remove the rows from both change pages (design: "What only served the rows goes whole" and "`dashboard()` loses `rows`"): `page-sessions.tsx`, `session-rows.ts` and `page-sessions.test.tsx` in `src/widgets/changes/`, `rows` of `dashboard()`, `changeSessionsNodes()` and the change that `pageRoom()` takes, `mostSessions()` in `src/testing/` with its uses, and the four "change page, sessions" and "more sessions" states in `src/panel.check.ts`. Verify with a test on each change page that the progress line comes 8px under the cells with nothing between, and that a change without tasks has neither, that the tests of a page of the greatest size pass over the longest footer, and that `pnpm test`, `pnpm run typecheck`, `pnpm run lint` and `pnpm run check` pass.
+- [x] 1.3 Move `statusWords`, `agoText()` and `chatButton()` into `src/app/sessions.tsx`, without `page`, and remove `chat-row.tsx` and the export of `amountAlone()` (design: "The rows' shared parts go back to the footer"). Verify that the tests in `src/app/sessions.test.tsx` pass unchanged, and that `pnpm run typecheck` and `pnpm run lint` pass.
+- [x] 1.4 Take a page's sessions out of the reads in `src/entities/chat/`: `linkedChats`, `linkedChat()`, `isLinkedNews()`, `sampleLinked`, `lookedUp`, `unresolved`, and `openChange` and `isMissing` of `ChatReadsContext`, with `goError` a text again (design: "`goError` is a text again"). With them go `pageOnShow()` and `readPageChats()` in `src/app/navigation.ts`, their uses in `setup.ts`, `isMissing()` and `onPageMoved()` in `src/entities/change/`, and `src/app/page-chats.test.ts`. Verify with tests that a read while a change's page shows sends `openspec.chats` without an input, that opening a page reads no chats, that an agent's news from another worktree reads nothing, and that the reason why the footer couldn't show a session outlasts a read that was under way; and that `pnpm test`, `pnpm run typecheck` and `pnpm run lint` pass.
+- [x] 1.5 Update `CLAUDE.md`'s notes on `src/widgets/changes/`, `src/entities/chat/`, "Reading" (the chats and the followed page) and "Orca limits" (what is left beside a document of `mostNodes`). Verify each changed statement against the code, and that `grep -nE "linkedChat|isLinkedNews|changeSessions|sessionRows|session-rows|page-sessions|readPageChats|pageOnShow|onPageMoved" -r src CLAUDE.md` finds nothing.
+
+## 2. The worker and a change's data
+
+- [x] 2.1 Put `loggedAt` in the place of `sessions` in `Change`, `changeOf()`, `versionOf()` and the sample changes, and remove `sessionAmounts()`, `ChangeSession` and their tests (design: "`Change.loggedAt` takes the place of `Change.sessions`"). Verify with tests in `scan.test.ts` that `loggedAt` is the time of the log's last line, for an active and an archived change and for a log with two sessions, and is left out without a log and for one without a timed event, and that the test in `events-view.test.tsx` of a log that grows under a file dated ahead of the clock passes with `loggedAt`.
+- [x] 2.2 Have `openspec.chats` answer with the focused worktree's chats alone: remove `linkChats()` and what only it uses in `src/worker.ts`, `sessionsOfLog()`, `LinkedChat`, `ChatsInput`, `linked`, and the tests of the lookup, and correct the worker's header comment. Verify with a test for sessions' "Sessions of other projects" that, for a change whose log names a session that isn't among the worktree's, a request makes one call of `agents.list` and one of `agent.listSessions`, both with the focused worktree's id; and that `pnpm test`, `pnpm run typecheck` and `pnpm run lint` pass.
+- [x] 2.3 Update `CLAUDE.md`'s "Data" and "Chats" notes and what "Reading" says about when the events are read again. Verify each changed statement against the code, and that `grep -nE "LinkedChat|\blinked\?|sessionAmounts|ChangeSession|sessionsOfLog|ChatsInput|linkChats" -r src CLAUDE.md` finds nothing.
+
+## 3. What people read
+
+- [x] 3.1 In `README.md`, remove the feature "The sessions that worked on a change", what "Permissions" says of a change's page under `workspace:write`, `agent:read` and `history:read`, and the paragraph about sessions in other worktrees. Verify that no sentence but the picture's description, which 3.3 changes, speaks of sessions on a change's page outside the footer.
+- [x] 3.2 Add a minor changeset, `.changeset/drop-change-page-sessions.md`, that says that a change's page no longer lists the sessions that worked on it, that the Sessions footer still lists the worktree's, and that the plugin no longer looks at other worktrees' sessions. Verify that `pnpm exec changeset status` shows a minor bump and that `pnpm run lint` passes.
+- [x] 3.3 With the person's approval of the development copy, run `pnpm run dev` and make `images/panel.png` again over the sample changes, in the form of the old one, without the rows, their callout and its line in the picture's legend, and correct its description in `README.md`. Verify by looking at it that each callout points at what the legend names.
+
+## 4. Checks of the whole
+
+- [x] 4.1 In the development copy, take shots at `--width 220`, `280` and `350`, in light and dark, of an active and an archived change's page that sessions worked on. Verify that the progress line stands right under the cells, and that the Sessions footer, its buttons and the circle on the Active tab's row are as before.
+- [x] 4.2 Run the commands of 1.1 again, with `pnpm run release:check` and `openspec validate drop-change-page-sessions --strict`. Verify that each exits 0, and that each test gone since the baseline covered only a requirement that this change removes.
+
+## Workflow follow-up
+
+- Archive the change with the `openspec-archive-change` skill once it's verified.

@@ -116,8 +116,7 @@ export function countCell(
  * `progressRow`), with `progress.start` at the start under the line. An 8px space, keyed
  * `<id>-dashboard-after-cells`, sets the line apart from the cells; it stays close enough to read
  * as their sum.
- * Without `progress`, there is no line. Any `rows`, a node with a key of its own, come between the two: under that
- * space, and right above the line.
+ * Without `progress`, there is no line, and no space for it.
  *
  * A cell with `info` has, 4px after its heading, an `xs` icon button keyed `info.key` showing Orca's info
  * icon, ghost, or outlined while `info.on`, named `info.label`, which Orca also shows as its tooltip, that
@@ -142,20 +141,18 @@ export function countCell(
  * Keys: `<id>-dashboard` for the dashboard, `<id>-dashboard-cells` for the row of cells, with its
  * indent, `<id>-dashboard-<cell>` for each cell, `<id>-dashboard-line-<cell>` for the line before it,
  * `<id>-dashboard-before-line-<cell>` and `<id>-dashboard-after-line-<cell>` for the spaces around that
- * line, `<id>-dashboard-after-cells` for the space under the cells, and `progress.key` for the
+ * line, `<id>-dashboard-after-cells` for the space above the progress, and `progress.key` for the
  * progress.
  */
 export function dashboard({
   id,
   cells,
-  rows = null,
   progress,
   tabs,
   inset,
 }: {
   id: string
   cells: readonly DashboardCell[]
-  rows?: OrcaNode
   progress: {
     key: string
     checked: number
@@ -254,10 +251,9 @@ export function dashboard({
           )}
         </Box>
       </Box>
-      {rows !== null || progress ? (
+      {progress ? (
         <Box key={`${id}-dashboard-after-cells`} height={8} shrink={false} />
       ) : null}
-      {rows}
       {progress ? progressRow(progress) : null}
       {tabs === 'below' ? space : null}
     </Box>

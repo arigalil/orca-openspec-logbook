@@ -185,8 +185,8 @@ test('draws the panel once when the time zone changes, though the local day stay
 const main = 'workspace-main'
 
 /**
- * Runs `use` with the counting panel on the worktree `main`, without changes, whose chats `chats` gives, and with
- * heartbeats that `beat` steps. `asked()` says how many reads of the chats there were since it was last asked,
+ * Runs `use` with the counting panel on the worktree `main`, with `changes`, none unless given, whose chats `chats`
+ * gives, and with heartbeats that `beat` steps. `asked()` says how many reads of the chats there were since it was last asked,
  * and `footer()` the words of the footer's rows.
  */
 async function withFooter(
@@ -199,7 +199,8 @@ async function withFooter(
     asked: () => number
     footer: () => (string | undefined)[]
     beat: (seconds?: number) => Promise<void>
-  }) => Promise<void>
+  }) => Promise<void>,
+  changes: Change[] = []
 ): Promise<void> {
   await withHeartbeats(async (step) => {
     const host = mockHost({
@@ -208,7 +209,7 @@ async function withFooter(
         'openspec.changes': (input: unknown): ChangesAnswer | Unchanged =>
           (input as ListInput | undefined)?.have === 'v1'
             ? { kind: 'unchanged' }
-            : { kind: 'changes', changes: [], version: 'v1' },
+            : { kind: 'changes', changes, version: 'v1' },
         'openspec.chats': chats,
       },
     })
@@ -268,6 +269,37 @@ test("reads the chats at once when Orca tells of an agent's new status, for the 
       await view.emit('agent.status.changed', agentEvent('a', 'done'))
       assert.equal(asked(), 0)
     }
+  )
+})
+
+test("reads the chats alike while a change's page shows: none as it opens, and nothing about other worktrees", async () => {
+  // sessions, "What is read of a session"
+  await withFooter(
+    () => chatsAnswer([openChat('a', { changes: ['add-scan'] })]),
+    async ({ view, asked, footer, beat }) => {
+      await openPage(view, 'add-scan')
+      assert.equal(asked(), 0, 'nothing more to read for a page')
+      await view.emit(
+        'agent.status.changed',
+        agentEvent('b', 'working', 'workspace-other')
+      )
+      assert.equal(asked(), 0, 'another worktree')
+      await beat(5)
+      assert.equal(asked(), 1, 'with the changes, as ever')
+      await view.emit('agent.status.changed', agentEvent('a', 'working'))
+      assert.equal(asked(), 1, 'the footer follows its chats')
+      assert.equal(footer()[0], '● Chat a idle')
+      const inputs = (
+        view.host.callsOf('plugin.request') as {
+          name: string
+          input?: unknown
+        }[]
+      )
+        .filter(({ name }) => name === 'openspec.chats')
+        .map(({ input }) => input)
+      assert.deepEqual([...new Set(inputs)], [undefined], 'it names no change')
+    },
+    [change('add-scan')]
   )
 })
 

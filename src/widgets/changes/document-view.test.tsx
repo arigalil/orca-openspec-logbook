@@ -12,7 +12,6 @@ import {
   landed,
   layoutSize,
   mostChats,
-  mostSessions,
   mountDocuments,
   nextRead,
   nodes,
@@ -47,18 +46,15 @@ async function mountOpen({
   longestFooter?: boolean
 }) {
   const names = ['first', 'second', 'third']
-  // The most sessions that a page shows, with titles as long as usual.
-  const { sessions, linked } = mostSessions('Read the changes in a worker')
   const worktree: DocumentsWorktree = {
     changes: names.map((name) => ({
       ...change(name, [group('1. Work', task('1.1', true))]),
       busyMs: 600_000,
-      ...(longestFooter ? { sessions } : {}),
     })),
     archive: [],
     proposals: document === 'proposal' ? { first: text } : {},
     designs: document === 'design' ? { first: text } : {},
-    ...(longestFooter ? { chats: mostChats(names, undefined, linked) } : {}),
+    ...(longestFooter ? { chats: mostChats(names) } : {}),
   }
   // The footer's rows draw the most while rows show the times.
   const panel = await mountDocuments(worktree, {
