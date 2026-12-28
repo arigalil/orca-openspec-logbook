@@ -2,17 +2,23 @@
 // of the mounted panel.
 
 import type { TestPanel } from 'orca/testing'
-import { assert, test } from 'orca/testing'
+import { assert, mockHost, test } from 'orca/testing'
 import { archiveDate } from '../../entities/change'
 import type { Change } from '../../shared/openspec'
 import {
   archived,
   boxes,
   change,
+  chatsAnswer,
   detailKeys,
   done,
+  earlierChat,
+  focus,
+  footerRows,
   group,
+  landed,
   localTime,
+  mountPanel,
   mountWith,
   nodes,
   openArchived,
@@ -21,6 +27,7 @@ import {
   readDashboard,
   reload,
   rootKeys,
+  scopeMemory,
   task,
   text,
   worker,
@@ -199,6 +206,52 @@ test("shows an archived change's time spent, archive date, number of tasks and p
     ]
   )
   await view.press({ testId: 'change-page-back' })
+  await done(view)
+})
+
+test('lists no sessions between its cells and its progress line, while the footer lists the one that worked on the change', async () => {
+  const name = '2026-12-24-add-scan'
+  const key = `archive/${name}`
+  const item = {
+    ...archived(name, [group('1. Scan', task('1.1', true))]),
+    busyMs: 9 * 60_000,
+  }
+  const view = await mountPanel({
+    host: mockHost({
+      requests: {
+        'openspec.mode': { dev: true },
+        'openspec.note': { note: '' },
+        'openspec.changes': { kind: 'changes', changes: [] },
+        'openspec.archive': { kind: 'changes', changes: [item], older: 0 },
+        'openspec.chats': chatsAnswer([], [earlierChat('old', 1, key)]),
+      },
+    }),
+    persisted: {
+      plugin: {
+        dataSource: 'worktree',
+        sessions: { open: true, earlier: true },
+        ...scopeMemory({ page: key }, 'worktree:workspace-main'),
+      },
+    },
+  })
+  await view.emit('workspace.changed', focus('workspace-main'))
+  await landed(view)
+  const dashboard = nodes(view).find(
+    (node) => node.key === 'change-page-dashboard'
+  )
+  assert.deepEqual(
+    boxes(dashboard?.children).map((part) => part.key ?? part.props?.height),
+    [
+      'change-page-dashboard-cells',
+      'change-page-dashboard-after-cells',
+      `change-page-progress-${key}`,
+      8,
+    ]
+  )
+  assert.ok(
+    footerRows(view).some((row) => row?.includes('Chat old')),
+    footerRows(view).join('\n')
+  )
   await done(view)
 })
 

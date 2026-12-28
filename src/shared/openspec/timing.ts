@@ -230,49 +230,6 @@ export function logCost(
   return rows.length === 0 ? undefined : price(rows)
 }
 
-/** What one session did on a change, by the change's timing log (see `sessionAmounts`). */
-export type ChangeSession = {
-  /** The session as the log names it: the first 8 characters of its id. */
-  id: string
-  /** The working time of its lines in milliseconds (see `workingTimes`). */
-  busyMs: number
-  /** The price of its lines' requests in dollars: set only when they record one, and every one can be priced. */
-  cost?: number
-  /** The time of its last line, in milliseconds since the epoch. */
-  lastAt: number
-}
-
-/**
- * What each session whose lines a log holds spent on its change, from the log's `events`, oldest first: the one with the
- * most working time first, then the one that wrote last. Their times add up to the change's busy time (see `busyTime`),
- * and so do their costs, by `price`, to its cost (see `logCost`), where every one has one. None for a log without a
- * timed event.
- */
-export function sessionAmounts(
-  events: readonly TimingEvent[],
-  price: Price
-): ChangeSession[] {
-  const times = workingTimes(events)
-  const sessions = new Map<string, { busyMs: number; own: TimingEvent[] }>()
-  for (const [index, event] of events.entries()) {
-    const session = sessions.get(event.s) ?? { busyMs: 0, own: [] }
-    session.busyMs += times[index] ?? 0
-    session.own.push(event)
-    sessions.set(event.s, session)
-  }
-  return [...sessions]
-    .map(([id, { busyMs, own }]) => {
-      const cost = logCost(own, price)
-      return {
-        id,
-        busyMs,
-        ...(cost === undefined ? {} : { cost }),
-        lastAt: own.at(-1)?.at ?? 0,
-      }
-    })
-    .sort((a, b) => b.busyMs - a.busyMs || b.lastAt - a.lastAt)
-}
-
 /**
  * A cost as the panel writes it: "$" and whole dollars from $1 on, rounded, as in "$13", and two decimals
  * under it, as in "$0.36". Unlike `pnpm run timing`, without the "~" that marks it as approximate (see

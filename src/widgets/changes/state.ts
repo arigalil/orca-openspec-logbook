@@ -206,11 +206,8 @@ export function rowAmount(): RowAmount {
  */
 export type RowEnd = { tasks: boolean; amount: RowAmount; kept?: true }
 
-/**
- * The amount that rows show in place of their tasks, and a page's sessions always: what rows show beside their tasks, or
- * busy times where that is nothing.
- */
-export function amountAlone(): Exclude<RowAmount, 'none'> {
+/** The amount that rows show in place of their tasks: what they show beside them, or busy times where that is nothing. */
+function amountAlone(): Exclude<RowAmount, 'none'> {
   const amount = rowAmount()
   return amount === 'none' ? 'time' : amount
 }

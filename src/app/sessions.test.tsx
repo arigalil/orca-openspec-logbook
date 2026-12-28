@@ -5,7 +5,7 @@ import {
   sampleArchivedChanges,
   sampleChanges,
 } from '../entities/change'
-import { linkedChat, sampleChats } from '../entities/chat'
+import { sampleChats } from '../entities/chat'
 import type { Change, ChatsAnswer } from '../shared/openspec'
 import {
   archived,
@@ -1172,26 +1172,6 @@ test('lists the sample chats with the sample changes, of which each names one, a
   await pressDataSwitch(view)
   assert.deepEqual(footerRows(view), ['● Chat mine idle'])
   await done(view)
-})
-
-test("lists each sample chat among its changes' sessions, one of them open, one closed and one not listed by Orca", () => {
-  const all = [...sampleChanges, ...sampleArchivedChanges]
-  const ids = (key: string) =>
-    all.find((item) => changeKey(item) === key)?.sessions?.map(({ id }) => id)
-  for (const { id, changes } of [...sampleChats.open, ...sampleChats.earlier])
-    for (const key of changes) {
-      assert.ok(ids(key)?.includes(id.slice(0, 8)), `${id} on ${key}`)
-      assert.equal(linkedChat(id.slice(0, 8), true).title !== undefined, true)
-    }
-  const kinds = new Set(
-    all
-      .flatMap(({ sessions = [] }) => sessions)
-      .map(({ id }) => {
-        const { title, status } = linkedChat(id, true)
-        return title === undefined ? 'not listed' : status ? 'open' : 'closed'
-      })
-  )
-  assert.deepEqual([...kinds].sort(), ['closed', 'not listed', 'open'])
 })
 
 /** The count of the sample change `name`, as a row shows it. */

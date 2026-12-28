@@ -1,5 +1,13 @@
 import type { OrcaNode } from 'orca'
-import { Box, derived, IconButton, read, Separator, Text } from 'orca'
+import {
+  Box,
+  derived,
+  IconButton,
+  RelativeTime,
+  read,
+  Separator,
+  Text,
+} from 'orca'
 import {
   activeListState,
   changeKey,
@@ -11,12 +19,14 @@ import type { Chats } from '../entities/chat'
 import {
   footerChoice,
   goError,
+  goToChat,
   isChatOpen,
   shownChats,
   toggleChat,
   toggleEarlier,
   toggleFooter,
 } from '../entities/chat'
+import type { ChatStatus } from '../shared/openspec'
 import type { LeafMark } from '../shared/ui'
 import {
   boxedMark,
@@ -29,14 +39,7 @@ import {
   slot,
   treeNode,
 } from '../shared/ui'
-import {
-  agoText,
-  changeStatus,
-  chatButton,
-  chatMark,
-  rowEnd,
-  statusWords,
-} from '../widgets/changes'
+import { changeStatus, chatMark, rowEnd } from '../widgets/changes'
 import { openChange, openFromFooter } from './navigation'
 
 // The Sessions footer: the chats with coding agents that the focused worktree has, and the changes each worked
@@ -45,10 +48,27 @@ import { openChange, openFromFooter } from './navigation'
 type OpenChat = Chats['open'][number]
 type EarlierChat = Chats['earlier'][number]
 
+/** What an open chat's row ends with, by how it is doing. Its mark is `chatMark`'s. */
+const statusWords: Readonly<Record<ChatStatus, string>> = {
+  working: 'working',
+  'needs-you': 'needs you',
+  idle: 'idle',
+}
+
 /** Muted 12px text. */
 const muted = (text: string): OrcaNode => (
   <Text size="xs" muted>
     {text}
+  </Text>
+)
+
+/**
+ * How long ago `at` was, muted, "5m ago", which Orca keeps current. A RelativeTime takes no size, but has that of the
+ * text it stands in, here 12px, and it needs its own `muted`, as it sets its own color.
+ */
+const agoText = (at: number): OrcaNode => (
+  <Text size="xs">
+    <RelativeTime at={at} format="short" muted />
   </Text>
 )
 
@@ -181,6 +201,28 @@ function moreLine(id: string, inset: number, count: number): OrcaNode[] {
 const headingMarks = 6
 
 /**
+ * The button at the end of an open chat's row, keyed `sessions-go-<id>`, that shows the chat in Orca, as clicking its
+ * terminal does. It looks as the one that opens a change's page, in line with it, and is disabled where Orca doesn't
+ * know the chat's terminal, as for a sample chat. A closed chat has no terminal to show, and so no button.
+ */
+function goButton({ id, title, terminalId }: OpenChat): OrcaNode {
+  return (
+    <IconButton
+      key={`sessions-go-${id}`}
+      icon="open-external"
+      label={`Open the session ${title}`}
+      tooltip="Open session"
+      size="xs"
+      variant="ghost"
+      onPress={() => {
+        if (terminalId !== undefined) void goToChat(terminalId)
+      }}
+      {...(terminalId === undefined ? { disabled: true } : {})}
+    />
+  )
+}
+
+/**
  * The end of the heading, keyed `sessions-status`, or nothing without an open chat: the marks of the first
  * `headingMarks`, in the order of their rows, so they show how the chats are doing while the footer is collapsed too,
  * and how many more are open, as "+2". Each mark has a box of its own, which keeps its place while it is out.
@@ -207,7 +249,7 @@ function openStatus({ open, openCount }: Chats): OrcaNode {
 
 /**
  * The room after the heading's marks, which puts the last one over the middle of the buttons that end the open chats'
- * rows (see `chatButton`). None after "+2": that count ends at the edge, as that of "Earlier" does, and with the room
+ * rows (see `goButton`). None after "+2": that count ends at the edge, as that of "Earlier" does, and with the room
  * too, "Sessions" wouldn't fit in a panel 220px wide.
  */
 function statusRoom({ openCount }: Chats): OrcaNode[] {
@@ -236,12 +278,12 @@ function openRows(
           ),
         ]
   const notShown = read(goError)
-  if (notShown !== null && notShown.page === undefined)
+  if (notShown !== '')
     failed.push(
       mutedLine(
         'sessions-go-failed',
         labelStart,
-        `Couldn't open the session: ${notShown.reason}`
+        `Couldn't open the session: ${notShown}`
       )
     )
   if (!chats) return failed
@@ -253,13 +295,7 @@ function openRows(
       inset,
       mark: chatMark(chat.status),
       end: muted(statusWords[chat.status]),
-      button: [
-        chatButton({
-          key: `sessions-go-${chat.id}`,
-          title: chat.title,
-          terminalId: chat.terminalId,
-        }),
-      ],
+      button: [goButton(chat)],
       last: left === 0 && i === chats.open.length - 1,
     })
   })

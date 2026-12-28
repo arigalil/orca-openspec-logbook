@@ -10,7 +10,6 @@ import {
   minuteDuration,
   readTimingLog,
   roundedHours,
-  sessionAmounts,
   taskCosts,
   taskTimes,
   timingBreakdown,
@@ -802,88 +801,5 @@ test('writes tokens in at most three digits, in thousands and millions', () => {
       '10M',
       '12M',
     ]
-  )
-})
-
-// sessions, "Sessions of a change"
-
-test('gives each session of a log its own time and last line, the one with the most time first', () => {
-  const text = log(
-    ['10:00', 'short', 'prompt', { ms: 20_000 }],
-    // Two that work at the same time each count.
-    ['10:00', 'long', 'prompt', spent(0)],
-    ['10:30', 'long', 'stop', spent(30)],
-    ['10:20', 'other', 'prompt', spent(0)],
-    ['10:40', 'other', 'stop', spent(20)],
-    ['12:00', 'long', 'stop', spent(45)],
-    // As long as `short`, and later.
-    ['13:00', 'archives', 'phase', { phase: 'archive', ms: 20_000 }]
-  )
-  const events = readTimingLog(text)
-  const sessions = sessionAmounts(events, costOf)
-  const at = (time: string) => Date.parse(`2026-12-19T${time}:00.000Z`)
-  assert.deepEqual(sessions, [
-    { id: 'long', busyMs: minutes(75), lastAt: at('12:00') },
-    { id: 'other', busyMs: minutes(20), lastAt: at('10:40') },
-    { id: 'archives', busyMs: 20_000, lastAt: at('13:00') },
-    { id: 'short', busyMs: 20_000, lastAt: at('10:00') },
-  ])
-  assert.equal(
-    sessions.reduce((sum, { busyMs }) => sum + busyMs, 0),
-    busyTime(events)
-  )
-})
-
-test("counts a session's lines that record no time by the clock, and none before its first prompt", () => {
-  const sessions = sessionAmounts(
-    readTimingLog(
-      log(
-        ['10:00', 'a', 'phase', { phase: 'explore' }],
-        ['10:10', 'a', 'prompt'],
-        ['10:15', 'b', 'prompt'],
-        ['10:20', 'a', 'stop'],
-        ['10:35', 'b', 'stop'],
-        // No prompt: its log has no busy time either, were it alone.
-        ['11:00', 'c', 'task']
-      )
-    ),
-    costOf
-  )
-  assert.deepEqual(
-    sessions.map(({ id, busyMs }) => [id, busyMs / 60_000]),
-    [
-      ['b', 20],
-      ['a', 10],
-      ['c', 0],
-    ]
-  )
-  assert.deepEqual(sessionAmounts(readTimingLog('not JSON'), costOf), [])
-})
-
-test("prices each session's own requests, and leaves out the cost of one with a request the rates can't price", () => {
-  const use = (out: number, more = {}) => ({
-    ms: 0,
-    use: [{ model: 'claude-opus-5-5', req: 1, out, ...more }],
-  })
-  const costs = (...events: Parameters<typeof log>) =>
-    Object.fromEntries(
-      sessionAmounts(readTimingLog(log(...events)), costOf).map(
-        ({ id, cost }) => [id, cost]
-      )
-    )
-  const priced: Parameters<typeof log> = [
-    ['10:00', 'a', 'prompt', use(100_000)],
-    ['10:05', 'b', 'prompt', use(50_000)],
-    ['10:10', 'a', 'stop', use(100_000)],
-  ]
-  // At $20 per million output tokens.
-  assert.deepEqual(costs(...priced), { a: 4, b: 1 })
-  assert.deepEqual(
-    costs(
-      ...priced,
-      ['10:20', 'b', 'stop', use(10, { fast: true })],
-      ['10:30', 'c', 'prompt', spent(1)]
-    ),
-    { a: 4, b: undefined, c: undefined }
   )
 })

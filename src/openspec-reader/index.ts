@@ -9,4 +9,4 @@ export {
   readTiming,
 } from './scan'
 export type { SessionsMemory } from './sessions'
-export { readSessions, sessionsMemory, sessionsOfLog } from './sessions'
+export { readSessions, sessionsMemory } from './sessions'

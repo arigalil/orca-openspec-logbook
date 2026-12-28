@@ -6,8 +6,6 @@
  * `openspec status --change <name> --json` reports, and its task groups are its `tasks.md`, parsed.
  */
 
-import type { ChangeSession } from './timing'
-
 /** A planning artifact's state, as `openspec status` reports it. */
 export type ArtifactStatus = 'done' | 'ready' | 'blocked' | 'skipped'
 
@@ -72,11 +70,8 @@ export type Change = {
    * event.
    */
   archivedAt?: string
-  /**
-   * The sessions that worked on the change, from the `timing.jsonl` in its folder, the one with the most time first (see
-   * `sessionAmounts()` in `timing.ts`): set only when the log holds a timed event, and so never empty.
-   */
-  sessions?: readonly ChangeSession[]
+  /** When the last line of the `timing.jsonl` in its folder was written, ISO 8601: set only when it holds a timed event. */
+  loggedAt?: string
   /** The planning artifacts in the schema's order. */
   artifacts: readonly { id: string; status: ArtifactStatus }[]
   taskGroups: readonly TaskGroup[]

@@ -27,7 +27,6 @@ import {
   layoutSize,
   layoutWeight,
   mostChats,
-  mostSessions,
   mountCounting,
   nodes,
   openPage,
@@ -553,13 +552,10 @@ test('reads the events only while their view shows, and again once the change wa
 
 test("follows a log that grows under a file of the change dated ahead of the clock, which keeps the change's last-modified time", async () => {
   await withEvents(async (beat) => {
-    /** The change after its log's last line, by either of its two sessions, `minutes` in. */
+    /** The change after its log's last line, `minutes` in. */
     const grown = (minutes: number): Change => ({
       ...logged(),
-      sessions: [
-        { id: 'aaaaaaaa', busyMs: 30 * minute, lastAt: 0 },
-        { id: 'bbbbbbbb', busyMs: 2 * minute, lastAt: minutes * minute },
-      ],
+      loggedAt: new Date(minutes * minute).toISOString(),
     })
     const worktree: Worktree = {
       changes: [grown(0)],
@@ -826,7 +822,6 @@ test("takes no more than Orca's three limits, whatever the log says, over no ses
     for (const letter of ['x', '任', '😀']) {
       const name = letter === '任' ? '长'.repeat(80) : 'long'
       const long = letter.repeat(300 / letter.length)
-      const { sessions, linked } = mostSessions(letter.repeat(512))
       // Each kind in turn, or the longest rows alone.
       for (const kinds of [everyKind(long), [ticked(longNumber, false)]])
         for (const footer of ['none', 'collapsed', 'open']) {
@@ -837,21 +832,12 @@ test("takes no more than Orca's three limits, whatever the log says, over no ses
           const open = footer === 'open'
           const { view } = await mountEvents(
             {
-              changes: [
-                {
-                  ...wordy(name, long),
-                  ...(footer === 'none' ? {} : { sessions }),
-                },
-              ],
+              changes: [wordy(name, long)],
               events: { [name]: answerOf(lines, 500) },
               ...(footer === 'none'
                 ? {}
                 : {
-                    chats: mostChats(
-                      [name, 'other'],
-                      letter.repeat(512),
-                      linked
-                    ),
+                    chats: mostChats([name, 'other'], letter.repeat(512)),
                   }),
             },
             {

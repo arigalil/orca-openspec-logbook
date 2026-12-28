@@ -88,13 +88,15 @@ export const eventNodes = (
     key,
   })
 
-/** The first of `rows`, the latest events, that the page of `change` has room for (see `pageRoom`), over a line. */
+/**
+ * The first of `rows`, the latest events, that the page of the change keyed `key` has room for (see `pageRoom`), over a
+ * line.
+ */
 function thoseThatFit(
-  change: Change,
+  key: string,
   rows: readonly EventRow[]
 ): readonly EventRow[] {
-  const key = changeKey(change)
-  let left = pageRoom(change) - lineNodes
+  let left = pageRoom() - lineNodes
   const end = rows.findIndex((row) => {
     left -= eventNodes(row, key)
     return left < 0
@@ -149,7 +151,7 @@ export function eventsView({
     time: sinceStart(event.at - start),
     ...wordsOf(event, taskTitle),
   }))
-  const shown = thoseThatFit(change, rows)
+  const shown = thoseThatFit(key, rows)
   return [
     ...shown.flatMap(({ place, time, mark, ...words }) =>
       treeNode({

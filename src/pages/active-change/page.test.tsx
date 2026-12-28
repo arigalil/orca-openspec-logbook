@@ -8,13 +8,17 @@ import {
   archived,
   boxes,
   change,
+  chatsAnswer,
   detailKeys,
   done,
+  footerRows,
   group,
   localDaysAgo,
+  mountPage,
   mountWith,
   nodes,
   openArchived,
+  openChat,
   openPage,
   pageTitle,
   readDashboard,
@@ -363,6 +367,29 @@ test("shows an active change's time spent, number of tasks, next task and progre
   await openPage(view, 'not-started')
   assert.deepEqual(tasksTone(), ['0/2', 'warning'])
   await view.press({ testId: 'change-page-back' })
+  await done(view)
+})
+
+test('lists no sessions between its cells and its progress line, while the footer lists the one that works on the change', async () => {
+  const view = await mountPage({
+    item: { ...worker(3), busyMs: 75 * 60_000, cost: 15.2 },
+    chats: chatsAnswer([
+      openChat('mine', { status: 'working', changes: ['add-data-worker'] }),
+    ]),
+  })
+  const dashboard = nodes(view).find(
+    ({ key }) => key === 'change-page-dashboard'
+  )
+  assert.deepEqual(
+    boxes(dashboard?.children).map(({ key, props }) => key ?? props?.height),
+    [
+      'change-page-dashboard-cells',
+      'change-page-dashboard-after-cells',
+      'change-page-progress-add-data-worker',
+      8,
+    ]
+  )
+  assert.equal(footerRows(view)[0], '● Chat mine working')
   await done(view)
 })
 

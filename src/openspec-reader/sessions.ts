@@ -85,16 +85,3 @@ export function readSessions(
     ])
   )
 }
-
-/**
- * The sessions in the log of the change `key`, as the last `readSessions` of `changesDir` with this `memory` found them:
- * none for a change without a log, and for a key that names no change, which is only looked up, never made a path to read.
- */
-export function sessionsOfLog(
-  changesDir: string,
-  memory: SessionsMemory,
-  key: string
-): string[] {
-  const log = memory.logs.get(`${changesDir}/${key}/timing.jsonl`)
-  return [...(log?.lastLines.keys() ?? [])]
-}

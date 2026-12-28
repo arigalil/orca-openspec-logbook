@@ -1,4 +1,3 @@
-import type { LinkedChat } from '../../shared/openspec'
 import type { Chats } from './data'
 
 const hour = 3_600_000
@@ -49,17 +48,3 @@ export const sampleChats: Chats = {
   ],
   earlierCount: 1,
 }
-
-/**
- * What is known of the sample changes' other sessions, those that the footer doesn't list (see `sessionAmounts` in
- * src/entities/change/samples.ts): their titles, as they are closed. Two of the changes' sessions aren't here either, as
- * Orca doesn't list every one.
- */
-export const sampleLinked: readonly LinkedChat[] = [
-  { session: '5c1e07a4', title: 'Build the OpenSpec panel' },
-  { session: '8d20b6f1', title: "Check the panel's spacing" },
-  { session: '3f7ab912', title: 'Show how long changes take' },
-  { session: '71d3c5e8', title: 'Pin the header and scroll the body' },
-  { session: 'e8025b9d', title: 'Try an HTML panel' },
-  { session: '2b6f90ca', title: "Note the panel's limits" },
-]

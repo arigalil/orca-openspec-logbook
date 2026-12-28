@@ -28,8 +28,8 @@ export const startEventsViews = eventsViews.start
  * log's last line. A new line mostly moves both, but the first is that of the newest file, so it stays where another
  * file is dated ahead of the clock.
  */
-const versionOf = ({ lastModified, sessions = [] }: Change): string =>
-  `${lastModified}\n${Math.max(0, ...sessions.map(({ lastAt }) => lastAt))}`
+const versionOf = ({ lastModified, loggedAt = '' }: Change): string =>
+  `${lastModified}\n${loggedAt}`
 
 /** Notes, while drawing, that the Events view of `change` shows, to be read for its `versionOf`. */
 export function noteEventsView(change: Change): void {
