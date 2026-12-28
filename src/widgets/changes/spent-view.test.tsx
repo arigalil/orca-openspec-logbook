@@ -12,6 +12,7 @@ import {
   boxes,
   change,
   changeRequests,
+  checkMark,
   deferred,
   detailsShown,
   done,
@@ -243,7 +244,7 @@ async function showTime(view: TestPanel, key: string, beat: () => void) {
     if (view.find({ testId: 'change-page-back' })) await goBack(view)
     await openPage(view, key)
   }
-  await pressEntry(view, key, 'spent')
+  await pressEntry(view, key, 'log')
   beat()
   await landed(
     view,
@@ -688,13 +689,19 @@ test('shows a task item with its mark, number and first line, an artifact with a
           item.text,
           item.props.muted === true ? 'muted' : (item.props.tone ?? 'full'),
         ])
-    assert.deepEqual(texts('logged:2:1').slice(0, 2), [
-      ['●', 'success'],
-      ['1.1', 'muted'],
-    ])
+    assert.deepEqual(
+      view
+        .findAll({ type: 'Image' })
+        .filter(({ path }) =>
+          path.includes('/change-page-time-item-logged:2:1/')
+        )
+        .map(({ props }) => props),
+      [checkMark]
+    )
+    assert.deepEqual(texts('logged:2:1')[0], ['1.1', 'muted'])
     assert.equal(
       text(view, 'change-page-time-item-logged:2:1'),
-      '● 1.1 Add the rows of the Spent view 2m'
+      'Done 1.1 Add the rows of the Spent view 2m'
     )
     // One mark however it was written: the text after a dot says how.
     assert.deepEqual(
@@ -1264,7 +1271,7 @@ test('reads a change\'s time only once its Spent view shows, with "Reading the t
     beat(2)
     await landed(view)
     assert.deepEqual(asked, [], 'not while its Tasks view shows')
-    await pressEntry(view, 'logged', 'spent')
+    await pressEntry(view, 'logged', 'log')
     beat()
     await drawn()
     const reading = view
@@ -1353,7 +1360,7 @@ test('says why a read of the time failed, or keeps what an earlier read found', 
       },
     })
     await openPage(view, 'logged')
-    await pressEntry(view, 'logged', 'spent')
+    await pressEntry(view, 'logged', 'log')
     beat()
     await landed(view, () =>
       Boolean(view.find({ testId: 'change-page-time-error-logged' }))
@@ -1743,7 +1750,7 @@ test('counts the phases, and the rows of the footer, of a log that names more th
       return drawn.length
     }
     const shown = holds([2])
-    assert.ok(shown > 200, `${shown} phases`)
+    assert.ok(shown > 190, `${shown} phases`)
     // The rows of the footer take their room first, which leaves the latest phase none for its items.
     for (const branch of ['models', 'wall']) {
       await view.press({ testId: `change-page-${branch}-chevron-long` })

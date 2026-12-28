@@ -2,6 +2,8 @@ export type { ArtifactStatus, Change, Task, TaskGroup } from './change'
 export { isCalendarDate, splitArchiveName } from './change'
 export type { Decision, Design, DesignSection } from './design'
 export { parseDesign } from './design'
+export type { ChangeEvent } from './events'
+export { changeEvents } from './events'
 export type { Block, ListItem, Sectioned, Span } from './markdown'
 export type { Capability, Proposal, ProposalSection } from './proposal'
 export { parseProposal } from './proposal'
@@ -15,6 +17,7 @@ export type {
   DocumentAnswer,
   DocumentId,
   EarlierChat,
+  EventsAnswer,
   ForWorkspace,
   HookState,
   InstallAnswer,
@@ -35,6 +38,7 @@ export {
   documentFiles,
   isDocumentId,
   longestDocument,
+  mostEvents,
 } from './protocol'
 export type { PricedRow, Rate } from './rates'
 export { costOf, rates } from './rates'

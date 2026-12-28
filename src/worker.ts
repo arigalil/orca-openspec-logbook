@@ -32,6 +32,7 @@ import {
   readArchive,
   readChanges,
   readDocument,
+  readEvents,
   readerMemory,
   readSessions,
   readTiming,
@@ -46,6 +47,7 @@ import type {
   ChatsAnswer,
   DocumentAnswer,
   DocumentId,
+  EventsAnswer,
   ForWorkspace,
   InstallAnswer,
   LinkedChat,
@@ -641,6 +643,16 @@ export default function activate(orca: OrcaWorkerApi): void {
         await findOpenspec('openspec.timing')
       if (typeof openspec !== 'string') return { ...openspec, workspaceId }
       return { ...readTiming(`${openspec}/changes`, key), workspaceId }
+    }
+  )
+  orca.panels.handle(
+    'openspec.events',
+    async (input): Promise<EventsAnswer & ForWorkspace> => {
+      const key = keyInput('openspec.events', input)
+      const { workspaceId, found: openspec } =
+        await findOpenspec('openspec.events')
+      if (typeof openspec !== 'string') return { ...openspec, workspaceId }
+      return { ...readEvents(`${openspec}/changes`, key), workspaceId }
     }
   )
   orca.panels.handle(

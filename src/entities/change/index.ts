@@ -36,6 +36,14 @@ export {
   retryDocuments,
   staleDocuments,
 } from './documents'
+export type { EventsRead } from './events'
+export {
+  eventsOf,
+  noteEventsView,
+  refreshEvents,
+  retryEvents,
+  staleEvents,
+} from './events'
 export { changeKey, readChangeKey } from './keys'
 export {
   archiveDate,
@@ -56,6 +64,7 @@ export { largestAmounts } from './largest'
 export type {
   ChangeMemory,
   FocusedWorktree,
+  LogView,
   PanelMemory,
   RowAmount,
   ScopeMemory,

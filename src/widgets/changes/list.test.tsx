@@ -177,12 +177,12 @@ test('shows each change as a row with its details button, name and task count, a
   )
 
   // No mark anywhere in the row: the count's progress line shows how far the change is.
-  const marks = view
-    .findAll({ type: 'Text' })
-    .filter(
-      (item) =>
-        item.path.includes('/changes-row-') && ['●', '○'].includes(item.text)
-    )
+  const marks = [
+    ...view
+      .findAll({ type: 'Text' })
+      .filter((item) => ['●', '○'].includes(item.text)),
+    ...view.findAll({ type: 'Image' }),
+  ].filter((item) => item.path.includes('/changes-row-'))
   assert.deepEqual(marks, [], 'no mark')
   // Each count is 12px text with no border or fill, keeping its width, yellow, Orca's warning tone,
   // while some tasks are checked and some left, and then green, then a 24px progress line, 8px tall. A
@@ -815,7 +815,7 @@ test("shows a change's goal and days alone in its details, as its page's header 
   )
   // "A view chosen on the page": the details stay as they were.
   await pressChevron(view, 'add-data-worker', 1)
-  await pressEntry(view, 'add-data-worker', 'spent')
+  await pressEntry(view, 'add-data-worker', 'log')
   await goBack(view)
   assert.deepEqual(under('add-data-worker'), details)
 
@@ -946,7 +946,7 @@ test("starts a change's details with its goal, whole and muted, where its name s
   )
 
   // "Whichever view shows".
-  for (const entry of ['spent', 'artifacts', 'tasks'] as const) {
+  for (const entry of ['log', 'artifacts', 'tasks'] as const) {
     await openPage(view, 'add-data-worker')
     await pressEntry(view, 'add-data-worker', entry)
     await goBack(view)

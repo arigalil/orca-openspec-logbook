@@ -952,6 +952,8 @@ test('names the workspace it read for in every answer, and null when Orca focuse
           }),
           await worker.request('openspec.timing', { key: 'add-scan' }),
           await worker.request('openspec.timing', { key: 'gone' }),
+          await worker.request('openspec.events', { key: 'add-scan' }),
+          await worker.request('openspec.events', { key: 'gone' }),
           await worker.request('openspec.document', {
             key: 'gone',
             document: 'proposal',
@@ -965,6 +967,8 @@ test('names the workspace it read for in every answer, and null when Orca focuse
         ['unchanged', wt],
         ['unchanged', wt],
         ['timing', wt],
+        ['no-log', wt],
+        ['events', wt],
         ['no-log', wt],
         ['no-document', wt],
       ])
@@ -983,6 +987,7 @@ test('names the workspace it read for in every answer, and null when Orca focuse
         }
         const ofChange = [
           await worker.request('openspec.timing', { key: 'add-scan' }),
+          await worker.request('openspec.events', { key: 'add-scan' }),
           await worker.request('openspec.document', {
             key: 'add-scan',
             document: 'design',
@@ -1936,6 +1941,7 @@ test('opens no file for a key that names no change with that document', async ()
       }
       for (const request of [
         'openspec.timing',
+        'openspec.events',
         'openspec.document',
         'openspec.openDocument',
       ] as const)

@@ -42,7 +42,7 @@ test("shows a change's dashboard, strip and task groups on its page, the progres
   ])
   assert.equal(
     text(view, 'change-page-artifacts-add-data-worker'),
-    'Tasks Spent Artifacts'
+    'Tasks Log Artifacts'
   )
   assert.equal(text(view, 'change-page-progress-add-data-worker'), '3/6 · 50%')
   assert.ok(page.includes('task-add-data-worker:2:1'), 'the current group open')
@@ -87,7 +87,7 @@ test("shows a change's dashboard, strip and task groups on its page, the progres
   await done(view)
 })
 
-test("shows a change's time tree on its page under the strip, in place of its groups, the dashboard as it was", async () => {
+test("shows a change's time tree on its page under the Log row, in place of its groups, the dashboard as it was", async () => {
   // A sample change with a breakdown of its own (see `sampleTimings`), so nothing is read.
   const key = 'show-change-time'
   const view = await mountWith([
@@ -98,17 +98,18 @@ test("shows a change's time tree on its page under the strip, in place of its gr
   ])
   await openPage(view, key)
   const progress = text(view, `change-page-progress-${key}`)
-  await view.press({ testId: `change-page-artifact-${key}:spent` })
+  await pressEntry(view, key, 'log')
   const rows = nodes(view)
     .map((node) => node.key ?? '')
     .filter((nodeKey) =>
       new RegExp(
-        `^change-page-(artifacts|progress|group|phase|wall)-${key}(:\\d|$)`
+        `^change-page-(artifacts|log-row|progress|group|phase|wall)-${key}(:\\d|$)`
       ).test(nodeKey)
     )
   assert.deepEqual(rows, [
     `change-page-progress-${key}`,
     `change-page-artifacts-${key}`,
+    `change-page-log-row-${key}`,
     ...[1, 2, 3, 4].map((n) => `change-page-phase-${key}:${n}`),
     `change-page-wall-${key}`,
   ])
@@ -117,12 +118,14 @@ test("shows a change's time tree on its page under the strip, in place of its gr
     progress,
     'the progress row as it was'
   )
-  assert.equal(
-    view
-      .find({ testId: `change-page-wall-${key}` })
-      ?.path.includes('/change-page-body/'),
-    true,
-    'it scrolls'
+  // "Scrolling", in "Log row": the row moves with the content, and the strip above it doesn't.
+  assert.deepEqual(
+    ['artifacts', 'log-row', 'wall'].map((row) =>
+      view
+        .find({ testId: `change-page-${row}-${key}` })
+        ?.path.includes('/change-page-body/')
+    ),
+    [false, true, true]
   )
   await done(view)
 })
@@ -202,12 +205,9 @@ test("starts a change's strip, progress line and groups at its page's left edge"
 test('starts each view 8px under the last row of tabs, on the page', async () => {
   const view = await mountWith([{ ...worker(), busyMs: 60_000 }])
   const node = (key: string) => nodes(view).find((item) => item.key === key)
-  // The layout's own 8px is under the pinned strip, so only the Artifacts row, which scrolls, has a space after it.
+  // The layout's own 8px is under the pinned strip, so only the rows under it, which scroll, have a space after them.
   await openPage(view, 'add-data-worker')
-  for (const entry of ['tasks', 'spent'] as const) {
-    await pressEntry(view, 'add-data-worker', entry)
-    assert.equal(node('change-page-gap-add-data-worker'), undefined, entry)
-  }
+  assert.equal(node('change-page-gap-add-data-worker'), undefined)
   assert.deepEqual(
     [
       nodes(view)[0]?.props?.gap,
@@ -215,9 +215,7 @@ test('starts each view 8px under the last row of tabs, on the page', async () =>
     ],
     ['sm', undefined]
   )
-  await pressEntry(view, 'add-data-worker', 'artifacts')
-  for (const artifact of ['proposal', 'specs', 'design']) {
-    await pressArtifact(view, 'add-data-worker', artifact)
+  const underStrip = (tabs: string, shown: string) => {
     const [row, gap, ...rest] = boxes(
       boxes(node('change-page-content')?.children)[0]?.children
     )
@@ -231,15 +229,22 @@ test('starts each view 8px under the last row of tabs, on the page', async () =>
         rest.length > 0,
       ],
       [
-        'change-page-artifact-row-add-data-worker',
+        `change-page-${tabs}-add-data-worker`,
         undefined,
         'change-page-gap-add-data-worker',
         8,
         false,
         true,
       ],
-      artifact
+      shown
     )
+  }
+  await pressEntry(view, 'add-data-worker', 'log')
+  underStrip('log-row', 'spent')
+  await pressEntry(view, 'add-data-worker', 'artifacts')
+  for (const artifact of ['proposal', 'specs', 'design']) {
+    await pressArtifact(view, 'add-data-worker', artifact)
+    underStrip('artifact-row', artifact)
   }
   await done(view)
 })

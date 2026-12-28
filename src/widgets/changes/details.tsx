@@ -1,6 +1,6 @@
 import type { OrcaNode } from 'orca'
 import { Box, IconButton, read, Text } from 'orca'
-import type { RowAmount } from '../../entities/change'
+import type { LogView, RowAmount } from '../../entities/change'
 import {
   changeKey,
   changeTimeText,
@@ -25,6 +25,7 @@ import {
 } from '../../shared/ui'
 import { designToggle, designView } from './design-view'
 import { oneLine, openDocumentButton } from './document-view'
+import { eventsView } from './events-view'
 import { proposalView, sectionsToggle } from './proposal-view'
 import { leftOut, pageRoom, rowNodes, rowsThatFit } from './room'
 import { phasesToggle, spentView } from './spent-view'
@@ -32,6 +33,7 @@ import type { ChangeListState, RowEnd } from './state'
 import {
   chooseArtifact,
   chooseGroupStates,
+  chooseLog,
   chooseView,
   nextRowAmount,
   stepRowAmount,
@@ -318,15 +320,15 @@ function unavailable(artifact: Change['artifacts'][number]): boolean {
   return artifact.status === 'blocked' || artifact.status === 'skipped'
 }
 
-/** An entry of a change's artifact strip or of its Artifacts row: its id, its name and whether it is disabled. */
+/** An entry of a change's artifact strip or of a row under it: its id, its name and whether it is disabled. */
 type StripEntry = { id: string; name: string; disabled: boolean }
 
 /**
  * The entries of a change's artifact strip, in its order: Tasks, for its tasks artifact, disabled while
- * that is blocked or skipped; Spent, for its Spent view, enabled only for a change with a busy time, which
- * only a timing log gives (not `changeTimeText`, which also gives a rough span); and Artifacts, for a
+ * that is blocked or skipped; Log, for what its timing log holds (see `logViews`), enabled only for a change with a busy
+ * time, which only such a log gives (not `changeTimeText`, which also gives a rough span); and Artifacts, for a
  * change with artifacts other than tasks, disabled while all of them are (see `artifactViews`). A
- * change without artifacts has no strip to choose from, so no entries, not even Spent.
+ * change without artifacts has no strip to choose from, so no entries, not even Log.
  */
 function stripViews(change: Change): StripEntry[] {
   if (change.artifacts.length === 0) return []
@@ -336,7 +338,7 @@ function stripViews(change: Change): StripEntry[] {
     ...(tasks
       ? [{ id: 'tasks', name: 'Tasks', disabled: unavailable(tasks) }]
       : []),
-    { id: 'spent', name: 'Spent', disabled: change.busyMs === undefined },
+    { id: 'log', name: 'Log', disabled: change.busyMs === undefined },
     ...(others.length > 0
       ? [
           {
@@ -362,6 +364,17 @@ function artifactViews(change: Change): StripEntry[] {
       name: artifactName(artifact.id),
       disabled: unavailable(artifact),
     }))
+}
+
+/** The entries of a change's Log row, in its order: the views drawn from its timing log. */
+const logViews: readonly { id: LogView; name: string }[] = [
+  { id: 'spent', name: 'Spent' },
+  { id: 'events', name: 'Events' },
+]
+
+/** The view a change's Log row shows: the one `chosen` in it, or the row's first, Spent, until one is. */
+function shownLogView(chosen: LogView | undefined): LogView {
+  return (logViews.find(({ id }) => id === chosen) ?? logViews[0]).id
 }
 
 /**
@@ -460,18 +473,18 @@ export function groupsToggle({
 }
 
 /**
- * A change's artifact strip, as a strip of tabs (see `tabStrip` and `stripViews`): Tasks, Spent and
+ * A change's artifact strip, as a strip of tabs (see `tabStrip` and `stripViews`): Tasks, Log and
  * Artifacts. The tab of the view the change shows (see `shownView`) is the current one; pressing an enabled
  * tab shows its view, for this change alone (see `chooseView`), and pressing a disabled one does nothing.
  * The strip ends with the button that expands or collapses the change's task groups (see `groupsToggle`)
- * while the Tasks view shows, its Spent view's phases (see `phasesToggle`) while that one does, its
+ * while the Tasks view shows, its Spent view's phases (see `phasesToggle`) while that one does, in its Log view, its
  * proposal's sections (see `sectionsToggle`) while its Proposal view does, or its design's sections and decisions (see
  * `designToggle`) while its Design view does. With nothing to expand, the button's place stays empty, and the tabs keep
  * theirs.
  *
  * Keys: `<id>-artifacts-<change>` for the strip, `<id>-artifact-slot-<change>:<entry>` and
  * `<id>-artifact-<change>:<entry>` for each tab's box and its list row, `<entry>` being `tasks`,
- * `artifacts` or `spent` and `<change>` the change's key (see `changeKey`), and the buttons' own.
+ * `log` or `artifacts` and `<change>` the change's key (see `changeKey`), and the buttons' own.
  */
 export function artifactStrip({
   id,
@@ -484,11 +497,13 @@ export function artifactStrip({
 }): OrcaNode {
   const key = changeKey(change)
   const view = shownView(change, read(state.views)[key])
-  // The last button steps what the view shows: the Tasks view's groups, the Spent view's phases, or the rows of the
-  // Artifacts view's proposal or design.
+  const logView = shownLogView(read(state.logViews)[key])
+  // The last button steps what the view shows: the Tasks view's groups, the phases of the Log view's Spent, or the rows
+  // of the Artifacts view's proposal or design.
   const toggle = () => {
     if (view === 'tasks') return groupsToggle({ id, change, state })
-    if (view === 'spent') return phasesToggle({ id, change, state })
+    if (view === 'log')
+      return logView === 'spent' ? phasesToggle({ id, change, state }) : null
     const artifact = shownArtifact(change, read(state.artifacts)[key])
     if (artifact === 'proposal') return sectionsToggle({ id, change, state })
     return artifact === 'design' ? designToggle({ id, change, state }) : null
@@ -548,9 +563,43 @@ function artifactsRow({
 }
 
 /**
+ * A change's Log row, under its strip while its Log view shows: the views drawn from its timing log (see `logViews`),
+ * drawn as the strip's tabs are (see `tabStrip`). Unlike the Artifacts row it ends with no button, so its entries take
+ * its whole width. `view`, the one shown (see `shownLogView`), is the current one; pressing an entry shows its view, for
+ * this change alone (see `chooseLog`).
+ *
+ * Keys: `<id>-log-row-<change>` for the row, `<id>-log-choice-slot-<change>:<entry>` and
+ * `<id>-log-choice-<change>:<entry>` for each entry's box and its list row.
+ */
+function logRow({
+  id,
+  change,
+  view,
+}: {
+  id: string
+  change: Change
+  view: LogView
+}): OrcaNode {
+  const key = changeKey(change)
+  return tabStrip({
+    key: `${id}-log-row-${key}`,
+    end: [],
+    tabs: logViews.map((entry) => ({
+      rowKey: `${id}-log-choice-${key}:${entry.id}`,
+      slotKey: `${id}-log-choice-slot-${key}:${entry.id}`,
+      name: entry.name,
+      current: entry.id === view,
+      onPress: () => chooseLog(key, entry.id),
+    })),
+  })
+}
+
+/**
  * A change's details, as the rows its page shows under the artifact strip pinned above them: the view chosen in the
- * strip (see `shownView`), Tasks unless the person chose another. For Spent, the change's time tree (see
- * `spentView`); for Artifacts, its Artifacts row (see `artifactsRow`), which scrolls with the rest, and 8px under it
+ * strip (see `shownView`), Tasks unless the person chose another. For Log, its Log row (see `logRow`), which scrolls with
+ * the rest, and 8px under it the view shown in it (see `shownLogView`): the change's time tree (see `spentView`) or its
+ * events (see `eventsView`). For
+ * Artifacts, its Artifacts row (see `artifactsRow`), which scrolls too, and 8px under it
  * the artifact shown in it (see `shownArtifact`): the change's proposal (see `proposalView`) or its design (see
  * `designView`), with the button that opens its file at the row's end (see `openDocumentButton`), or, for another, a
  * muted line keyed `<id>-view-<change>`, such as "Specs will show here.", where a group's title would start. Tasks shows:
@@ -572,8 +621,8 @@ function artifactsRow({
  * open. Of so many groups that their rows don't fit, the last are left out too, but never that with the first unchecked
  * task, and counted under the others: "40 groups aren't shown.", with the same last part while a group is open.
  *
- * Keys start with `id`, and `<change>` in them is the change's key (see `changeKey`): the Artifacts row's own
- * (see `artifactsRow`) and `<id>-gap-<change>` for the space under it;
+ * Keys start with `id`, and `<change>` in them is the change's key (see `changeKey`): the Log and Artifacts rows' own
+ * (see `logRow` and `artifactsRow`) and `<id>-gap-<change>` for the space under either;
  * `<id>-group-<change>:<n>`,
  * `<id>-chevron-<change>:<n>` and `<id>-count-<change>:<n>` for its nth shown group, that group's
  * chevron and its count (from 1), and while it is open `<id>-children-<change>:<n>` and
@@ -729,7 +778,9 @@ export function changeDetails({
   }
 
   const view = shownView(change, read(state.views)[key])
-  if (view === 'spent') {
+  // Under the Log or the Artifacts row.
+  const gap = <Box key={`${id}-gap-${key}`} height={8} shrink={false} />
+  if (view === 'log') {
     const tasks = new Map(
       change.taskGroups.flatMap((group) =>
         group.tasks.map((task) => [task.id, task])
@@ -739,7 +790,14 @@ export function changeDetails({
       const task = tasks.get(taskId)
       return task ? taskLine(task) : ''
     }
-    return spentView({ id, change, state, taskTitle })
+    const logView = shownLogView(read(state.logViews)[key])
+    return [
+      logRow({ id, change, view: logView }),
+      gap,
+      ...(logView === 'spent'
+        ? spentView({ id, change, state, taskTitle })
+        : eventsView({ id, change, taskTitle })),
+    ]
   }
   if (view === 'artifacts') {
     const artifact = shownArtifact(change, read(state.artifacts)[key])
@@ -749,7 +807,7 @@ export function changeDetails({
     const documentViews = { proposal: proposalView, design: designView }
     return [
       artifactsRow({ id, change, artifact, button }),
-      <Box key={`${id}-gap-${key}`} height={8} shrink={false} />,
+      gap,
       ...(isDocumentId(artifact)
         ? documentViews[artifact]({ id, change, state })
         : [

@@ -49,7 +49,7 @@ export function shownMeasure(
  * A phase's name as its row shows it: capitalized, as "Apply", or "Before a phase" for the lines before the first. It
  * is cut as a document's titles are (see `oneLine`), as a log edited by hand can hold any.
  */
-export function phaseName(phase: TimingPhase): string {
+export function phaseName(phase: Pick<TimingPhase, 'phase'>): string {
   const name = oneLine(phase.phase ?? '')
   return name === ''
     ? 'Before a phase'

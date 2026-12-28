@@ -12,6 +12,7 @@ import {
   change,
   deferred,
   done,
+  drawn,
   hookAt,
   listed,
   mountPanel,
@@ -386,7 +387,10 @@ async function mountInstalling(
   return { view, end }
 }
 
-/** Presses a button whose request waits, without waiting for its end. */
+/**
+ * Presses a button whose request waits, without waiting for its end, only until the panel has drawn the press. Not for
+ * a number of milliseconds: on a busy machine they can pass before the panel had its turn to draw.
+ */
 async function start(
   view: TestPanel,
   button: string | { role: 'button'; label: string }
@@ -394,10 +398,7 @@ async function start(
   const pressing = view.press(
     typeof button === 'string' ? { testId: button } : button
   )
-  await Promise.race([
-    pressing,
-    new Promise((resolve) => setTimeout(resolve, 20)),
-  ])
+  await Promise.race([pressing, drawn()])
 }
 
 test('installs the hook on a press, with a busy indicator meanwhile, and then says what open chats need', async () => {

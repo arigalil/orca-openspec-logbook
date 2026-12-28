@@ -11,6 +11,7 @@ import {
   bar,
   boxes,
   change,
+  checkMark,
   count,
   countLine,
   detailKeys,
@@ -85,11 +86,27 @@ function artifactRow(view: TestPanel, name: string) {
     ])
 }
 
-/** The names of the current entries of a change's strip and of its Artifacts row, the strip's first. */
+/** Each entry of a change's Log row, as its list row: [name, current, disabled]. */
+function logRow(view: TestPanel, name: string) {
+  return view
+    .findAll({ type: 'ListItem' })
+    .filter((item) => item.path.includes(`/change-page-log-row-${name}/`))
+    .map((item) => [
+      item.text,
+      item.props.current,
+      item.props.disabled ?? false,
+    ])
+}
+
+/** The names of the current entries of a change's strip and of the row under it, the strip's first. */
 function currentEntries(view: TestPanel, name: string) {
   const current = (entries: unknown[][]) =>
     entries.flatMap(([entry, isCurrent]) => (isCurrent ? [entry] : []))
-  return [...current(strip(view, name)), ...current(artifactRow(view, name))]
+  return [
+    ...current(strip(view, name)),
+    ...current(artifactRow(view, name)),
+    ...current(logRow(view, name)),
+  ]
 }
 
 /** How the boxes around a strip's entries size them: [grow, width, minWidth, shrink, maxWidth]. */
@@ -148,7 +165,7 @@ function line(view: TestPanel, key: string) {
 
 // The artifact strip: change-page's "Artifact strip".
 
-test('shows Tasks, Spent and Artifacts under the dashboard, as list rows on one row, then the groups button', async () => {
+test('shows Tasks, Log and Artifacts under the dashboard, as list rows on one row, then the groups button', async () => {
   // "Artifacts in progress".
   const states = artifacts({
     proposal: 'done',
@@ -156,7 +173,7 @@ test('shows Tasks, Spent and Artifacts under the dashboard, as list rows on one 
     design: 'done',
     tasks: 'ready',
   })
-  // With a timing log, so Spent is enabled too.
+  // With a timing log, so Log is enabled too.
   const view = await mountWith([
     {
       ...change(
@@ -181,14 +198,14 @@ test('shows Tasks, Spent and Artifacts under the dashboard, as list rows on one 
     strip(view, 'add-data-worker'),
     [
       ['Tasks', true, false],
-      ['Spent', false, false],
+      ['Log', false, false],
       ['Artifacts', false, false],
     ],
     'Tasks comes first and is the current entry, as nobody chose a view'
   )
   assert.equal(
     text(view, 'change-page-artifacts-add-data-worker'),
-    'Tasks Spent Artifacts'
+    'Tasks Log Artifacts'
   )
   // After the divider, the groups button, and no zap button any more.
   assert.deepEqual(stripEnd(view, 'change-page-artifacts-add-data-worker'), [
@@ -215,7 +232,7 @@ test('shows Tasks, Spent and Artifacts under the dashboard, as list rows on one 
       ]),
     [
       ['change-page-artifact-slot-add-data-worker:tasks', 'Tasks'],
-      ['change-page-artifact-slot-add-data-worker:spent', 'Spent'],
+      ['change-page-artifact-slot-add-data-worker:log', 'Log'],
       ['change-page-artifact-slot-add-data-worker:artifacts', 'Artifacts'],
     ]
   )
@@ -252,7 +269,7 @@ test('shows Tasks, Spent and Artifacts under the dashboard, as list rows on one 
     ]),
     [
       ['Tasks', 'xs', true, false, 'semibold'],
-      ['Spent', 'xs', true, true, undefined],
+      ['Log', 'xs', true, true, undefined],
       ['Artifacts', 'xs', true, true, undefined],
     ],
     "muted, except the current entry's, which is semibold"
@@ -322,24 +339,24 @@ test('disables Tasks while its artifact is blocked or skipped, and Artifacts whi
   )
   assert.deepEqual(strips['update-readme'], [
     ['Tasks', true, true],
-    ['Spent', false, true],
+    ['Log', false, true],
     ['Artifacts', false, false],
   ])
   assert.deepEqual(strips['all-blocked'], [
     ['Tasks', true, false],
-    ['Spent', false, true],
+    ['Log', false, true],
     ['Artifacts', false, true],
   ])
   assert.deepEqual(strips['only-tasks'], [
     ['Tasks', true, false],
-    ['Spent', false, false],
+    ['Log', false, false],
   ])
   await done(view)
 })
 
-// change-page's "Spent entry".
+// change-page's "Log entry".
 
-test('enables Spent only for a change with a timing log', async () => {
+test('enables Log only for a change with a timing log', async () => {
   // "A change with a timing log", "A rough span only" and "No time at all".
   const work = [group('1. Work', task('1.1', false))]
   const view = await mountWith([
@@ -347,14 +364,14 @@ test('enables Spent only for a change with a timing log', async () => {
     { ...change('span-only', work), created: '2026-12-17' },
     change('no-time', work),
   ])
-  const spent: unknown[] = []
+  const log: unknown[] = []
   await onPages(view, ['logged', 'span-only', 'no-time'], (name) =>
-    spent.push(strip(view, name)[1])
+    log.push(strip(view, name)[1])
   )
-  assert.deepEqual(spent, [
-    ['Spent', false, false],
-    ['Spent', false, true],
-    ['Spent', false, true],
+  assert.deepEqual(log, [
+    ['Log', false, false],
+    ['Log', false, true],
+    ['Log', false, true],
   ])
   await done(view)
 })
@@ -378,35 +395,67 @@ test('keeps the task groups and Tasks current when a disabled entry is pressed',
     ['Tasks'],
     ['group-no-log:1', 'group-no-log:2', 'task-no-log:2:1'],
   ])
-  await assert.rejects(pressEntry(view, 'no-log', 'spent'), /disabled/)
+  await assert.rejects(pressEntry(view, 'no-log', 'log'), /disabled/)
   assert.deepEqual(shown(), before)
   await done(view)
 })
 
-test('marks the chosen entry, keeps Spent on a second press, and shows Tasks while the chosen one is disabled', async () => {
+test('marks the chosen entry, keeps it on a second press, and shows Tasks while the chosen one is disabled', async () => {
   // "Showing the time" and "Back to Tasks from the time", and "An entry disabled since" in "Remembered view".
   const work = [group('1. Work', task('1.1', false))]
   const logged = { ...change('logged', work), busyMs: 13 * 60_000 }
   const view = await mountWith([logged])
   await openPage(view, 'logged')
   assert.deepEqual(currentEntries(view, 'logged'), ['Tasks'])
-  await pressEntry(view, 'logged', 'spent')
-  assert.deepEqual(currentEntries(view, 'logged'), ['Spent'])
+  await pressEntry(view, 'logged', 'log')
+  assert.deepEqual(currentEntries(view, 'logged'), ['Log', 'Spent'])
   // Its Spent view: no sample breakdown is kept for this change (see `sampleTimings`).
   assert.equal(text(view, 'change-page-time-none-logged'), 'No timing log.')
   // A second press changes nothing, as for any tab.
-  await pressEntry(view, 'logged', 'spent')
-  assert.deepEqual(currentEntries(view, 'logged'), ['Spent'])
+  await pressEntry(view, 'logged', 'log')
+  assert.deepEqual(currentEntries(view, 'logged'), ['Log', 'Spent'])
   assert.equal(text(view, 'change-page-time-none-logged'), 'No timing log.')
-  // Its timing log goes: Spent is disabled, so Tasks shows; once the log is back, Spent shows again.
+  // Its timing log goes: Log is disabled, so Tasks shows; once the log is back, Log shows again.
   await reload(view, [{ ...logged, busyMs: undefined }])
   assert.deepEqual(currentEntries(view, 'logged'), ['Tasks'])
   await reload(view, [logged])
-  assert.deepEqual(currentEntries(view, 'logged'), ['Spent'])
+  assert.deepEqual(currentEntries(view, 'logged'), ['Log', 'Spent'])
   // Tasks goes back to the groups.
   await pressEntry(view, 'logged', 'tasks')
   assert.deepEqual(currentEntries(view, 'logged'), ['Tasks'])
   assert.deepEqual(openGroups(view, 'logged'), [1], 'the groups again')
+  await done(view)
+})
+
+// change-page's "Log row".
+
+test("shows the Log row under the strip, from the left edge to the right, with the change's time tree under it", async () => {
+  // "The row for the first time": the sample change has a breakdown (see `sampleTimings`), so nothing is read.
+  const key = 'show-change-time'
+  const view = await mountWith([
+    { ...change(key, [group('1. Work', task('1.1', false))]), busyMs: 800_102 },
+  ])
+  await openPage(view, key)
+  assert.deepEqual(logRow(view, key), [], 'not over the tasks')
+  await pressEntry(view, key, 'log')
+  assert.deepEqual(logRow(view, key), [
+    ['Spent', true, false],
+    ['Events', false, false],
+  ])
+  assert.deepEqual(currentEntries(view, key), ['Log', 'Spent'])
+  assert.ok(view.find({ testId: `change-page-phase-chevron-${key}:1` }))
+  // It keeps no room at its end, as it has no buttons: the button for the phases is the strip's.
+  const row = `change-page-log-row-${key}`
+  assert.equal(startOf(view, row), 0)
+  assert.equal(
+    boxes(nodes(view).find((node) => node.key === row)?.children).length,
+    1
+  )
+  assert.deepEqual(stripEnd(view, `change-page-artifacts-${key}`), [
+    33,
+    false,
+    ['Separator', `change-page-phases-${key}`],
+  ])
   await done(view)
 })
 
@@ -574,14 +623,14 @@ test("keeps the dashboard's progress row over each view of a change's page", asy
     view.find({ testId: 'change-page-progress-logged' }),
     'the dashboard keeps its progress row'
   )
-  await pressEntry(view, 'logged', 'spent')
+  await pressEntry(view, 'logged', 'log')
   assert.equal(
     text(view, 'change-page-time-none-logged'),
     'No timing log.',
     'its Spent view'
   )
   assert.ok(view.find({ testId: 'change-page-progress-logged' }))
-  assert.deepEqual(currentEntries(view, 'logged'), ['Spent'])
+  assert.deepEqual(currentEntries(view, 'logged'), ['Log', 'Spent'])
   await done(view)
 })
 
@@ -618,7 +667,7 @@ test('shows the groups button only with the Tasks view, and its empty place on S
 
 test("shows a change's chosen view again when its page opens again and when the panel shows again", async () => {
   // "Page closed and opened" and "Hidden and shown again": the panel opens on the page left open.
-  let view = await mountWith([worker()])
+  let view = await mountWith([{ ...worker(), busyMs: 60_000 }])
   await openPage(view, 'add-data-worker')
   await pressEntry(view, 'add-data-worker', 'artifacts')
   await pressArtifact(view, 'add-data-worker', 'specs')
@@ -640,7 +689,11 @@ test("shows a change's chosen view again when its page opens again and when the 
     })?.label,
     'Collapse Context'
   )
-  // The artifact stays through Tasks and another panel run.
+  // So does the Log view.
+  await pressEntry(view, 'add-data-worker', 'log')
+  view = await remount(view)
+  assert.deepEqual(currentEntries(view, 'add-data-worker'), ['Log', 'Spent'])
+  // The artifact stays through the other views and another panel run.
   await pressEntry(view, 'add-data-worker', 'tasks')
   view = await remount(view)
   await pressEntry(view, 'add-data-worker', 'artifacts')
@@ -651,20 +704,19 @@ test("shows a change's chosen view again when its page opens again and when the 
   await done(view)
 })
 
-test('shows a view saved before the Artifacts entry as Artifacts with that artifact, and a saved Time view as Spent', async () => {
-  // "A view saved before the Artifacts entry".
+test('shows a view saved before the Artifacts and Log entries as the entry that holds it now, with that view chosen', async () => {
+  // "A view saved before the Artifacts entry", and "A Spent view saved before the Log entry".
   const memory = {
     'add-data-worker': { view: 'design' },
-    logged: { view: 'time' },
+    'left-on-spent': { view: 'spent' },
+    'left-on-time': { view: 'time' },
   }
+  const logged = (name: string) => ({
+    ...change(name, [group('1. Work', task('1.1', false))]),
+    busyMs: 60_000,
+  })
   const view = await mountWith(
-    [
-      worker(),
-      {
-        ...change('logged', [group('1. Work', task('1.1', false))]),
-        busyMs: 60_000,
-      },
-    ],
+    [worker(), logged('left-on-spent'), logged('left-on-time')],
     [],
     {
       persisted: {
@@ -689,8 +741,14 @@ test('shows a view saved before the Artifacts entry as Artifacts with that artif
     'Collapse Context'
   )
   await goBack(view)
-  await openPage(view, 'logged')
-  assert.deepEqual(currentEntries(view, 'logged'), ['Spent'])
+  await onPages(view, ['left-on-spent', 'left-on-time'], (name) => {
+    assert.deepEqual(currentEntries(view, name), ['Log', 'Spent'])
+    assert.equal(
+      text(view, `change-page-time-none-${name}`),
+      'No timing log.',
+      'its Spent view under the row'
+    )
+  })
   await done(view)
 })
 
@@ -717,7 +775,7 @@ test('keeps the given order of artifacts other than tasks in the row, and a stri
   await openPage(view, 'with-tasks')
   assert.deepEqual(strip(view, 'with-tasks'), [
     ['Tasks', true, false],
-    ['Spent', false, true],
+    ['Log', false, true],
     ['Artifacts', false, false],
   ])
   await pressEntry(view, 'with-tasks', 'artifacts')
@@ -728,7 +786,7 @@ test('keeps the given order of artifacts other than tasks in the row, and a stri
   await goBack(view)
   await openPage(view, 'without-tasks')
   assert.deepEqual(strip(view, 'without-tasks'), [
-    ['Spent', false, true],
+    ['Log', false, true],
     ['Artifacts', false, false],
   ])
   await pressEntry(view, 'without-tasks', 'artifacts')
@@ -1164,7 +1222,7 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
     ['1:1', '1:2', '1:3'].map((n) =>
       text(view, `change-page-task-${key}:${n}`)
     ),
-    ['● 1.1 Task 1.1 1m', '● 1.2 Task 1.2 2m', '○ 1.3 Task 1.3']
+    ['Done 1.1 Task 1.1 1m', 'Done 1.2 Task 1.2 2m', '○ 1.3 Task 1.3']
   )
   const words = (item: string) =>
     view
@@ -1185,7 +1243,10 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
     !times().includes(`change-page-task-time-${key}:1:1`),
     'not at the end of the row too'
   )
-  assert.equal(text(view, `change-page-task-${key}:1:1`), '● 1.1 Task 1.1 · 1m')
+  assert.equal(
+    text(view, `change-page-task-${key}:1:1`),
+    'Done 1.1 Task 1.1 · 1m'
+  )
   assert.deepEqual(words(`change-page-task-details-${key}:1:1`).at(-1), [
     '· 1m',
     'xs',
@@ -1226,7 +1287,7 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
     ['1:1', '1:2', '1:3'].map((n) =>
       text(view, `change-page-task-active-logged:${n}`)
     ),
-    ['● 1.1 Task 1.1 $0.50', '● 1.2 Task 1.2 $1', '○ 1.3 Task 1.3']
+    ['Done 1.1 Task 1.1 $0.50', 'Done 1.2 Task 1.2 $1', '○ 1.3 Task 1.3']
   )
   await goBack(view)
   // The third hides them all.
@@ -1758,7 +1819,7 @@ test('shows each task with its mark, its number and the first line of its text',
   // Keyed by position: the first group's first and second tasks.
   assert.equal(
     text(view, 'change-page-task-add-data-worker:1:1'),
-    '● 2.1 Task 2.1'
+    'Done 2.1 Task 2.1'
   )
   const row = view.find({ testId: 'change-page-task-add-data-worker:1:2' })
   assert.equal(
@@ -1767,21 +1828,21 @@ test('shows each task with its mark, its number and the first line of its text',
     "○ 2.2 Parse each change's tasks.md into task groups, keeping ## headings as titles and every - [ ] X.Y line as a task.",
     'the first line only, without backticks'
   )
-  const marks = view
-    .findAll({ type: 'Text' })
-    .filter(
-      (item) =>
-        item.path.includes('/change-page-task-add-data-worker:')
-        && ['●', '○'].includes(item.text)
+  // What the box of a row's mark holds, after the space before it.
+  const marks = [1, 2].map((i) => {
+    const drawn = nodes(view).find(
+      ({ key }) => key === `change-page-task-add-data-worker:1:${i}`
     )
-    .map((item) => [
-      item.text,
-      item.props.size,
-      item.props.tone ?? (item.props.muted ? 'muted' : ''),
-    ])
+    const [mark] = boxes(boxes(drawn?.children)[1]?.children)
+    return [mark?.type, mark?.props, mark?.children]
+  })
   assert.deepEqual(marks, [
-    ['●', 'xs', 'success'],
-    ['○', 'xs', 'muted'],
+    [
+      'Box',
+      { width: 10, shrink: false },
+      [{ type: 'Image', props: checkMark }],
+    ],
+    ['Text', { size: 'xs', muted: true }, ['○']],
   ])
   assert.deepEqual(
     [1, 2].map((i) => line(view, `change-page-task-add-data-worker:1:${i}`)),
@@ -2386,7 +2447,7 @@ test("shows the sample changes' pages as the spec's cases", async () => {
   await openPage(view, 'update-readme')
   assert.deepEqual(strip(view, 'update-readme'), [
     ['Tasks', true, false],
-    ['Spent', false, true],
+    ['Log', false, true],
     ['Artifacts', false, false],
   ])
   await pressEntry(view, 'update-readme', 'artifacts')
@@ -2623,7 +2684,7 @@ test('shows a long list again after the panel was hidden with every group open, 
   assert.equal(openGroups(view, 'long').length, 50)
   assert.equal(text(view, 'change-page-task-long:1:1'), '○ 1.1 Task 1.1')
   await reload(view, [long(1)])
-  assert.equal(text(view, 'change-page-task-long:1:1'), '● 1.1 Task 1.1')
+  assert.equal(text(view, 'change-page-task-long:1:1'), 'Done 1.1 Task 1.1')
   await done(view)
 })
 
@@ -2853,6 +2914,39 @@ test('counts what the row of a group and of a task uses up of a layout, whatever
   }
 })
 
+test('counts a task for no less than its row uses up, also with a text just short of counting for more', async () => {
+  // Lengths around that point, of letters of 1 byte and of 3.
+  const words = [
+    ...Array.from({ length: 20 }, (_, i) => 'x'.repeat(250 + 10 * i)),
+    ...Array.from({ length: 20 }, (_, i) => '任'.repeat(65 + 5 * i)),
+  ]
+  const groups = [true, false].map((checked, g) =>
+    group(
+      `${g + 1}. Work`,
+      ...words.map((of, i) => task(`${g + 1}.${i + 1}`, checked, of))
+    )
+  )
+  for (const timed of [false, true]) {
+    for (const open of [false, true]) {
+      const { item, left } = allOpen('long', groups, open)
+      const amount = timed ? 'time' : 'none'
+      const view = await mountPage({ item, left, amount })
+      const drawn = nodes(view)
+      const short = groups.flatMap(({ tasks }, g) =>
+        tasks.flatMap((it, i) => {
+          const key = `change-page-task-long:${g + 1}:${i + 1}`
+          const row = drawn.find((node) => node.key === key)
+          const uses = row ? weightOf(row) : Number.POSITIVE_INFINITY
+          const count = taskNodes(it, { key: 'long', open, timed }).nodes
+          return count < uses ? [`${key}: ${count} for ${uses}`] : []
+        })
+      )
+      assert.deepEqual(short, [], `${amount}, details ${open}`)
+      await done(view)
+    }
+  }
+})
+
 test('draws no more than `pageNodes` around the rows of a page, with all that it can show', async () => {
   const more = {
     goal: 'Read the changes in a worker',
@@ -2876,17 +2970,23 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
       },
     ]
   )
-  const around = () => {
+  /** The layout without its page's rows but the `kept` first ones, and without the footer. */
+  const around = (kept = 0) => {
     const sessions = nodes(view).find(({ key }) => key === 'sessions')
     const content = nodes(view).find(({ key }) => key === 'change-page-content')
     const rows = boxes(boxes(content?.children)[0]?.children)
-    return [...rows, ...(sessions ? [sessions] : [])].reduce(
+    return [...rows.slice(kept), ...(sessions ? [sessions] : [])].reduce(
       (sum, node) => sum - sizeOf(node),
       layoutSize(view)
     )
   }
   const sizes: number[] = []
   await onPages(view, ['long', 'bare'], () => sizes.push(around()))
+  // The Log row and the space under it are around its view's rows.
+  await openPage(view, 'long')
+  await pressEntry(view, 'long', 'log')
+  sizes.push(around(2))
+  await goBack(view)
   await openArchived(view, '2026-12-20-long')
   sizes.push(around())
   assert.ok(

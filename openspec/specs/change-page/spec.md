@@ -475,7 +475,7 @@ While a change with task groups shows its Tasks view on its page, its artifact s
 #### Scenario: At the end of the artifacts
 - **GIVEN** a change with the four artifacts and task groups, showing its Tasks view
 - **WHEN** its page shows
-- **THEN** a divider and then the groups button come after "Spent" in its artifact strip
+- **THEN** a divider and then the groups button come after "Artifacts" in its artifact strip
 
 #### Scenario: No artifacts
 - **GIVEN** a change on a schema other than spec-driven, with task groups
@@ -548,7 +548,7 @@ Pressing the back button SHALL close the change's page and show the Changes view
 - **AND** its list has no row for "add-data-worker"
 
 ### Requirement: Change page content
-Below its dashboard, which ends with its progress row, a change's page SHALL show all of the change's content, of which the lists show only a summary (see change-list's "What a change's details hold"): its artifact strip, which stays in place (see "Fixed title row and artifacts"), then the view chosen in it, which scrolls, the Artifacts row included. It SHALL start at the page's left edge.
+Below its dashboard, which ends with its progress row, a change's page SHALL show all of the change's content, of which the lists show only a summary (see change-list's "What a change's details hold"): its artifact strip, which stays in place (see "Fixed title row and artifacts"), then the view chosen in it, which scrolls, the Log row and the Artifacts row included. It SHALL start at the page's left edge.
 
 #### Scenario: Details on the page
 - **GIVEN** a change with tasks, whose second group holds its first unchecked task, and whose view nobody chose
@@ -568,8 +568,8 @@ Below its dashboard, which ends with its progress row, a change's page SHALL sho
 
 #### Scenario: Another view on the page
 - **GIVEN** the page for a change with tasks and a timing log
-- **WHEN** the person presses its "Spent" entry
-- **THEN** its time tree shows under the strip, starting with its first phase, in place of the task groups
+- **WHEN** the person presses its "Log" entry
+- **THEN** its Log row shows under the strip, starting at the page's left edge, then its time tree, starting with its first phase, in place of the task groups
 - **AND** the dashboard and its progress row stay as they were
 
 #### Scenario: Artifacts on the page
@@ -579,7 +579,7 @@ Below its dashboard, which ends with its progress row, a change's page SHALL sho
 - **AND** when the page scrolls, the row moves with the content while the strip stays in place
 
 ### Requirement: Choices that follow a change
-When a page follows its change into the archive or back, the choices the person made for the change SHALL go with it: its details shown or hidden, its groups, its tasks' details, its view and artifact, its proposal's sections, its design's sections and decisions, and its Spent view's phases and footer branches. What the person made no choice about SHALL follow the change as it now is.
+When a page follows its change into the archive or back, the choices the person made for the change SHALL go with it: its details shown or hidden, its groups, its tasks' details, its view, its artifact and its Log row's entry, its proposal's sections, its design's sections and decisions, and its Spent view's phases and footer branches. What the person made no choice about SHALL follow the change as it now is.
 
 #### Scenario: A group opened by hand
 - **GIVEN** the person opened the first group of "add-data-worker" on its page, and every task is checked
@@ -608,6 +608,12 @@ When a page follows its change into the archive or back, the choices the person 
 - **GIVEN** the person made no choice about "add-data-worker", whose tasks are all checked
 - **WHEN** the change is archived and the page follows it
 - **THEN** its Tasks view shows, every group collapsed
+
+#### Scenario: The Events view
+- **GIVEN** the page for "add-data-worker" shows its Events view, its events read
+- **WHEN** the change is archived and the page follows it
+- **THEN** the archived page shows its Events view
+- **AND** its events show without a wait for another read, and "Archived" comes on top of them once they are read again
 
 ### Requirement: Following a change into the archive
 When the page of an active change of a worktree shows and a reload no longer finds the change among the active ones, the panel SHALL look for it in the archive. Where the archive has it, its archived page SHALL show in place of the active one, without a press. An archived change SHALL count as the same change when its folder has the active one's name, alone or after an archive date. Of several, the first in the Archived tab's order SHALL show.
@@ -887,12 +893,12 @@ A change's Spent view SHALL start at the page's left edge: its phase chevrons an
 - **THEN** a divider follows the last phase's row under "Wall time"
 
 ### Requirement: Artifact strip
-A change's page SHALL show three pressable entries on one row: "Tasks", "Spent" and "Artifacts". Each entry SHALL be as wide as its name needs, plus an equal share of the room left; when the names don't all fit, the longer ones SHALL be shortened first, with an ellipsis. The view's entry SHALL show as the current one, its name in full color and bold and the others' muted. Tasks SHALL be disabled while its artifact is blocked or skipped, and Artifacts while every artifact under it is.
+A change's page SHALL show three pressable entries on one row: "Tasks", "Log" and "Artifacts". Each entry SHALL be as wide as its name needs, plus an equal share of the room left; when the names don't all fit, the longer ones SHALL be shortened first, with an ellipsis. The view's entry SHALL show as the current one, its name in full color and bold and the others' muted. Tasks SHALL be disabled while its artifact is blocked or skipped, and Artifacts while every artifact under it is.
 
 #### Scenario: Artifacts in progress
 - **GIVEN** a change with a timing log, whose proposal, specs and design are done and whose tasks artifact is ready, and whose view nobody chose
 - **WHEN** its page shows
-- **THEN** its artifact strip shows "Tasks", "Spent" and "Artifacts" in that order, on one row
+- **THEN** its artifact strip shows "Tasks", "Log" and "Artifacts" in that order, on one row
 - **AND** the Tasks entry shows as the current one, its name bold
 - **AND** no entry is disabled
 
@@ -917,10 +923,10 @@ A change's page SHALL show three pressable entries on one row: "Tasks", "Spent" 
 #### Scenario: Tasks as the only artifact
 - **GIVEN** a change with a timing log, whose only artifact is tasks
 - **WHEN** its page shows
-- **THEN** its strip shows "Tasks" and "Spent", and no Artifacts entry
+- **THEN** its strip shows "Tasks" and "Log", and no Artifacts entry
 
 ### Requirement: Change views
-Pressing an enabled entry of a change's artifact strip SHALL show that entry's view under the strip, in place of the one that showed, and mark the entry as the current one. Tasks SHALL show the change's task groups and tasks, or "No tasks yet."; Artifacts SHALL show its row (see "Artifacts row") and the current artifact's view; Spent SHALL show the change's time tree (see "Spent view"). Specs SHALL show one muted line, "Specs will show here."
+Pressing an enabled entry of a change's artifact strip SHALL show that entry's view under the strip, in place of the one that showed, and mark the entry as the current one. Tasks SHALL show the change's task groups and tasks, or "No tasks yet."; Artifacts SHALL show its row (see "Artifacts row") and the current artifact's view; Log SHALL show its row (see "Log row") and the view chosen in it. Specs SHALL show one muted line, "Specs will show here."
 
 #### Scenario: Choosing Design
 - **GIVEN** a change with a design, whose page shows its task groups
@@ -947,7 +953,7 @@ Pressing an enabled entry of a change's artifact strip SHALL show that entry's v
 
 #### Scenario: A disabled entry
 - **GIVEN** a change without a timing log, showing its task groups
-- **WHEN** the person presses its disabled "Spent" entry
+- **WHEN** the person presses its disabled "Log" entry
 - **THEN** its task groups still show, and Tasks stays the current entry
 
 ### Requirement: Changes without artifacts
@@ -1047,12 +1053,12 @@ A group the person has opened or collapsed SHALL keep that state across reloads,
 - **THEN** group 1 is open
 
 ### Requirement: Task rows
-An open group SHALL list its tasks under its row, each with a mark, its number, muted, its text and, at the row's end, a details expander. A checked task's mark is a filled dot in the success color and an unchecked task's mark is a muted hollow circle. Each task's mark SHALL start where its group's title starts. While the task's details are hidden, the text SHALL be the first line of the task, without Markdown code marks, on one line shortened with an ellipsis when it does not fit.
+An open group SHALL list its tasks under its row, each with a mark, its number, muted, its text and, at the row's end, a details expander. A checked task's mark is a check mark in the success color and an unchecked task's mark is a muted hollow circle. Each task's mark SHALL start where its group's title starts. While the task's details are hidden, the text SHALL be the first line of the task, without Markdown code marks, on one line shortened with an ellipsis when it does not fit.
 
 #### Scenario: Checked and unchecked tasks
 - **GIVEN** an open group whose task 2.1 is checked and whose task 2.2 is not
 - **WHEN** the group's tasks are shown
-- **THEN** task 2.1 shows "2.1" and a filled dot in the success color
+- **THEN** task 2.1 shows "2.1" and a check mark in the success color
 - **AND** task 2.2 shows "2.2" and a muted hollow circle
 
 #### Scenario: Marks under the group's title
@@ -1066,6 +1072,24 @@ An open group SHALL list its tasks under its row, each with a mark, its number, 
 - **THEN** the row shows only the task's first line, on one line, ending in an ellipsis where it is cut
 - **AND** the text shows no backticks
 - **AND** the details expander stays at the row's end
+
+### Requirement: A done task's mark
+On a change's page, a done task's mark SHALL be a green check mark, as wide as the hollow circle of a task that isn't done, in the theme's shade of the success color. A screen reader SHALL read it as "Done". No dot SHALL stand for a task, as dots stand for sessions.
+
+#### Scenario: One mark in every view
+- **GIVEN** a change whose task 1.1 is done
+- **WHEN** the person looks at the task in its Tasks, Spent and Events views
+- **THEN** its row starts with the same check mark in each of them
+
+#### Scenario: Marks in one column
+- **GIVEN** an open group with a done task and one that isn't
+- **WHEN** its tasks show
+- **THEN** the numbers of both start in one column
+
+#### Scenario: Another theme
+- **GIVEN** a change's page shows a done task in a dark theme
+- **WHEN** the person switches Orca to a light one
+- **THEN** the check mark shows in the light theme's green
 
 ### Requirement: Task details
 Pressing a task's details expander SHALL show the task's full text in its row, in place of its shortened first line (see "Full task text"), and pressing it again SHALL show the first line alone again. The expander's accessible name SHALL read "Show details for task <number>" while the details are hidden and "Hide details for task <number>" while they show. Several tasks can show their details at once.
@@ -1223,7 +1247,7 @@ A group's title, and a task's first line while its details are hidden, SHALL be 
 - **THEN** the row shows the first 200 lines and an ellipsis, with the button that hides them
 
 ### Requirement: Remembered view
-The view the person chose for a change, and the artifact chosen in its Artifacts row, SHALL show again when its page opens again, when the panel is hidden and shown again, and after Orca restarts. They SHALL be kept separately for the sample changes and each worktree, and forgotten with the change's other choices. A change with no chosen view, or whose chosen entry is now disabled, SHALL show Tasks. A view saved as Proposal, Specs or Design SHALL show as Artifacts with that artifact chosen.
+A change's chosen view, and the entries chosen in its Artifacts and Log rows, SHALL show again when its page opens again, when the panel is hidden and shown again, and after Orca restarts. They SHALL be kept separately for the sample changes and each worktree, and forgotten with the change's other choices. A change with no chosen view, or whose chosen entry is now disabled, SHALL show Tasks. A view saved as Proposal, Specs or Design SHALL show as Artifacts with that artifact chosen.
 
 #### Scenario: Hidden and shown again
 - **GIVEN** the person chose Design in the Artifacts row of a change with a design
@@ -1242,7 +1266,7 @@ The view the person chose for a change, and the artifact chosen in its Artifacts
 - **AND** when Orca focuses "main" again, it shows Design
 
 #### Scenario: An entry disabled since
-- **GIVEN** the person showed a change's Spent view, and its timing log is then removed
+- **GIVEN** the person showed a change's Log view, and its timing log is then removed
 - **WHEN** the change is read again
 - **THEN** its page shows Tasks, and Tasks is the current entry
 
@@ -1256,19 +1280,24 @@ The view the person chose for a change, and the artifact chosen in its Artifacts
 - **WHEN** that change's page shows
 - **THEN** Artifacts is the current entry, and its row shows Design current, with the Design view under it
 
-### Requirement: Spent entry
-A change's "Spent" entry SHALL show the change's Spent view (see "Spent view") under its strip. It SHALL be enabled only for a change with a timing log, and disabled for one whose time is only a rough span, or that has no time at all.
+#### Scenario: Events after a restart
+- **GIVEN** the person chose Events in a change's Log row
+- **WHEN** Orca restarts and the panel shows that change's page
+- **THEN** Log is the current entry, and its row shows Events current, with the change's events under it once they are read
+
+### Requirement: Log entry
+A change's "Log" entry SHALL show its Log row (see "Log row") under its strip, and under that the view chosen in it. It SHALL be enabled only for a change with a timing log, and disabled for one whose time is only a rough span, or that has no time at all.
 
 #### Scenario: A change with a timing log
 - **GIVEN** a change with 13 minutes of busy time from its timing log
 - **WHEN** its page shows
-- **THEN** its strip shows an enabled "Spent" entry after "Tasks"
+- **THEN** its strip shows an enabled "Log" entry after "Tasks"
 
 #### Scenario: Showing the time
-- **GIVEN** a change with a timing log, whose page shows its task groups
-- **WHEN** the person presses "Spent"
-- **THEN** its time tree shows under the strip, starting with its first phase, in place of the groups
-- **AND** Spent is the current entry, and the names of Tasks and Artifacts are muted
+- **GIVEN** a change with a timing log, whose page shows its task groups, and in whose Log row nobody chose an entry
+- **WHEN** the person presses "Log"
+- **THEN** its time tree shows under its Log row, starting with its first phase, in place of the groups
+- **AND** Log is the current entry, and the names of Tasks and Artifacts are muted
 
 #### Scenario: Back to Tasks from the time
 - **GIVEN** a change whose page shows its Spent view
@@ -1278,15 +1307,53 @@ A change's "Spent" entry SHALL show the change's Spent view (see "Spent view") u
 #### Scenario: A rough span only
 - **GIVEN** a change without a timing log, created 3 days ago
 - **WHEN** its page shows
-- **THEN** its "Spent" entry is disabled
+- **THEN** its "Log" entry is disabled
 
 #### Scenario: No time at all
 - **GIVEN** a change with neither a timing log nor a creation date
 - **WHEN** its page shows
-- **THEN** its "Spent" entry is disabled
+- **THEN** its "Log" entry is disabled
+
+### Requirement: Log row
+While a change shows its Log view, a row of two entries SHALL show right under its strip, drawn as the strip's entries are: "Spent", for its Spent view (see "Spent view"), and "Events", for its Events view (see "Events view"), in that order. The current entry SHALL be the one last chosen in the row for that change, Spent until the person chooses, and its view SHALL show under the row.
+
+#### Scenario: The row for the first time
+- **GIVEN** a change with a timing log, in whose Log row nobody chose an entry
+- **WHEN** the person presses "Log" in its strip
+- **THEN** a row shows "Spent" and "Events" in that order, under the strip
+- **AND** Spent is its current entry, and the change's time tree shows under the row
+
+#### Scenario: Choosing Events
+- **GIVEN** that row, with Spent current
+- **WHEN** the person presses "Events"
+- **THEN** the change's events show under the row, in place of its time tree
+- **AND** Events is the row's current entry, and Log still the strip's
+
+#### Scenario: The last choice comes back
+- **GIVEN** the person chose Events in a change's Log row, then pressed "Tasks"
+- **WHEN** the person presses "Log" again
+- **THEN** Events is the row's current entry, and the change's events show under it
+
+#### Scenario: Another change
+- **GIVEN** the person chose Events for one change
+- **WHEN** the person presses "Log" on the page of another change, in whose Log row nobody chose an entry
+- **THEN** that change's time tree shows
+
+#### Scenario: Scrolling
+- **GIVEN** a change's page showing its Log row
+- **WHEN** the person scrolls the page
+- **THEN** the row moves with the content while the strip stays in place
+
+### Requirement: A Spent view saved before the Log entry
+A change's view saved as Spent, from a strip that showed Spent as an entry of its own, SHALL show as Log with Spent chosen.
+
+#### Scenario: After the update
+- **GIVEN** the panel was last left on the Spent view of "add-data-worker", in a version whose strip had a "Spent" entry
+- **WHEN** the panel shows that change's page again
+- **THEN** Log is the strip's current entry, and its row shows Spent current, with the change's time tree under it
 
 ### Requirement: Spent view
-A change's Spent view SHALL show, under its artifact strip, a row for each phase of the change's time breakdown (see panel-data's "A change's time breakdown"), in its order, then its footer (see "Footer of the Spent view"). An open phase SHALL list its items under its row. The rows SHALL be drawn as the task groups and tasks are: a phase like a group, with a chevron and a guide while open, and an item like a task, its mark where its phase's name starts.
+A change's Spent view SHALL show, under its Log row, a row for each phase of the change's time breakdown (see panel-data's "A change's time breakdown"), in its order, then its footer (see "Footer of the Spent view"). An open phase SHALL list its items under its row. The rows SHALL be drawn as the task groups and tasks are: a phase like a group, with a chevron and a guide while open, and an item like a task, its mark where its phase's name starts.
 
 #### Scenario: Phases in order
 - **GIVEN** a change whose log started explore, then apply, then verify
@@ -1458,12 +1525,12 @@ While rows show nothing at their end, each phase and item row of a Spent view SH
 - **THEN** its row ends with "12%"
 
 ### Requirement: Spent items
-An item that ticks a task SHALL show the done mark, the task's number, muted, and its text's first line, as a task row does. An item that writes an artifact SHALL show a muted bullet, its file and, muted after a dot, how it was written. A phase with time left after its last item SHALL end with "After the last of these", muted, without a mark. A task ticked in the same edit as the one before it SHALL show "with <number>", muted, in place of its amount and line.
+An item that ticks a task SHALL show the done mark (see "A done task's mark"), the task's number, muted, and its text's first line, as a task row does. An item that writes an artifact SHALL show a muted bullet, its file and, muted after a dot, how it was written. A phase with time left after its last item SHALL end with "After the last of these", muted, without a mark. A task ticked in the same edit as the one before it SHALL show "with <number>", muted, in place of its amount and line.
 
 #### Scenario: A task item
 - **GIVEN** an apply phase whose item ticks task 2.1, "Add the Spent view's rows", done
 - **WHEN** the phase is open
-- **THEN** its row shows a filled dot in the success color, "2.1", muted, and "Add the Spent view's rows"
+- **THEN** its row shows a check mark in the success color, "2.1", muted, and "Add the Spent view's rows"
 
 #### Scenario: An artifact item
 - **GIVEN** an explore phase whose first item created `proposal.md` and whose second edited `design.md`
@@ -1497,12 +1564,12 @@ A row whose requests can't all be priced SHALL show no amount and no line while 
 - **AND** another change's Spent view still shows costs
 
 ### Requirement: Reading a change's time
-A change's time breakdown SHALL be read only while its Spent view shows: when it first shows, and again when a read finds the change's busy time changed. Until the first answer, the view SHALL show "Reading the time…", muted, under its strip. A read that fails SHALL show "Couldn't read the time: <reason>", muted, in its place, or keep the rows of an earlier answer.
+A change's time breakdown SHALL be read only while its Spent view shows: when it first shows, and again when a read finds the change's busy time changed. Until the first answer, the view SHALL show "Reading the time…", muted, under its Log row. A read that fails SHALL show "Couldn't read the time: <reason>", muted, in its place, or keep the rows of an earlier answer.
 
 #### Scenario: Showing the view
 - **GIVEN** a change with a timing log, whose Spent view never showed
-- **WHEN** the person presses its "Spent" entry
-- **THEN** "Reading the time…" shows under its strip until its time tree replaces it
+- **WHEN** the person presses its "Log" entry
+- **THEN** "Reading the time…" shows under its Log row until its time tree replaces it
 
 #### Scenario: Work goes on
 - **GIVEN** a change's Spent view shows, and an agent finishes a turn on the change
@@ -1689,6 +1756,138 @@ Only where a log names so many phases or models that their rows don't all fit SH
 - **WHEN** its Spent view shows
 - **THEN** the rows of the first phases show, then the latest with its items, then a muted line that counts the others, then the footer
 - **AND** the panel goes on updating
+
+### Requirement: Events view
+A change's Events view SHALL show the change's events (see panel-data's "A change's events") as one flat list under its Log row, a row for each, the latest first, with no heading between the rows and nothing to open. While it shows, the page's strip SHALL end with no button. The rows SHALL show neither busy times nor costs, whatever rows show at their end elsewhere.
+
+#### Scenario: From an idea to its first task
+- **GIVEN** a change whose log holds, in this order, a prompt, the start of explore, `proposal.md` created, the end of the turn, a prompt, the start of apply and task 1.1 ticked
+- **WHEN** its Events view shows
+- **THEN** its rows are, from the top, those of task 1.1, "Apply", "Prompt", "Turn ended", "proposal.md · created", "Explore" and "Prompt"
+
+#### Scenario: The same document again and again
+- **GIVEN** a change whose log holds three edits of `design.md` in a row
+- **WHEN** its Events view shows
+- **THEN** three rows read "design.md · edited", each with its own time
+
+#### Scenario: Rows that show costs
+- **GIVEN** rows show costs at their end
+- **WHEN** a change's Events view shows
+- **THEN** its rows end with their times, and no row shows a cost
+
+#### Scenario: Two sessions at once
+- **GIVEN** a change that two sessions worked on at the same time
+- **WHEN** its Events view shows
+- **THEN** the events of both stand in one list, by their times
+
+### Requirement: An event's row
+An event's row SHALL show, from the left, a mark, then what happened (see "What an event's row says"), on one line that ends in an ellipsis where it is too long, and, at the panel's right edge, how long after the log's first line it happened, muted and always whole. The marks SHALL start where a group's title starts in the Tasks view. All marks SHALL stand in one column, all words SHALL start in one, and all times SHALL end in one.
+
+#### Scenario: Short and long times
+- **GIVEN** a change with events from +0m to +10h 07m
+- **WHEN** its Events view shows
+- **THEN** the marks of all rows stand right under each other, so do the first letters of all words, and so do the last letters of all times
+
+#### Scenario: A long text
+- **GIVEN** a panel 280px wide, and an event that ticked a task whose first line has 200 characters
+- **WHEN** the change's Events view shows
+- **THEN** the event's row is one line, whose text ends in an ellipsis before the time, which shows whole
+
+### Requirement: What an event's row says
+A task SHALL show its mark, its number, muted, and its text's first line, as a task row does, or its number alone once the change's tasks no longer hold it. A document SHALL show a muted bullet and its file. After a dot, "created", "edited" or "unticked" SHALL end what it says, muted. A phase SHALL show by its name, such as "Apply", and the archive as "Archived", both a little bolder and without a mark.
+
+#### Scenario: A phase
+- **GIVEN** a change whose apply phase started 33 minutes after its log's first line
+- **WHEN** its Events view shows
+- **THEN** a row reads "Apply", a little bolder than the tasks' texts, with no mark, and ends with "+33m"
+
+#### Scenario: A document
+- **GIVEN** a change whose `design.md` was created 26 minutes after its log's first line
+- **WHEN** its Events view shows
+- **THEN** a row reads a bullet and "design.md · created", and ends with "+26m"
+
+#### Scenario: A ticked task
+- **GIVEN** a change whose task 2.2, "Read the events", was ticked 2 hours and 5 minutes after its log's first line
+- **WHEN** its Events view shows
+- **THEN** a row reads a check mark in the success color, "2.2" and "Read the events", and ends with "+2h 05m"
+
+#### Scenario: A task unticked
+- **GIVEN** a change whose task 2.1, "Read the folders", was ticked and later unticked
+- **WHEN** its Events view shows
+- **THEN** the upper of its two rows has a muted hollow circle and reads "2.1 Read the folders · unticked", and the lower one has a check mark
+
+#### Scenario: A task gone from the list
+- **GIVEN** a change whose log ticks task 3.4, which its `tasks.md` no longer holds
+- **WHEN** its Events view shows
+- **THEN** that event's row names "3.4", with no text
+
+### Requirement: Prompts and ends of turns
+In a change's Events view, a prompt SHALL show as "Prompt" and the end of a turn as "Turn ended", both muted and without a mark. The panel SHALL not say what a prompt was about, as the log doesn't hold it.
+
+#### Scenario: A question
+- **GIVEN** a change's Events view shows, and the person asks the session that works on it a question
+- **WHEN** the agent answers and stops, having written no document and ticked no task
+- **THEN** two rows come on top, "Turn ended" over "Prompt", both muted
+
+#### Scenario: Work between them
+- **GIVEN** a turn that ticked task 1.1
+- **WHEN** the change's Events view shows
+- **THEN** the row of task 1.1 stands between a muted "Turn ended" and a muted "Prompt", its text in full color
+
+### Requirement: Time of an event
+The time in an event's row SHALL start with a plus and count whole minutes since the first line of the change's log, without the one under way: "+0m", "+57m", "+1h 05m", and from a day on "+1d 02h 10m".
+
+#### Scenario: Under a minute
+- **GIVEN** an event 40 seconds after its log's first line
+- **WHEN** the change's Events view shows
+- **THEN** the event's row ends with "+0m"
+
+#### Scenario: The next day
+- **GIVEN** an event 26 hours, 10 minutes and 50 seconds after its log's first line
+- **WHEN** the change's Events view shows
+- **THEN** the event's row ends with "+1d 02h 10m"
+
+### Requirement: Reading a change's events
+A change's events SHALL be read only while its Events view shows: when it first shows, on Refresh, and again when a read finds the change modified since. Until the first answer, the view SHALL show "Reading the events…", muted, under its Log row. A read that fails SHALL show "Couldn't read the events: <reason>", muted, in its place, or keep the rows of an earlier answer.
+
+#### Scenario: Showing the view
+- **GIVEN** a change with a timing log, whose Events view never showed
+- **WHEN** the person presses "Events" in its Log row
+- **THEN** "Reading the events…" shows under the row until the change's events replace it
+
+#### Scenario: Work goes on
+- **GIVEN** a change's Events view shows
+- **WHEN** an agent ticks its task 2.1
+- **THEN** within 7 seconds a row for it stands at the top of the list
+
+#### Scenario: Nothing new
+- **GIVEN** a change's Events view shows, and no file of the change is written
+- **WHEN** further reads of the changes finish
+- **THEN** its events aren't read again, and the panel isn't drawn again for them
+
+#### Scenario: A failed read
+- **GIVEN** a change's Events view, whose log the person's account may not read
+- **WHEN** its events are read
+- **THEN** the view shows "Couldn't read the events:" and the reason, muted
+
+#### Scenario: A hidden view
+- **GIVEN** a change's Events view showed, then the person chose Spent
+- **WHEN** its log grows
+- **THEN** its events aren't read
+
+### Requirement: Events that don't fit
+Where a change's events don't all fit in the panel, its Events view SHALL show the latest ones that do, and a muted line under them SHALL count the others, as "12 earlier events aren't shown." A log of any length, in any script, SHALL not keep the panel from updating.
+
+#### Scenario: A very long log
+- **GIVEN** a change whose log ticks 1,000 tasks
+- **WHEN** its Events view shows
+- **THEN** its latest events show, then a muted line that counts the others
+- **AND** the panel goes on updating
+
+#### Scenario: The Sessions footer opened
+- **GIVEN** an Events view that shows as many events as fit, with the Sessions footer collapsed
+- **WHEN** the person expands the footer
+- **THEN** the footer's rows show, and the line under the events counts those that made room for them
 
 ### Requirement: Artifacts row
 While a change shows its Artifacts view, a row of entries SHALL show right under its strip, drawn as the strip's entries are: one for each of the change's artifacts other than tasks, in their order, named after it. The entries of blocked and skipped artifacts SHALL be disabled. The current entry SHALL be the artifact last chosen in the row for that change while it is enabled, otherwise the first enabled one, and its view SHALL show under the row.

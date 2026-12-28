@@ -131,37 +131,33 @@ test("forgets a change's chosen artifact with its other choices once a read no l
   assert.deepEqual(read(shownMemory).changes, {})
 })
 
-test("reads a change's view and artifact as the two-level strip shows them, views saved before it included", () => {
-  assert.deepEqual(
-    changeView({}),
-    { view: undefined, artifact: undefined },
-    'nothing chosen'
-  )
-  assert.deepEqual(changeView({ view: 'tasks', artifact: 'specs' }), {
-    view: 'tasks',
-    artifact: 'specs',
-  })
-  assert.deepEqual(changeView({ view: 'artifacts', artifact: 'design' }), {
+test("reads a change's view and what its rows hold as the strip shows them, views saved by earlier versions included", () => {
+  const none = { view: undefined, artifact: undefined, log: undefined }
+  assert.deepEqual(changeView({}), none, 'nothing chosen')
+  // As they are saved now.
+  for (const saved of [
+    { view: 'tasks', artifact: 'specs', log: 'events' },
+    { view: 'artifacts', artifact: 'design' },
+    { view: 'log' },
+    { view: 'log', artifact: 'design', log: 'events' },
+  ] as const)
+    assert.deepEqual(changeView(saved), { ...none, ...saved })
+  // The Spent view, from when it was an entry of the strip, and the Time view before it.
+  for (const view of ['spent', 'time'])
+    assert.deepEqual(changeView({ view, artifact: 'design' }), {
+      view: 'log',
+      artifact: 'design',
+      log: 'spent',
+    })
+  // An artifact, from when each was an entry of the strip.
+  assert.deepEqual(changeView({ view: 'design', log: 'events' }), {
     view: 'artifacts',
     artifact: 'design',
+    log: 'events',
   })
-  assert.deepEqual(changeView({ view: 'spent' }), {
-    view: 'spent',
-    artifact: undefined,
-  })
-  assert.deepEqual(
-    changeView({ view: 'time' }),
-    { view: 'spent', artifact: undefined },
-    'the Time view, before'
-  )
-  assert.deepEqual(
-    changeView({ view: 'design' }),
-    { view: 'artifacts', artifact: 'design' },
-    'an artifact, before'
-  )
   assert.deepEqual(
     changeView({ view: 'proposal', artifact: 'specs' }),
-    { view: 'artifacts', artifact: 'specs' },
+    { ...none, view: 'artifacts', artifact: 'specs' },
     'an artifact stored already wins'
   )
 })
@@ -195,6 +191,17 @@ test(`remembers the ${rememberedScopes} scopes written last, and forgets the one
   rememberChange('add-data-worker', () => ({ view: 'tasks' }))
   assert.equal(read(panelMemory).recent[0], 'worktree:wt-1')
   assert.equal(read(panelMemory).recent.length, rememberedScopes)
+})
+
+// change-page, "Remembered view": "A change removed and added again", of the Log row's entry
+test("remembers the entry chosen in a change's Log row with its other choices, and forgets it with them", () => {
+  reset()
+  rememberChange('add-data-worker', () => ({ view: 'tasks', log: 'events' }))
+  assert.deepEqual(read(shownMemory).changes, {
+    'add-data-worker': { view: 'tasks', log: 'events' },
+  })
+  forgetGone({ found: [], archived: false })
+  assert.deepEqual(read(shownMemory).changes, {})
 })
 
 test("remembers which branches of a change's Spent footer are open, with its other choices", () => {
@@ -270,8 +277,9 @@ test("moves the page left open to its change's new key, with every choice about 
     details: true,
     groups: { '1. Work\n0': true },
     tasks: ['1:1'],
-    view: 'artifacts',
+    view: 'log',
     artifact: 'design',
+    log: 'events' as const,
     phases: { apply: false },
     footer: { models: true },
     sections: { 'Why\n0': false },

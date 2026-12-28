@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { assert, test } from 'orca/testing'
 import type { Change } from '../shared/openspec'
+import { mostEvents, readTimingLog } from '../shared/openspec'
 import {
   artifactStates,
   findDocument,
@@ -18,6 +19,7 @@ import {
   readArchive,
   readChanges,
   readDocument,
+  readEvents,
   readerMemory,
   readMetadata,
   readTiming,
@@ -1604,6 +1606,7 @@ test('reads nothing outside the changes for a key that names no change folder', 
         '',
       ]) {
         assert.equal(phasesOf(readTiming(changesDir, key)), 'no-log', key)
+        assert.deepEqual(readEvents(changesDir, key), { kind: 'no-log' }, key)
       }
     }
   )
@@ -1624,8 +1627,98 @@ test('follows no link to a change folder or its log', async () => {
         `${outside}/timing.jsonl`,
         `${changesDir}/real/timing.jsonl`
       )
-      assert.equal(phasesOf(readTiming(changesDir, 'linked')), 'no-log')
-      assert.equal(phasesOf(readTiming(changesDir, 'real')), 'no-log')
+      for (const key of ['linked', 'real']) {
+        assert.equal(phasesOf(readTiming(changesDir, key)), 'no-log')
+        assert.deepEqual(readEvents(changesDir, key), { kind: 'no-log' })
+      }
+    }
+  )
+})
+
+// panel-data, "Reading one change's events" and "Number of a change's events"
+
+test("reads an active or an archived change's events by its key", async () => {
+  const log = [
+    // The log's first line gives the start, also when it is of a kind the panel doesn't know.
+    logLine('09:59', 'later-kind'),
+    logLine('10:00', 'prompt', { ms: 0 }),
+    logLine('10:05', 'task', { id: '1.1', done: true, ms: 4 * 60_000 }),
+  ].join('\n')
+  const read = readTimingLog(log)
+  await withChanges(
+    {
+      'active/timing.jsonl': [log, 1],
+      'archive/2026-12-20-add-change-views/timing.jsonl': [log, 1],
+      'no-log/proposal.md': ['# Proposal', 1],
+      'no-events/timing.jsonl': [logLine('09:59', 'later-kind'), 1],
+    },
+    async (changesDir) => {
+      const events = {
+        kind: 'events',
+        start: read[0].at,
+        events: [
+          { at: read[2].at, kind: 'task', id: '1.1', done: true },
+          { at: read[1].at, kind: 'prompt' },
+        ],
+        older: 0,
+      }
+      assert.deepEqual(readEvents(changesDir, 'active'), events)
+      // "An archived change"
+      const archived = 'archive/2026-12-20-add-change-views'
+      assert.deepEqual(readEvents(changesDir, archived), events)
+      for (const key of [
+        '2026-12-20-add-change-views',
+        'no-log',
+        'no-events',
+        'missing',
+      ])
+        assert.deepEqual(readEvents(changesDir, key), { kind: 'no-log' }, key)
+    }
+  )
+})
+
+test('gives the latest events of a long log, and counts the older ones, within what Orca takes', async () => {
+  // "A log of 20,000 lines", each with a name of 300 characters that take 3 bytes.
+  const first = Date.parse('2026-12-01T00:00:00Z')
+  const long = '任'.repeat(300)
+  const lines = Array.from({ length: 20_000 }, (_, index) =>
+    JSON.stringify({
+      t: new Date(first + index * 1000).toISOString(),
+      s: 'session-a',
+      e: 'artifact',
+      file: long,
+      op: 'edited',
+    })
+  )
+  await withChanges(
+    { 'long/timing.jsonl': [lines.join('\n'), 1] },
+    async (changesDir) => {
+      const answer = readEvents(changesDir, 'long')
+      assert.equal(answer.kind, 'events')
+      if (answer.kind !== 'events') return
+      assert.deepEqual(
+        [answer.start, answer.events.length, answer.older],
+        [first, mostEvents, 20_000 - mostEvents]
+      )
+      assert.equal(answer.events[0].at, first + 19_999 * 1000, 'the latest')
+      // Orca refuses an answer over 1 MiB or 10,000 objects.
+      const { length } = new TextEncoder().encode(JSON.stringify(answer))
+      assert.ok(length < 1_048_576 / 2, `${length} bytes`)
+      assert.ok(answer.events.length < 10_000)
+    }
+  )
+})
+
+test('fails to read the events of a log that the account may not read', async () => {
+  await withChanges(
+    { 'closed/timing.jsonl': [logLine('10:00', 'prompt'), 1] },
+    async (changesDir) => {
+      await chmod(`${changesDir}/closed/timing.jsonl`, 0o000)
+      try {
+        assert.throws(() => readEvents(changesDir, 'closed'), /EACCES/)
+      } finally {
+        await chmod(`${changesDir}/closed/timing.jsonl`, 0o644)
+      }
     }
   )
 })
