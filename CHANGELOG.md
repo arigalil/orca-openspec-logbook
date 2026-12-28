@@ -1,5 +1,15 @@
 # openspec-logbook
 
+## 0.19.0
+
+### Minor Changes
+
+- 094c0fa: A change's page shows what happened on the change, event by event. **Log** takes the place of Spent beside Tasks and Artifacts, and has two views. **Spent** is the time and cost as before. **Events** is one list, the latest first, of every prompt, phase, document, ticked task and end of a turn that the change's log records, each with the time since the log's first line.
+
+### Patch Changes
+
+- 094c0fa: A finished task has a green check mark in place of a green dot, among a change's tasks and in its time spent. Screen readers now say that it is done.
+
 ## 0.18.0
 
 ### Minor Changes
