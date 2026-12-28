@@ -317,3 +317,76 @@ test("draws a row's line whole without parts", async () => {
     texts: ['9m', '1/3 · 33%'],
   })
 })
+
+/** What a progress row starts with under its line, with its boxes. */
+async function start(props: Partial<Parameters<typeof progressRow>[0]>) {
+  const view = await mount(() => (
+    <Box>
+      {progressRow({ key: 'p', checked: 1, total: 3, start: 'idle', ...props })}
+    </Box>
+  ))
+  const row = boxes(
+    boxes(nodes(view).find(({ key }) => key === 'p')?.children)[0]?.children
+  )[1]
+  const [first] = boxes(row?.children)
+  const mark = nodes(view).find(({ key }) => key === 'p-mark')
+  await view.unmount()
+  return { first, mark }
+}
+
+// change-page, "Session's status in the progress row" and "Room for a session's status"
+test("starts a row with a mark before its text, in a box that keeps its width as the mark's size changes", async () => {
+  const words = { size: 'xs', muted: true }
+  for (const mark of [
+    { dot: 'muted' },
+    { dot: 'warning' },
+    { dot: 'warning', pulse: 'full' },
+    { dot: 'warning', pulse: 'small' },
+  ] as const) {
+    const { first, mark: box } = await start({ mark })
+    assert.deepEqual(first?.props, {
+      direction: 'row',
+      align: 'center',
+      gap: 'xs',
+      shrink: false,
+    })
+    const [before, text, ...others] = boxes(first?.children)
+    assert.equal(before?.key, 'p-mark')
+    assert.deepEqual([text?.props, text?.children], [words, ['idle']])
+    assert.equal(others.length, 0)
+    assert.deepEqual(box?.props, {
+      direction: 'row',
+      width: 12,
+      justify: 'center',
+      shrink: false,
+    })
+  }
+})
+
+test('cuts the text after a mark, not the mark, in a row with a middle', async () => {
+  const { first } = await start({ mark: { dot: 'muted' }, middle: 'Dec 18' })
+  const [line] = boxes(first?.children)
+  assert.deepEqual(line?.props, {
+    direction: 'row',
+    align: 'center',
+    gap: 'xs',
+  })
+  const [before, text] = boxes(line?.children)
+  assert.equal(before?.key, 'p-mark')
+  assert.deepEqual(text?.props, { size: 'xs', muted: true, truncate: true })
+})
+
+test('starts a row without a mark with its text alone, as before', async () => {
+  const { first, mark } = await start({})
+  assert.deepEqual(
+    [first?.type, first?.props, first?.children],
+    ['Text', { size: 'xs', muted: true }, ['idle']]
+  )
+  assert.equal(mark, undefined)
+  const { first: side } = await start({ middle: 'Dec 18' })
+  const [text] = boxes(side?.children)
+  assert.deepEqual(
+    [text?.type, text?.props],
+    ['Text', { size: 'xs', muted: true, truncate: true }]
+  )
+})

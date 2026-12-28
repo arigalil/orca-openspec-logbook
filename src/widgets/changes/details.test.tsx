@@ -2989,6 +2989,8 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
   const view = await mountWith(
     [
       { ...change('long', groups), ...more },
+      // The name of a sample change with a session on it that needs the person, whose mark takes the most nodes.
+      { ...change('add-view-switcher', groups), ...more },
       // Without artifacts, the groups' button is in its title's line.
       { ...bare, ...more },
       // Without tasks, the planning alone.
@@ -3013,10 +3015,13 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
     )
   }
   const sizes: number[] = []
-  await onPages(view, ['long', 'bare', 'planned'], () => sizes.push(around()))
+  await onPages(view, ['long', 'add-view-switcher', 'bare', 'planned'], () =>
+    sizes.push(around())
+  )
+  assert.ok((sizes[1] ?? 0) > (sizes[0] ?? 0), 'the mark counts')
   // The Log row and the space under it are around its view's rows.
-  await openPage(view, 'long')
-  await pressEntry(view, 'long', 'log')
+  await openPage(view, 'add-view-switcher')
+  await pressEntry(view, 'add-view-switcher', 'log')
   sizes.push(around(2))
   await goBack(view)
   await openArchived(view, '2026-12-20-long')

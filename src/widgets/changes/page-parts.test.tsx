@@ -46,7 +46,8 @@ test("shows a change's dashboard, strip and task groups on its page, the progres
   )
   assert.equal(
     text(view, 'change-page-progress-add-data-worker'),
-    'Proposal Specs Design Tasks 3/6 · 50%'
+    // A sample session is on the sample change of that name.
+    'Proposal Specs Design Tasks ● working 3/6 · 50%'
   )
   assert.ok(page.includes('task-add-data-worker:2:1'), 'the current group open')
   assert.ok(

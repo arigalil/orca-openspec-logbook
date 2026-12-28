@@ -26,7 +26,6 @@ import {
   toggleEarlier,
   toggleFooter,
 } from '../entities/chat'
-import type { ChatStatus } from '../shared/openspec'
 import type { LeafMark } from '../shared/ui'
 import {
   boxedMark,
@@ -39,7 +38,7 @@ import {
   slot,
   treeNode,
 } from '../shared/ui'
-import { changeStatus, chatMark, rowEnd } from '../widgets/changes'
+import { changeStatus, chatMark, rowEnd, statusWords } from '../widgets/changes'
 import { openChange, openFromFooter } from './navigation'
 
 // The Sessions footer: the chats with coding agents that the focused worktree has, and the changes each worked
@@ -47,13 +46,6 @@ import { openChange, openFromFooter } from './navigation'
 
 type OpenChat = Chats['open'][number]
 type EarlierChat = Chats['earlier'][number]
-
-/** What an open chat's row ends with, by how it is doing. Its mark is `chatMark`'s. */
-const statusWords: Readonly<Record<ChatStatus, string>> = {
-  working: 'working',
-  'needs-you': 'needs you',
-  idle: 'idle',
-}
 
 /** Muted 12px text. */
 const muted = (text: string): OrcaNode => (

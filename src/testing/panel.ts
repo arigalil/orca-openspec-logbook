@@ -15,9 +15,12 @@ import type { KnownVersions } from '../entities/release'
 import * as panel from '../panel'
 import type {
   Change,
+  ChangesAnswer,
   ChatsAnswer,
   DocumentId,
+  ListInput,
   TimingBreakdown,
+  Unchanged,
 } from '../shared/openspec'
 import { change, chatsAnswer, focus, group, task } from './fixtures'
 
@@ -169,6 +172,34 @@ export async function mountWith(
   const view = await mountPanel(options)
   await reload(view, changes, archive)
   return view
+}
+
+/**
+ * Mounts the counting panel on a worktree's `changes` and `archive`, whose chats are what `chats` gives, and shows all
+ * the active changes.
+ */
+export async function mountChats(
+  chats: () => ChatsAnswer | Promise<ChatsAnswer>,
+  { changes, archive = [] }: { changes: Change[]; archive?: Change[] }
+) {
+  const host = mockHost({
+    requests: {
+      'openspec.mode': { dev: true },
+      'openspec.changes': (input: unknown): ChangesAnswer | Unchanged =>
+        (input as ListInput | undefined)?.have === 'v1'
+          ? { kind: 'unchanged' }
+          : { kind: 'changes', changes, version: 'v1' },
+      'openspec.archive': { kind: 'changes', changes: archive, older: 0 },
+      'openspec.chats': chats,
+    },
+  })
+  const mounted = await mountCounting({
+    host,
+    persisted: { plugin: { dataSource: 'worktree' } },
+  })
+  await mounted.view.emit('workspace.changed', focus('workspace-main'))
+  await mounted.view.settled()
+  return mounted
 }
 
 /**
@@ -603,14 +634,17 @@ export const listed = (view: TestPanel) =>
     .filter((key) => key.startsWith('changes-row-'))
     .map((key) => key.slice('changes-row-'.length))
 
-/** The keys, in drawing order, of the detail rows keyed under `prefix`, with `prefix` taken off. */
+/**
+ * The keys, in drawing order, of the detail rows keyed under `prefix`, with `prefix` taken off. The mark that starts a
+ * progress row is a part of that row (see `progressRow`).
+ */
 export function detailKeys(view: TestPanel, prefix: string): string[] {
   const row = new RegExp(
     `^${prefix}-(artifacts|artifact-row|progress|group|task|no-tasks|view)-`
   )
   return nodes(view)
     .map((node) => node.key ?? '')
-    .filter((key) => row.test(key))
+    .filter((key) => row.test(key) && !key.endsWith('-mark'))
     .map((key) => key.slice(prefix.length + 1))
 }
 
@@ -921,6 +955,29 @@ export const progressTitles = (view: TestPanel, name: string) =>
   progressParts(view, name).flatMap((part) =>
     part.slice(0, -1).map(({ children }) => String(children))
   )
+
+/**
+ * The mark in the box keyed `key`, on a change's row, on its page or in the footer's heading: 'yellow' or 'gray', for a dot of text,
+ * or 'pulse' and the width of the one that pulses, an image, such as 'pulse 9'; null without a box.
+ */
+export function markIn(view: TestPanel, key: string): string | null {
+  const box = nodes(view).find((node) => node.key === key)
+  if (!box) return null
+  const [mark] = boxes(box.children)
+  if (!mark) return 'none'
+  if (mark.type === 'Text') {
+    if (mark.children?.[0] !== '●') return 'another'
+    return mark.props?.tone === 'warning'
+      ? 'yellow'
+      : mark.props?.muted
+        ? 'gray'
+        : 'another'
+  }
+  const own = boxes(mark.children)[0]
+  return boxes(own?.children)[0]?.type === 'Image'
+    ? `pulse ${own?.props?.width}`
+    : 'another'
+}
 
 /**
  * The full-width progress row of a change's page, as [its line (see `describeLine`), the text under it]; null without

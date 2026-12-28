@@ -3,6 +3,7 @@ import { Box, IconButton, Separator, Text } from 'orca'
 import { indent, slot } from './layout'
 import type { ProgressPart } from './progress'
 import { countLabel, progressRow } from './progress'
+import type { LeafMark } from './tree'
 
 /** The space between a cell's text and the line after it. */
 const beforeLine = 8
@@ -114,7 +115,7 @@ export function countCell(
  * is 56px tall, the text's 40px and that space, because Orca's vertical Separator is as tall as the
  * height its row is given. Under it comes the progress, from edge to edge whatever the `inset`:
  * the line, and the tasks and percentage under it (see
- * `progressRow`), with `progress.start` at the start under the line, and the line in `progress.parts` where given. An 8px space, keyed
+ * `progressRow`), with `progress.start` at the start under the line, after `progress.mark`, and the line in `progress.parts` where given. An 8px space, keyed
  * `<id>-dashboard-after-cells`, sets the line apart from the cells; it stays close enough to read
  * as their sum.
  * Without `progress`, there is no line, and no space for it.
@@ -160,6 +161,7 @@ export function dashboard({
     total: number
     parts?: readonly ProgressPart[]
     start?: string
+    mark?: LeafMark
     middle?: string
   } | null
   tabs: 'above' | 'below'

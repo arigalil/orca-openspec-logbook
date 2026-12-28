@@ -17,7 +17,6 @@ import {
   changeProgress,
   costTotal,
   currentChange,
-  dataSource,
   isDone,
   isUnread,
   largestAmounts,
@@ -26,9 +25,7 @@ import {
   rowAmountText,
   spentTotal,
 } from '../../entities/change'
-import { isMarkFull, statusOn } from '../../entities/chat'
-import type { Change, ChangesAnswer, ChatStatus } from '../../shared/openspec'
-import type { LeafMark } from '../../shared/ui'
+import type { Change, ChangesAnswer } from '../../shared/openspec'
 import {
   countBadge,
   countWords,
@@ -39,6 +36,7 @@ import {
   slot,
   treeNode,
 } from '../../shared/ui'
+import { chatMark, chatStatusOf } from './chat-status'
 import { mostInLayout, sessionsNodes } from './room'
 import type { ChangeListState, RowEnd } from './state'
 import { chooseDetails } from './state'
@@ -246,35 +244,6 @@ export function changeStatus({
       {count}
     </Box>
   )
-}
-
-/** An open chat's mark, and the one that takes its place at every other beat, if any, by how it is doing. */
-const chatMarks: Readonly<
-  Record<ChatStatus, { mark: LeafMark; offBeat?: LeafMark }>
-> = {
-  working: { mark: { dot: 'warning' } },
-  'needs-you': {
-    mark: { dot: 'warning', pulse: 'full' },
-    offBeat: { dot: 'warning', pulse: 'small' },
-  },
-  idle: { mark: { dot: 'muted' } },
-}
-
-/**
- * The mark of an open chat now, by its `status`, in the Sessions footer and on the row of the change it is on alike:
- * a dot, yellow while it works or needs the person and gray while it is idle, but at every other beat a smaller one
- * while it needs the person (see `pulse`).
- */
-export function chatMark(status: ChatStatus): LeafMark {
-  const { mark, offBeat = mark } = chatMarks[status]
-  return isMarkFull() ? mark : offBeat
-}
-
-/** How the open chat on `change` is doing (see `statusOn`), or `undefined` without one, as for any archived change. */
-function chatStatusOf(change: Change): ChatStatus | undefined {
-  return change.archived
-    ? undefined
-    : statusOn(changeKey(change), read(dataSource) === 'sample')
 }
 
 /**
