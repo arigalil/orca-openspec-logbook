@@ -11,11 +11,11 @@ import {
   bar,
   boxes,
   change,
-  checkMark,
   count,
   countLine,
   detailKeys,
   done,
+  doneMark,
   goBack,
   group,
   layoutSize,
@@ -1221,7 +1221,7 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
     ['1:1', '1:2', '1:3'].map((n) =>
       text(view, `change-page-task-${key}:${n}`)
     ),
-    ['Done 1.1 Task 1.1 1m', 'Done 1.2 Task 1.2 2m', '○ 1.3 Task 1.3']
+    ['● 1.1 Task 1.1 1m', '● 1.2 Task 1.2 2m', '○ 1.3 Task 1.3']
   )
   const words = (item: string) =>
     view
@@ -1242,10 +1242,7 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
     !times().includes(`change-page-task-time-${key}:1:1`),
     'not at the end of the row too'
   )
-  assert.equal(
-    text(view, `change-page-task-${key}:1:1`),
-    'Done 1.1 Task 1.1 · 1m'
-  )
+  assert.equal(text(view, `change-page-task-${key}:1:1`), '● 1.1 Task 1.1 · 1m')
   assert.deepEqual(words(`change-page-task-details-${key}:1:1`).at(-1), [
     '· 1m',
     'xs',
@@ -1286,7 +1283,7 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
     ['1:1', '1:2', '1:3'].map((n) =>
       text(view, `change-page-task-active-logged:${n}`)
     ),
-    ['Done 1.1 Task 1.1 $0.50', 'Done 1.2 Task 1.2 $1', '○ 1.3 Task 1.3']
+    ['● 1.1 Task 1.1 $0.50', '● 1.2 Task 1.2 $1', '○ 1.3 Task 1.3']
   )
   await goBack(view)
   // The third hides them all.
@@ -1818,7 +1815,7 @@ test('shows each task with its mark, its number and the first line of its text',
   // Keyed by position: the first group's first and second tasks.
   assert.equal(
     text(view, 'change-page-task-add-data-worker:1:1'),
-    'Done 2.1 Task 2.1'
+    '● 2.1 Task 2.1'
   )
   const row = view.find({ testId: 'change-page-task-add-data-worker:1:2' })
   assert.equal(
@@ -1836,11 +1833,7 @@ test('shows each task with its mark, its number and the first line of its text',
     return [mark?.type, mark?.props, mark?.children]
   })
   assert.deepEqual(marks, [
-    [
-      'Box',
-      { width: 10, shrink: false },
-      [{ type: 'Image', props: checkMark }],
-    ],
+    ['Text', doneMark, ['●']],
     ['Text', { size: 'xs', muted: true }, ['○']],
   ])
   assert.deepEqual(
@@ -2087,6 +2080,30 @@ test("shows and hides a task's details from the expander at the end of its row",
     before,
     'checked or unchecked as it was'
   )
+  await done(view)
+})
+
+test("says in the name of a task's details button that the task is done, and not in its tooltip", async () => {
+  // Task 2.1 is done and 2.2 isn't.
+  const view = await mountWith([worker(3)])
+  await openPage(view, 'add-data-worker')
+  const buttons = () =>
+    [1, 2].map((i) => {
+      const button = view.find({
+        testId: `change-page-expander-add-data-worker:2:${i}`,
+      })
+      return [button?.label, button?.props.tooltip]
+    })
+  assert.deepEqual(buttons(), [
+    ['Show details for task 2.1, done', 'Expand'],
+    ['Show details for task 2.2', 'Expand'],
+  ])
+  for (const i of [1, 2])
+    await view.press({ testId: `change-page-expander-add-data-worker:2:${i}` })
+  assert.deepEqual(buttons(), [
+    ['Hide details for task 2.1, done', 'Collapse'],
+    ['Hide details for task 2.2', 'Collapse'],
+  ])
   await done(view)
 })
 
@@ -2683,7 +2700,7 @@ test('shows a long list again after the panel was hidden with every group open, 
   assert.equal(openGroups(view, 'long').length, 50)
   assert.equal(text(view, 'change-page-task-long:1:1'), '○ 1.1 Task 1.1')
   await reload(view, [long(1)])
-  assert.equal(text(view, 'change-page-task-long:1:1'), 'Done 1.1 Task 1.1')
+  assert.equal(text(view, 'change-page-task-long:1:1'), '● 1.1 Task 1.1')
   await done(view)
 })
 

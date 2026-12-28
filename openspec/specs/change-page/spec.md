@@ -851,12 +851,12 @@ A group the person has opened or collapsed SHALL keep that state across reloads,
 - **THEN** group 1 is open
 
 ### Requirement: Task rows
-An open group SHALL list its tasks under its row, each with a mark, its number, muted, its text and, at the row's end, a details expander. A checked task's mark is a check mark in the success color and an unchecked task's mark is a muted hollow circle. Each task's mark SHALL start where its group's title starts. While the task's details are hidden, the text SHALL be the first line of the task, without Markdown code marks, on one line shortened with an ellipsis when it does not fit.
+An open group SHALL list its tasks under its row, each with a mark, its number, muted, its text and, at the row's end, a details expander. A checked task's mark is a filled circle in the success color and an unchecked task's mark is a muted hollow circle. Each task's mark SHALL start where its group's title starts. While the task's details are hidden, the text SHALL be the first line of the task, without Markdown code marks, on one line shortened with an ellipsis when it does not fit.
 
 #### Scenario: Checked and unchecked tasks
 - **GIVEN** an open group whose task 2.1 is checked and whose task 2.2 is not
 - **WHEN** the group's tasks are shown
-- **THEN** task 2.1 shows "2.1" and a check mark in the success color
+- **THEN** task 2.1 shows "2.1" and a filled circle in the success color
 - **AND** task 2.2 shows "2.2" and a muted hollow circle
 
 #### Scenario: Marks under the group's title
@@ -872,12 +872,12 @@ An open group SHALL list its tasks under its row, each with a mark, its number, 
 - **AND** the details expander stays at the row's end
 
 ### Requirement: A done task's mark
-On a change's page, a done task's mark SHALL be a green check mark, as wide as the hollow circle of a task that isn't done, in the theme's shade of the success color. A screen reader SHALL read it as "Done". No dot SHALL stand for a task, as dots stand for sessions.
+On a change's page, a done task's mark SHALL be a filled circle in the success color of the theme that Orca has, a plugin's theme included. It SHALL take the same room as the hollow circle of a task that isn't done.
 
 #### Scenario: One mark in every view
 - **GIVEN** a change whose task 1.1 is done
 - **WHEN** the person looks at the task in its Tasks, Spent and Events views
-- **THEN** its row starts with the same check mark in each of them
+- **THEN** its row starts with the same filled circle, in the success color, in each of them
 
 #### Scenario: Marks in one column
 - **GIVEN** an open group with a done task and one that isn't
@@ -887,13 +887,18 @@ On a change's page, a done task's mark SHALL be a green check mark, as wide as t
 #### Scenario: Another theme
 - **GIVEN** a change's page shows a done task in a dark theme
 - **WHEN** the person switches Orca to a light one
-- **THEN** the check mark shows in the light theme's green
+- **THEN** the filled circle shows in the light theme's success color
+
+#### Scenario: Beside a session's circle
+- **GIVEN** a change's page with a done task, over the Sessions footer with one session that works and one that is idle
+- **WHEN** the page shows
+- **THEN** the task's circle is green, and those of the sessions are yellow and gray
 
 ### Requirement: Task details
-Pressing a task's details expander SHALL show the task's full text in its row, in place of its shortened first line (see "Full task text"), and pressing it again SHALL show the first line alone again. The expander's accessible name SHALL read "Show details for task <number>" while the details are hidden and "Hide details for task <number>" while they show. Several tasks can show their details at once.
+Pressing a task's details expander SHALL show the task's full text in its row, in place of its shortened first line (see "Full task text"), and pressing it again SHALL show the first line alone again. The expander's accessible name SHALL read "Show details for task <number>" while the details are hidden and "Hide details for task <number>" while they show, followed by ", done" for a done task. Several tasks can show their details at once.
 
 #### Scenario: Showing a task's details
-- **GIVEN** task 2.1, whose details are hidden and whose first line is too long for its row
+- **GIVEN** task 2.1, which isn't done, whose details are hidden and whose first line is too long for its row
 - **WHEN** the person presses the button labeled "Show details for task 2.1"
 - **THEN** task 2.1's row shows its number and its full text as one block, with no ellipsis
 - **AND** no line reading "Details will show up here." appears
@@ -909,6 +914,12 @@ Pressing a task's details expander SHALL show the task's full text in its row, i
 - **GIVEN** task 2.1's details show
 - **WHEN** the person shows task 2.2's details
 - **THEN** both tasks' details show
+
+#### Scenario: A done task's expander
+- **GIVEN** task 1.1, which is done and whose details are hidden
+- **WHEN** a screen reader reads its details expander
+- **THEN** it reads "Show details for task 1.1, done"
+- **AND** once the person has pressed it, "Hide details for task 1.1, done"
 
 ### Requirement: Full task text
 A task's full text, as its row shows it while its details show, SHALL form one block with the task's number: the number, muted, SHALL start the first line, and every line after it SHALL start under the number. Each of the task's lines SHALL start on a line of its own, a line that does not fit SHALL wrap onto the next, and the text SHALL show no Markdown code marks. The task's mark and its details expander SHALL stay level with the first line.
@@ -1328,7 +1339,7 @@ An item that ticks a task SHALL show the done mark (see "A done task's mark"), t
 #### Scenario: A task item
 - **GIVEN** an apply phase whose item ticks task 2.1, "Add the Spent view's rows", done
 - **WHEN** the phase is open
-- **THEN** its row shows a check mark in the success color, "2.1", muted, and "Add the Spent view's rows"
+- **THEN** its row shows a filled circle in the success color, "2.1", muted, and "Add the Spent view's rows"
 
 #### Scenario: An artifact item
 - **GIVEN** an explore phase whose first item created `proposal.md` and whose second edited `design.md`
@@ -1607,12 +1618,12 @@ A task SHALL show its mark, its number, muted, and its text's first line, as a t
 #### Scenario: A ticked task
 - **GIVEN** a change whose task 2.2, "Read the events", was ticked 2 hours and 5 minutes after its log's first line
 - **WHEN** its Events view shows
-- **THEN** a row reads a check mark in the success color, "2.2" and "Read the events", and ends with "+2h 05m"
+- **THEN** a row shows a filled circle in the success color, "2.2" and "Read the events", and ends with "+2h 05m"
 
 #### Scenario: A task unticked
 - **GIVEN** a change whose task 2.1, "Read the folders", was ticked and later unticked
 - **WHEN** its Events view shows
-- **THEN** the upper of its two rows has a muted hollow circle and reads "2.1 Read the folders · unticked", and the lower one has a check mark
+- **THEN** the upper of its two rows has a muted hollow circle and reads "2.1 Read the folders · unticked", and the lower one has a filled circle in the success color
 
 #### Scenario: A task gone from the list
 - **GIVEN** a change whose log ticks task 3.4, which its `tasks.md` no longer holds

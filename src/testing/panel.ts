@@ -421,11 +421,8 @@ export function boxes(children: TreeSnapshot['children']): TreeSnapshot[] {
   )
 }
 
-/** The image that marks a done task, as its props: its check mark, for a dark theme, as the tests' panel has. */
-export const checkMark = {
-  src: 'src/shared/ui/green-check-dark.png',
-  alt: 'Done',
-}
+/** The props of the text that marks a done task, a ●. */
+export const doneMark = { size: 'xs', tone: 'success' }
 
 /** What an element looks like, and all in it: its type and props, whatever its key and its words. */
 export const look = (item: TreeSnapshot): unknown => {

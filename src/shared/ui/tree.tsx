@@ -12,18 +12,8 @@ const chevronInset = 10
  */
 export const markWidth = 16
 
-/** The width of a dot's character, ●, whose ink is 9px across, and of the check mark. */
+/** The width of a dot's character, ●, whose ink is 9px across. */
 const dotWidth = 10
-
-/**
- * The check mark of a done task, an image in the plugin, by the theme, in the green of the success tone in Orca's own
- * two, as an image can't take a tone. Geist, Orca's font, has no ✓: as text, it would come from another font on each
- * system.
- */
-const checkImages = {
-  dark: 'src/shared/ui/green-check-dark.png',
-  light: 'src/shared/ui/green-check-light.png',
-}
 
 /**
  * The yellow dot that pulses, an image in the plugin, by the theme: Orca's warning tone in each of its own two themes,
@@ -74,27 +64,21 @@ export function expanderTooltip(open: boolean): string {
 }
 
 /**
- * What a leaf's mark shows: `done`, for a task, a green check mark when true, which screen readers read as "Done", and
- * otherwise a muted circle, `dot`, a yellow dot or a muted one, with `pulse` the yellow one at either size of its pulse, around the same middle, or a
+ * What a leaf's mark shows: `done`, for a task, a green dot when true and otherwise a muted circle, `dot`, a dot in
+ * that tone or a muted one, with `pulse` the yellow one at either size of its pulse, around the same middle, or a
  * `kind` of mark: `bullet`, a muted bullet (•), for any other leaf, in semibold 16px text, about 5px wide, as in the rows' 12px it is 3px, `circle`, the muted circle, or `blank`, no mark
  * at all, its box left empty so the leaf's text still starts where its siblings' does.
  */
 export type LeafMark =
   | { done: boolean }
-  | { dot: 'warning' | 'muted' }
+  | { dot: 'success' | 'warning' | 'muted' }
   | { dot: 'warning'; pulse: 'full' | 'small' }
   | { kind: 'bullet' | 'circle' | 'blank' }
 
 /** A leaf's mark, as `LeafMark` describes it; `null` for a blank one. */
 export function leafMark(mark: LeafMark): OrcaNode {
-  if ('done' in mark) {
-    if (!mark.done) return leafMark({ kind: 'circle' })
-    return (
-      <Box width={dotWidth} shrink={false}>
-        <Image src={checkImages[env.theme.colorScheme]} alt="Done" />
-      </Box>
-    )
-  }
+  if ('done' in mark)
+    return leafMark(mark.done ? { dot: 'success' } : { kind: 'circle' })
   if ('pulse' in mark) {
     return (
       <Box direction="row" width={dotWidth} justify="center" shrink={false}>
