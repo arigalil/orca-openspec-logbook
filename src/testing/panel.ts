@@ -931,15 +931,20 @@ export function countLine(view: TestPanel, testId: string) {
   return describeLine(boxes(badge?.children)[1])
 }
 
+/** The line of a page's progress row: the row of its parts, or without parts its one line. */
+function wholeLine(view: TestPanel, name: string): TreeSnapshot | undefined {
+  const row = nodes(view).find(
+    (node) => node.key === `change-page-progress-${name}`
+  )
+  return boxes(boxes(row?.children).at(-1)?.children)[0]
+}
+
 /**
  * The parts of a page's progress row, the tasks' last, each as the texts and boxes from its title to its line, or its
  * one line alone without parts.
  */
 function progressParts(view: TestPanel, name: string): TreeSnapshot[][] {
-  const row = nodes(view).find(
-    (node) => node.key === `change-page-progress-${name}`
-  )
-  const line = boxes(boxes(row?.children).at(-1)?.children)[0]
+  const line = wholeLine(view, name)
   if (!line) return []
   return line.props?.direction === 'row'
     ? boxes(line.children).map((part) => boxes(part.children))
@@ -1002,6 +1007,20 @@ export const progressFills = (view: TestPanel, name: string) =>
   progressLines(view, name).map(
     (line) => boxes(line.children).at(-1)?.props?.border ?? 'empty'
   )
+
+/**
+ * How wide the parts of a page's progress row are, the tasks' last: 'half' for one that takes half of the line, and
+ * 'equal' for one that shares what is left with the others, or, without a half, the whole line; none without parts.
+ */
+export function progressWidths(view: TestPanel, name: string): string[] {
+  const line = wholeLine(view, name)
+  if (line?.props?.direction !== 'row') return []
+  return boxes(line.children).map(({ props }) => {
+    const { grow, width, minWidth } = props ?? {}
+    if (grow !== true || width !== 0) return 'another'
+    return minWidth === '50%' ? 'half' : minWidth === 0 ? 'equal' : 'another'
+  })
+}
 
 /** Orca's Progress for `checked` of `total` tasks, filled to `value` percent, its label hidden. */
 export const bar = (value: number, checked: number, total: number) => [

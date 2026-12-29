@@ -627,11 +627,16 @@ export default defineCheck({
   'archive, each step of progress': progressSteps({ archive: true }),
   'workspace with a note': notedWorkspace,
   'change page, goal': expandedRows({ page: true }),
+  'change page, just created': progressSteps({ page: 'just-created' }),
   'change page, still planned': progressSteps({ page: 'designed' }),
   'change page, under way': progressSteps({ page: 'under-way' }),
   'change page, all done': progressSteps({ page: 'all-done' }),
   'change page, archived without tasks': progressSteps({
     page: 'archive/2026-12-18-designed',
+    archive: true,
+  }),
+  'change page, archived with tasks left': progressSteps({
+    page: 'archive/2026-12-18-under-way',
     archive: true,
   }),
   'change page, no session on it': sessionOnPage(),

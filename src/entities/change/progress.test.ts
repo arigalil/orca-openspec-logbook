@@ -1,7 +1,7 @@
 import { assert, test } from 'orca/testing'
 import type { ArtifactStatus } from '../../shared/openspec'
 import { archived, artifacts, change, group, task } from '../../testing'
-import { changeProgress, planningParts } from './progress'
+import { changeProgress, currentPart, planningParts } from './progress'
 
 /** A change with `checked` of `total` tasks checked, in one group, and `states` for its artifacts. */
 const withTasks = (
@@ -107,4 +107,45 @@ test("gives the parts in the change's order, each done, skipped or missing", () 
     ['proposal done', 'specs skipped', 'design skipped']
   )
   assert.deepEqual(planningParts(withTasks(1, 4, [])), [])
+})
+
+// change-page, "Current part of a progress line"
+test('is on the first artifact that is missing, then on the tasks until every one is checked', () => {
+  const planned = ['proposal', 'specs', 'design']
+  const at = (done: readonly string[], specs?: ArtifactStatus) =>
+    currentPart(withTasks(0, 0, states(done, specs)))
+  assert.deepEqual(
+    {
+      created: at([]),
+      proposed: at(['proposal']),
+      designFirst: at(['proposal', 'design']),
+      specified: at(['proposal', 'specs']),
+      noSpecs: at(['proposal'], 'skipped'),
+      planned: at(planned),
+    },
+    {
+      created: 'proposal',
+      proposed: 'specs',
+      designFirst: 'specs',
+      specified: 'design',
+      noSpecs: 'design',
+      planned: 'tasks',
+    }
+  )
+  const withAll = states([...planned, 'tasks'])
+  assert.deepEqual(
+    [0, 2, 10, 11].map((checked) =>
+      currentPart(withTasks(checked, 11, withAll))
+    ),
+    ['tasks', 'tasks', 'tasks', undefined]
+  )
+  // Planned without a design, which won't come once there are tasks.
+  const noDesign = states(['proposal', 'specs', 'tasks'])
+  assert.equal(currentPart(withTasks(0, 4, noDesign)), 'tasks')
+})
+
+test('is on no part of an archived change, also of one with tasks left or without any', () => {
+  const groups = [group('1. Work', task('1.1', true), task('1.2', false))]
+  assert.equal(currentPart(archived('2026-12-17-tidy-up', groups)), undefined)
+  assert.equal(currentPart(archived('2026-12-17-tidy-up', [])), undefined)
 })

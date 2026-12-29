@@ -7,6 +7,9 @@ import { boxedMark } from './tree'
 /** The height of a progress line: 6px, a little taller than the 4px memory bar in Orca's own resource popover. */
 const progressHeight = 6
 
+/** The least that the wide part of a progress row's line takes of it, gaps included (see `progressRow`): half. */
+const widePartShare = '50%'
+
 /**
  * The strips that fill a progress line, by key: boxes without a height, of which only the top and bottom borders
  * show, 2px of a tone in all, as a box's background has only a faint tint of it. Three fill the line's 6px, but at a
@@ -269,9 +272,10 @@ function rowStart({
  * With a `mark`, `start` has it before its text (see `rowStart`).
  *
  * With `parts`, the line is a row of lines, 4px apart: one for each part, full or empty, and then the tasks' own, all
- * of one width. Each has its title 4px over it, in muted 12px text, which ends in an
- * ellipsis where the part is too narrow for it. A full part is in the accent, as it is done, whatever the tasks' line is in.
- * The text under them stays about the tasks: it says how full the last line is.
+ * of one width, but for the one that `wide` names, a part's key or `'tasks'` for the tasks' own: that takes half of
+ * the row, and the others share what is left equally. Each has its title 4px over it, in muted 12px text, which ends
+ * in an ellipsis where the part is too narrow for it. A full part is in the accent, as it is done, whatever the
+ * tasks' line is in. The text under them stays about the tasks: it says how full the last line is.
  *
  * With `middle`, also muted 12px text, the row under the line has three parts: `start` and the count in two
  * boxes of equal share on either side, and `middle` between them at its own width, so it stands in the
@@ -282,6 +286,7 @@ export function progressRow({
   checked,
   total,
   parts = [],
+  wide,
   start,
   mark,
   middle,
@@ -290,6 +295,7 @@ export function progressRow({
   checked: number
   total: number
   parts?: readonly ProgressPart[]
+  wide?: string
   start?: string
   mark?: LeafMark
   middle?: string
@@ -304,6 +310,7 @@ export function progressRow({
     size: { width: '100%' },
     fill: lineFill(checked, total),
   })
+  const least = (part: string) => (part === wide ? widePartShare : 0)
   return (
     <Box key={key} direction="row" align="center" gap="none">
       <Box grow width={0} gap="xs">
@@ -312,7 +319,7 @@ export function progressRow({
         ) : (
           <Box direction="row" gap="xs">
             {parts.map(({ key, title, full, label }) => (
-              <Box key={key} grow width={0} minWidth={0} gap="xs">
+              <Box key={key} grow width={0} minWidth={least(key)} gap="xs">
                 <Text size="xs" muted truncate>
                   {title}
                 </Text>
@@ -323,7 +330,7 @@ export function progressRow({
                 })}
               </Box>
             ))}
-            <Box grow width={0} minWidth={0} gap="xs">
+            <Box grow width={0} minWidth={least('tasks')} gap="xs">
               <Text size="xs" muted truncate>
                 Tasks
               </Text>

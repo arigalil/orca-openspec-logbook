@@ -90,6 +90,7 @@ export {
   progress,
   progressFills,
   progressTitles,
+  progressWidths,
   readDashboard,
   reload,
   remount,

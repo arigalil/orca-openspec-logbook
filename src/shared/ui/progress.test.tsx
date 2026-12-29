@@ -293,6 +293,25 @@ test("draws a row's line in parts of one width, each under its title, the tasks'
   )
 })
 
+// change-page, "Current part of a progress line"
+test('gives half of the line to the part that is wide, and equal shares of the rest to the others', async () => {
+  const parts = ['a', 'b', 'c'].map((key) => ({
+    key,
+    title: key,
+    full: key === 'a',
+    label: `${key} done`,
+  }))
+  const widths = async (wide?: string) => {
+    const { lines } = await row({ checked: 0, total: 0, parts, wide })
+    return lines.map(([width]) => width)
+  }
+  const equal = [0, 0, true]
+  const half = [0, '50%', true]
+  assert.deepEqual(await widths('b'), [equal, half, equal, equal])
+  assert.deepEqual(await widths('tasks'), [equal, equal, equal, half])
+  assert.deepEqual(await widths(), [equal, equal, equal, equal])
+})
+
 // change-page, "Headers of a progress line's parts": Orca cuts a text with `truncate` that is wider than its box.
 test("cuts the title over each part where the part is too narrow for it, and keeps the part's width", async () => {
   const part = { key: 'a', title: 'A', full: true, label: 'A done' }
@@ -311,11 +330,15 @@ test("cuts the title over each part where the part is too narrow for it, and kee
 })
 
 test("draws a row's line whole without parts", async () => {
-  assert.deepEqual(await row({ checked: 1, total: 3, start: '9m' }), {
+  const whole = {
     gap: undefined,
     lines: [['100%', ['1 of 3 tasks done', 33], 'warning']],
     texts: ['9m', '1/3 · 33%'],
-  })
+  }
+  const props = { checked: 1, total: 3, start: '9m' }
+  assert.deepEqual(await row(props), whole)
+  // The tasks' line has nothing to be wider than.
+  assert.deepEqual(await row({ ...props, wide: 'tasks' }), whole)
 })
 
 /** What a progress row starts with under its line, with its boxes. */
