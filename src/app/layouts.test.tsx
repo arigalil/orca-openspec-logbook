@@ -6,6 +6,7 @@ import { assert, mockHost, test } from 'orca/testing'
 import { sampleArchivedChanges } from '../entities/change'
 import type { Change } from '../shared/openspec'
 import {
+  archived,
   boxes,
   change,
   changeRequests,
@@ -358,8 +359,8 @@ test("starts the header of a change's page with the worktree's name and the butt
   await openPage(view, 'add-data-worker')
   assert.deepEqual(
     title(),
-    [['add-data-worker'], ['Active']],
-    "the change's title alone, without the worktree's badge"
+    [['add-data-worker'], []],
+    "the change's title alone, without the worktree's badge or one of its own"
   )
   assert.deepEqual(buttons(), before)
   assert.equal(workspaceOnPage(view)?.text, 'main')
@@ -371,7 +372,7 @@ test("starts the header of a change's page with the worktree's name and the butt
     ],
     [
       ['header-line', 'change-page-title'],
-      ['header-title', 'change-page-badge', 'header-buttons'],
+      ['header-title', 'header-buttons'],
       ['change-page-workspace'],
     ],
     'the title row right under the first line, as wide as the panel'
@@ -406,7 +407,7 @@ test('ends the title row of a change with its name, without artifacts too', asyn
       .map((button) => button.key ?? button.label)
   await openPage(view, 'try-research')
   assert.deepEqual(buttons(), ['Refresh', 'about-button', 'change-page-back'])
-  assert.equal(pageTitle(view), 'try-research Active')
+  assert.equal(pageTitle(view), 'try-research')
   // One box fills the row: the back button, then the name alone.
   const [title, ...after] = boxes(nodeOf(view, 'change-page-title')?.children)
   assert.deepEqual([title?.props?.grow, after], [true, []])
@@ -460,7 +461,7 @@ test("names the workspace over the change's name on its page, active or archived
       .filter((badge) => badge.path.includes('/header/'))
       .map((badge) => badge.text)
   await openPage(view, 'add-data-worker')
-  assert.deepEqual([drawn(), badges()], [expected, ['Active']])
+  assert.deepEqual([drawn(), badges()], [expected, []])
   await goBack(view)
   assert.equal(workspaceOnPage(view), undefined, 'on the page alone')
 
@@ -476,38 +477,60 @@ test("names the workspace over the change's name on its page, active or archived
   await done(view)
 })
 
-// Change-page's "Badge of a change's kind": "An active change", "An archived change" and "A short workspace's name"
-test("ends the first line of a change's page with its kind in a badge, whole, right before the header's buttons", async () => {
+// Change-page's "Badge of an archived change": "An active change", "An archived change" and "A long name"
+test("shows an archived change's badge right after its name, whole beside a long name too, and an active change's page without one", async () => {
+  const long = 'a-name-that-is-much-longer-than-the-room-that-a-panel-has'
   const view = await mountOnWorktree({
     changes: [worker()],
-    archive: sixArchived(),
+    archive: [archived(`2026-12-24-${long}`), ...sixArchived()],
   })
   await focus(view, 'main')
-  /** The boxes on the first line, as [key, whether it takes the room left, whether it shrinks], and the badge. */
-  const line = () => [
-    boxes(nodeOf(view, 'header-line')?.children).map(({ key, props }) => [
-      key,
-      props?.grow ?? false,
-      props?.shrink ?? true,
-    ]),
-    text(view, 'change-page-badge'),
-  ]
-  // The box of the name takes the room left, however short the name is, so the badge is at the line's end.
-  const ending = [
-    ['header-title', true, true],
-    ['change-page-badge', false, false],
-    ['header-buttons', false, false],
-  ]
-  const inTitle = () =>
+  /** The badges in the header: the text of each, and whether it is in the title row. */
+  const badges = () =>
     view
       .findAll({ type: 'Badge' })
-      .filter((badge) => badge.path.includes('/change-page-title/')).length
+      .filter((badge) => badge.path.includes('/header/'))
+      .map((badge) => [badge.text, badge.path.includes('/change-page-title/')])
   await openPage(view, 'add-data-worker')
-  assert.deepEqual([line(), inTitle()], [[ending, 'Active'], 0])
-  await goBack(view)
+  assert.deepEqual(badges(), [])
   assert.equal(nodeOf(view, 'change-page-badge'), undefined)
-  await openArchived(view, '2026-12-17-f')
-  assert.deepEqual([line(), inTitle()], [[ending, 'Archived'], 0])
+  assert.deepEqual(
+    keysIn(view, 'header-line'),
+    ['header-title', 'header-buttons'],
+    "the workspace's name and the buttons alone"
+  )
+  await goBack(view)
+
+  for (const [folder, name] of [
+    ['2026-12-17-f', 'f'],
+    [`2026-12-24-${long}`, long],
+  ] as const) {
+    await openArchived(view, folder)
+    assert.deepEqual(badges(), [['Archived', true]], name)
+    assert.deepEqual(
+      keysIn(view, 'header-line'),
+      ['header-title', 'header-buttons'],
+      'none by the workspace'
+    )
+    // The back button, then one row: the name, in a box as wide as it, which gives way, and 8px on the badge, which doesn't.
+    const [line] = boxes(nodeOf(view, 'change-page-title')?.children)
+    const [, named, ...after] = boxes(line?.children)
+    assert.deepEqual(after, [])
+    assert.deepEqual(
+      [named?.props?.direction, named?.props?.align, named?.props?.gap],
+      ['row', 'center', 'sm']
+    )
+    const [nameBox, badgeBox, ...others] = boxes(named?.children)
+    assert.deepEqual(others, [])
+    assert.deepEqual(nameBox?.props, { minWidth: 0 })
+    assert.deepEqual(
+      [badgeBox?.key, badgeBox?.props],
+      ['change-page-badge', { shrink: false }]
+    )
+    const text = boxes(nameBox?.children)[0]
+    assert.deepEqual([text?.children, text?.props?.truncate], [[name], true])
+    await goBack(view)
+  }
   await done(view)
 })
 
@@ -521,9 +544,9 @@ test('names the workspace that Orca focuses over the page left open there', asyn
   await openPage(view, 'add-scan')
   await focus(view, 'OSLB-11')
   await openPage(view, 'add-data-worker')
-  assert.deepEqual(shown(), ['OSLB-11', 'add-data-worker Active'])
+  assert.deepEqual(shown(), ['OSLB-11', 'add-data-worker'])
   await focus(view, 'OSLB-6')
-  assert.deepEqual(shown(), ['OSLB-6', 'add-scan Active'])
+  assert.deepEqual(shown(), ['OSLB-6', 'add-scan'])
   await done(view)
 })
 
@@ -540,14 +563,14 @@ test("names the sample project over a sample change's name, whatever workspace O
 })
 
 // "A long name", and that of "Change page title row"
-test("shortens a long workspace's name before the badge and the header's buttons, and a long change's name at the panel's edge, each on one line", async () => {
+test("shortens a long workspace's name before the header's buttons, and a long change's name at the panel's edge, each on one line", async () => {
   const long = 'a-name-that-is-much-longer-than-the-room-that-a-panel-has'
   const view = await mountOnWorktree({ changes: [change(long)] })
   await focus(view, long)
   await openPage(view, long)
   const workspace = workspaceOnPage(view)
   assert.deepEqual([workspace?.text, workspace?.props.truncate], [long, true])
-  // Its box takes the room left, and the badge and the buttons keep their size.
+  // Its box takes the room left, and the buttons keep their size.
   assert.deepEqual(
     boxes(nodeOf(view, 'header-line')?.children).map(({ key, props }) => [
       key,
@@ -557,7 +580,6 @@ test("shortens a long workspace's name before the badge and the header's buttons
     ]),
     [
       ['header-title', true, 0, undefined],
-      ['change-page-badge', undefined, undefined, false],
       ['header-buttons', undefined, undefined, false],
     ]
   )
@@ -571,24 +593,34 @@ test("shortens a long workspace's name before the badge and the header's buttons
 })
 
 // "A change no longer found", and "A change's badge once it isn't found"
-test("keeps the workspace's name and the badge over the name of a change that is no longer found", async () => {
-  const lists = { changes: [worker()] }
+test("keeps the workspace's name over the name of a change that is no longer found, and an archived change's badge after it", async () => {
+  const lists = { changes: [worker()], archive: sixArchived() }
   const view = await mountOnWorktree(lists)
   await focus(view, 'OSLB-11')
+  const shown = () => [
+    view.find({ testId: 'change-page-dashboard' }) !== null,
+    workspaceOnPage(view)?.text,
+    pageTitle(view),
+  ]
   await openPage(view, 'add-data-worker')
+  assert.deepEqual(shown(), [true, 'OSLB-11', 'add-data-worker'])
   lists.changes = []
   await view.press({ label: 'Refresh' })
   await view.settled()
-  assert.equal(view.find({ testId: 'change-page-dashboard' }), null, 'gone')
-  assert.deepEqual(
-    [workspaceOnPage(view)?.text, pageTitle(view)],
-    ['OSLB-11', 'add-data-worker Active']
-  )
+  assert.deepEqual(shown(), [false, 'OSLB-11', 'add-data-worker'], 'gone')
+  await goBack(view)
+
+  await openArchived(view, '2026-12-17-f')
+  assert.deepEqual(shown(), [true, 'OSLB-11', 'f Archived'])
+  lists.archive = []
+  await view.press({ label: 'Refresh' })
+  await view.settled()
+  assert.deepEqual(shown(), [false, 'OSLB-11', 'f Archived'], 'gone')
   await done(view)
 })
 
 // "No workspace known yet"
-test('shows the badge and the buttons alone on the first line of a page opened before Orca names the workspace, and moves nothing when it does', async () => {
+test('shows the buttons alone on the first line of a page opened before Orca names the workspace, and moves nothing when it does', async () => {
   const view = await mountOnWorktree({ changes: [worker()] })
   await openPage(view, 'add-data-worker')
   /** The header's rows, what is on the first one, and its buttons, whose 24px keep its height. */
@@ -604,14 +636,10 @@ test('shows the badge and the buttons alone on the first line of a page opened b
     [undefined, []]
   )
   assert.deepEqual(before[1], ['header-line', 'change-page-title'])
-  assert.deepEqual(before[2], [
-    'header-title',
-    'change-page-badge',
-    'header-buttons',
-  ])
+  assert.deepEqual(before[2], ['header-title', 'header-buttons'])
   assert.deepEqual(before[3], ['refresh-slot', 'about-slot'])
   await focus(view, 'OSLB-11')
-  assert.equal(pageTitle(view), 'add-data-worker Active')
+  assert.equal(pageTitle(view), 'add-data-worker')
   assert.equal(workspaceOnPage(view)?.text, 'OSLB-11')
   assert.deepEqual(rows(), before)
   assert.equal(nodeOf(view, 'change-page-workspace')?.props?.height, 24)

@@ -1371,7 +1371,7 @@ test("opens a change's page from the button at the end of its row, active or arc
     ]
   )
   /**
-   * Checks the open button of the change keyed `key`, opens its page, titled `title` (its name and its badge), with it
+   * Checks the open button of the change keyed `key`, opens its page, titled `title` (see `pageTitle`), with it
    * alone, and goes back to the details as they were: once as its details are, and once with them shown or hidden.
    */
   const checkOpen = async (key: string, title: string) => {
@@ -1410,8 +1410,8 @@ test("opens a change's page from the button at the end of its row, active or arc
   }
   // With or without tasks, and whether a change's details show or not.
   assert.deepEqual(shownDetails(view), ['add-data-worker'])
-  await checkOpen('add-data-worker', 'add-data-worker Active')
-  await checkOpen('add-view-switcher', 'add-view-switcher Active')
+  await checkOpen('add-data-worker', 'add-data-worker')
+  await checkOpen('add-view-switcher', 'add-view-switcher')
   await showTab(view, 'archived')
   await checkOpen('archive/2026-12-17-tidy-up', 'tidy-up Archived')
   await checkOpen('archive/old-experiment', 'old-experiment Archived')

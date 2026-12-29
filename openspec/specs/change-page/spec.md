@@ -20,7 +20,7 @@ Pressing the open button in a change's row in the Changes view SHALL open that c
 - **THEN** the page for "add-view-switcher" shows
 
 ### Requirement: Workspace's name on a change's page
-A change's page, active or archived, SHALL show the name of the workspace that its change is in on the header's first line, over the change's name: the name that the title row above the tabs shows (see `sidebar-panel`), muted, in smaller text than the change's name, starting at the panel's left edge, and without the "Workspace" badge. A name too long for the room before the badge of the change's kind SHALL be shortened with an ellipsis, on one line.
+A change's page, active or archived, SHALL show the name of the workspace that its change is in on the header's first line, over the change's name: the name that the title row above the tabs shows (see `sidebar-panel`), muted, in smaller text than the change's name, starting at the panel's left edge, and without the "Workspace" badge. A name too long for the room before the header's buttons SHALL be shortened with an ellipsis, on one line.
 
 #### Scenario: An active change
 - **GIVEN** Orca focuses the workspace "OSLB-11"
@@ -49,10 +49,10 @@ A change's page, active or archived, SHALL show the name of the workspace that i
 - **THEN** "OpenSpec Logbook", the name of the sample project, shows over the change's name, and "OSLB-11" doesn't show
 
 #### Scenario: A long name
-- **GIVEN** a workspace whose name is longer than the room before the badge
+- **GIVEN** a workspace whose name is longer than the room before the header's buttons
 - **WHEN** a change's page shows
 - **THEN** the name is shortened with an ellipsis on a single line
-- **AND** the badge and the header's buttons show in full at the end of that line
+- **AND** the header's buttons show in full at the end of that line
 
 #### Scenario: A change no longer found
 - **GIVEN** a change's page shows in the workspace "OSLB-11"
@@ -62,38 +62,39 @@ A change's page, active or archived, SHALL show the name of the workspace that i
 #### Scenario: No workspace known yet
 - **GIVEN** the person opened a change's page before Orca named the focused workspace
 - **WHEN** Orca names it
-- **THEN** its name shows on the header's first line, which showed the badge and the buttons alone until then
+- **THEN** its name shows on the header's first line, which showed the buttons alone until then
 - **AND** nothing else on the page moves
 
-### Requirement: Badge of a change's kind
-A change's page SHALL show a badge that names the change's kind, "Active" or "Archived", at the end of the header's first line, right before the header's buttons. The badge SHALL always show in full.
-
-#### Scenario: An active change
-- **WHEN** the page for the active change "add-data-worker" shows
-- **THEN** an "Active" badge shows on the line of the workspace's name, at its right end, right before the Refresh button
-- **AND** no badge shows beside "add-data-worker"
+### Requirement: Badge of an archived change
+An archived change's page SHALL show an "Archived" badge in its title row, right after the change's name. The badge SHALL always show in full, on the line of the name. An active change's page SHALL show no badge.
 
 #### Scenario: An archived change
 - **WHEN** the page of the archived change "2026-12-17-tidy-up" shows
-- **THEN** an "Archived" badge shows there
+- **THEN** an "Archived" badge shows right after "tidy-up", on the same line
+- **AND** no badge shows on the line of the workspace's name
 
-#### Scenario: A short workspace's name
-- **GIVEN** the workspace's name takes only a part of the room before the badge
-- **WHEN** a change's page shows
-- **THEN** the badge stands at the line's end by the header's buttons, not right after the name
+#### Scenario: An active change
+- **WHEN** the page for the active change "add-data-worker" shows
+- **THEN** no badge shows in the header, neither beside "add-data-worker" nor on the line of the workspace's name
+
+#### Scenario: A long name
+- **GIVEN** an archived change whose name is longer than the title row has room for
+- **WHEN** its page shows
+- **THEN** the name is shortened with an ellipsis on a single line
+- **AND** the "Archived" badge shows in full right after it
 
 #### Scenario: A change's badge once it isn't found
-- **GIVEN** the page of an active change shows
-- **WHEN** a reload finds the change neither among the active ones nor in the archive
-- **THEN** the "Active" badge still shows
+- **GIVEN** the page of an archived change shows
+- **WHEN** a reload finds the change neither in the archive nor among the active ones
+- **THEN** the "Archived" badge still shows right after its name
 
 ### Requirement: Change page header
-While a change's page shows, the panel's header SHALL start with the workspace's name (see "Workspace's name on a change's page"), on a line that ends with the badge of the change's kind and the header's buttons, and under that line SHALL show the change's title row (see "Change page title row"), in place of the one above the tabs. Once the page closes, the header SHALL show the title row above the tabs again.
+While a change's page shows, the panel's header SHALL start with the workspace's name (see "Workspace's name on a change's page"), on a line that ends with the header's buttons, and under that line SHALL show the change's title row (see "Change page title row"), in place of the one above the tabs. Once the page closes, the header SHALL show the title row above the tabs again.
 
 #### Scenario: Header on a change's page
 - **GIVEN** the page for "add-data-worker" shows, opened from the changes of the worktree "main"
 - **WHEN** the person looks at the header
-- **THEN** its first line shows "main", and at its end an "Active" badge and the header's buttons, Refresh and About
+- **THEN** its first line shows "main", and at its end the header's buttons, Refresh and About
 - **AND** the title row of "add-data-worker" comes right under that line, and no "Workspace" badge shows
 
 #### Scenario: Leaving the page
@@ -102,7 +103,7 @@ While a change's page shows, the panel's header SHALL start with the workspace's
 - **THEN** the header reads "main", then a "Workspace" badge
 
 ### Requirement: Change page title row
-A change's page SHALL show a title row under the header's first line: a back button, then the change's name, in larger text than the names in the list. The name SHALL start right after the back button, where an active change's name starts in its row in the Changes view, and SHALL be shortened with an ellipsis when it is too long, on one line. The row SHALL show no task count.
+A change's page SHALL show a title row under the header's first line: a back button, then the change's name, in larger text than the names in the list, and after an archived change's name its badge (see "Badge of an archived change"). The name SHALL start right after the back button, where an active change's name starts in its row in the Changes view, and SHALL be shortened with an ellipsis when it is too long, on one line. The row SHALL show no task count.
 
 #### Scenario: Title row contents
 - **GIVEN** the page for "add-data-worker", which has artifacts and 2 of its 11 tasks checked
@@ -113,7 +114,7 @@ A change's page SHALL show a title row under the header's first line: a back but
 #### Scenario: An archived change's badge
 - **GIVEN** the page of the archived change "2026-12-17-tidy-up"
 - **WHEN** the page shows
-- **THEN** the title row shows "tidy-up", without the date, and the "Archived" badge is on the line over it
+- **THEN** the title row shows "tidy-up", without the date, then the "Archived" badge
 
 #### Scenario: Name lined up with the list
 - **GIVEN** the Changes view lists "add-data-worker"
@@ -121,13 +122,13 @@ A change's page SHALL show a title row under the header's first line: a back but
 - **THEN** the name in the title row starts as far from the panel's left edge as the name in its row did in the list
 
 #### Scenario: A long name
-- **GIVEN** a change whose name is longer than the title row has room for
+- **GIVEN** an active change whose name is longer than the title row has room for
 - **WHEN** its page shows
 - **THEN** the name is shortened with an ellipsis on a single line
-- **AND** it takes the room under the badge and the header's buttons too, as far as the panel's right edge
+- **AND** it takes the room under the header's buttons too, as far as the panel's right edge
 
 #### Scenario: A change without artifacts
-- **GIVEN** a change without artifacts, with task groups
+- **GIVEN** an active change without artifacts, with task groups
 - **WHEN** its page shows
 - **THEN** its title row shows its back button and its name, and nothing after them
 
@@ -156,7 +157,7 @@ A change's page SHALL show the change's goal in the header, under its name, in f
 - **GIVEN** a panel 280px wide and a change whose goal has 80 characters
 - **WHEN** its page shows
 - **THEN** the whole goal shows on several lines, each from where the name starts to under the middle of the header's last button
-- **AND** the workspace's name, the badge and the header's buttons stay on the first line, and the back button and the change's name on the second
+- **AND** the workspace's name and the header's buttons stay on the first line, and the back button and the change's name on the second
 
 #### Scenario: A change without a goal
 - **GIVEN** a change without a goal
@@ -176,7 +177,7 @@ A change's page SHALL show the change's goal in the header, under its name, in f
 #### Scenario: A change no longer found
 - **GIVEN** the page of a change with a goal shows
 - **WHEN** a reload finds the change neither among the active ones nor in the archive
-- **THEN** the header keeps its name and badge, with no goal under the name
+- **THEN** the header keeps its name, with no goal under it
 
 ### Requirement: Facts under a change's name
 Under a change's name and goal, its page SHALL show muted facts its dashboard doesn't, apart by " · ", starting with a capital unless after a goal: the day the change was created, for an archived change how many days it stayed open, from that day to the date its folder's name starts with, how many of its artifacts are done, then when its list, the active changes or the archive, was last synced, or the sample changes loaded (see `panel-data`). A fact without data SHALL be left out.
@@ -206,7 +207,7 @@ Under a change's name and goal, its page SHALL show muted facts its dashboard do
 #### Scenario: A change no longer found
 - **GIVEN** a change's page shows
 - **WHEN** a reload no longer finds the change
-- **THEN** the header keeps its name and badge, with no line of facts under the name
+- **THEN** the header keeps its name, with no line of facts under it
 
 ### Requirement: Change dashboard
 Between its title row and its artifact strip, a change's page SHALL show a dashboard: a row of cells, each a muted heading over a larger value, then its progress row. An active change's cells are "Spent", "Tasks" and, while it has an unchecked task, "Next"; an archived one's are "Spent", "Archived" and "Tasks". Its cells SHALL be equally wide, and a text too long for its cell SHALL end in an ellipsis. Once a reload no longer finds the change, no dashboard SHALL show.
@@ -473,7 +474,7 @@ When the page of an active change of a worktree shows and a reload no longer fin
 #### Scenario: Archived while its page shows
 - **GIVEN** the year is 2026, and the page for "add-data-worker" shows
 - **WHEN** the change is archived into the folder `2026-12-24-add-data-worker` and a reload finishes
-- **THEN** the title row reads "add-data-worker", and the badge on the header's first line "Archived"
+- **THEN** the title row reads "add-data-worker", then an "Archived" badge
 - **AND** the dashboard shows "Dec 24" under "Archived"
 - **AND** the "No longer active" warning showed at no time
 
@@ -618,7 +619,7 @@ When the page of an archived change of a worktree shows and a reload no longer f
 #### Scenario: An archive undone
 - **GIVEN** the page for "add-data-worker" followed its change into the archive
 - **WHEN** the folder is moved back among the active changes and the reloads that find it there finish
-- **THEN** the title row reads "add-data-worker", and the badge on the header's first line "Active"
+- **THEN** the title row reads "add-data-worker", with no badge
 - **AND** the change's details show
 
 #### Scenario: A new change of the same name
@@ -629,7 +630,7 @@ When the page of an archived change of a worktree shows and a reload no longer f
 #### Scenario: A change too old for the list
 - **GIVEN** the archive has more changes than the Archived tab lists, `2026-01-10-tidy-up` among those left out, and an active change "tidy-up" exists
 - **WHEN** the person opens the page of `2026-01-10-tidy-up` from the Sessions footer
-- **THEN** the page keeps "tidy-up" in its title row and the "Archived" badge on the header's first line
+- **THEN** the page keeps "tidy-up" and the "Archived" badge in its title row
 - **AND** a warning titled "No longer in the archive" takes the place of the details, and the active change's page doesn't show
 
 ### Requirement: A change no longer in the archive

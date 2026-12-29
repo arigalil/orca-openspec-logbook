@@ -418,7 +418,7 @@ test("draws the component gallery over a change's page and back", async () => {
   )
   await closeGallery(view)
   assert.equal(view.find({ testId: 'gallery' }), null)
-  assert.equal(pageTitle(view), 'add-view-switcher Active', 'back on the page')
+  assert.equal(pageTitle(view), 'add-view-switcher', 'back on the page')
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
   await view.unmount()
@@ -555,10 +555,7 @@ test('names the focused worktree in the header while its changes show, above the
   // Not on a change's page, which has the change's name for its title, and not over the component
   // gallery, which has none.
   await view.press({ testId: 'changes-open-add-view-switcher' })
-  assert.deepEqual(
-    [title(), pageTitle(view)],
-    [null, 'add-view-switcher Active']
-  )
+  assert.deepEqual([title(), pageTitle(view)], [null, 'add-view-switcher'])
   await view.press({ testId: 'change-page-back' })
   assert.equal(nameText(), 'main')
   await openGallery(view)
@@ -935,7 +932,7 @@ test("keeps each set of changes' page through the data switch, showing the other
     await view.settled()
   }
   await view.press({ testId: 'changes-open-add-data-worker' })
-  assert.equal(title(), 'add-data-worker Active')
+  assert.equal(title(), 'add-data-worker')
   await pressSwitch()
   assert.equal(title(), null, 'no page left open for them')
   assert.deepEqual(
@@ -945,17 +942,9 @@ test("keeps each set of changes' page through the data switch, showing the other
   )
   await view.press({ testId: 'changes-open-show-actual-changes' })
   await pressSwitch()
-  assert.equal(
-    title(),
-    'add-data-worker Active',
-    "the sample changes' page again"
-  )
+  assert.equal(title(), 'add-data-worker', "the sample changes' page again")
   await pressSwitch()
-  assert.equal(
-    title(),
-    'show-actual-changes Active',
-    "the worktree's page again"
-  )
+  assert.equal(title(), 'show-actual-changes', "the worktree's page again")
   await view.press({ testId: 'change-page-back' })
   await pressSwitch()
   await pressSwitch()
@@ -1143,7 +1132,7 @@ test('names the sample project over the sample changes, in the header above the 
   await view.press({ testId: 'changes-open-add-data-worker' })
   assert.deepEqual(
     [titleRow(), pageTitle(view)],
-    [undefined, 'add-data-worker Active']
+    [undefined, 'add-data-worker']
   )
   await view.press({ testId: 'change-page-back' })
 
@@ -1840,11 +1829,7 @@ test("keeps each worktree's page through focus changes, until the person goes ba
     'its Changes view: no page left open there'
   )
   await focus('main')
-  assert.equal(
-    title(),
-    'show-actual-changes Active',
-    'the page left open in "main"'
-  )
+  assert.equal(title(), 'show-actual-changes', 'the page left open in "main"')
   await view.press({ testId: 'change-page-back' })
   await focus('show-actual-changes')
   await focus('main')
@@ -1858,7 +1843,7 @@ test('keeps a page opened before Orca named the worktree once it does', async ()
   await view.settled()
   await openPage(view, 'show-actual-changes')
   await view.emit('workspace.changed', workspace('main'))
-  assert.equal(pageTitle(view), 'show-actual-changes Active')
+  assert.equal(pageTitle(view), 'show-actual-changes')
   const { memory } = view.persisted.plugin as { memory: PanelMemory }
   assert.equal(
     memory.scopes['worktree:workspace-aleksei/main']?.page,
@@ -1878,7 +1863,7 @@ test('ignores a context whose terminals alone changed', async () => {
   })
   assert.deepEqual(
     [requests(view).length, pageTitle(view)],
-    [1, 'show-actual-changes Active']
+    [1, 'show-actual-changes']
   )
   await view.unmount()
 })
@@ -1891,10 +1876,7 @@ test('leaves the sample changes and their open page as they are when another wor
   await view.emit('workspace.changed', workspace('show-actual-changes'))
   await view.press({ testId: 'changes-open-add-data-worker' })
   await view.emit('workspace.changed', workspace('main'))
-  assert.deepEqual(
-    [pageTitle(view), requests(view)],
-    ['add-data-worker Active', []]
-  )
+  assert.deepEqual([pageTitle(view), requests(view)], ['add-data-worker', []])
   await view.press({ testId: 'change-page-back' })
   assert.deepEqual(listed(view), sampleActive)
   await view.unmount()
@@ -3534,7 +3516,7 @@ test('shows "Reading changes" on a reopened page until the first read lands, the
         },
       })
       await view.emit('workspace.changed', workspace('main'))
-      assert.equal(pageTitle(view), 'show-actual-changes Active')
+      assert.equal(pageTitle(view), 'show-actual-changes')
       assert.deepEqual(
         spinners(view),
         ['Reading changes'],
@@ -3908,7 +3890,7 @@ test('shows the archived page of a change archived while its page shows, with no
     })
     const view = await mounting
     await openPage(view, 'add-data-worker')
-    assert.equal(pageTitle(view), 'add-data-worker Active')
+    assert.equal(pageTitle(view), 'add-data-worker')
     beat(5)
     await drawn()
     changes.land(1, { kind: 'changes', changes: [change('update-readme')] })
@@ -4017,7 +3999,7 @@ test("reads the archive only once the open page's change is missing, and again o
       [asked(), warns(view)],
       [['openspec.changes', 'openspec.archive'], true]
     )
-    assert.equal(pageTitle(view), 'add-data-worker Active')
+    assert.equal(pageTitle(view), 'add-data-worker')
     // The warning stays in place: looks that find nothing draw nothing.
     draws()
     for (const again of [2, 3]) {
@@ -4115,7 +4097,7 @@ async function mountOverArchive() {
   archive.land(0, archiveOf(olderTidyUp))
   const view = await mounting
   await view.emit('workspace.changed', workspace('main'))
-  assert.equal(pageTitle(view), 'tidy-up Active')
+  assert.equal(pageTitle(view), 'tidy-up')
   return { view, changes, archive }
 }
 
@@ -4192,7 +4174,7 @@ test('waits for a slow archive with "Reading changes" and asks it once, and a pa
         [['Reading changes'], false],
         `reload ${i + 1}`
       )
-      assert.equal(pageTitle(view), 'add-data-worker Active')
+      assert.equal(pageTitle(view), 'add-data-worker')
     }
     assert.equal(archiveReads(view), 1, 'one look, still running')
     const leaving = view.press({ testId: 'change-page-back' })
@@ -4272,10 +4254,7 @@ test("warns when the archive can't be read, whatever it held before, and looks a
     move()
     archive.fail(archiveDenied)
     await next()
-    assert.deepEqual(
-      [pageTitle(view), warns(view)],
-      ['add-data-worker Active', true]
-    )
+    assert.deepEqual([pageTitle(view), warns(view)], ['add-data-worker', true])
     archive.fail('')
     await next()
     assert.deepEqual([read(shownPage), warns(view)], [archivedKey, false])
@@ -4825,7 +4804,7 @@ test('follows a change back once its archive is undone, whichever list lands fir
       await view.settled()
       assert.deepEqual(
         [pageTitle(view), warns(view)],
-        ['tidy-up Active', false],
+        ['tidy-up', false],
         `${first} first, then the other`
       )
       // With the choice made on the archived page.
@@ -4877,7 +4856,7 @@ test("warns on an archived page once neither list has its change, stays so, and 
   await withHeartbeats(async (beat) => {
     for (const [found, shown] of [
       ['archive', 'add-data-worker Archived'],
-      ['active', 'add-data-worker Active'],
+      ['active', 'add-data-worker'],
     ]) {
       const { view, draws, changes, archive, move, next } =
         await mountOnPage(beat)
@@ -4991,14 +4970,14 @@ test('drops a look whose change came back, or whose page was opened anew, before
         ? view.press({ testId: 'changes-open-add-data-worker' })
         : null
       await redrawn(view)
-      assert.equal(pageTitle(view), 'add-data-worker Active')
+      assert.equal(pageTitle(view), 'add-data-worker')
       // The archive as it was meanwhile, before the change was moved back.
       archive.land(0, archiveOf(archivedAs(worker(6))))
       await Promise.all([leaving, opening])
       await view.settled()
       assert.deepEqual(
         [pageTitle(view), warns(view)],
-        ['add-data-worker Active', false],
+        ['add-data-worker', false],
         `reopened: ${reopened}`
       )
       assert.ok(view.find({ testId: 'change-page-dashboard' }))
@@ -5061,7 +5040,7 @@ test('follows a change back from an archive too long to list whole, where the li
     changes.give(activeOf(change('tidy-up')))
     archive.give(cutArchive(7, archivedAs(change('last'), '2026-12-23-last')))
     await next()
-    assert.deepEqual([pageTitle(view), warns(view)], ['tidy-up Active', false])
+    assert.deepEqual([pageTitle(view), warns(view)], ['tidy-up', false])
     await done(view)
   })
 })

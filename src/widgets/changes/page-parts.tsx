@@ -52,11 +52,12 @@ function synced(archived: boolean): string | undefined {
 
 /**
  * The title of the page of the change keyed `key` (see `changeKey`), which takes the main title's place in the
- * header (see `PageTitle`). Its line comes under the header's first one, which holds the workspace's name, the page's
- * kind in a badge, "Active" or "Archived", and the header's buttons, so it is as wide as the panel. It starts with a
- * back button at the left edge, and right after it comes the change's name in `md` text, 16px, the largest Orca's Text
- * has and two sizes up from the list's 12px names, shortened with an ellipsis when it is too long, on one line (see
- * `badgedTitle`). An archived change's name comes without its date, which the dashboard under the header shows.
+ * header (see `PageTitle`). Its line comes under the header's first one, which holds the workspace's name and the
+ * header's buttons, so it is as wide as the panel. It starts with a back button at the left edge, and right after it
+ * comes the change's name in `md` text, 16px, the largest Orca's Text has and two sizes up from the list's 12px names,
+ * shortened with an ellipsis when it is too long, on one line. An archived change's name comes without its date, which
+ * the dashboard under the header shows, and right after it comes an "Archived" badge, whole beside a long name too (see
+ * `badgedTitle`). An active change, the usual one, has no badge.
  *
  * Under that line, from where the name starts to the panel's right edge, comes the change's goal, whole and in full
  * color, when it has one, and right after it, in the same paragraph, muted, facts about the change that its dashboard doesn't
@@ -72,7 +73,7 @@ function synced(archived: boolean): string | undefined {
  * and ghost like them. It is named "Back to Changes" for screen readers, with the short tooltip
  * "Back".
  *
- * Keys: `<id>-title` for the line, `<id>-back` for the back button, and those of
+ * Keys: `<id>-title` for the line, `<id>-back` for the back button, `<id>-badge` for the badge's box, and those of
  * `underTitle` for the two.
  */
 export function changePageTitle({
@@ -99,7 +100,7 @@ export function changePageTitle({
           variant="ghost"
           onPress={onBack}
         />
-        {badgedTitle({ id, text: name, badge: '' })}
+        {badgedTitle({ id, text: name, badge: archived ? 'Archived' : '' })}
       </Box>
     </Box>
   )
@@ -112,7 +113,7 @@ export function changePageTitle({
         bright: true,
       })
     : null
-  return { line, under, badge: archived ? 'Archived' : 'Active' }
+  return { line, under }
 }
 
 /**

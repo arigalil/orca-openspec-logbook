@@ -146,7 +146,7 @@ test("goes back to the change's page it was opened from", async () => {
     [null, ['header', 'about-body']]
   )
   await pressAbout(view)
-  assert.equal(pageTitle(view), 'add-data-worker Active')
+  assert.equal(pageTitle(view), 'add-data-worker')
   await done(view)
 })
 

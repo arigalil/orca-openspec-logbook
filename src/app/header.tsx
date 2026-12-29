@@ -1,5 +1,5 @@
 import type { OrcaNode } from 'orca'
-import { Badge, Box, IconButton, Row, read, Spinner, Text } from 'orca'
+import { Box, IconButton, Row, read, Spinner, Text } from 'orca'
 import { dataSource, noteSamplesLoaded } from '../entities/change'
 import { availableUpdate, checkVersions } from '../entities/release'
 import { refresh, refreshing } from '../shared/lib'
@@ -47,17 +47,15 @@ const workspaceLine = (name: string): OrcaNode =>
  * then, 4px under both, what the title has under its line, which ends under the middle of the last button (see
  * `underTitle`). With `workspace`, the name of the workspace that the title's change is in, or '' while none is known,
  * that name takes the place beside the buttons (see `workspaceLine`), and the title's line comes right under them, as
- * wide as the panel. So the buttons end the first line on every view, and none moves from one view to another. The
- * title's `badge`, if it has one, stands right before them, 8px away, and keeps its size. On the
+ * wide as the panel. So the buttons end the first line on every view, and none moves from one view to another. On the
  * About page, two developer tools come before those buttons while `pnpm run dev` runs
  * (see `devTools`): the switch to the component gallery, and the one between the sample changes and the
  * worktree's. Where there is no title to show, over the component gallery or while no worktree is known,
  * `title` is null and the buttons keep their place.
  *
  * Keys: `header`, `header-line` for the first line, `header-title` for the box of what is beside the buttons,
- * `header-buttons` for the buttons', and `about-slot` for the About button's; `change-page-badge` for the badge's box;
- * with `workspace`, `change-page-workspace` for its box, and `header-lines` for the box around the first line and the
- * title's.
+ * `header-buttons` for the buttons', and `about-slot` for the About button's; with `workspace`,
+ * `change-page-workspace` for its box, and `header-lines` for the box around the first line and the title's.
  */
 export function header(title: PageTitle | null, workspace?: string): OrcaNode {
   const sampleShown = read(dataSource) === 'sample'
@@ -68,20 +66,10 @@ export function header(title: PageTitle | null, workspace?: string): OrcaNode {
   const titleLine = title?.line ?? null
   const firstLine = (
     <Row key="header-line" align="start" gap="sm">
-      {/* The text gives way when the row runs short of room; the badge and the buttons keep their size. */}
+      {/* The text gives way when the row runs short of room; the buttons keep their size. */}
       <Box key="header-title" grow width={0}>
         {workspace === undefined ? titleLine : workspaceLine(workspace)}
       </Box>
-      {title?.badge === undefined ? null : (
-        <Box
-          key="change-page-badge"
-          height={slot}
-          justify="center"
-          shrink={false}
-        >
-          <Badge>{title.badge}</Badge>
-        </Box>
-      )}
       <Box
         key="header-buttons"
         direction="row"
