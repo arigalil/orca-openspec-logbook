@@ -58,6 +58,7 @@ test('stands over both lists, right under the dashboard and outside of the body 
         entries('Tasks'),
         [
           'header',
+          'tabs-space',
           'tabs',
           'changes-dashboard',
           // 8px more than between the other rows.

@@ -1117,6 +1117,7 @@ test("starts the list right under its header, and a page's groups right under th
   assert.deepEqual(root(), [
     [
       'header',
+      'tabs-space',
       'tabs',
       'changes-dashboard',
       'changes-header-space',

@@ -86,12 +86,13 @@ test('changes nothing on a press on the tab that shows', async () => {
   await done(view)
 })
 
-test("draws the tabs as it draws a change's artifacts, right under the header", async () => {
+test("draws the tabs as it draws a change's artifacts, under the header, with as much room over them", async () => {
   // With a timing log, so the change's Spent is enabled, as the panel's own tabs are.
   const view = await mountWith([{ ...worker(), busyMs: 60_000 }])
   const node = (key: string) => nodes(view).find((item) => item.key === key)
   assert.deepEqual(rootKeys(view), [
     'header',
+    'tabs-space',
     'tabs',
     'changes-dashboard',
     'changes-header-space',
@@ -99,6 +100,12 @@ test("draws the tabs as it draws a change's artifacts, right under the header", 
     'changes-header-divider',
     'active-body',
   ])
+  // The empty row has the rows' 8px on both sides: 16px, as a change's dashboard leaves over its artifacts with the 8px
+  // it ends with.
+  assert.deepEqual(
+    [nodes(view)[0]?.props?.gap, node('tabs-space')?.props],
+    ['sm', { height: 0, shrink: false }]
+  )
   /**
    * A tab's look, but for its largest width, its share of the row, which depends on how many tabs there are,
    * and whether it shrinks, which depends on whether its name is the longest (see below).

@@ -29,7 +29,9 @@ import { worktreeName } from './setup'
 // there is a chat to list, whose rows scroll on their own (see `sessions`). In the tabs layout the
 // dashboard comes under the tabs, as each list has its own, and in the change layout above them, as
 // it is the whole change's. Their rows are one array of children, so the rows that only show at times
-// leave no empty slot behind.
+// leave no empty slot behind. Over the strip of tabs come 16px, twice the room between the other rows, so
+// it stands apart from what is over it: in the tabs layout an empty row after the header makes them, and in
+// the change layout the end of the dashboard (see `dashboard`).
 
 /** What a tab's page draws in the tabs layout: its dashboard rows and its body. */
 export type TabSlots = { dashboard: OrcaNode[]; body: OrcaNode }
@@ -92,11 +94,11 @@ function workspaceFacts({
  * `badgedTitle`), and under them, as wide as the panel, a muted line of facts about the changes that show (see
  * `underTitle` and `workspaceFacts`). Over the worktree's changes, the workspace's note comes before the facts, when it
  * has one, in full color, as a change's goal does on its page (see `workspaceNote`). While the worktree's changes show and no worktree is named, there is no title, and
- * the header holds its buttons alone. Then the tabs, each shown by a press (see `showTab`), over the panel's whole width; then the page's
+ * the header holds its buttons alone. Then, 16px under the header, the tabs, each shown by a press (see `showTab`), over the panel's whole width; then the page's
  * `dashboard` rows, a list's header among them (see `listHeader`), and its `body`, and the footer (see `sessions`).
  *
  * Keys: `header`, `worktree-title` for the title, the sample changes' too, `worktree-title-badge` for
- * its badge, `worktree-title-description` for what is under it, `tabs`, and `<tab>-body`
+ * its badge, `worktree-title-description` for what is under it, `tabs-space` for the room over the tabs, `tabs`, and `<tab>-body`
  * for the body, so each tab scrolls in a body of its own and a press opens another one at its top.
  */
 export function tabsLayout({
@@ -132,6 +134,8 @@ export function tabsLayout({
             }),
           }),
         }
+  // An empty row, which has the rows' 8px on both sides.
+  const tabSpace = <Box key="tabs-space" height={0} shrink={false} />
   const tabRow = tabStrip({
     key: 'tabs',
     end: [],
@@ -150,7 +154,14 @@ export function tabsLayout({
   )
   return (
     <Box direction="column" height="100%" gap="sm">
-      {[header(worktreeTitle), tabRow, ...dashboard, bodyBox, ...sessions()]}
+      {[
+        header(worktreeTitle),
+        tabSpace,
+        tabRow,
+        ...dashboard,
+        bodyBox,
+        ...sessions(),
+      ]}
     </Box>
   )
 }
