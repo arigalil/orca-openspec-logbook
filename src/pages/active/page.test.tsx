@@ -217,13 +217,16 @@ test('shows zeros under the tabs for an empty list, and no dashboard on Specs', 
     await showTab(view, tab)
     assert.deepEqual(
       [text(view, 'changes-dashboard'), rows()],
-      [shown, ['header', 'tabs', 'changes-dashboard', `${tab}-body`]]
+      [
+        shown,
+        ['header', 'tabs-space', 'tabs', 'changes-dashboard', `${tab}-body`],
+      ]
     )
   }
   await showTab(view, 'specs')
   assert.deepEqual(
     rows(),
-    ['header', 'tabs', 'specs-body'],
+    ['header', 'tabs-space', 'tabs', 'specs-body'],
     'the tabs stay where they are'
   )
   await done(view)

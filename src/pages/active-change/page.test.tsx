@@ -54,6 +54,7 @@ test("opens a change's page from its row, in place of the list", async () => {
   // The header, with the sample changes' title row, the tabs and the dashboard, then the list.
   assert.deepEqual(rootKeys(view), [
     'header',
+    'tabs-space',
     'tabs',
     'changes-dashboard',
     'changes-header-space',
@@ -282,6 +283,7 @@ test('goes back from the warning to a list without the change', async () => {
   await view.press({ testId: 'change-page-back' })
   assert.deepEqual(rootKeys(view), [
     'header',
+    'tabs-space',
     'tabs',
     'changes-dashboard',
     'changes-header-space',
@@ -987,6 +989,7 @@ test('shows the page again when the panel shows again, and goes back to the tab 
   await view.press({ testId: 'change-page-back' })
   assert.deepEqual(rootKeys(view), [
     'header',
+    'tabs-space',
     'tabs',
     'changes-dashboard',
     'changes-header-space',

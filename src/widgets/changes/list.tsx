@@ -196,7 +196,7 @@ function countThatFit(changes: readonly Change[]): number {
   let room =
     mostInLayout
     - 500
-    // The panel around the rows takes less, with the list's header, its divider and the room over it, 29 (see `listHeader`).
+    // The panel around the rows takes less, with the list's header, its divider and the room over it, 30 (see `listHeader`).
     - 125
     - sessionsNodes({ allOpen: true })
     - monthDividerNodes * monthStarts(changes).size

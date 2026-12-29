@@ -130,10 +130,11 @@ test("pins the header, with the title row in it, and the tabs, the dashboard and
     )
 
   // The root fills the panel, so the body, not Orca's container, is what scrolls. It holds the
-  // header, the tabs, the dashboard, the list's header and the body, then the Sessions footer (see sessions.test.tsx).
+  // header, the tabs with the room over them, the dashboard, the list's header and the body, then the Sessions footer (see sessions.test.tsx).
   assert.equal(chain[0].props?.height, '100%')
   assert.deepEqual(keys(chain[0]), [
     'header',
+    'tabs-space',
     'tabs',
     'changes-dashboard',
     'changes-header-space',
@@ -455,6 +456,7 @@ test('names the focused worktree in the header while its changes show, above the
   // The panel's rows are the same with a title or without: the tabs come right under the header either way.
   const rows = [
     'header',
+    'tabs-space',
     'tabs',
     'changes-dashboard',
     'changes-header-space',
@@ -1016,6 +1018,7 @@ test("holds the header's buttons alone where there is no title, in the place the
   assert.ok(endsHeaderRow(view.tree(), isRefreshButton))
   assert.deepEqual(rootKeys(view), [
     'header',
+    'tabs-space',
     'tabs',
     'changes-dashboard',
     'changes-header-space',
@@ -1057,6 +1060,7 @@ test('names the sample project over the sample changes, in the header above the 
   ]
   const rows = [
     'header',
+    'tabs-space',
     'tabs',
     'changes-dashboard',
     'changes-header-space',

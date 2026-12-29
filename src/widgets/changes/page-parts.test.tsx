@@ -721,6 +721,7 @@ test('goes back to the Changes view with its details as they were', async () => 
     rootKeys(view),
     [
       'header',
+      'tabs-space',
       'tabs',
       'changes-dashboard',
       'changes-header-space',
