@@ -4,7 +4,7 @@
 // Orca draws the panel in a state of `src/panel.check.ts` named "readme, <name>" (`orca plugin shot --scenario`,
 // which touches nothing in the person's own panel). Headless Chrome then crops that shot, puts the images over
 // their placeholders, as such a shot has none, and draws the numbers, which the README's lists explain. A picture
-// has no other text of ours in it.
+// has no other text of ours in it. The README's first picture, `cover`, shows two panels instead (see `cover` below).
 //
 // Orca takes such a shot only while its window is hidden or minimized, so this waits for that. It makes the shot as
 // large as its window is zoomed in, and cuts it off at the window's height. So first set Settings → Appearance → UI
@@ -62,12 +62,6 @@ const icon = ['images/icon.png', 48]
  * middle of each: `[...<image>, x, y]`.
  */
 const pictures = {
-  overview: {
-    top: 0,
-    height: 546,
-    marks: [],
-    images: [],
-  },
   active: {
     top: 0,
     height: 388,
@@ -319,6 +313,23 @@ const canvases = {
     shadow: '#15122e30',
   },
 }
+/**
+ * The picture that the README opens with, `images/manual/cover-<theme>.png`: the panels of the directory's cover, on
+ * its canvas's colors, but as wide as in the README's other pictures, and without the icon, the title and the sentence,
+ * as the README has the last two right above it. It is about as wide as GitHub shows a README, so the panels' text
+ * keeps its size there. The second panel goes on below the picture's edge, which falls between two of its rows.
+ * `left`, `top` and `gap` say where the panels stand.
+ */
+const cover = {
+  width: 840,
+  height: 500,
+  left: 56,
+  top: 34,
+  gap: 28,
+  panels: listing.cover.panels,
+}
+/** The most that picture may weigh, in bytes: twice the others' most, for two panels. */
+const heaviestCover = 2 * heaviest
 /** Orca's own font, which the titles are set in. Its file's name has a hash that differs by release. */
 const fonts =
   process.env.ORCA_FONTS
@@ -331,7 +342,7 @@ const heavy = []
 
 // Both kinds have a picture named "sessions", so the directory's go by "listing/<name>".
 const listed = Object.keys(listing).map((name) => `listing/${name}`)
-const known = [...Object.keys(pictures), ...listed]
+const known = ['cover', ...Object.keys(pictures), ...listed]
 const asks = process.argv.slice(2)
 const names = asks.flatMap((name) => (name === 'listing' ? listed : [name]))
 const unknown = names.filter((name) => !known.includes(name))
@@ -346,7 +357,9 @@ try {
   mkdirSync(join(root, 'images/listing'), { recursive: true })
   for (const name of names.length > 0 ? names : known)
     if (listed.includes(name)) await makeListed(name.slice('listing/'.length))
-    else for (const theme of Object.keys(themes)) await make(name, theme)
+    else
+      for (const theme of Object.keys(themes))
+        await (name === 'cover' ? makeCover(theme) : make(name, theme))
   if (heavy.length > 0)
     throw new Error(`too heavy, so crop them tighter: ${heavy.join(', ')}`)
 } catch (error) {
@@ -374,12 +387,24 @@ async function make(name, theme) {
   })
 }
 
+/** Writes the picture that the README opens with, and says how large it is. */
+async function makeCover(theme) {
+  const shots = await shootPanels(cover.panels, theme)
+  const scale = shots[0].width / width
+  await save({
+    file: `images/manual/cover-${theme}.png`,
+    html: drawCover(theme, shots, scale),
+    size: [cover.width, cover.height],
+    scale,
+    sharpness: scale,
+    most: heaviestCover,
+  })
+}
+
 /** Writes one picture of the directory's page, and says how large it is. */
 async function makeListed(name) {
   const { panels, theme = 'dark', pixels = canvas.pixels } = listing[name]
-  const shots = []
-  for (const { state } of panels)
-    shots.push(await shoot(`listing, ${state}`, theme))
+  const shots = await shootPanels(panels, theme)
   await save({
     file: `images/listing/${name}.png`,
     html: drawListed(name, theme, shots),
@@ -449,6 +474,14 @@ async function shoot(state, theme) {
   throw new Error(`Orca gave no ${theme} shot of "${state}"`)
 }
 
+/** Takes the shots of the whole panels that a picture shows side by side, one after the other. */
+async function shootPanels(panels, theme) {
+  const shots = []
+  for (const { state } of panels)
+    shots.push(await shoot(`listing, ${state}`, theme))
+  return shots
+}
+
 /** Runs Orca's CLI once its window is hidden: asks for that once, and tries for five minutes. */
 async function whileHidden(args) {
   for (let seconds = 0; seconds < 300; seconds++) {
@@ -509,16 +542,48 @@ main>*{position:absolute;box-sizing:border-box}
 </style><main>${overlay(images, theme, top)}${marks.map(box).join('')}</main>`
 }
 
+/**
+ * A whole panel, from its shot, as an element that `panelStyle()` styles: at most `most` high, and with more CSS of its
+ * own in `at`. The last row of a shot's pixels can show a sliver of Orca's window behind the panel, so two are left out.
+ */
+function drawPanel({ panel, shot, theme, most = Infinity, at = '' }) {
+  const { images, fade } = panel
+  const height = Math.min(((shot.height - 2) * width) / shot.width, most)
+  return `<section${fade ? ' class="fade"' : ''} style="--shot:url(${data(shot.path)});height:${height}px;${at}">${overlay(images, theme, 0)}</section>`
+}
+
+/** The CSS of the whole panels, on a canvas of these colors. */
+function panelStyle(color) {
+  return `section{position:relative;flex:none;width:${width}px;overflow:hidden;border-radius:12px;background:0 0/${width}px auto no-repeat var(--shot);box-shadow:0 0 0 1px ${color.line},0 24px 60px ${color.shadow}}
+section:first-of-type{z-index:1}
+section>*{position:absolute}`
+}
+
+/**
+ * The page that Chrome takes a picture of for the README's cover: the whole panels alone, each from a whole pixel of
+ * the picture on, or all of it would be blurred. The corners are round, as those of the README's other pictures are.
+ */
+function drawCover(theme, shots, scale) {
+  const { left, top, gap, panels } = cover
+  const color = canvases[theme]
+  const whole = (n) => Math.round(n * scale) / scale
+  const draw = (panel, n) => {
+    const at = `position:absolute;left:${whole(left + n * (width + gap))}px;top:${whole(top)}px`
+    return drawPanel({ panel, shot: shots[n], theme, at })
+  }
+  return `<!doctype html><meta charset="utf-8"><style>
+body{margin:0}
+main{position:relative;width:${cover.width}px;height:${cover.height}px;overflow:hidden;border-radius:12px;background:radial-gradient(640px 460px at 0 100%,${color.glow}66,transparent),radial-gradient(520px 320px at 100% 0,${color.glow}33,transparent),${color.back}}
+${panelStyle(color)}
+</style><main>${panels.map(draw).join('')}</main>`
+}
+
 /** The page that Chrome takes a picture of for the directory: the title and its sentence, and the whole panels. */
 function drawListed(name, theme, shots) {
   const { icon: withIcon, title, text, panels } = listing[name]
   const color = canvases[theme]
-  // The last row of a shot's pixels can show a sliver of Orca's window behind the panel, so two are left out.
-  const panel = ({ images, fade }, n) => {
-    const { path, width: wide, height: high } = shots[n]
-    const height = Math.min(((high - 2) * width) / wide, canvas.height - 72)
-    return `<section${fade ? ' class="fade"' : ''} style="--shot:url(${data(path)});height:${height}px">${overlay(images, theme, 0)}</section>`
-  }
+  const most = canvas.height - 72
+  const draw = (panel, n) => drawPanel({ panel, shot: shots[n], theme, most })
   const badge = withIcon ? `<img src="${data(join(root, icon[0]))}">` : ''
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Geist;font-weight:100 900;src:url(${font()})}
@@ -528,11 +593,9 @@ header{flex:1;padding-right:24px}
 header img{display:block;width:84px;height:84px;margin-bottom:28px}
 h1{margin:0;color:${color.title};font-size:46px;font-weight:650;line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
 p{margin:20px 0 0;color:${color.text};font-size:20px;line-height:1.45;text-wrap:pretty}
-section{position:relative;flex:none;width:${width}px;overflow:hidden;border-radius:12px;background:0 0/${width}px auto no-repeat var(--shot);box-shadow:0 0 0 1px ${color.line},0 24px 60px ${color.shadow}}
-section:first-of-type{z-index:1}
-section>*{position:absolute}
+${panelStyle(color)}
 .fade::after{content:'';position:absolute;inset:auto 0 0;height:56px;background:linear-gradient(transparent,${color.panel})}
-</style><main><header>${badge}<h1>${title}</h1><p>${text}</p></header>${panels.map(panel).join('')}</main>`
+</style><main><header>${badge}<h1>${title}</h1><p>${text}</p></header>${panels.map(draw).join('')}</main>`
 }
 
 /** Orca's font as a URL that holds it. */

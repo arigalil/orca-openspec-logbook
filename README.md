@@ -8,8 +8,8 @@ An [Orca](https://github.com/stablyai/orca) plugin that follows [OpenSpec](https
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="images/manual/overview-light.png">
-  <img src="images/manual/overview-dark.png" width="350" alt="The page of one change: its goal, its time and cost, its progress from proposal to tasks, and its tasks in groups">
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/cover-light.png">
+  <img src="images/manual/cover-dark.png" width="840" alt="The panel twice: the active changes with their costs, beside the page of one change with its goal, its progress from proposal to tasks, and its tasks in groups">
 </picture>
 </p>
 
