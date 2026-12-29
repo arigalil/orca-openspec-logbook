@@ -19,6 +19,8 @@ import {
   goBack,
   group,
   guide,
+  headerCaption,
+  headerEntries,
   landed,
   layoutSize,
   layoutWeight,
@@ -32,8 +34,12 @@ import {
   pageRows,
   pressDetails,
   pressEntry,
+  pressHeader,
+  pressLog,
+  rootKeys,
   sizeOf,
   startOf,
+  stripParts,
   task,
   text,
   treeRows,
@@ -41,7 +47,7 @@ import {
   withHeartbeats,
 } from '../../testing'
 import { mostInLayout } from './room'
-import { runName, spentNodes, useLabel } from './spent-view'
+import { runName, spentNodes } from './spent-view'
 
 const minutes = (count: number) => count * 60_000
 const seconds = (count: number) => count * 1000
@@ -263,13 +269,14 @@ const timeRows = (view: TestPanel, key: string) =>
       nodeKey.replace(`change-page-`, '').replace(`-${key}`, '')
     )
 
-/**
- * Makes rows show their costs, and so the Spent views too: a press of the page's Spent cell's button,
- * from the times that `mountTimed` starts with.
- */
-async function showCosts(view: TestPanel) {
-  await view.press({ testId: 'change-page-spent-info' })
-}
+/** Makes rows show their costs, and so the Spent views too: a press on "Cost" in the header of the one that shows. */
+const showCosts = (view: TestPanel) => pressHeader(view, 'cost', 'spent')
+
+/** The header of the Spent view that shows: its entries and its text (see `headerEntries` and `headerCaption`). */
+const spentHead = (view: TestPanel) => [
+  headerEntries(view, 'spent'),
+  headerCaption(view, 'spent'),
+]
 
 /** The amount of the second phase of the Spent view of the change keyed `key`. */
 const applyAmount = (view: TestPanel, key: string) =>
@@ -482,7 +489,7 @@ test('ends with a footer under a divider across the view, its wall time split by
   })
 })
 
-test('keeps the wall time while rows show nothing, the phases under it ending with their shares alone', async () => {
+test('keeps the wall time while rows show costs, the phases under it ending with theirs', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -490,21 +497,15 @@ test('keeps the wall time while rows show nothing, the phases under it ending wi
     })
     await showTime(view, 'logged', beat)
     await view.press({ testId: 'change-page-wall-chevron-logged' })
-    // From times, two presses: costs, which leave it as it is, then nothing.
     await showCosts(view)
-    assert.equal(
-      plain(view, 'change-page-wall-leaf-logged:1'),
-      '• Explore · 5m busy 26m'
-    )
-    await view.press({ testId: 'change-page-spent-info' })
     assert.equal(
       plain(view, 'change-page-wall-logged'),
       'Wall time · 54% busy 59m'
     )
     assert.deepEqual(leaves(view, 'wall', 3), [
-      ['• Explore · 5m busy 44%', '44% of the wall time'],
-      ['• Apply · 24m busy 47%', '47% of the wall time'],
-      ['• Verify · 3m busy 8%', '8% of the wall time'],
+      ['• Explore · 5m busy 26m', '44% of the wall time'],
+      ['• Apply · 24m busy 28m', '47% of the wall time'],
+      ['• Verify · 3m busy 5m', '8% of the wall time'],
     ])
   })
 })
@@ -570,7 +571,7 @@ test('shows busy times with lines filled to their share, and the wall time last,
   })
 })
 
-test('shows costs in every Spent view while the Spent cells show them, and the wall time still', async () => {
+test('shows costs in every Spent view once "Cost" is pressed in the header of one, and the wall time still', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('second')],
@@ -594,24 +595,50 @@ test('shows costs in every Spent view while the Spent cells show them, and the w
       '$13',
       "the other change's Spent view too"
     )
+  })
+})
+
+// change-page, "Spent amounts", "Models by output tokens" and "Tokens in the Spent view"
+test("shows a change's busy times and its footer's amounts, never shares alone, while its list's rows show their tasks", async () => {
+  await withSpentViews(async (beat) => {
+    const { view } = await mountTimed({
+      changes: [logged(), logged('second')],
+      timings: { logged: onThreeRuns(), second: withTokens() },
+      persisted: { plugin: { dataSource: 'worktree', rowAmount: 'none' } },
+    })
     await showTime(view, 'logged', beat)
-    // While rows show nothing, the phases and items show only their shares of the busy time, with their
-    // lines; a task ticked with the one before it still says so, and the wall time stays.
-    await view.press({ testId: 'change-page-spent-info' })
     await view.press({ testId: 'change-page-phase-chevron-logged:2' })
-    assert.deepEqual(amount(view, 'change-page-phase-amount-logged:2'), [
-      '75%',
-      ['75% of the busy time', 75],
-    ])
-    assert.deepEqual(amount(view, 'change-page-time-amount-logged:2:1'), [
-      '6%',
-      ['6% of the busy time', 6],
-    ])
+    assert.deepEqual(
+      ['phase-amount-logged:2', 'time-amount-logged:2:1'].map((key) =>
+        amount(view, `change-page-${key}`)
+      ),
+      [
+        ['24m', ['75% of the busy time', 75]],
+        ['2m', ['6% of the busy time', 6]],
+      ]
+    )
     assert.deepEqual(amount(view, 'change-page-time-amount-logged:2:3'), [
       'with 1.2',
       null,
     ])
     assert.equal(text(view, 'change-page-wall-amount-logged'), '59m')
+    await view.press({ testId: 'change-page-models-chevron-logged' })
+    assert.equal(
+      plain(view, 'change-page-models-logged'),
+      'Models · output tokens 500k'
+    )
+    assert.deepEqual(leaves(view, 'models', 3), [
+      ['• Fable 5.2 max · 223 requests 300k', '60% of the output tokens'],
+      ['• Opus 5.5 high · 40 requests 100k', '20% of the output tokens'],
+      ['• Opus 5.5 high fast · 1 request 100k', '20% of the output tokens'],
+    ])
+    await showTime(view, 'second', beat)
+    await view.press({ testId: 'change-page-tokens-chevron-second' })
+    assert.equal(text(view, 'change-page-tokens-second'), 'Tokens $1')
+    assert.match(
+      text(view, 'change-page-tokens-leaf-second:1') ?? '',
+      /\$0\.40$/
+    )
   })
 })
 
@@ -786,18 +813,34 @@ test('shows busy times for a change with nothing priced while another shows cost
       changes: [logged(), logged('second')],
       timings: { logged: none, second: breakdown() },
     })
-    await showTime(view, 'logged', beat)
+    await showTime(view, 'second', beat)
     await showCosts(view)
+    assert.equal(
+      text(view, 'change-page-phase-amount-second:2'),
+      '$13',
+      'the other change: costs'
+    )
+    await showTime(view, 'logged', beat)
     assert.equal(
       text(view, 'change-page-phase-amount-logged:2'),
       '24m',
       'busy times'
     )
-    await showTime(view, 'second', beat)
-    assert.equal(
-      text(view, 'change-page-phase-amount-second:2'),
-      '$13',
-      'the other change: costs'
+    // "Nothing priced"
+    assert.deepEqual(spentHead(view), [
+      [
+        ['Busy', 'current'],
+        ['Cost', 'disabled'],
+      ],
+      'Full: 32m',
+    ])
+    // "Phases without items": no button, and its text still starts where the phases' names do.
+    assert.equal(view.find({ testId: 'change-page-phases-logged' }), null)
+    const start = 'change-page-spent-header-no-button'
+    const empty = nodes(view).find(({ key }) => key === start)
+    assert.deepEqual(
+      [startOf(view, start), empty?.props?.width, empty?.props?.shrink],
+      [0, 24, false]
     )
   })
 })
@@ -851,7 +894,7 @@ test('remembers the measure and the phases opened when the panel shows again', a
   })
 })
 
-test('shows the same measure in every worktree, as the Spent cells choose it for the whole panel', async () => {
+test('shows the same measure in every worktree, as it is chosen for the whole panel', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -865,7 +908,8 @@ test('shows the same measure in every worktree, as the Spent cells choose it for
   })
 })
 
-test("expands every phase from the strip's last button, then collapses them all", async () => {
+// change-page, "Phases button"
+test("expands every phase from the button that starts the view's header, then collapses them all", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -875,7 +919,7 @@ test("expands every phase from the strip's last button, then collapses them all"
       const found = view.find({ testId: 'change-page-phases-logged' })
       return found && [found.props.icon, found.label, found.props.tooltip]
     }
-    // While the Tasks view shows, the groups button; no phases button until the time is read.
+    // "Another view": while the Tasks view shows, the groups button; no phases button until the time is read.
     await openPage(view, 'logged')
     assert.deepEqual(
       [button(), Boolean(view.find({ testId: 'change-page-groups-logged' }))],
@@ -886,6 +930,15 @@ test("expands every phase from the strip's last button, then collapses them all"
       view.find({ testId: 'change-page-groups-logged' }),
       null,
       'the groups button gives way'
+    )
+    // It stands right over the phases' chevrons, and the strip has nothing at its end.
+    assert.deepEqual(
+      [
+        startOf(view, 'change-page-phases-logged'),
+        startOf(view, 'change-page-phase-chevron-logged:1'),
+        stripParts(view, 'change-page-artifacts-logged').end,
+      ],
+      [0, 0, undefined]
     )
     // The latest phase open: next, all of them; then none; then all again.
     const expand = ['expand', 'Expand all phases', 'Expand all']
@@ -910,31 +963,6 @@ test("expands every phase from the strip's last button, then collapses them all"
     await openPage(view, 'logged')
     assert.deepEqual(openPhases(view, 'logged'), [1, 2, 3])
   })
-})
-
-test('names what a part ran on: the model family and effort with the most output, then "+" and how many others', () => {
-  assert.equal(useLabel([]), undefined, 'no rows recorded')
-  assert.equal(
-    useLabel([{ model: 'claude-opus-5-5', effort: 'high', req: 3, out: 900 }]),
-    'Opus high'
-  )
-  // The versions of a family count as one; the most output wins over the most requests.
-  assert.equal(
-    useLabel([
-      { model: 'claude-opus-5-5', effort: 'high', req: 9, out: 100 },
-      { model: 'claude-opus-5-4', effort: 'high', req: 1, out: 100 },
-      { model: 'claude-fable-5-2', effort: 'max', req: 2, out: 300 },
-    ]),
-    'Fable max +1'
-  )
-  // Even output: the most requests; a row without an effort or of another form, as recorded.
-  assert.equal(
-    useLabel([
-      { model: 'claude-haiku-5-5', req: 1, out: 50 },
-      { model: 'local-model', req: 4, out: 50 },
-    ]),
-    'local-model +1'
-  )
 })
 
 test('names a run by its model, version, effort and speed', () => {
@@ -1049,16 +1077,6 @@ test('lists the models under "Models" in the footer, each with its requests, amo
       ['$2', ['14% of the cost', 14]],
       null,
     ])
-    // While rows show nothing, the shares alone, and what ran most on "Models".
-    await view.press({ testId: 'change-page-spent-info' })
-    assert.match(
-      text(view, 'change-page-models-logged') ?? '',
-      /^Models.·.output.tokens Fable max \+1$/
-    )
-    assert.deepEqual(
-      amounts().map((shown) => shown?.[0]),
-      ['60%', '20%', '20%']
-    )
     // Opened, it stays so once the panel shows again.
     const shownAgain = await again()
     beat()
@@ -1115,10 +1133,6 @@ test('splits the cost by kind of token under "Tokens", whatever rows show', asyn
       byCost,
       'the same while rows show costs'
     )
-    // While rows show nothing, the shares alone.
-    await view.press({ testId: 'change-page-spent-info' })
-    assert.equal(plain(view, 'change-page-tokens-logged'), 'Tokens')
-    assert.equal(leaves(view, 'tokens', 1)[0]?.[0], '• Cache writes · 50k 33%')
   })
 })
 
@@ -1183,59 +1197,6 @@ test('leaves "Models" and "Tokens" out for a change whose log records no request
   })
 })
 
-test('shows what each phase and item ran on before its share while rows show nothing', async () => {
-  await withSpentViews(async (beat) => {
-    const ran = (model: string, effort: string, out: number) => [
-      { model, effort, req: 1, out },
-    ]
-    const base = breakdown()
-    const used: TimingBreakdown = {
-      ...base,
-      phases: base.phases.map((phase) =>
-        phase.phase === 'apply'
-          ? {
-              ...phase,
-              use: [
-                ...ran('claude-opus-5-5', 'max', 500),
-                ...ran('claude-fable-5-2', 'max', 100),
-              ],
-              items: phase.items.map((item, i) =>
-                i === 0
-                  ? { ...item, use: ran('claude-opus-5-5', 'high', 50) }
-                  : item
-              ),
-            }
-          : phase
-      ),
-    }
-    const { view } = await mountTimed({
-      changes: [logged()],
-      timings: { logged: used },
-    })
-    await showTime(view, 'logged', beat)
-    await view.press({ testId: 'change-page-phase-chevron-logged:2' })
-    // From times, two presses: costs, then nothing.
-    await view.press({ testId: 'change-page-spent-info' })
-    await view.press({ testId: 'change-page-spent-info' })
-    assert.deepEqual(amount(view, 'change-page-phase-amount-logged:2'), [
-      'Opus max +1 · 75%',
-      ['75% of the busy time', 75],
-    ])
-    assert.deepEqual(amount(view, 'change-page-time-amount-logged:2:1'), [
-      'Opus high · 6%',
-      ['6% of the busy time', 6],
-    ])
-    assert.deepEqual(
-      amount(view, 'change-page-time-amount-logged:2:2')?.[0],
-      '65%',
-      'nothing recorded: the share alone'
-    )
-    // While rows show times, the amounts alone.
-    await view.press({ testId: 'change-page-spent-info' })
-    assert.equal(applyAmount(view, 'logged'), '24m')
-  })
-})
-
 test('forgets the phases opened of a change a read no longer finds', async () => {
   await withSpentViews(async (beat) => {
     let found = true
@@ -1257,6 +1218,104 @@ test('forgets the phases opened of a change a read no longer finds', async () =>
     )
     await showTime(view, 'logged', beat)
     assert.deepEqual(openPhases(view, 'logged'), [3], 'the latest phase alone')
+  })
+})
+
+// change-page, "Header of the Spent view" and "What a full bar stands for on a page"
+
+test("stands over a page's phases, and says what a full bar of its rows stands for", async () => {
+  await withSpentViews(async (beat) => {
+    const long = {
+      ...breakdown(),
+      ms: minutes(13 * 60 + 55),
+      wallMs: minutes(20 * 60),
+    }
+    const { view } = await mountTimed({
+      changes: [logged(), logged('long'), logged('gone')],
+      timings: { logged: breakdown(), long },
+    })
+    await showTime(view, 'logged', beat)
+    // "Over the phases"
+    assert.deepEqual(rootKeys(view).slice(-5), [
+      'change-page-artifacts-logged',
+      'change-page-log-row-logged',
+      'change-page-spent-header',
+      'change-page-spent-header-divider',
+      'change-page-body-logged:spent',
+    ])
+    const header = nodes(view).find(
+      ({ key }) => key === 'change-page-spent-header'
+    )
+    const [start, ...slots] = boxes(header?.children)
+    assert.deepEqual(
+      [start?.props?.gap, boxes(start?.children).map(({ key }) => key)],
+      [
+        'none',
+        ['change-page-phases-logged', 'change-page-spent-header-caption'],
+      ]
+    )
+    assert.deepEqual(
+      slots.map(({ key }) => key),
+      [
+        'change-page-spent-header-slot-busy',
+        'change-page-spent-header-slot-cost',
+      ]
+    )
+    assert.deepEqual(spentHead(view), [
+      [['Busy', 'current'], ['Cost']],
+      'Full: 32m',
+    ])
+    await showCosts(view)
+    assert.deepEqual(spentHead(view), [
+      [['Busy'], ['Cost', 'current']],
+      'Full: $17',
+    ])
+    await pressHeader(view, 'busy', 'spent')
+    // "Events": no header.
+    await pressLog(view, 'logged', 'events')
+    assert.equal(headerEntries(view, 'spent'), null)
+    // "A long time"
+    await showTime(view, 'long', beat)
+    assert.equal(headerCaption(view, 'spent'), 'Full: 13h 55m')
+    // Without a log, "No timing log." alone.
+    await showTime(view, 'gone', beat)
+    assert.ok(view.find({ testId: 'change-page-time-none-gone' }))
+    assert.equal(headerEntries(view, 'spent'), null)
+  })
+})
+
+// change-page, "Spent view's measure": "A list that shows its tasks" and "Back to busy times"
+test('leaves a list that shows its tasks as it is on a press on the current entry, and has it follow a press on the other', async () => {
+  await withSpentViews(async (beat) => {
+    const { view } = await mountTimed({
+      changes: [logged()],
+      timings: { logged: breakdown() },
+      persisted: { plugin: { dataSource: 'worktree' } },
+    })
+    const busy = [[['Busy', 'current'], ['Cost']], 'Full: 32m']
+    /** The current entry of the list's header, once the page is left. */
+    const listShows = async () => {
+      await goBack(view)
+      return headerEntries(view)?.find(([, state]) => state === 'current')?.[0]
+    }
+    await showTime(view, 'logged', beat)
+    assert.deepEqual(
+      [spentHead(view), applyAmount(view, 'logged')],
+      [busy, '24m']
+    )
+    await pressHeader(view, 'busy', 'spent')
+    assert.deepEqual(
+      [spentHead(view), applyAmount(view, 'logged')],
+      [busy, '24m']
+    )
+    assert.equal(view.persisted.plugin?.rowAmounts, undefined)
+    assert.equal(await listShows(), 'Tasks')
+    await showTime(view, 'logged', beat)
+    await showCosts(view)
+    assert.equal(applyAmount(view, 'logged'), '$13')
+    await pressHeader(view, 'busy', 'spent')
+    assert.equal(applyAmount(view, 'logged'), '24m')
+    assert.equal(await listShows(), 'Busy')
   })
 })
 
@@ -1287,6 +1346,9 @@ test('reads a change\'s time only once its Spent view shows, with "Reading the t
       [asked, reading?.text, reading?.props.muted],
       [['logged'], 'Reading the time…', true]
     )
+    // "Before the first answer": right under the Log row, with no header.
+    const body = ['change-page-log-row-logged', 'change-page-body-logged:spent']
+    assert.deepEqual(rootKeys(view).slice(-2), body)
     const start = startOf(view, 'change-page-time-reading-logged')
     later.resolve(breakdown())
     await landed(
@@ -1786,7 +1848,7 @@ test('counts for each row of the Spent view the nodes that it draws at most, who
       },
       { model: 'claude-haiku-5-5', req: 2, out: 300 },
     ]
-    // Requests in each part, so that a share comes after what ran it, and a phase that started without a time.
+    // Requests in each part, and a phase that started without a time.
     const time: TimingBreakdown = {
       ...long,
       use,

@@ -1,7 +1,8 @@
+import type { OrcaNode } from 'orca'
 import { Box, IconButton } from 'orca'
 import { assert, mount, test } from 'orca/testing'
 import { boxes, nodes } from '../../testing'
-import { endStrip } from './tab-strip'
+import { endStrip, tabStrip } from './tab-strip'
 
 /** Mounts an `endStrip` of three entries, the second one current and the third disabled, that notes what is pressed. */
 async function mountStrip() {
@@ -79,4 +80,55 @@ test('draws one entry as the current one, and another disabled', async () => {
   assert.deepEqual(entry('Cost'), [false, true, true, undefined])
   await view.press({ testId: 'row-Tasks' })
   assert.deepEqual([pressed, view.errors], [['Tasks'], []])
+})
+
+/** Mounts a `tabStrip` of two tabs, with what `more` says of its start, and gives the boxes that it is made of. */
+async function stripBoxes(more: { start?: OrcaNode }) {
+  const view = await mount(() => (
+    <Box>
+      {tabStrip({
+        key: 'strip',
+        tabs: ['Proposal', 'Specs'].map((name) => ({
+          rowKey: `row-${name}`,
+          slotKey: `slot-${name}`,
+          name,
+          current: name === 'Specs',
+          onPress: () => {},
+        })),
+        end: [],
+        ...more,
+      })}
+    </Box>
+  ))
+  const strip = nodes(view).find(({ key }) => key === 'strip')
+  assert.deepEqual([view.errors, view.warnings], [[], []])
+  return boxes(strip?.children)
+}
+
+test('starts a strip with a button in a place of its own, 4px before the tabs, which stays there without the button', async () => {
+  const button = (
+    <IconButton key="start" icon="expand" label="Expand" size="xs" />
+  )
+  const [withButton, empty, without] = [
+    await stripBoxes({ start: button }),
+    await stripBoxes({ start: null }),
+    await stripBoxes({}),
+  ]
+  // The button's 24px and the 4px after it, whether or not it is there.
+  for (const [place] of [withButton, empty])
+    assert.deepEqual([place?.props?.width, place?.props?.shrink], [28, false])
+  assert.deepEqual(
+    [withButton, empty].map(([place]) =>
+      boxes(place?.children).map(({ key }) => key)
+    ),
+    [['start'], []]
+  )
+  // The tabs come next, drawn the same in all three, and without a start they come first, with nothing before them.
+  assert.equal(without.length, 1)
+  assert.deepEqual(
+    boxes(without[0]?.children).map(({ key }) => key),
+    ['slot-Proposal', 'slot-Specs']
+  )
+  assert.deepEqual(withButton.slice(1), without)
+  assert.deepEqual(empty.slice(1), without)
 })

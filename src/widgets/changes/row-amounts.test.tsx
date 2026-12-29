@@ -1,7 +1,7 @@
 // What the lists' rows end with, and their dashboards, by what the person has rows show: change-list's requirements about
 // it. Those about the header that sets it are in list-header.test.tsx.
 
-import type { TestPanel, TreeSnapshot } from 'orca/testing'
+import type { TestPanel } from 'orca/testing'
 import { assert, mockHost, test } from 'orca/testing'
 import type { Change } from '../../shared/openspec'
 import {
@@ -20,6 +20,7 @@ import {
   pressHeader,
   reload,
   remount,
+  rowParts,
   showTab,
   task,
   text,
@@ -55,35 +56,9 @@ async function mountAmounts(
   return view
 }
 
-/**
- * What the row of the change keyed `key` ends with, after its name and before its open button: each text as [its words,
- * its tone, or "muted"], and its line as [its accessible name, its percentage, the tone of its fill].
- */
+/** What the row of the change keyed `key` ends with, after its name and before its open button (see `rowParts`). */
 function rowEndOf(view: TestPanel, key: string): unknown[][] {
-  const row = changeRow(view, key)
-  const walk = (node: TreeSnapshot): unknown[][] => {
-    if (node.type === 'Text') {
-      // A count stands before an amount in the amount's own text.
-      const words = (node.children ?? [])
-        .filter((child) => typeof child === 'string')
-        .join('')
-        .replaceAll('\u00a0', ' ')
-        .trim()
-      return [
-        ...boxes(node.children).flatMap(walk),
-        [words, node.props?.tone ?? (node.props?.muted ? 'muted' : 'plain')],
-      ]
-    }
-    if (node.type === 'IconButton') return []
-    const parts = boxes(node.children)
-    const line = parts.find((part) => part.type === 'Progress')
-    if (line)
-      return [
-        [line.props?.label, line.props?.value, parts.at(-1)?.props?.border],
-      ]
-    return parts.flatMap(walk)
-  }
-  const parts = row ? walk(row) : []
+  const parts = rowParts(changeRow(view, key))
   const name = key.replace(/^archive\/(\d{4}-\d\d-\d\d-)?/, '')
   return parts.slice(parts.findIndex(([words]) => words === name) + 1)
 }

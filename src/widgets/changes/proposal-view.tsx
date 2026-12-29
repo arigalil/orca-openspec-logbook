@@ -52,8 +52,8 @@ function shownProposal(key: string, state: ChangeListState) {
 
 /**
  * A button that opens every section of the proposal of `change` while any is collapsed, and collapses them all once
- * every one is open, as the Spent view's does its phases (see `phasesToggle`), for the end of its artifact strip while
- * its Proposal view shows. It reads the sections as they show, so it follows their chevrons too.
+ * every one is open, as the Spent view's does its phases (see `phasesToggle`), for the start of its Artifacts row while
+ * its Proposal view shows (see `artifactsRow`), over the sections' chevrons. It reads the sections as they show, so it follows their chevrons too.
  *
  * It is an `xs` ghost icon button showing "expand" or "collapse", for what it does next: named "Expand all sections"
  * or "Collapse all sections" for screen readers, with the short tooltip "Expand all" or "Collapse all". Pressing it

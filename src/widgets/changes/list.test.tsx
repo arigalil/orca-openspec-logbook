@@ -1101,7 +1101,7 @@ test("ends an open change's details with a divider, 4px from either side, that m
   await done(view)
 })
 
-test("starts the list right under its header, and a page's groups right under its artifacts", async () => {
+test("starts the list right under its header, and a page's groups right under theirs", async () => {
   const view = await mountWith([worker()])
   const node = (key: string) => nodes(view).find((item) => item.key === key)
   const childKeys = (key: string) =>
@@ -1140,21 +1140,26 @@ test("starts the list right under its header, and a page's groups right under it
     ['none', undefined, 'changes-row-add-data-worker']
   )
 
-  // A change's page: the same gap, between its artifacts and its body, which the first group starts,
-  // with no padding or row above it.
+  // A change's page: the same gap, between the header of its groups, the line under that and its body, which the first
+  // group starts, with no padding or row above it.
   await openPage(view, 'add-data-worker')
   assert.deepEqual(root(), [
     [
       'header',
       'change-page-dashboard',
       'change-page-artifacts-add-data-worker',
-      'change-page-body',
+      'change-page-tasks-header',
+      'change-page-tasks-header-divider',
+      'change-page-body-add-data-worker:tasks',
     ],
     'sm',
   ])
   const details = boxes(node('change-page-content')?.children)[0]
   assert.deepEqual(
-    [childKeys('change-page-body'), node('change-page-body')?.props?.paddingY],
+    [
+      childKeys('change-page-body-add-data-worker:tasks'),
+      node('change-page-body-add-data-worker:tasks')?.props?.paddingY,
+    ],
     [['change-page-content'], undefined]
   )
   assert.deepEqual(

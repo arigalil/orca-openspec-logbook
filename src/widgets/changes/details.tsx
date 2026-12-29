@@ -1,23 +1,17 @@
 import type { OrcaNode } from 'orca'
 import { Box, IconButton, read, Text } from 'orca'
-import type { ListName, LogView, RowAmount } from '../../entities/change'
+import type { LogView, RowAmount } from '../../entities/change'
 import {
   changeKey,
   changeTimeText,
   currentGroup,
-  listOf,
   planningParts,
   rowAmountText,
   shownGroups,
 } from '../../entities/change'
 import type { Change, Task, TaskGroup } from '../../shared/openspec'
 import { costText, isDocumentId, roundedHours } from '../../shared/openspec'
-import type {
-  CellInfo,
-  DashboardCell,
-  LeafMark,
-  ProgressPart,
-} from '../../shared/ui'
+import type { DashboardCell, LeafMark, ProgressPart } from '../../shared/ui'
 import {
   cellAddition,
   childInset,
@@ -35,15 +29,15 @@ import { oneLine, openDocumentButton } from './document-view'
 import { eventsView } from './events-view'
 import { proposalView, sectionsToggle } from './proposal-view'
 import { leftOut, pageRoom, rowNodes, rowsThatFit } from './room'
-import { phasesToggle, spentView } from './spent-view'
+import { countAndAmount, shareOf } from './row-amount'
+import { spentView } from './spent-view'
 import type { ChangeListState } from './state'
 import {
   chooseArtifact,
   chooseGroupStates,
   chooseLog,
   chooseView,
-  nextRowAmount,
-  stepRowAmount,
+  tasksAmount,
   toggleTaskDetails,
 } from './state'
 
@@ -88,75 +82,27 @@ export function progressParts(change: Change): ProgressPart[] {
   }))
 }
 
-/** What a Spent cell's info button is named before each press, by what rows show next (see `nextRowAmount`). */
-const rowAmountLabels: Readonly<Record<RowAmount, string>> = {
-  none: 'Hide costs',
-  time: 'Show times',
-  cost: 'Show costs',
-}
-
-/**
- * What a change page's Spent cell steps with its info button, keyed `key`: what the rows of the changes of `list`, the
- * one its change is in, show at their end, `amount` now (see `stepRowAmount`).
- */
-type SpentStep = { key: string; list: ListName; amount: RowAmount }
-
-/**
- * The info button after the heading of a change page's Spent cell (see `dashboard`), which steps what rows show at their
- * end: busy times, then costs, then nothing. It is named for what its press shows, "Show times", "Show costs" or "Hide
- * costs", and outlined while rows show either.
- */
-export function spentInfo({ key, list, amount }: SpentStep): CellInfo {
-  return {
-    key,
-    label: rowAmountLabels[nextRowAmount(amount)],
-    onPress: () => stepRowAmount(list, amount),
-    on: amount !== 'none',
-  }
-}
-
-/** A Spent cell's heading while rows show each amount (see `spentCell`). */
-const spentHeadings: Record<RowAmount, string> = {
-  none: 'Spent',
-  time: 'Busy',
-  cost: 'Cost',
-}
-
 /**
  * A dashboard's Spent cell, keyed `spent`: "Spent" over `time`, or a dash, with `cost`, when there is one, small and green
- * at its right end (see `cellAddition`).
+ * at its right end (see `cellAddition`), whatever rows show at their ends.
  *
- * With `step`, as on the page of a change with a busy time, it has an info button that steps what rows show (see
- * `spentInfo`), and follows it: while they show busy times, it is "Busy" over `time` alone, and while
- * they show costs, "Cost" over `cost` alone, or a dash. Without it, as in the lists' dashboards, whose header sets what
- * rows show (see `listHeader`), or for a change's rough span, which is no busy time, it stays "Spent", whatever they show.
+ * With a cost and a busy time of an hour or more, such as "1h 03m $34", it is a wide cell (see `DashboardCell.wide`), as
+ * the two don't fit an equal share side by side; otherwise, with one short value or a short time and a cost, such as
+ * "13m $6", it takes an equal share, leaving the others room.
  *
- * Under "Spent", with a cost and a busy time of an hour or more, such as "1h 03m $34", it is a wide cell
- * (see `DashboardCell.wide`), as the two don't fit an equal share side by side; otherwise, with one short
- * value or a short time and a cost, such as "13m $6", it takes an equal share, leaving the others room.
- *
- * Under "Spent", `busyMs`, the busy time `time` writes, shows in whole hours from 10h up, after a small
- * muted "≈" that marks it rounded (see `roundedHours`), so the cost beside it has room: "≈14h" for 13h 55m.
- * Under "Busy", where the time is alone, it keeps its minutes.
+ * `busyMs`, the busy time `time` writes, shows in whole hours from 10h up, after a small muted "≈" that marks it rounded
+ * (see `roundedHours`), so the cost beside it has room: "≈14h" for 13h 55m. The header of a change's Spent view has its
+ * minutes (see `spentHeader`).
  */
 export function spentCell({
   time,
   busyMs,
   cost,
-  step,
 }: {
   time: string | undefined
   busyMs: number | undefined
   cost: string | undefined
-  step?: SpentStep | undefined
 }): DashboardCell {
-  const shown = step?.amount ?? 'none'
-  const info = step ? { info: spentInfo(step) } : {}
-  const heading = spentHeadings[shown]
-  if (shown === 'time')
-    return { cell: 'spent', heading, value: time ?? '–', ...info }
-  if (shown === 'cost')
-    return { cell: 'spent', heading, value: cost ?? '–', ...info }
   const hours = busyMs === undefined ? undefined : roundedHours(busyMs)
   const value = hours === undefined ? (time ?? '–') : rounded(hours)
   const wide =
@@ -165,11 +111,10 @@ export function spentCell({
     && Math.round(busyMs / 1000) >= 3600
   return {
     cell: 'spent',
-    heading,
+    heading: 'Spent',
     value,
     wide,
     ...cellAddition(cost, 'success'),
-    ...info,
   }
 }
 
@@ -290,22 +235,50 @@ export function taskNodes(
 }
 
 /**
- * What a group's row counts for at most in a layout (see `rowNodes`), in the change keyed `key`. It draws 13 nodes, 7
- * more once a task is checked, for the fill of its count's line, and 3 more with a busy time or a cost before its count
- * (`timed`). Its title is in its chevron's name too.
+ * What a group's row counts for at most in a layout (see `rowNodes`), in the change keyed `key`, while rows show `amount`.
+ * It draws 13 nodes, and 7 more once a task is checked, for the fill of its count's line; or, with a busy time or a cost
+ * after its count, 22, for the text that the count is in and the fill of the amount's bar. Its title is in its chevron's
+ * name too.
  */
 export function groupNodes(
   group: TaskGroup,
-  { key, timed }: { key: string; timed: boolean }
+  { key, amount }: { key: string; amount: RowAmount }
 ): number {
-  const nodes =
-    13 + (group.tasks.some(({ done }) => done) ? 7 : 0) + (timed ? 3 : 0)
+  const nodes = () => {
+    if (rowAmountText(amount, group.tasks) !== undefined) return 22
+    return amount === 'none' && group.tasks.some(({ done }) => done) ? 20 : 13
+  }
   return rowNodes({
     row: 'branch',
-    nodes,
+    nodes: nodes(),
     texts: [groupTitle(group), groupTitle(group)],
     key,
   })
+}
+
+/** The busy times in milliseconds or the costs in dollars of the tasks of `group`, whichever `amount` says, added up: 0 for none. */
+const groupAmount = (
+  group: TaskGroup,
+  amount: Exclude<RowAmount, 'none'>
+): number =>
+  group.tasks.reduce(
+    (sum, { busyMs = 0, cost = 0 }) =>
+      sum + (amount === 'time' ? busyMs : cost),
+    0
+  )
+
+/**
+ * What a full bar stands for in the groups' rows of `change` while they show `amount`: the time or cost of the group with
+ * the most of it (see `groupAmount`), 0 where none has any.
+ */
+export function largestGroup(
+  change: Change,
+  amount: Exclude<RowAmount, 'none'>
+): number {
+  return Math.max(
+    0,
+    ...shownGroups(change).map((group) => groupAmount(group, amount))
+  )
 }
 
 /**
@@ -404,6 +377,23 @@ function shownArtifact(change: Change, chosen: string | undefined): string {
   return (entries.find((entry) => entry.id === chosen) ?? entries[0])?.id ?? ''
 }
 
+/**
+ * What a change's page shows: the view chosen in its strip (see `shownView`), the artifact chosen in its Artifacts row
+ * (see `shownArtifact`), and the view chosen in its Log row (see `shownLogView`). The page's pinned rows (see
+ * `changePageHead`) and the view under them (see `changeDetails`) both go by it, so they can't disagree.
+ */
+export function shownOf(
+  change: Change,
+  state: ChangeListState
+): { view: string; artifact: string; logView: LogView } {
+  const key = changeKey(change)
+  return {
+    view: shownView(change, read(state.views)[key]),
+    artifact: shownArtifact(change, read(state.artifacts)[key]),
+    logView: shownLogView(read(state.logViews)[key]),
+  }
+}
+
 /** An artifact's name as the strip shows it: its id with a capital first letter, such as "Tasks". */
 export function artifactName(id: string): string {
   return id.charAt(0).toUpperCase() + id.slice(1)
@@ -482,15 +472,11 @@ export function groupsToggle({
  * A change's artifact strip, as a strip of tabs (see `tabStrip` and `stripViews`): Tasks, Log and
  * Artifacts. The tab of the view the change shows (see `shownView`) is the current one; pressing an enabled
  * tab shows its view, for this change alone (see `chooseView`), and pressing a disabled one does nothing.
- * The strip ends with the button that expands or collapses the change's task groups (see `groupsToggle`)
- * while the Tasks view shows, its Spent view's phases (see `phasesToggle`) while that one does, in its Log view, its
- * proposal's sections (see `sectionsToggle`) while its Proposal view does, or its design's sections and decisions (see
- * `designToggle`) while its Design view does. With nothing to expand, the button's place stays empty, and the tabs keep
- * theirs.
+ * They take the strip's whole width, as the panel's own tabs do: the buttons that expand all are in the rows under it.
  *
  * Keys: `<id>-artifacts-<change>` for the strip, `<id>-artifact-slot-<change>:<entry>` and
  * `<id>-artifact-<change>:<entry>` for each tab's box and its list row, `<entry>` being `tasks`,
- * `log` or `artifacts` and `<change>` the change's key (see `changeKey`), and the buttons' own.
+ * `log` or `artifacts` and `<change>` the change's key (see `changeKey`).
  */
 export function artifactStrip({
   id,
@@ -502,21 +488,10 @@ export function artifactStrip({
   state: ChangeListState
 }): OrcaNode {
   const key = changeKey(change)
-  const view = shownView(change, read(state.views)[key])
-  const logView = shownLogView(read(state.logViews)[key])
-  // The last button steps what the view shows: the Tasks view's groups, the phases of the Log view's Spent, or the rows
-  // of the Artifacts view's proposal or design.
-  const toggle = () => {
-    if (view === 'tasks') return groupsToggle({ id, change, state })
-    if (view === 'log')
-      return logView === 'spent' ? phasesToggle({ id, change, state }) : null
-    const artifact = shownArtifact(change, read(state.artifacts)[key])
-    if (artifact === 'proposal') return sectionsToggle({ id, change, state })
-    return artifact === 'design' ? designToggle({ id, change, state }) : null
-  }
+  const { view } = shownOf(change, state)
   return tabStrip({
     key: `${id}-artifacts-${key}`,
-    end: [toggle()],
+    end: [],
     tabs: stripViews(change).map((entry) => ({
       rowKey: `${id}-artifact-${key}:${entry.id}`,
       slotKey: `${id}-artifact-slot-${key}:${entry.id}`,
@@ -533,28 +508,38 @@ export function artifactStrip({
 /**
  * A change's Artifacts row, under its strip while its Artifacts view shows: its artifacts
  * other than tasks (see `artifactViews`), drawn as the strip's tabs are (see `tabStrip`) across the
- * row's width, with `button` at the end, or its place left empty for null, so the entries keep theirs. `artifact`, the one shown
- * (see `shownArtifact`), is the current one; pressing an enabled one shows it, for this change alone
- * (see `chooseArtifact`), and pressing a disabled one does nothing.
+ * row's width. `artifact`, the one shown (see `shownArtifact`), is the current one; pressing an enabled one shows it, for
+ * this change alone (see `chooseArtifact`), and pressing a disabled one does nothing. The row starts with the button
+ * that opens or collapses the rows of the document shown, over their chevrons: a proposal's sections (see
+ * `sectionsToggle`), or a design's sections and decisions (see `designToggle`). It ends with the button that opens the
+ * document's file (see `openDocumentButton`). Where either has nothing to do, its place stays empty, so the entries keep
+ * theirs.
  *
  * Keys: `<id>-artifact-row-<change>` for the row, `<id>-artifact-choice-slot-<change>:<artifact>` and
- * `<id>-artifact-choice-<change>:<artifact>` for each entry's box and its list row.
+ * `<id>-artifact-choice-<change>:<artifact>` for each entry's box and its list row, and the buttons' own.
  */
-function artifactsRow({
+export function artifactsRow({
   id,
   change,
   artifact,
-  button,
+  state,
 }: {
   id: string
   change: Change
   artifact: string
-  button: OrcaNode
+  state: ChangeListState
 }): OrcaNode {
   const key = changeKey(change)
+  const toggle = () => {
+    if (artifact === 'proposal') return sectionsToggle({ id, change, state })
+    return artifact === 'design' ? designToggle({ id, change, state }) : null
+  }
   return tabStrip({
     key: `${id}-artifact-row-${key}`,
-    end: [button],
+    start: toggle(),
+    end: [
+      isDocumentId(artifact) ? openDocumentButton(id, change, artifact) : null,
+    ],
     tabs: artifactViews(change).map((entry) => ({
       rowKey: `${id}-artifact-choice-${key}:${entry.id}`,
       slotKey: `${id}-artifact-choice-slot-${key}:${entry.id}`,
@@ -577,7 +562,7 @@ function artifactsRow({
  * Keys: `<id>-log-row-<change>` for the row, `<id>-log-choice-slot-<change>:<entry>` and
  * `<id>-log-choice-<change>:<entry>` for each entry's box and its list row.
  */
-function logRow({
+export function logRow({
   id,
   change,
   view,
@@ -601,16 +586,14 @@ function logRow({
 }
 
 /**
- * A change's details, as the rows its page shows under the artifact strip pinned above them: the view chosen in the
- * strip (see `shownView`), Tasks unless the person chose another. For Log, its Log row (see `logRow`), which scrolls with
- * the rest, and 8px under it the view shown in it (see `shownLogView`): the change's time tree (see `spentView`) or its
- * events (see `eventsView`). For
- * Artifacts, its Artifacts row (see `artifactsRow`), which scrolls too, and 8px under it
- * the artifact shown in it (see `shownArtifact`): the change's proposal (see `proposalView`) or its design (see
- * `designView`), with the button that opens its file at the row's end (see `openDocumentButton`), or, for another, a
- * muted line keyed `<id>-view-<change>`, such as "Specs will show here.", where a group's title would start. Tasks shows:
+ * A change's details, as the rows its page shows under those pinned above them (see `changePageHead`): the view that
+ * shows (see `shownOf`), Tasks unless the person chose another. For Log, the view shown in its Log row: the change's time
+ * tree (see `spentView`) or its events (see `eventsView`). For Artifacts, the artifact shown in its Artifacts row: the
+ * change's proposal (see `proposalView`) or its design (see `designView`), or, for another, a muted line keyed
+ * `<id>-view-<change>`, such as "Specs will show here.", where a group's title would start. Tasks shows:
  * - its task groups, each with a chevron that opens or collapses it, its title (its number muted)
- *   and its count with its small progress line;
+ *   and its count with its small progress line, or, while the rows show times or costs (see `tasksAmount`), its count,
+ *   its tasks' times or costs added up, and a bar filled to its share of the largest group's (see `countAndAmount`);
  * - under an open group, its tasks, with a guide, a line down from the middle of the group's chevron,
  *   beside them: each a mark, the number, the first line of the text and a details expander, which
  *   shows the task's full text in its row while its details show. The expander is the only control:
@@ -627,11 +610,9 @@ function logRow({
  * open. Of so many groups that their rows don't fit, the last are left out too, but never that with the first unchecked
  * task, and counted under the others: "40 groups aren't shown.", with the same last part while a group is open.
  *
- * Keys start with `id`, and `<change>` in them is the change's key (see `changeKey`): the Log and Artifacts rows' own
- * (see `logRow` and `artifactsRow`) and `<id>-gap-<change>` for the space under either;
- * `<id>-group-<change>:<n>`,
+ * Keys start with `id`, and `<change>` in them is the change's key (see `changeKey`): `<id>-group-<change>:<n>`,
  * `<id>-chevron-<change>:<n>` and `<id>-count-<change>:<n>` for its nth shown group, that group's
- * chevron and its count (from 1), and while it is open `<id>-children-<change>:<n>` and
+ * chevron and its count (from 1), `<id>-amount-<change>:<n>` for its count with a time or a cost, and while it is open `<id>-children-<change>:<n>` and
  * `<id>-guide-<change>:<n>` for the box under its row and the guide in it, and `<id>-end-<change>:<n>` and
  * `<id>-end-space-<change>:<n>` for the divider that ends its tasks and the space after it (see `treeNode`);
  * `<id>-task-<change>:<n>:<i>`, `<id>-expander-<change>:<n>:<i>` and
@@ -653,16 +634,17 @@ export function changeDetails({
   const key = changeKey(change)
   const choices = read(state.groupChoices)
   const taskDetails = read(state.taskDetails)
-  // The busy times or costs of the groups and tasks, while the person shows them (see `stepRowAmount`).
-  const amount = read(state.rowAmounts)[listOf(change)]
+  // The busy times or costs of the groups and tasks, while the person shows them and a group has one.
+  const amount = tasksAmount(change)
+  const largest = amount === 'none' ? 0 : largestGroup(change, amount)
 
   // A task keyed `taskKey`, a leaf of its group, `inset` in: its mark, the number, the first line of
   // the text, shortened to fit, and at the right edge a details expander. While its details show, the
   // row shows the task's full text instead, each line on its own and wrapped to fit, with the mark,
   // the number and the expander level with its first line. The expander shows a plus while they
   // are hidden and a minus while they show, so it reads apart from the chevrons on the left. Its name says when the task
-  // is done, for screen readers: the mark, being text, takes no name. While the
-  // archive's times show, the task's busy time comes before the expander, muted, when it has one; while
+  // is done, for screen readers: the mark, being text, takes no name. While
+  // rows show times or costs, the task's comes before the expander, muted, when it has one; while
   // its details show, at the end of its full text instead, after a dot.
   const taskNode = (task: Task, taskKey: string, inset: number): OrcaNode[] => {
     const open = taskDetails.includes(taskKey)
@@ -708,8 +690,8 @@ export function changeDetails({
   }
 
   // The nth group, a branch whose children are its tasks: its chevron, then its title, its number
-  // muted and the rest in the same colour as a change's name, and its count at the right end. Its tasks' marks start under its title's first letter. While the archive's times
-  // show, the group's busy time, its tasks' added up, comes before the count, muted, and a dot after it. While it is
+  // muted and the rest in the same colour as a change's name, and its count at the right end, or, while rows show times
+  // or costs, its count and its tasks' added up. Its tasks' marks start under its title's first letter. While it is
   // `open`, it shows its first `shown` tasks, and a line that counts the rest, with the way to make room for them where
   // `others` are open.
   const groupNode = (
@@ -719,12 +701,9 @@ export function changeDetails({
   ): OrcaNode[] => {
     const title = groupTitle(group)
     const { number, name } = splitGroupTitle(title)
-    const time = rowAmountText(amount, group.tasks)
-    const count = countBadge({
-      key: `${id}-count-${key}:${n}`,
-      checked: group.tasks.filter((task) => task.done).length,
-      total: group.tasks.length,
-    })
+    const countKey = `${id}-count-${key}:${n}`
+    const checked = group.tasks.filter((task) => task.done).length
+    const total = group.tasks.length
     return treeNode({
       key: `${id}-group-${key}:${n}`,
       lead: {
@@ -740,22 +719,17 @@ export function changeDetails({
       inlinePrefix: true,
       text: name,
       trailing:
-        time === undefined ? (
-          count
-        ) : (
-          <Box
-            key={`${id}-group-time-${key}:${n}`}
-            direction="row"
-            align="center"
-            gap="xs"
-            shrink={false}
-          >
-            <Text size="xs" muted>
-              {`${time} ·`}
-            </Text>
-            {count}
-          </Box>
-        ),
+        amount === 'none'
+          ? countBadge({ key: countKey, checked, total })
+          : countAndAmount({
+              keys: { count: countKey, amount: `${id}-amount-${key}:${n}` },
+              checked,
+              total,
+              amount,
+              text: rowAmountText(amount, group.tasks),
+              share: shareOf(groupAmount(group, amount), largest),
+              done: checked === total,
+            }),
       children: {
         key: `${id}-children-${key}:${n}`,
         guideKey: `${id}-guide-${key}:${n}`,
@@ -784,9 +758,7 @@ export function changeDetails({
     })
   }
 
-  const view = shownView(change, read(state.views)[key])
-  // Under the Log or the Artifacts row.
-  const gap = <Box key={`${id}-gap-${key}`} height={8} shrink={false} />
+  const { view, artifact, logView } = shownOf(change, state)
   if (view === 'log') {
     const tasks = new Map(
       change.taskGroups.flatMap((group) =>
@@ -797,49 +769,34 @@ export function changeDetails({
       const task = tasks.get(taskId)
       return task ? taskLine(task) : ''
     }
-    const logView = shownLogView(read(state.logViews)[key])
-    return [
-      logRow({ id, change, view: logView }),
-      gap,
-      ...(logView === 'spent'
-        ? spentView({ id, change, state, taskTitle })
-        : eventsView({ id, change, taskTitle })),
-    ]
+    return logView === 'spent'
+      ? spentView({ id, change, state, taskTitle })
+      : eventsView({ id, change, taskTitle })
   }
   if (view === 'artifacts') {
-    const artifact = shownArtifact(change, read(state.artifacts)[key])
-    const button = isDocumentId(artifact)
-      ? openDocumentButton(id, change, artifact)
-      : null
     const documentViews = { proposal: proposalView, design: designView }
-    return [
-      artifactsRow({ id, change, artifact, button }),
-      gap,
-      ...(isDocumentId(artifact)
-        ? documentViews[artifact]({ id, change, state })
-        : [
-            mutedLine(
-              `${id}-view-${key}`,
-              slot,
-              `${artifactName(artifact)} will show here.`
-            ),
-          ]),
-    ]
+    return isDocumentId(artifact)
+      ? documentViews[artifact]({ id, change, state })
+      : [
+          mutedLine(
+            `${id}-view-${key}`,
+            slot,
+            `${artifactName(artifact)} will show here.`
+          ),
+        ]
   }
   const groups = shownGroups(change)
   if (groups.length === 0)
     return [mutedLine(`${id}-no-tasks-${key}`, slot, 'No tasks yet.')]
-  const timed = (tasks: readonly Task[]) =>
-    rowAmountText(amount, tasks) !== undefined
   const first = currentGroup(change)
   const branches = groups.map((group, index) => ({
-    own: groupNodes(group, { key, timed: timed(group.tasks) }),
+    own: groupNodes(group, { key, amount }),
     rows: isOpen(choices, change, group)
       ? group.tasks.map((task, i) =>
           taskNodes(task, {
             key,
             open: taskDetails.includes(`${key}:${index + 1}:${i + 1}`),
-            timed: timed([task]),
+            timed: rowAmountText(amount, [task]) !== undefined,
           })
         )
       : [],

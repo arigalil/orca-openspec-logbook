@@ -5,6 +5,7 @@
 
 import type { CheckScenario } from 'orca/testing'
 import { defineCheck } from 'orca/testing'
+import type { LogView, RowAmount } from './entities/change'
 import { sampleDesigns } from './entities/change'
 import type {
   ChangeEvent,
@@ -518,15 +519,20 @@ const unreadDocument = (document: DocumentId): CheckScenario => ({
   },
 })
 
-/** The Events view of the sample change keyed `key`, on its page, which shows at once (see `sampleDocument`). */
-const sampleEventsView = (key: string): CheckScenario => {
-  const changes = { [key]: { view: 'log', log: 'events' } }
+/**
+ * A view of the sample change keyed `key`, on its page, which shows at once (see `sampleDocument`): its `log` view, or,
+ * without one, its tasks. With `rowAmount`, once the person had rows show that.
+ */
+const samplePage = (
+  key: string,
+  { log, rowAmount }: { log?: LogView; rowAmount?: RowAmount }
+): CheckScenario => {
+  const changes = { [key]: log ? { view: 'log', log } : {} }
   const tab = key.startsWith('archive/') ? 'archived' : 'active'
   const scope = { changes, tab, page: key }
+  const memory = { scopes: { sample: scope }, recent: ['sample'] }
   return {
-    persisted: {
-      plugin: { memory: { scopes: { sample: scope }, recent: ['sample'] } },
-    },
+    persisted: { plugin: { memory, ...(rowAmount ? { rowAmount } : {}) } },
     requests: {
       'openspec.mode': { dev: true, version: '0.5.0' },
       'openspec.versions': versions('0.5.0'),
@@ -666,6 +672,23 @@ export default defineCheck({
   'change page, session needs you': sessionOnPage('needs-you'),
   'change page, session idle': sessionOnPage('idle'),
   'change page, more tasks than fit': longPage(),
+  'tasks on a page, busy times': samplePage('show-change-time', {
+    rowAmount: 'time',
+  }),
+  'tasks on a page, costs': samplePage('show-change-time', {
+    rowAmount: 'cost',
+  }),
+  'tasks on a page, no log': samplePage('add-data-worker', {
+    rowAmount: 'time',
+  }),
+  'time on a page, busy times': samplePage('show-change-time', {
+    log: 'spent',
+    rowAmount: 'time',
+  }),
+  'time on a page, costs': samplePage('show-change-time', {
+    log: 'spent',
+    rowAmount: 'cost',
+  }),
   'proposal on a page': sampleDocument('add-data-worker', 'proposal'),
   'proposal with a table': sampleDocument(
     'archive/2026-12-08-note-panel-limits',
@@ -684,9 +707,10 @@ export default defineCheck({
     openDecisions('add-openspec-panel')
   ),
   'design not read yet': unreadDocument('design'),
-  'events on a page': sampleEventsView('add-openspec-panel'),
-  'events of an archived change': sampleEventsView(
-    'archive/2026-12-08-note-panel-limits'
+  'events on a page': samplePage('add-openspec-panel', { log: 'events' }),
+  'events of an archived change': samplePage(
+    'archive/2026-12-08-note-panel-limits',
+    { log: 'events' }
   ),
   'events, more than fit': longEvents(),
   'sessions, earlier chats shown': footer({ open: true, earlier: true }),

@@ -2,6 +2,7 @@ import type { OrcaNode } from 'orca'
 import { Box, IconButton, read, Spinner } from 'orca'
 import {
   changeFacts,
+  changeKey,
   dataSource,
   readChangeKey,
   samplesLoadedAt,
@@ -11,7 +12,14 @@ import {
 import type { Change } from '../../shared/openspec'
 import type { PageTitle } from '../../shared/ui'
 import { badgedTitle, slot } from '../../shared/ui'
-import { artifactStrip, changeDetails, groupsToggle } from './details'
+import {
+  artifactStrip,
+  artifactsRow,
+  changeDetails,
+  logRow,
+  shownOf,
+} from './details'
+import { spentHeader, tasksHeader } from './page-headers'
 import type { ChangeListState } from './state'
 import { goalAndFacts } from './summary'
 
@@ -56,10 +64,6 @@ function synced(archived: boolean): string | undefined {
  * `syncedAt`), or, for the sample changes, when they were loaded (see `samplesLoadedAt`); neither while the
  * change isn't listed (see `underTitle`).
  *
- * The button that expands or collapses the change's task groups ends the strip of its artifacts (see
- * `artifactStrip`). Only a change without artifacts, which has no strip, has it here, at the line's
- * right end, and so right before the header's buttons.
- *
  * The back button and the name share a box with no gap, as a change's details button and name do
  * in the list's rows. The back button takes the 24px the details button takes there, so the name
  * starts 24px in, where the list's names start.
@@ -68,20 +72,18 @@ function synced(archived: boolean): string | undefined {
  * and ghost like them. It is named "Back to Changes" for screen readers, with the short tooltip
  * "Back".
  *
- * Keys: `<id>-title` for the line, `<id>-back` for the back button, `<id>-badge` for the badge, those of
- * `underTitle` for the two, and the groups button's own (see `groupsToggle`).
+ * Keys: `<id>-title` for the line, `<id>-back` for the back button, `<id>-badge` for the badge, and those of
+ * `underTitle` for the two.
  */
 export function changePageTitle({
   id,
   key,
   change,
-  state,
   onBack,
 }: {
   id: string
   key: string
   change: Change | undefined
-  state: ChangeListState
   onBack: () => void
 }): PageTitle {
   const { archived, name } = readChangeKey(key)
@@ -103,9 +105,6 @@ export function changePageTitle({
           badge: archived ? 'Archived' : 'Active',
         })}
       </Box>
-      {change && change.artifacts.length === 0
-        ? groupsToggle({ id, change, state })
-        : null}
     </Box>
   )
   const under = change
@@ -121,11 +120,13 @@ export function changePageTitle({
 }
 
 /**
- * A change's artifact strip, pinned under its page's dashboard, right above the body (see `artifactStrip`). A
- * change without artifacts, such as one on a schema other than spec-driven, has none to pin: it draws
- * nothing, and the page leaves it out.
+ * The rows over the view of a change's page, for the page to pin under its dashboard, right above the body, so they
+ * stay in place while the view scrolls: the change's artifact strip (see `artifactStrip`), which a change without
+ * artifacts, such as one on a schema other than spec-driven, doesn't have, then the Log row or the Artifacts row while
+ * its view shows (see `logRow` and `artifactsRow`), then the header of the view, with a line under it: over the Tasks
+ * view, its groups' (see `tasksHeader`), and over the Log view's Spent, its phases' (see `spentHeader`).
  */
-export function changePageArtifacts({
+export function changePageHead({
   id,
   change,
   state,
@@ -133,15 +134,46 @@ export function changePageArtifacts({
   id: string
   change: Change
   state: ChangeListState
-}): OrcaNode {
-  return change.artifacts.length > 0
-    ? artifactStrip({ id, change, state })
-    : null
+}): OrcaNode[] {
+  const { view, artifact, logView } = shownOf(change, state)
+  return [
+    ...(change.artifacts.length > 0
+      ? [artifactStrip({ id, change, state })]
+      : []),
+    ...(view === 'log' ? [logRow({ id, change, view: logView })] : []),
+    ...(view === 'artifacts'
+      ? [artifactsRow({ id, change, artifact, state })]
+      : []),
+    ...(view === 'tasks' ? tasksHeader({ id, change, state }) : []),
+    ...(view === 'log' && logView === 'spent'
+      ? spentHeader({ id, change, state })
+      : []),
+  ]
 }
 
 /**
- * The content of that page, under the change's artifact strip: the view chosen in it (see `changeDetails`), ending
- * with its last row, such as the last task or "No tasks yet.".
+ * The key of the box that a change's page scrolls in (see `ChangeSlots`): one for each change and each of its views,
+ * with the artifact for Artifacts and the log's view for Log (see `shownOf`). Orca keeps how far a box is scrolled by
+ * its key, so a press on another view opens that one at its top, and so does another change's page.
+ */
+export function changePageBodyKey({
+  id,
+  change,
+  state,
+}: {
+  id: string
+  change: Change
+  state: ChangeListState
+}): string {
+  const { view, artifact, logView } = shownOf(change, state)
+  const shown =
+    view === 'log' ? logView : view === 'artifacts' ? artifact : view
+  return `${id}-body-${changeKey(change)}:${shown}`
+}
+
+/**
+ * The content of that page, under its pinned rows (see `changePageHead`): the view that shows (see `changeDetails`),
+ * ending with its last row, such as the last task or "No tasks yet.".
  *
  * Keys: `<id>-content` for the content, and the details' own keys, as `changeDetails` gives them with `id`.
  */

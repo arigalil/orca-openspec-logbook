@@ -490,15 +490,27 @@ export const rootKeys = (view: TestPanel) =>
     .map((child) => child.key)
     .filter((key) => key !== 'sessions')
 
-/** The room kept at the right end of the strip keyed `key`, as [its width, whether it shrinks, what is in it, by key or type]. */
-export const stripEnd = (view: TestPanel, key: string) => {
-  const end = boxes(nodes(view).find((node) => node.key === key)?.children)[1]
-  return [
-    end?.props?.width,
-    end?.props?.shrink,
-    boxes(end?.children).map((child) => child.key ?? child.type),
-  ]
+/** The boxes of the strip keyed `key`: that around its entries, and those before and after it, where it has them. */
+export const stripParts = (view: TestPanel, key: string) => {
+  const parts = boxes(nodes(view).find((node) => node.key === key)?.children)
+  const at = parts.findIndex(({ props }) => props?.grow === true)
+  return { start: parts[at - 1], entries: parts[at], end: parts[at + 1] }
 }
+
+/** The room that a strip keeps at an end, as [its width, whether it shrinks, what is in it, by key or type]. */
+const roomIn = (box: TreeSnapshot | undefined) => [
+  box?.props?.width,
+  box?.props?.shrink,
+  boxes(box?.children).map((child) => child.key ?? child.type),
+]
+
+/** The room kept at the left end of the strip keyed `key` (see `roomIn`). */
+export const stripStart = (view: TestPanel, key: string) =>
+  roomIn(stripParts(view, key).start)
+
+/** The room kept at the right end of the strip keyed `key` (see `roomIn`). */
+export const stripEnd = (view: TestPanel, key: string) =>
+  roomIn(stripParts(view, key).end)
 
 // The tabs, and the pages that the tabs and the rows open.
 
@@ -851,24 +863,61 @@ export const pressLog = (
   entry: 'spent' | 'events'
 ) => view.press({ testId: `change-page-log-choice-${key}:${entry}` })
 
-/** Presses the entry `entry` of the header over the list that shows. */
+/**
+ * What the row `row` draws, but for its buttons: each text as [its words, its tone, or "muted"], and its line as [its
+ * accessible name, its percentage, the tone of its fill].
+ */
+export function rowParts(row: TreeSnapshot | undefined): unknown[][] {
+  if (!row || row.type === 'IconButton') return []
+  const parts = boxes(row.children)
+  if (row.type === 'Text') {
+    // A count stands before an amount in the amount's own text.
+    const words = (row.children ?? [])
+      .filter((child) => typeof child === 'string')
+      .join('')
+      .replaceAll('\u00a0', ' ')
+      .trim()
+    return [
+      ...parts.flatMap(rowParts),
+      [words, row.props?.tone ?? (row.props?.muted ? 'muted' : 'plain')],
+    ]
+  }
+  const line = parts.find((part) => part.type === 'Progress')
+  if (line)
+    return [[line.props?.label, line.props?.value, parts.at(-1)?.props?.border]]
+  return parts.flatMap(rowParts)
+}
+
+/** The keys of the headers over rows that end with an amount: a list's, and those over the groups and the phases of a page. */
+const headers = {
+  list: 'changes-header',
+  tasks: 'change-page-tasks-header',
+  spent: 'change-page-spent-header',
+}
+
+/** Presses the entry `entry` of the header `over` the list that shows, or over the view of a change's page. */
 export const pressHeader = (
   view: TestPanel,
-  entry: 'tasks' | 'busy' | 'cost'
-) => view.press({ testId: `changes-header-${entry}` })
+  entry: 'tasks' | 'busy' | 'cost',
+  over: keyof typeof headers = 'list'
+) => view.press({ testId: `${headers[over]}-${entry}` })
 
 /**
- * The entries of the header over the list that shows, as [its name, whether it is current or disabled]: none where there
- * is nothing to choose, and null without a header.
+ * The entries of the header `over` the list that shows, or over the view of a change's page, as [its name, whether it is
+ * current or disabled]: none where there is nothing to choose, and null without a header.
  */
-export function headerEntries(view: TestPanel): string[][] | null {
-  if (!view.find({ testId: 'changes-header' })) return null
+export function headerEntries(
+  view: TestPanel,
+  over: keyof typeof headers = 'list'
+): string[][] | null {
+  const header = headers[over]
+  if (!view.find({ testId: header })) return null
   return ['tasks', 'busy', 'cost'].flatMap((entry) => {
-    const item = view.find({ testId: `changes-header-${entry}` })
+    const item = view.find({ testId: `${header}-${entry}` })
     if (!item) return []
     return [
       [
-        text(view, `changes-header-slot-${entry}`) ?? '',
+        text(view, `${header}-slot-${entry}`) ?? '',
         ...(item.props.current ? ['current'] : []),
         ...(item.props.disabled ? ['disabled'] : []),
       ],
@@ -876,9 +925,11 @@ export function headerEntries(view: TestPanel): string[][] | null {
   })
 }
 
-/** What the header over the list that shows says a full bar stands for, such as "Full: $37", or null without a header. */
-export const headerCaption = (view: TestPanel) =>
-  text(view, 'changes-header-caption')
+/** What the header `over` the list that shows, or a page's view, says a full bar stands for, such as "Full: $37", or null without a header. */
+export const headerCaption = (
+  view: TestPanel,
+  over: keyof typeof headers = 'list'
+) => text(view, `${headers[over]}-caption`)
 
 /** Opens the page of each change keyed `keys` in turn, calls `check` with the key while it shows, and goes back. */
 export async function onPages(

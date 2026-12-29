@@ -76,15 +76,21 @@ function endWidth(buttons: number): number {
  * the buttons come or go. An empty `end` keeps no room: the tabs take the strip's whole width. A strip without tabs
  * draws its buttons alone, at the right end, with no divider.
  *
+ * `start` holds an `xs` icon button for the strip's left end, in a 24px place of its own, 4px before the first tab, with
+ * no divider. For null that place stays empty, so the tabs keep theirs, and without a `start` there is none: the
+ * tabs start at the strip's left edge.
+ *
  * The panel's own tabs and a change's artifacts (see `artifactStrip`) are both drawn by it, so they
  * look the same. Keys: `key` for the strip, and each tab's own.
  */
 export function tabStrip({
   key,
+  start,
   tabs,
   end,
 }: {
   key: string
+  start?: OrcaNode
   tabs: readonly StripTab[]
   end: readonly OrcaNode[]
 }): OrcaNode {
@@ -96,6 +102,11 @@ export function tabStrip({
   } as const
   return (
     <Box key={key} direction="row" gap="none">
+      {start !== undefined && (
+        <Box direction="row" width={slot + 4} height={slot} shrink={false}>
+          {start}
+        </Box>
+      )}
       <Box grow width={0} direction="row" align="center" gap="xs">
         {tabs.map((tab) => (
           <Box

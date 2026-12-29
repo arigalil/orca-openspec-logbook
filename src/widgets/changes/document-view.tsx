@@ -27,7 +27,7 @@ import {
 
 /**
  * The most layout nodes a document may take, with everything in it open (see `partNodes`): one that would take
- * more is drawn whole by Orca's Markdown. With the rest of a page, 175 at most, and the longest Sessions footer, 2,061
+ * more is drawn whole by Orca's Markdown. With the rest of a page, 200 at most, and the longest Sessions footer, 2,061
  * (see `sessionsNodes`), it stays under the 5,000 that Orca takes. The largest of the 41 designs this was measured on
  * counts 2,130, the largest of the proposals 503, and the longest text that is shown at all (see `longestDocument`),
  * drawn whole, 659.

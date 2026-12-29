@@ -8,8 +8,9 @@ export {
 export { changeStatus, changesContent } from './list'
 export { listHeader } from './list-header'
 export {
-  changePageArtifacts,
+  changePageBodyKey,
   changePageContent,
+  changePageHead,
   changePageReading,
   changePageTitle,
 } from './page-parts'

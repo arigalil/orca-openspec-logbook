@@ -14,6 +14,7 @@ import {
   rowAmountChoices,
   rowAmountText,
   sharedRowAmount,
+  shownGroups,
   shownMemory,
 } from '../../entities/change'
 import type { Change } from '../../shared/openspec'
@@ -236,27 +237,33 @@ export function listAmount(listed: readonly Change[]): RowAmount {
   return amount !== 'none' && hasAmount(listed, amount) ? amount : 'none'
 }
 
-/** Has the rows of the changes of `list` show `amount` at their end, and leaves the other list's as they are. */
-export function chooseRowAmount(list: ListName, amount: RowAmount): void {
-  set(rowAmountChoices, { ...read(rowAmountChoices), [list]: amount })
-}
-
-/** The order a Spent cell's info button steps through what rows show (see `stepRowAmount`). */
-const rowAmountOrder: readonly RowAmount[] = ['none', 'time', 'cost']
-
-/** What rows that show `amount` show at the next press of a Spent cell's info button: none, time, cost, then none again. */
-export function nextRowAmount(amount: RowAmount): RowAmount {
-  const next = rowAmountOrder.indexOf(amount) + 1
-  return rowAmountOrder[next % rowAmountOrder.length] ?? 'none'
+/**
+ * Whether some group of `change` has `amount` to show at the end of its row on the change's page: its tasks' times or
+ * costs added up (see `rowAmountText`). It asks the groups and not their tasks, as these are added up before they
+ * round: two tasks of 0.4 seconds each show no time, and their group "<1m".
+ */
+export function hasTasksAmount(
+  change: Change,
+  amount: Exclude<RowAmount, 'none'>
+): boolean {
+  return shownGroups(change).some(
+    ({ tasks }) => rowAmountText(amount, tasks) !== undefined
+  )
 }
 
 /**
- * Steps what the rows of the changes of `list` show at their end from `amount`, with the Spent cell's info button on the
- * page of one of them: from nothing to their busy times, then their costs, then nothing again. It is the choice that the
- * list's header makes too (see `chooseRowAmount`).
+ * What the rows of the groups and tasks of `change` show at their end on its page, and so the current entry of the header
+ * over them (see `tasksHeader`): what the person chose for the change's list (see `rowAmount`), or `none`, so their
+ * counts, where no group has that amount (see `hasTasksAmount`). The choice stays as it is, for the list and the other pages.
  */
-export function stepRowAmount(list: ListName, amount: RowAmount): void {
-  chooseRowAmount(list, nextRowAmount(amount))
+export function tasksAmount(change: Change): RowAmount {
+  const amount = rowAmount(listOf(change))
+  return amount !== 'none' && hasTasksAmount(change, amount) ? amount : 'none'
+}
+
+/** Has the rows of the changes of `list` show `amount` at their end, and leaves the other list's as they are. */
+export function chooseRowAmount(list: ListName, amount: RowAmount): void {
+  set(rowAmountChoices, { ...read(rowAmountChoices), [list]: amount })
 }
 
 /**

@@ -35,13 +35,14 @@ import {
 } from '../../shared/ui'
 import { oneLine } from './document-view'
 import { leftOut, pageRoom, rowNodes, rowsThatFit } from './room'
+import { shareOf } from './row-amount'
 import type { ChangeListState } from './state'
 import { chooseFooter, choosePhase, choosePhaseStates } from './state'
 
 /**
  * The measure a change's Spent view shows, from what rows show at their end (see `ChangeListState.rowAmounts`),
- * which a list's header sets and a page's Spent cell steps: the costs while they show costs, unless no request of the
- * change can be priced, else the busy times.
+ * which the headers of the lists and of a page's views set (see `amountHeader`): the costs while they show costs, unless
+ * no request of the change can be priced, else the busy times.
  */
 export function shownMeasure(
   breakdown: TimingBreakdown,
@@ -104,69 +105,33 @@ export function runName({ model, effort, fast }: TimingUse): string {
 }
 
 /**
- * What a part's requests ran on, for its row's end (see `amountBadge`): its usage rows (see `TimingUse`)
- * as model families and efforts, such as "Opus high", that with the most output tokens, then the most
- * requests, and "+<n>" for the n others, as "Opus max +1". `undefined` without usage rows.
- */
-export function useLabel(use: readonly TimingUse[]): string | undefined {
-  const runs = new Map<string, { out: number; req: number }>()
-  for (const row of use) {
-    const name = row.effort
-      ? `${modelFamily(row.model)} ${row.effort}`
-      : modelFamily(row.model)
-    const run = runs.get(name) ?? { out: 0, req: 0 }
-    runs.set(name, {
-      out: run.out + (row.out ?? 0),
-      req: run.req + (row.req ?? 0),
-    })
-  }
-  const [top] = [...runs].sort(([, a], [, b]) => b.out - a.out || b.req - a.req)
-  if (!top) return undefined
-  return runs.size > 1 ? `${top[0]} +${runs.size - 1}` : top[0]
-}
-
-/** A part's share as `amountBadge` shows it with `shareOnly`: "24%", after what its requests ran on and a dot. */
-function shareText(part: TimingAmounts, percent: number): string {
-  const ran = useLabel(part.use)
-  return ran === undefined ? `${percent}%` : `${ran} · ${percent}%`
-}
-
-/**
  * A part's amount at a row's end in the shown `measure` (see `shareBadge`), keyed `key`: its busy time or
  * its cost (see `costText`), muted, then a line filled to its share of the change's, the busy time or
  * the cost of the requests that can be priced, named for screen readers as "<share>% of the busy time" or
- * "<share>% of the cost". With `shareOnly`, the share in its place, as "24%", after what its requests
- * ran on and a dot when they are recorded (see `useLabel`), as "Opus max +1 · 24%". A
- * cost the rates can't give shows nothing: `null` keeps the row's layout.
+ * "<share>% of the cost". A cost the rates can't give shows nothing: `null` keeps the row's layout.
  */
 function amountBadge({
   key,
   part,
   breakdown,
   measure,
-  shareOnly,
 }: {
   key: string
   part: TimingAmounts
   breakdown: TimingBreakdown
   measure: TimeMeasure
-  shareOnly: boolean
 }): OrcaNode {
   const [amount, whole] =
     measure === 'busy'
       ? [part.ms, breakdown.ms]
       : [part.cost, breakdown.pricedCost]
   if (amount === undefined) return null
-  const share = whole > 0 ? amount / whole : 0
+  const share = shareOf(amount, whole)
   const what = measure === 'busy' ? 'busy time' : 'cost'
   const percent = progressPercent(share, 1)
   return shareBadge({
     key,
-    text: shareOnly
-      ? shareText(part, percent)
-      : measure === 'busy'
-        ? minuteDuration(amount)
-        : costText(amount),
+    text: measure === 'busy' ? minuteDuration(amount) : costText(amount),
     share,
     label: `${percent}% of the ${what}`,
   })
@@ -241,7 +206,7 @@ function isFooterOpen(
 
 /**
  * What a branch of the footer shows (see `spentFooter`): its name, `after` it, muted after a dot, and its
- * amount at the row's end, nothing when it has none; and its leaves, each with its text, what comes after
+ * amount at the row's end; and its leaves, each with its text, what comes after
  * it, its amount, nothing when it isn't known, and its share, a fraction of 1 of what `of` names, such as
  * "cost".
  */
@@ -249,25 +214,21 @@ type FooterPart = {
   branch: FooterBranch
   name: string
   after?: string
-  amount?: string
+  amount: string
   of: string
   leaves: { text: string; after?: string; amount?: string; share: number }[]
 }
-
-/** `part` as a fraction of `whole`, 0 of nothing. */
-const shareOf = (part: number, whole: number) => (whole > 0 ? part / whole : 0)
 
 /**
  * What the change's requests ran on: a leaf for each model, effort and speed, that with the most output
  * tokens first, then the most requests, by its name (see `runName`) with its requests after it, as "Opus 5.5
  * high · 223 requests". A log records no time by model, so a leaf's amount is its output tokens, which
  * "Models" says; in the cost measure its cost, none when the rates can't price it, and its share that of
- * the requests that can be priced. With `shareOnly`, "Models" ends with what ran most (see `useLabel`).
+ * the requests that can be priced.
  */
 function modelsPart(
   breakdown: TimingBreakdown,
-  measure: TimeMeasure,
-  shareOnly: boolean
+  measure: TimeMeasure
 ): FooterPart {
   const runs = [...breakdown.use].sort(
     (a, b) => (b.out ?? 0) - (a.out ?? 0) || (b.req ?? 0) - (a.req ?? 0)
@@ -277,12 +238,11 @@ function modelsPart(
     ? breakdown.pricedCost
     : runs.reduce((sum, { out = 0 }) => sum + out, 0)
   const amountText = byCost ? costText : tokensText
-  const amount = shareOnly ? useLabel(runs) : amountText(whole)
   return {
     branch: 'models',
     name: 'Models',
     ...(byCost ? {} : { after: 'output tokens' }),
-    ...(amount === undefined ? {} : { amount }),
+    amount: amountText(whole),
     of: byCost ? 'cost' : 'output tokens',
     leaves: runs.map((run) => {
       const { req = 0, out = 0 } = run
@@ -319,10 +279,7 @@ const tokenKinds: Readonly<
  * requests that can be priced, and add up to theirs; with none, the leaves' amounts are their counts. A kind
  * under half a percent of the whole is left out, as is usual for the input that isn't cached.
  */
-function tokensPart(
-  breakdown: TimingBreakdown,
-  shareOnly: boolean
-): FooterPart {
+function tokensPart(breakdown: TimingBreakdown): FooterPart {
   const byCost = breakdown.anyPriced
   const kinds = Object.entries(tokenKinds).map(([text, countsOf]) => {
     const rows = breakdown.use.map((row) => ({
@@ -353,7 +310,7 @@ function tokensPart(
   return {
     branch: 'tokens',
     name: 'Tokens',
-    ...(shareOnly ? {} : { amount: amountText(whole) }),
+    amount: amountText(whole),
     of: byCost ? 'cost' : 'tokens',
     leaves: kinds
       .map(({ text, tokens, spent }) => ({
@@ -398,25 +355,20 @@ function wallPart({ ms, wallMs, phases }: TimingBreakdown): FooterPart {
  */
 function footerParts(
   breakdown: TimingBreakdown,
-  measure: TimeMeasure,
-  shareOnly: boolean
+  measure: TimeMeasure
 ): FooterPart[] {
   const wall = wallPart(breakdown)
   if (breakdown.use.length === 0) return [wall]
-  return [
-    modelsPart(breakdown, measure, shareOnly),
-    tokensPart(breakdown, shareOnly),
-    wall,
-  ]
+  return [modelsPart(breakdown, measure), tokensPart(breakdown), wall]
 }
 
 /**
  * The end of a change's Spent view, under its phases, about the change as a whole: a divider across the
  * view, from the page's left edge to the right edge, then its branches, `parts` (see `footerParts`). Each is
  * drawn as a phase is, collapsed until the person opens it, and its leaves as items, with a bullet: a leaf ends
- * with its amount and a line filled to its share, named "<share>% of the <of>" for screen readers, or, with
- * `shareOnly`, with the share alone, as "69%", and with nothing when its amount isn't known. `counts` says how
- * many leaves of each branch fit (see `spentRoom`): a muted line under them counts the others.
+ * with its amount and a line filled to its share, named "<share>% of the <of>" for screen readers, or with nothing when
+ * its amount isn't known. `counts` says how many leaves of each branch fit (see `spentRoom`): a muted line under them
+ * counts the others.
  *
  * Keys: `<id>-footer-divider-<change>` and `<id>-footer-space-<change>` for the divider and the space after
  * it (see `endDivider`); for each branch, by its id, `<id>-<branch>-<change>`, `<id>-<branch>-chevron-<change>`
@@ -432,14 +384,12 @@ function spentFooter({
   choices,
   parts,
   counts,
-  shareOnly,
 }: {
   id: string
   key: string
   choices: Readonly<Record<string, boolean>>
   parts: readonly FooterPart[]
   counts: readonly number[]
-  shareOnly: boolean
 }): OrcaNode[] {
   const partNode = (
     { branch, name, after, amount, of, leaves }: FooterPart,
@@ -465,7 +415,7 @@ function spentFooter({
             ? null
             : shareBadge({
                 key: `${keyOf('leaf-amount')}:${n}`,
-                text: shareOnly ? `${percent}%` : leaf.amount,
+                text: leaf.amount,
                 share: leaf.share,
                 label: `${percent}% of the ${of}`,
               }),
@@ -484,10 +434,7 @@ function spentFooter({
       },
       text: name,
       ...(after === undefined ? {} : { after }),
-      trailing:
-        amount === undefined
-          ? null
-          : shareBadge({ key: keyOf('amount'), text: amount }),
+      trailing: shareBadge({ key: keyOf('amount'), text: amount }),
       children: {
         key: keyOf('children'),
         guideKey: keyOf('guide'),
@@ -539,35 +486,30 @@ type ItemLabel = { prefix?: string; text: string; after?: string }
  * How many items of each phase a Spent view draws, or `undefined` for a phase left out itself, and how many leaves of
  * each branch of its footer, `parts`, for all of it to fit in a layout (see `rowsThatFit`), and how many of the phases
  * it draws are open. The footer's leaves get their room first, then the items of the latest phase, which is never left
- * out. `itemLabel` gives what an item's row says, and `isOpen` which branches and phases are open. With `shareOnly`,
- * the rows of the phases and the items end with what they ran on (see `shareText`), whose names can be long.
+ * out. `itemLabel` gives what an item's row says, and `isOpen` which branches and phases are open.
  */
 function spentRoom({
   key,
   breakdown,
   parts,
   itemLabel,
-  shareOnly,
   isOpen,
 }: {
   key: string
   breakdown: TimingBreakdown
   parts: readonly FooterPart[]
   itemLabel: (item: TimingItem) => ItemLabel
-  shareOnly: boolean
   isOpen: {
     part: (branch: FooterBranch) => boolean
     phase: (phase: TimingPhase) => boolean
   }
 }): { items: (number | undefined)[]; leaves: number[]; openPhases: number } {
-  const ranOn = ({ use }: TimingAmounts) =>
-    shareOnly ? useLabel(use) : undefined
   const itemNodes = (item: TimingItem) => {
     const tickedWith = item.kind === 'task' ? item.with : undefined
     return rowNodes({
       row: 'leaf',
       nodes: tickedWith === undefined ? spentNodes.item : spentNodes.tickedWith,
-      texts: [...Object.values(itemLabel(item)), tickedWith ?? ranOn(item)],
+      texts: [...Object.values(itemLabel(item)), tickedWith],
       key,
     })
   }
@@ -576,7 +518,7 @@ function spentRoom({
     own: rowNodes({
       row: 'branch',
       nodes: spentNodes.phase,
-      texts: [phaseName(phase), phaseName(phase), ranOn(phase)],
+      texts: [phaseName(phase), phaseName(phase)],
       key,
     }),
     rows: isOpen.phase(phase)
@@ -635,9 +577,8 @@ function spentRoom({
  *   footer's divider ends): a task with the done mark, its number, muted, and
  *   its first line; an artifact with a bullet, its file and, muted after a dot, how it was written, as
  *   "proposal.md · created"; the rest, "After the last of these", muted, with no mark. A task ticked with the one before
- *   it shows "with <number>", muted, with no line. In the measure the Spent cells choose (see `shownMeasure`),
- *   while rows show an amount at their end; while they show nothing, each phase and item shows only its
- *   share of the busy time, as "24%", with its line (see `amountBadge`).
+ *   it shows "with <number>", muted, with no line. The amounts are busy times or costs, whichever
+ *   the view shows (see `shownMeasure`).
  * - Last, a footer about the change as a whole, under a divider across the view: its models, its tokens and
  *   its wall time, a branch each (see `spentFooter`).
  *
@@ -679,10 +620,10 @@ export function spentView({
   if (answer.kind !== 'timing')
     return [mutedLine(`${id}-time-none-${key}`, slot, 'No timing log.')]
   const { breakdown } = answer
-  const rowAmount = read(state.rowAmounts)[listOf(change)]
-  const measure = shownMeasure(breakdown, rowAmount)
-  // While rows show nothing at their end, the phases and items show only their shares of the busy time.
-  const shareOnly = rowAmount === 'none'
+  const measure = shownMeasure(
+    breakdown,
+    read(state.rowAmounts)[listOf(change)]
+  )
   const choices = read(state.phaseChoices)
 
   const itemLabel = (item: TimingItem): ItemLabel => {
@@ -717,7 +658,6 @@ export function spentView({
               part: item,
               breakdown,
               measure,
-              shareOnly,
             }),
     })
   }
@@ -725,13 +665,12 @@ export function spentView({
   const isOpen = (phase: TimingPhase) =>
     isPhaseOpen({ choices, key, breakdown, phase })
   const footerChoices = read(state.footerChoices)
-  const parts = footerParts(breakdown, measure, shareOnly)
+  const parts = footerParts(breakdown, measure)
   const { items, leaves, openPhases } = spentRoom({
     key,
     breakdown,
     parts,
     itemLabel,
-    shareOnly,
     isOpen: {
       part: (branch) => isFooterOpen(footerChoices, key, branch),
       phase: isOpen,
@@ -761,7 +700,6 @@ export function spentView({
         part: phase,
         breakdown,
         measure,
-        shareOnly,
       }),
       children: {
         key: `${id}-phase-children-${key}:${n}`,
@@ -817,7 +755,6 @@ export function spentView({
       choices: footerChoices,
       parts,
       counts: leaves,
-      shareOnly,
     }),
   ]
 }

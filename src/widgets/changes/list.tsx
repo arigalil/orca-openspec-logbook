@@ -29,16 +29,14 @@ import {
 import type { Change, ChangesAnswer } from '../../shared/openspec'
 import {
   countBadge,
-  countWords,
   mutedLine,
   openBranchNodes,
-  progressPercent,
-  shareBadge,
   slot,
   treeNode,
 } from '../../shared/ui'
 import { chatMark, chatStatusOf } from './chat-status'
 import { mostInLayout, sessionsNodes } from './room'
+import { countAndAmount, shareOf } from './row-amount'
 import type { ChangeListState } from './state'
 import { chooseDetails, listAmount } from './state'
 import { changeSummary, hasGoalOrDays } from './summary'
@@ -130,44 +128,7 @@ function showsDetails(
 function shareOfLargest(change: Change, amount: 'time' | 'cost'): number {
   const largest = read(largestAmounts)[listOf(change)][amount] ?? 0
   const own = (amount === 'time' ? change.busyMs : change.cost) ?? 0
-  return largest > 0 ? own / largest : 0
-}
-
-/**
- * What a change's row ends with while rows show times or costs (see `changeStatus`): its task count, when it has
- * tasks, muted, then a dot, its busy time or its cost, whichever `amount` says, and a bar in the place of a count's
- * progress line, filled to its share of the largest (see `shareOfLargest`). The amount and its bar have a count's
- * colors: green for a change that is done (see `isDone`), and yellow for any other. Without that amount, the count
- * alone, muted, with the bar's place left empty, so every row's text ends in one place. Null with neither.
- */
-function amountStatus({
-  id,
-  key,
-  change,
-  amount,
-}: {
-  id: string
-  key: string
-  change: Change
-  amount: Exclude<RowAmount, 'none'>
-}): OrcaNode {
-  const { completedTasks: checked, totalTasks: total } = change
-  const count = total === 0 ? undefined : countWords(checked, total)
-  const text = rowAmountText(amount, [change])
-  if (text === undefined) {
-    return count === undefined
-      ? null
-      : shareBadge({ key: `${id}-count-${key}`, text: count })
-  }
-  const share = shareOfLargest(change, amount)
-  return shareBadge({
-    key: `${id}-amount-${key}`,
-    text,
-    share,
-    label: `${progressPercent(share, 1)}% of the ${amount === 'time' ? 'longest time' : 'highest cost'}`,
-    tone: isDone(change) ? 'success' : 'warning',
-    before: count,
-  })
+  return shareOf(own, largest)
 }
 
 /** The accessible name of the progress line of a change without tasks: "1 of 3 planning artifacts done", skipped ones too. */
@@ -181,7 +142,8 @@ function planningLabel(change: Change): string {
  * What a change's row ends with, in the list and in the Sessions footer alike: for an `amount` of `none`, its task count,
  * when it has tasks, and its progress line, filled to all of its progress, the planning of it too (see
  * `changeProgress`), and null for a change of which the panel knows neither artifacts nor tasks. While rows show times or
- * costs, that is `amount`, the two make room for it and its own bar (see `amountStatus`).
+ * costs, that is `amount`, the two make room for it and its own bar, filled to its share of the largest in its list (see
+ * `countAndAmount` and `shareOfLargest`).
  *
  * Keys: `<id>-count-<key>` for a count alone, with its line if it has one, and `<id>-amount-<key>` for an amount with its
  * bar, after the count.
@@ -197,8 +159,17 @@ export function changeStatus({
   change: Change
   amount: RowAmount
 }): OrcaNode {
-  if (amount !== 'none') return amountStatus({ id, key, change, amount })
   const { completedTasks: checked, totalTasks: total } = change
+  if (amount !== 'none')
+    return countAndAmount({
+      keys: { count: `${id}-count-${key}`, amount: `${id}-amount-${key}` },
+      checked,
+      total,
+      amount,
+      text: rowAmountText(amount, [change]),
+      share: shareOfLargest(change, amount),
+      done: isDone(change),
+    })
   const percent = changeProgress(change)
   if (percent === undefined) return null
   return countBadge({
@@ -232,7 +203,7 @@ function countThatFit(changes: readonly Change[]): number {
     // A change's row with its count and its open button.
     - 13 * changes.length
     // The strips that fill a line (see `progressLine`): a change's, once anything of it is done (see `changeProgress`),
-    // or, while rows show busy times or costs, a time's or a cost's (see `amountStatus`).
+    // or, while rows show busy times or costs, a time's or a cost's (see `countAndAmount`).
     - 6
       * count(
         (change) =>

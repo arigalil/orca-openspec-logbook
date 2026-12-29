@@ -78,16 +78,20 @@ test('stands over both lists, right under the dashboard and outside of the body 
   await done(view)
 })
 
-// "List header": "After a choice on a change's page"
-test("names what the button on a change's page has rows show", async () => {
-  const view = await mountWith([paid('one')])
-  const names = ['Busy', 'Cost', 'Tasks'] as const
-  for (const name of names) {
+// "Current entry of a list header": "After a choice on a change's page"
+test("names what the header on a change's page has rows show", async () => {
+  // Its header has entries only for what a task has.
+  const done11 = { ...task('1.1', true), busyMs: 185_000, cost: 4.2 }
+  const view = await mountWith([
+    { ...paid('one'), taskGroups: [group('1. Work', done11)] },
+  ])
+  const names = { cost: 'Cost', busy: 'Busy', tasks: 'Tasks' } as const
+  for (const entry of ['cost', 'busy', 'tasks'] as const) {
     await openPage(view, 'one')
-    assert.equal(headerEntries(view), null, 'a page has no header')
-    await view.press({ testId: 'change-page-spent-info' })
+    assert.equal(headerEntries(view), null, "a page has no list's header")
+    await pressHeader(view, entry, 'tasks')
     await goBack(view)
-    assert.deepEqual(headerEntries(view), entries(name))
+    assert.deepEqual(headerEntries(view), entries(names[entry]))
   }
   await done(view)
 })

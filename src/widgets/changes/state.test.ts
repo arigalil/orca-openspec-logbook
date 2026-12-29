@@ -8,7 +8,7 @@ import {
   rowAmountChoices,
   sharedRowAmount,
 } from '../../entities/change'
-import { change } from '../../testing'
+import { archived, change, group, task } from '../../testing'
 import {
   changeListState,
   chooseArtifact,
@@ -16,10 +16,10 @@ import {
   chooseRowAmount,
   chooseView,
   hasAmount,
+  hasTasksAmount,
   listAmount,
-  nextRowAmount,
   rowAmount,
-  stepRowAmount,
+  tasksAmount,
 } from './state'
 
 /** Starts from nothing remembered, the sample changes showing and no worktree known. */
@@ -90,20 +90,63 @@ test('counts a time that rounds to nothing as none', () => {
   )
 })
 
-// change-page, "Times button in a change's Spent cell"
-test("steps from what rows show to the next with a page's button: nothing, times, costs, and nothing again", () => {
+/** Tasks that took `seconds` each and cost `dollars` each, in a group of their own. */
+const took = (seconds: number[], dollars?: number) =>
+  group(
+    '1. Work',
+    ...seconds.map((s, i) => ({
+      ...task(`1.${i + 1}`, true),
+      busyMs: s * 1000,
+      ...(dollars === undefined ? {} : { cost: dollars }),
+    }))
+  )
+
+// change-page, "Tasks without the chosen time or cost"
+test('shows what the person chose on a page whose groups have it, and their counts elsewhere, leaving the choice alone', () => {
   reset()
-  const step = () => {
-    stepRowAmount('archive', rowAmount('archive'))
-    return rowAmount('archive')
+  const plain = group('2. Rest', task('2.1', false))
+  const pages = {
+    both: change('both', [plain, took([60, 120], 0.4)]),
+    'no costs': change('no-costs', [took([60]), plain]),
+    // Its own log has a time and a cost, but no task ticked in it.
+    neither: { ...change('neither', [plain]), busyMs: 360_000, cost: 4 },
+    'no tasks': { ...change('no-tasks'), busyMs: 360_000, cost: 4 },
   }
-  assert.deepEqual([step(), step(), step()], ['time', 'cost', 'none'])
-  assert.equal(rowAmount('active'), 'none', "and leaves the other list's")
-  assert.deepEqual((['none', 'time', 'cost'] as const).map(nextRowAmount), [
-    'time',
-    'cost',
-    'none',
-  ])
+  const shown = () => [
+    ...Object.values(pages).map(tasksAmount),
+    read(rowAmountChoices).active,
+  ]
+  assert.deepEqual(shown(), ['none', 'none', 'none', 'none', undefined])
+  chooseRowAmount('active', 'time')
+  assert.deepEqual(shown(), ['time', 'time', 'none', 'none', 'time'])
+  chooseRowAmount('active', 'cost')
+  assert.deepEqual(shown(), ['cost', 'none', 'none', 'none', 'cost'])
+  // An archived change follows the choice for its own list.
+  const old = archived('2026-12-17-old', [took([60], 0.4)])
+  assert.equal(tasksAmount(old), 'none')
+  chooseRowAmount('archive', 'time')
+  assert.equal(tasksAmount(old), 'time')
+  chooseRowAmount('active', 'none')
+  assert.deepEqual(shown(), ['none', 'none', 'none', 'none', 'none'])
+})
+
+// change-page, "Tasks without the chosen time or cost": "No task ticked in the log"
+test("judges a page's groups by their tasks' times added up, so tasks too short to show one by one count together", () => {
+  reset()
+  chooseRowAmount('active', 'time')
+  const page = (...seconds: number[]) => change('short', [took(seconds)])
+  assert.deepEqual(
+    [page(0.4), page(0.4, 0.4), page(40)].map((item) => [
+      hasTasksAmount(item, 'time'),
+      tasksAmount(item),
+    ]),
+    [
+      [false, 'none'],
+      [true, 'time'],
+      [true, 'time'],
+    ]
+  )
+  assert.equal(read(rowAmountChoices).active, 'time')
 })
 
 // change-page, "Artifacts row": "The last choice comes back"

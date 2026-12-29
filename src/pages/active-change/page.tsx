@@ -15,8 +15,9 @@ import type { DashboardCell, PageTitle } from '../../shared/ui'
 import { countCell, dashboard, slot } from '../../shared/ui'
 import type { ChangeListState } from '../../widgets/changes'
 import {
-  changePageArtifacts,
+  changePageBodyKey,
   changePageContent,
+  changePageHead,
   changePageReading,
   changePageTitle,
   progressParts,
@@ -28,11 +29,8 @@ import { notFound } from './not-found'
 /**
  * The dashboard of an active change's page (see `dashboard`):
  * - "Spent": the change's time (see `changeTimeText`): its busy time from its timing log, or a rough
- *   span in days without one, or a dash without either. With a busy time, which only a timing log gives, an
- *   info button after its heading, keyed `change-page-spent-info`, steps what its groups' and tasks' rows show at
- *   their end: busy times, costs or nothing. With a cost, it shows at the right end of its value, in green,
- *   as in the lists' dashboards; while rows show times or costs, the cell is "Busy" or "Cost" and shows that
- *   alone (see `spentCell`);
+ *   span in days without one, or a dash without either. With a cost, it shows at the right end of its value, in
+ *   green, as in the lists' dashboards (see `spentCell`);
  * - "Tasks": its checked tasks of all of them, as the lists' dashboards count them (see `countCell`): their
  *   number alone once all are checked, else yellow, "+" and the number left after it;
  * - "Next": the number of the change's first unchecked task, while it has one.
@@ -47,28 +45,14 @@ import { notFound } from './not-found'
  * text of the first cell under the change's name and over the groups' names (see `changePageTitle`
  * and `changePageContent`). Its progress line still starts at the left edge.
  */
-function activeChangeDashboard(
-  change: Change,
-  state: ChangeListState
-): OrcaNode {
+function activeChangeDashboard(change: Change): OrcaNode {
   const { completedTasks: checked, totalTasks: total } = change
   const next = currentGroup(change)?.tasks.find((task) => !task.done)
   const cells: DashboardCell[] = [
-    // With a busy time, an info button that steps what the groups' and tasks' rows show at their end, and
-    // with them this cell and the Spent view (see `spentInfo`), even without task times: else a change
-    // whose log ticked no task would leave its page on whatever was chosen elsewhere.
     spentCell({
       time: changeTimeText(change),
       busyMs: change.busyMs,
       cost: change.cost === undefined ? undefined : costText(change.cost),
-      step:
-        change.busyMs === undefined
-          ? undefined
-          : {
-              key: 'change-page-spent-info',
-              list: 'active',
-              amount: read(state.rowAmounts).active,
-            },
     }),
     { cell: 'tasks', heading: 'Tasks', ...countCell(checked, total) },
     ...(next ? [{ cell: 'next', heading: 'Next', value: next.id }] : []),
@@ -96,9 +80,9 @@ function activeChangeDashboard(
 /**
  * The page of the active change keyed `key` (see `changeKey`), for the change layout: its title row,
  * with the change's name and a back button that calls `onBack` (see `changePageTitle`); then, pinned
- * while the change is listed, its dashboard (see `activeChangeDashboard`) and any artifacts it has (see
- * `changePageArtifacts`); and its content, which starts with its task groups (see
- * `changePageContent`), or a warning in its place once a reload finds the change neither among the active
+ * while the change is listed, its dashboard (see `activeChangeDashboard`) and the rows over its view
+ * (see `changePageHead`); and its content, the view that shows (see `changePageContent`), in a body with a key of its own
+ * for each view (see `changePageBodyKey`), or a warning in its place once a reload finds the change neither among the active
  * ones nor in the archive (see `notFound`), or a busy indicator while the worktree's changes haven't been
  * read yet, or the archive hasn't been looked in (see `isSought` and `changePageReading`).
  */
@@ -113,19 +97,21 @@ export function activeChangePage({
 }): {
   title: PageTitle
   pinned: OrcaNode[]
+  bodyKey: string
   body: OrcaNode
 } {
   const change = read(panelData).changes.find((item) => changeKey(item) === key)
   return {
-    title: changePageTitle({ id: 'change-page', key, change, state, onBack }),
+    title: changePageTitle({ id: 'change-page', key, change, onBack }),
     pinned: change
       ? [
-          activeChangeDashboard(change, state),
-          ...(change.artifacts.length > 0
-            ? [changePageArtifacts({ id: 'change-page', change, state })]
-            : []),
+          activeChangeDashboard(change),
+          ...changePageHead({ id: 'change-page', change, state }),
         ]
       : [],
+    bodyKey: change
+      ? changePageBodyKey({ id: 'change-page', change, state })
+      : 'change-page-body',
     body: change
       ? changePageContent({ id: 'change-page', change, state })
       : isSought(key)
