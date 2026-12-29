@@ -287,6 +287,51 @@ const notedWorkspace: CheckScenario = {
 }
 
 /**
+ * The page of a change under way, in a workspace: both names are too long for their lines in the header, and the goal
+ * has 80 characters, which take several. Under the page's tasks, the footer is open, as tall as it gets.
+ */
+const longNames = (): CheckScenario => {
+  const name = 'show-the-name-of-the-workspace-over-the-name-of-its-change'
+  const item = {
+    ...worker(3),
+    name,
+    created: '2026-12-14',
+    goal: 'Show which workspace a change is in, on its page, over the name of that change',
+  }
+  return {
+    persisted: {
+      plugin: {
+        dataSource: 'worktree',
+        sessions: { open: true, earlier: true },
+        memory: {
+          scopes: { 'worktree:workspace-main': { changes: {}, page: name } },
+          recent: ['worktree:workspace-main'],
+        },
+      },
+    },
+    events: [
+      {
+        event: 'workspace.changed',
+        payload: {
+          context: {
+            workspaceId: 'workspace-main',
+            branch: 'main',
+            displayName: 'a-workspace-named-after-all-that-it-is-meant-for',
+            terminals: [],
+          },
+        },
+      },
+    ],
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0'),
+      'openspec.changes': { kind: 'changes', changes: [item] },
+      'openspec.chats': longest,
+    },
+  }
+}
+
+/**
  * The page of a change with 12 of its 48 tasks done, a time and a cost, with an open chat on it of the given `status`,
  * or, without one, none.
  */
@@ -655,6 +700,7 @@ export default defineCheck({
   'archive, each step of progress': progressSteps({ archive: true }),
   'workspace with a note': notedWorkspace,
   'change page, goal': expandedRows({ page: true }),
+  'change page, long names': longNames(),
   'change page, just created': progressSteps({ page: 'just-created' }),
   'change page, still planned': progressSteps({ page: 'designed' }),
   'change page, under way': progressSteps({ page: 'under-way' }),

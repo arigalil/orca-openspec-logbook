@@ -968,7 +968,8 @@ test("keeps each set of changes' page through the data switch, showing the other
   await view.unmount()
 })
 
-test("shows the plugin's name only on the About page and as the sample project's: nowhere on the worktree's changes, a change's page or the component gallery", async () => {
+// Sidebar-panel's "No plugin name"
+test("shows the plugin's name only on the About page and as the sample project's: nowhere on the worktree's changes, the page of one of them or the component gallery", async () => {
   const host = mockHost({
     requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
   })
@@ -978,6 +979,10 @@ test("shows the plugin's name only on the About page and as the sample project's
   const names = () =>
     JSON.stringify(view.tree()).split('OpenSpec Logbook').length - 1
   assert.equal(names(), 1, 'over the sample changes, once')
+  await openPage(view, sampleActive[0] ?? '')
+  assert.ok(view.find({ testId: 'change-page-title' }))
+  assert.equal(names(), 1, 'over the name of a sample change, once')
+  await goBack(view)
   /** Checks that `shown`, which only one view draws, shows, and the name nowhere. */
   const nameless = (shown: string) => {
     assert.ok(view.find({ testId: shown }), shown)
@@ -1040,6 +1045,58 @@ test("holds the header's buttons alone where there is no title, in the place the
   assert.ok(endsHeaderRow(view.tree(), isRefreshButton))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
+  await view.unmount()
+})
+
+// Sidebar-panel's "Place of the header's buttons"
+test("ends the header's first line with its buttons on every view, so none moves from one to another", async () => {
+  const view = await mountPanel()
+  /** The boxes from the root down to the About button's, with their props, which place it. */
+  const place = () => {
+    const chain = chainTo(
+      view.tree(),
+      (element) => element.key === 'about-slot'
+    )
+    assert.ok(chain)
+    // On a change's page alone, a box without a gap holds the first line and the title's under it.
+    return chain
+      .filter((element) => element.key !== 'header-lines')
+      .map((element) => [element.key ?? element.type, element.props])
+  }
+  /** Whether the first line comes first in every box around it, so nothing is over the buttons. */
+  const first = () => {
+    const chain = chainTo(view.tree(), isHeader) ?? []
+    return chain
+      .slice(1)
+      .every((element, i) => boxes(chain[i]?.children)[0] === element)
+  }
+  const overTabs = place()
+  const same = (shown: string) => {
+    assert.ok(view.find({ testId: shown }), shown)
+    assert.ok(first(), shown)
+    assert.ok(endsHeaderRow(view.tree(), isRefreshButton), shown)
+    assert.deepEqual(headerButtons(view).slice(-2), [
+      'refresh-slot',
+      'about-slot',
+    ])
+    assert.deepEqual(place(), overTabs, shown)
+  }
+  same('tabs')
+  // "Opening a change's page"
+  await openPage(view, sampleActive[0] ?? '')
+  same('change-page-title')
+  // "The About page from a change's page", and the gallery, which opens from there.
+  await pressAbout(view)
+  same('about-body')
+  await pressAbout(view)
+  same('change-page-title')
+  await openGallery(view)
+  same('gallery')
+  await closeGallery(view)
+  same('change-page-title')
+  await goBack(view)
+  same('tabs')
+  assert.deepEqual(view.errors, [])
   await view.unmount()
 })
 

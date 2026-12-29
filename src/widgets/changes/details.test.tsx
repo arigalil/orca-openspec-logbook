@@ -2702,7 +2702,7 @@ test('shows a long list again after the panel was hidden with every group open, 
   await openPage(view, 'long')
   await view.press({ testId: 'change-page-groups-long' })
   view = await remount(view)
-  assert.equal(text(view, 'change-page-title'), 'long Active')
+  assert.equal(text(view, 'change-page-title'), 'long')
   assert.equal(openGroups(view, 'long').length, 50)
   assert.equal(text(view, 'change-page-task-long:1:1'), '○ 1.1 Task 1.1')
   await reload(view, [long(1)])
@@ -2999,8 +2999,14 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
       },
     ]
   )
-  /** The layout without the rows of its page's view, and without the footer. */
+  /** The layout without the rows of its page's view, and without the footer, with a workspace named on its first line. */
   const around = (at: TestPanel = view) => {
+    assert.ok(
+      at
+        .findAll({ type: 'Text' })
+        .some((item) => item.path.includes('/change-page-workspace/')),
+      'the workspace counts'
+    )
     const sessions = nodes(at).find(({ key }) => key === 'sessions')
     const content = nodes(at).find(({ key }) => key === 'change-page-content')
     const rows = boxes(boxes(content?.children)[0]?.children)

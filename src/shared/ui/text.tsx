@@ -48,10 +48,11 @@ export function mutedLine(key: string, inset: number, text: string): OrcaNode {
 }
 
 /**
- * A page's title, as the panel's header draws it: `line`, its first line, beside the header's buttons, and
- * `under`, what comes under that line and them, as wide as the panel, or null for nothing.
+ * A page's title, as the panel's header draws it: `line`, its first line, beside the header's buttons, or on a change's
+ * page under them, and `under`, what comes under that line, as wide as the panel, or null for nothing. With `badge`, the
+ * kind of page it is, a badge that says so stands right before those buttons, and not in `line`.
  */
-export type PageTitle = { line: OrcaNode; under: OrcaNode }
+export type PageTitle = { line: OrcaNode; under: OrcaNode; badge?: string }
 
 /**
  * A title on one line, in the room its row has left: `text` in `md` text, 16px and medium, one step bolder than
@@ -87,8 +88,8 @@ export function badgedTitle({
 
 /**
  * What comes under a title's line (see `PageTitle`), or under a change's row in a list, `inset` in, where the
- * title's text starts, and from there to the middle of the icon button that ends that line, half a `slot` from the
- * right edge: one paragraph of muted 12px text that wraps, with `subtitle`, a sentence on what the title
+ * title's text starts, and from there to the middle of the icon button at the right edge over it, half a `slot` from that
+ * edge: one paragraph of muted 12px text that wraps, with `subtitle`, a sentence on what the title
  * names, and right after it, after a dot, `description`, facts about it. Either can be '' and then doesn't show,
  * nor does the dot; with neither this is null. After a subtitle, the spaces before the dots don't break, so a dot
  * ends a line rather than starts one. With `bright`, `subtitle` is in full color, so it stands out from the facts

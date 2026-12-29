@@ -51,6 +51,13 @@ export type ChangeSlots = {
 export type BareSlots = { title: PageTitle | null; body: OrcaNode }
 
 /**
+ * The name of what the changes that show belong to: the sample project's while the sample changes show (see
+ * `sampleProject`), and otherwise the focused worktree's, or '' while none is known.
+ */
+const workspaceName = (): string =>
+  read(dataSource) === 'sample' ? sampleProject : read(worktreeName)
+
+/**
  * What the tabs layout's title says of the changes that show, under their name: the focused worktree's
  * branch, where the title shows another name ("Branch aleksei/title"), then how many changes are
  * active and how many archived, each once its list has been read: the archive is read only where
@@ -87,8 +94,8 @@ function workspaceFacts({
 }
 
 /**
- * The tabs layout, around the page of the tab `tab`: the header, whose title is the sample project's
- * name while the sample changes show (see `sampleProject`), and otherwise the focused worktree's, as a
+ * The tabs layout, around the page of the tab `tab`: the header, whose title is the name of what the changes
+ * belong to, the sample project's or the focused worktree's (see `workspaceName`), as a
  * change's page shows the change's name: 16px text from the left edge, shortened with an ellipsis when
  * it is too long, on one line, and right after it the page's kind in a badge, "Workspace" (see
  * `badgedTitle`), and under them, as wide as the panel, a muted line of facts about the changes that show (see
@@ -107,8 +114,7 @@ export function tabsLayout({
   body,
 }: { tab: Tab } & TabSlots): OrcaNode {
   const sampleShown = read(dataSource) === 'sample'
-  const worktree = read(worktreeName)
-  const titleText = sampleShown ? sampleProject : worktree
+  const titleText = workspaceName()
   const note = sampleShown ? '' : workspaceNote()
   const worktreeTitle =
     titleText === ''
@@ -167,7 +173,8 @@ export function tabsLayout({
 }
 
 /**
- * The change layout, around a change's page: the header, with the page's `title` in it, then the page's
+ * The change layout, around a change's page: the header, with the name of what the change belongs to on its first line
+ * (see `workspaceName`) and the page's `title` under it, then the page's
  * `pinned` rows and its `body`, and the footer (see `sessions`).
  *
  * Keys: `header`, and the page's `bodyKey` for the body, so each view of a change scrolls in a body of its own and a
@@ -186,7 +193,7 @@ export function changeLayout({
   )
   return (
     <Box direction="column" height="100%" gap="sm">
-      {[header(title), ...pinned, bodyBox, ...sessions()]}
+      {[header(title, workspaceName()), ...pinned, bodyBox, ...sessions()]}
     </Box>
   )
 }
