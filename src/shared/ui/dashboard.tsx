@@ -116,7 +116,7 @@ export function countCell(
  * height its row is given. Under it comes the progress, from edge to edge whatever the `inset`:
  * the line, and the tasks and percentage under it (see
  * `progressRow`), with `progress.start` at the start under the line, after `progress.mark`, and the line in
- * `progress.parts` where given, the one that `progress.wide` names wider than the others. An 8px space, keyed
+ * `progress.parts` where given, the tasks' wider than the others with `progress.wideTasks`. An 8px space, keyed
  * `<id>-dashboard-after-cells`, sets the line apart from the cells; it stays close enough to read
  * as their sum.
  * Without `progress`, there is no line, and no space for it.
@@ -161,7 +161,7 @@ export function dashboard({
     checked: number
     total: number
     parts?: readonly ProgressPart[]
-    wide?: string
+    wideTasks?: boolean
     start?: string
     mark?: LeafMark
     middle?: string

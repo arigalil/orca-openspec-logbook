@@ -670,13 +670,15 @@ test("draws a change's progress as its proposal, specs, design and tasks, with t
   await done(view)
 })
 
-// change-page, "Current part of a progress line"
+// change-page, "Widths of a progress line's parts"
 
-/** The parts of a line with `current` at half of it, or without one all of a width. */
-const widths = (current?: 'proposal' | 'specs' | 'design' | 'tasks') =>
-  ['proposal', 'specs', 'design', 'tasks'].map((part) =>
-    part === current ? 'half' : 'equal'
-  )
+/** The widths of a line's four parts: the tasks', the last, at half of it with `wideTasks`, else all the same. */
+const widths = (wideTasks: boolean) => [
+  'equal',
+  'equal',
+  'equal',
+  wideTasks ? 'half' : 'equal',
+]
 
 /** The artifacts of a change without tasks, with a file for each of `written`, its specs `skipped` or not. */
 const written = (files: readonly string[], skipped = false) => {
@@ -697,33 +699,31 @@ const eleven = (checked: number) => [
   ),
 ]
 
-test("gives the part that a change is on half of its page's progress line", async () => {
+test("gives the tasks half of a page's progress line while the change is on them, and every part one width before and after", async () => {
   const planned = ['proposal', 'specs', 'design']
   const cases = [
-    { item: change('created', [], written([])), on: 'proposal' },
-    { item: change('proposed', [], written(['proposal'])), on: 'specs' },
+    { item: change('created', [], written([])), wide: false },
+    { item: change('proposed', [], written(['proposal'])), wide: false },
     {
       item: change('design-first', [], written(['proposal', 'design'])),
-      on: 'specs',
+      wide: false,
     },
-    { item: change('no-specs', [], written(['proposal'], true)), on: 'design' },
-    { item: change('planned', [], written(planned)), on: 'tasks' },
-    { item: change('to-do', eleven(0)), on: 'tasks' },
-    { item: change('under-way', eleven(2)), on: 'tasks' },
-    { item: change('all-done', eleven(11)), on: undefined },
+    {
+      item: change('no-specs', [], written(['proposal', 'design'], true)),
+      wide: true,
+    },
+    { item: change('planned', [], written(planned)), wide: true },
+    { item: change('to-do', eleven(0)), wide: true },
+    { item: change('under-way', eleven(2)), wide: true },
+    { item: change('all-done', eleven(11)), wide: false },
   ] as const
   const view = await mountWith([
     ...cases.map(({ item }) => item),
     change('other-schema', eleven(2), []),
   ])
-  for (const { item, on } of cases) {
+  for (const { item, wide } of cases) {
     await openPage(view, item.name)
-    assert.deepEqual(progressWidths(view, item.name), widths(on), item.name)
-    // The first part that isn't full: those before it are in the accent.
-    assert.equal(
-      progressFills(view, item.name).findIndex((fill) => fill !== 'accent'),
-      widths(on).indexOf('half')
-    )
+    assert.deepEqual(progressWidths(view, item.name), widths(wide), item.name)
     await view.press({ testId: 'change-page-back' })
   }
   // One unbroken line has no part to widen.
@@ -732,21 +732,24 @@ test("gives the part that a change is on half of its page's progress line", asyn
   await done(view)
 })
 
-test('widens the next part once a reload finds the one before it written, and none once every task is checked', async () => {
+test('widens the tasks once a reload finds the last artifact before them written, until every task is checked', async () => {
   const name = 'add-scan'
   const steps = [
-    { item: change(name, [], written(['proposal'])), on: 'specs' },
-    { item: change(name, [], written(['proposal', 'specs'])), on: 'design' },
-    { item: change(name, eleven(10)), on: 'tasks' },
-    { item: change(name, eleven(11)), on: undefined },
+    { item: change(name, [], written(['proposal', 'specs'])), wide: false },
+    {
+      item: change(name, [], written(['proposal', 'specs', 'design'])),
+      wide: true,
+    },
+    { item: change(name, eleven(10)), wide: true },
+    { item: change(name, eleven(11)), wide: false },
     // Unticked again.
-    { item: change(name, eleven(10)), on: 'tasks' },
+    { item: change(name, eleven(10)), wide: true },
   ] as const
   const view = await mountWith([steps[0].item])
   await openPage(view, name)
-  for (const { item, on } of steps) {
+  for (const { item, wide } of steps) {
     await reload(view, [item])
-    assert.deepEqual(progressWidths(view, name), widths(on))
+    assert.deepEqual(progressWidths(view, name), widths(wide))
   }
   await done(view)
 })

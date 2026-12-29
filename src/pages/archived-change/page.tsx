@@ -6,7 +6,7 @@ import {
   changeKey,
   changeProgress,
   changeTimeText,
-  currentPart,
+  isOnTasks,
   isSought,
   panelData,
 } from '../../entities/change'
@@ -40,8 +40,8 @@ import { notFound } from './not-found'
  *   left after it.
  *
  * Its progress, keyed `change-page-progress-<change>` after the change's key (see `changeKey`), is the
- * change's: its line in parts, its proposal, specs, design and tasks (see `progressParts`), all of one width, as no
- * work is on any (see `currentPart`), and under it, its time
+ * change's: its line in parts, its proposal, specs, design and tasks (see `progressParts`), all of one width, as the
+ * work on it is over (see `isOnTasks`), and under it, its time
  * and cost at the start (see `timeAndCost`), the days it was archived on with its archive time in the middle (see
  * `archivedDayText`), and its tasks' count at the end, or nothing there without tasks. A change of which the panel
  * knows neither artifacts nor tasks shows none.
@@ -84,7 +84,7 @@ function archivedChangeDashboard(
           checked,
           total,
           parts: progressParts(change),
-          wide: currentPart(change),
+          wideTasks: isOnTasks(change),
           start: timeAndCost(change),
           middle: archivedDayText(change),
         }
