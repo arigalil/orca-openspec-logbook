@@ -45,7 +45,7 @@ The plugin SHALL have an icon of its own, which Orca shows beside its name: a li
 - **THEN** the book, the tick on its cover and the gap of its pages can be told apart
 
 ### Requirement: Title and Refresh in the header
-The panel SHALL show a header at its top. It SHALL start with the title row of what shows, the one above the tabs (see "Title row above the tabs"), a change's (see `change-page`) or "About" (see `about-page`), and an icon-only Refresh button, then the About button (see `about-page`), SHALL end the title's line. Where there is no title to show, the header SHALL show its buttons alone, in the same place. Off the About page, "OpenSpec Logbook" SHALL show only as the sample project's name.
+The panel SHALL show a header at its top. It SHALL start with the title row of what shows, the one above the tabs (see "Title row above the tabs") or "About" (see `about-page`), or with the workspace's name over a change's (see `change-page`), and an icon-only Refresh button, then the About button, SHALL end its first line. Where there is no title to show, the header SHALL show its buttons alone. Off the About page, "OpenSpec Logbook" SHALL show only as the sample project's name.
 
 #### Scenario: Header contents
 - **GIVEN** Orca focuses the worktree "open-change-view" and its changes show
@@ -54,7 +54,7 @@ The panel SHALL show a header at its top. It SHALL start with the title row of w
 - **AND** an icon-only Refresh button and, right after it, the (i) button sit at the right end of the same line
 
 #### Scenario: No plugin name
-- **WHEN** the panel shows the worktree's changes, a change's page or the component gallery
+- **WHEN** the panel shows the worktree's changes, the page of one of them or the component gallery
 - **THEN** "OpenSpec Logbook" shows nowhere in the panel
 
 #### Scenario: No title to show
@@ -66,6 +66,19 @@ The panel SHALL show a header at its top. It SHALL start with the title row of w
 #### Scenario: Refresh button name
 - **WHEN** the person hovers over or focuses the Refresh button
 - **THEN** its tooltip and accessible name read "Refresh"
+
+### Requirement: Place of the header's buttons
+The Refresh button and the About button SHALL end the header's first line on every view, whatever that line shows, so neither moves when the panel goes from one view to another.
+
+#### Scenario: Opening a change's page
+- **GIVEN** the Active tab shows
+- **WHEN** the person opens a change's page, and then goes back
+- **THEN** both buttons stay in the same place all along
+
+#### Scenario: The About page from a change's page
+- **GIVEN** a change's page shows
+- **WHEN** the person presses the (i) button, and then presses it again without moving the pointer
+- **THEN** the About page shows, and then the change's page again
 
 ### Requirement: Fixed header
 The panel's header SHALL stay at the top of the panel while the content below it scrolls.

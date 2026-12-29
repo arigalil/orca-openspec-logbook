@@ -466,8 +466,8 @@ export const text = (view: TestPanel, testId: string) =>
   view.find({ testId })?.text
 
 /**
- * A change page's title line, its name and then its badge ("add-data-worker Active"), without the
- * line on that kind of change under them; `null` while no change's page shows.
+ * What a change's page says that it is: its change's name, and then the badge over it ("add-data-worker Active");
+ * `null` while no change's page shows.
  */
 export const pageTitle = (view: TestPanel): string | null => {
   if (!view.find({ testId: 'change-page-title' })) return null

@@ -95,7 +95,7 @@ test("opens a change's page from its row, in place of the list", async () => {
   assert.equal(
     pageTitle(view),
     'add-data-worker Active',
-    'then the name and its badge alone: no "2/11" count'
+    'the name and the badge over it, and no "2/11" count'
   )
   assert.equal(
     view.find({ testId: 'change-page-body-add-data-worker:tasks' })?.props
@@ -168,10 +168,15 @@ test("shows a change's goal under its name with its facts after it, whole and as
     words().slice(goal.length),
     /^\u00a0· (created \w+ \d+\u00a0· )?4\/4 artifacts\u00a0· loaded \d{2}:\d{2}$/
   )
-  // Under the row with the header's buttons, not beside them, and from where the name starts.
+  // Under the row with the name, which comes under the one with the workspace's name and the header's buttons.
   assert.deepEqual(
-    boxes(node('header')?.children).map((item) => item.key),
-    ['header-line', 'change-page-under']
+    ['header', 'header-lines'].map((key) =>
+      boxes(node(key)?.children).map((item) => item.key)
+    ),
+    [
+      ['header-lines', 'change-page-under'],
+      ['header-line', 'change-page-title'],
+    ]
   )
   // "Scrolling the page" and "Once on the page": in the header, which stays, and nowhere else.
   assert.equal(JSON.stringify(view.tree()).split(goal).length - 1, 1)

@@ -79,7 +79,7 @@ test("opens an archived change's page from its row, with its name alone in the t
     ]
   )
   await openArchived(view, name)
-  // The name as an active change's page shows it, then its badge. Its date is in the dashboard, under
+  // The name as an active change's page shows it, and its badge over it. Its date is in the dashboard, under
   // the row. Under the name, a muted 12px line of facts about it, which wraps: here only its artifacts,
   // as it has no creation date to count its days from, then when the sample changes were loaded.
   const [nameLine, factsLine] = titleTexts(view)

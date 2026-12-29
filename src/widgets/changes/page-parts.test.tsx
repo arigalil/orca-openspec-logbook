@@ -319,11 +319,7 @@ test('shortens a long name in the title row', async () => {
     ['Text', 'md', 'medium', true],
     'and ends in an ellipsis'
   )
-  assert.equal(
-    text(view, 'change-page-badge'),
-    'Active',
-    'with its badge still in view after it'
-  )
+  assert.equal(text(view, 'change-page-badge'), 'Active')
   await done(view)
 })
 
@@ -366,7 +362,7 @@ test('opens the page of a change without artifacts with no strip under the dashb
     'group-try-research:1',
   ])
   assert.equal(text(view, 'change-page-progress-try-research'), '1/3 · 33%')
-  // Its groups button starts the header under the dashboard, and the title row ends with the badge.
+  // Its groups button starts the header under the dashboard, and the title row ends with the name.
   const titleRow = () =>
     boxes(
       nodes(view).find((node) => node.key === 'change-page-title')?.children
@@ -449,8 +445,8 @@ test('starts the title row with a 24px "×" back button, the name right after it
   // At the left edge, a box that grows from zero width, holding the back button, an `xs` icon button,
   // 24px and ghost, as the header's are, and right after it, with no gap, the name in `md` text,
   // 16px, in a box that grows from zero width too, on one line: the name shortened in a box that
-  // may shrink to nothing, then, 8px on, the "Active" badge, which keeps its size. Nothing follows: the
-  // groups button starts the header over the groups. Under that row and the header's buttons, a muted 12px line of facts
+  // may shrink to nothing. Nothing follows: the "Active" badge is on the header's first line, before its buttons, and the
+  // groups button starts the header over the groups. Under that row, a muted 12px line of facts
   // about the change, which starts as far in as the name.
   assert.deepEqual(
     titleRow.map((child) => child.type),
@@ -500,7 +496,8 @@ test('starts the title row with a 24px "×" back button, the name right after it
     text(view, 'change-page-description') ?? '',
     /^4\/4 artifacts · loaded \d{2}:\d{2}$/
   )
-  const [nameText, badgeBox] = boxes(nameBox?.children)
+  const [nameText, ...afterName] = boxes(nameBox?.children)
+  assert.deepEqual(afterName, [])
   const name = boxes(nameText?.children)[0]
   assert.deepEqual(
     [
@@ -512,16 +509,21 @@ test('starts the title row with a 24px "×" back button, the name right after it
     ],
     [undefined, 0, 'Text', 'md', true]
   )
+  const badgeBox = nodes(view).find((node) => node.key === 'change-page-badge')
   const badge = boxes(badgeBox?.children)[0]
   assert.deepEqual(
     [
-      badgeBox?.key,
-      badgeBox?.props?.shrink,
+      badgeBox?.props,
       badge?.type,
       badge?.props?.tone,
       text(view, 'change-page-badge'),
     ],
-    ['change-page-badge', false, 'Badge', undefined, 'Active']
+    [
+      { height: 24, justify: 'center', shrink: false },
+      'Badge',
+      undefined,
+      'Active',
+    ]
   )
   // So the name starts 24px in, as the list's names do: in both rows an `xs` icon button comes
   // first, with no gap before the name's box, and no box on the way down pads them from the left edge.
