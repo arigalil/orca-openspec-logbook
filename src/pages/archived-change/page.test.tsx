@@ -7,6 +7,7 @@ import { archiveDate } from '../../entities/change'
 import type { Change } from '../../shared/openspec'
 import {
   archived,
+  artifacts,
   boxes,
   change,
   chatsAnswer,
@@ -27,6 +28,8 @@ import {
   openChat,
   openPage,
   pinTimeZone,
+  progressFills,
+  progressWidths,
   readDashboard,
   reload,
   rootKeys,
@@ -209,6 +212,41 @@ test("shows an archived change's time spent, archive date, number of tasks and p
     ]
   )
   await view.press({ testId: 'change-page-back' })
+  await done(view)
+})
+
+// change-page, "Current part of a progress line": the work on an archived change is over, whatever it left.
+test("draws the parts of an archived change's progress in one width, also with tasks left or without any", async () => {
+  const left = '2026-12-17-tidy-up'
+  const planning = '2026-12-16-try-out'
+  const blocked = artifacts({
+    proposal: 'done',
+    specs: 'ready',
+    design: 'ready',
+    tasks: 'blocked',
+  })
+  const view = await mountWith(
+    [],
+    [
+      archived(left, [
+        group(
+          '1. Work',
+          ...Array.from({ length: 11 }, (_, n) => task(`1.${n + 1}`, n < 2))
+        ),
+      ]),
+      { ...archived(planning), artifacts: blocked },
+    ]
+  )
+  for (const [name, last] of [
+    [left, 'warning'],
+    [planning, 'empty'],
+  ] as const) {
+    await openArchived(view, name)
+    const key = `archive/${name}`
+    assert.deepEqual(progressWidths(view, key), Array(4).fill('equal'), name)
+    assert.equal(progressFills(view, key).at(-1), last)
+    await view.press({ testId: 'change-page-back' })
+  }
   await done(view)
 })
 

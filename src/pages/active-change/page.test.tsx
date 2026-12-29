@@ -37,6 +37,7 @@ import {
   progress,
   progressFills,
   progressTitles,
+  progressWidths,
   readDashboard,
   reload,
   remount,
@@ -666,6 +667,87 @@ test("draws a change's progress as its proposal, specs, design and tasks, with t
     words: '1/3 · 33%',
   })
   assert.equal(await shown('other-schema-empty'), null)
+  await done(view)
+})
+
+// change-page, "Current part of a progress line"
+
+/** The parts of a line with `current` at half of it, or without one all of a width. */
+const widths = (current?: 'proposal' | 'specs' | 'design' | 'tasks') =>
+  ['proposal', 'specs', 'design', 'tasks'].map((part) =>
+    part === current ? 'half' : 'equal'
+  )
+
+/** The artifacts of a change without tasks, with a file for each of `written`, its specs `skipped` or not. */
+const written = (files: readonly string[], skipped = false) => {
+  const state = (id: string) => (files.includes(id) ? 'done' : 'ready')
+  return artifacts({
+    proposal: state('proposal'),
+    specs: skipped ? 'skipped' : state('specs'),
+    design: state('design'),
+    tasks: 'blocked',
+  })
+}
+
+/** One group of 11 tasks, `checked` of them checked. */
+const eleven = (checked: number) => [
+  group(
+    '1. Work',
+    ...Array.from({ length: 11 }, (_, n) => task(`1.${n + 1}`, n < checked))
+  ),
+]
+
+test("gives the part that a change is on half of its page's progress line", async () => {
+  const planned = ['proposal', 'specs', 'design']
+  const cases = [
+    { item: change('created', [], written([])), on: 'proposal' },
+    { item: change('proposed', [], written(['proposal'])), on: 'specs' },
+    {
+      item: change('design-first', [], written(['proposal', 'design'])),
+      on: 'specs',
+    },
+    { item: change('no-specs', [], written(['proposal'], true)), on: 'design' },
+    { item: change('planned', [], written(planned)), on: 'tasks' },
+    { item: change('to-do', eleven(0)), on: 'tasks' },
+    { item: change('under-way', eleven(2)), on: 'tasks' },
+    { item: change('all-done', eleven(11)), on: undefined },
+  ] as const
+  const view = await mountWith([
+    ...cases.map(({ item }) => item),
+    change('other-schema', eleven(2), []),
+  ])
+  for (const { item, on } of cases) {
+    await openPage(view, item.name)
+    assert.deepEqual(progressWidths(view, item.name), widths(on), item.name)
+    // The first part that isn't full: those before it are in the accent.
+    assert.equal(
+      progressFills(view, item.name).findIndex((fill) => fill !== 'accent'),
+      widths(on).indexOf('half')
+    )
+    await view.press({ testId: 'change-page-back' })
+  }
+  // One unbroken line has no part to widen.
+  await openPage(view, 'other-schema')
+  assert.deepEqual(progressWidths(view, 'other-schema'), [])
+  await done(view)
+})
+
+test('widens the next part once a reload finds the one before it written, and none once every task is checked', async () => {
+  const name = 'add-scan'
+  const steps = [
+    { item: change(name, [], written(['proposal'])), on: 'specs' },
+    { item: change(name, [], written(['proposal', 'specs'])), on: 'design' },
+    { item: change(name, eleven(10)), on: 'tasks' },
+    { item: change(name, eleven(11)), on: undefined },
+    // Unticked again.
+    { item: change(name, eleven(10)), on: 'tasks' },
+  ] as const
+  const view = await mountWith([steps[0].item])
+  await openPage(view, name)
+  for (const { item, on } of steps) {
+    await reload(view, [item])
+    assert.deepEqual(progressWidths(view, name), widths(on))
+  }
   await done(view)
 })
 

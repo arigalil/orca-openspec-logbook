@@ -89,6 +89,7 @@ export {
   changeProgress,
   currentChange,
   currentGroup,
+  currentPart,
   isDone,
   planningParts,
   shownGroups,
