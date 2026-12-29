@@ -39,3 +39,9 @@
 {"t":"2026-12-29T17:03:06.064Z","s":"8c796e76","e":"task","id":"1.1","done":true,"ms":119961,"use":[{"model":"claude-opus-5-6","effort":"xhigh","req":6,"in":14,"out":5705,"think":1713,"read":955944,"w1h":17598}]}
 {"t":"2026-12-29T17:03:06.496Z","s":"8c796e76","e":"task","id":"3.1","done":true,"ms":432}
 {"t":"2026-12-29T17:04:17.402Z","s":"8c796e76","e":"task","id":"5.2","done":true,"ms":70906,"use":[{"model":"claude-opus-5-6","effort":"xhigh","req":1,"in":2,"out":1109,"think":199,"read":171000,"w1h":2250}]}
+{"t":"2026-12-29T17:07:37.623Z","s":"8c796e76","e":"artifact","file":"design.md","op":"edited","ms":136362,"use":[{"model":"claude-opus-5-6","effort":"xhigh","req":7,"in":16,"out":7894,"think":1903,"read":1263402,"w1h":27110}]}
+{"t":"2026-12-29T17:07:37.623Z","s":"8c796e76","e":"task","id":"5.1","done":true,"ms":0}
+{"t":"2026-12-29T17:09:12.916Z","s":"8c796e76","e":"stop","ms":159021,"use":[{"model":"claude-opus-5-6","effort":"xhigh","req":4,"in":8,"out":3033,"think":712,"read":818157,"w1h":7424}]}
+{"t":"2026-12-29T17:09:54.018Z","s":"8c796e76","e":"prompt","ms":0}
+{"t":"2026-12-29T17:09:57.064Z","s":"8c796e76","e":"phase","phase":"archive","skill":"openspec-archive-change","ms":3046}
+{"t":"2026-12-29T17:10:13.486Z","s":"8c796e76","e":"archived","as":"2026-12-29-add-readme-manual","ms":16422,"use":[{"model":"claude-opus-5-6","effort":"xhigh","req":2,"in":8,"out":443,"think":25,"read":416329,"w1h":7340}]}
