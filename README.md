@@ -9,7 +9,7 @@ An [Orca](https://github.com/stablyai/orca) plugin that follows [OpenSpec](https
 <p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/overview-light.png">
-  <img src="images/manual/overview-dark.png" width="350" alt="The panel on its Active tab: totals, one row for each change with its progress, and the open agent sessions below">
+  <img src="images/manual/overview-dark.png" width="350" alt="The page of one change: its goal, its time and cost, its progress from proposal to tasks, and its tasks in groups">
 </picture>
 </p>
 
