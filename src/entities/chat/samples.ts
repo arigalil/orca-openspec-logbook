@@ -36,7 +36,6 @@ export const sampleChats: Chats = {
     },
   ],
   openCount: 3,
-  needYou: 1,
   earlier: [
     {
       id: 'sample-earlier',

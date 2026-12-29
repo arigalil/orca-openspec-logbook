@@ -43,7 +43,7 @@ The footer's heading SHALL read "Sessions" and end with the marks of the open se
 #### Scenario: A session waits for an answer
 - **GIVEN** two open sessions, one working and one waiting for the person to allow a command
 - **WHEN** the footer shows
-- **THEN** its heading ends with two yellow dots, of which the first pulses
+- **THEN** its heading ends with two yellow dots, of which the first blinks and the second pulses
 
 #### Scenario: More sessions than marks
 - **GIVEN** eight open sessions, none of which needs the person
@@ -79,22 +79,22 @@ The footer SHALL list every session open in the focused worktree, of any coding 
 - **THEN** the footer doesn't list that session
 
 ### Requirement: Status of an open session
-An open session's row SHALL start with a mark and end with its status in words: "working" with a yellow dot while its agent works, "needs you" with a yellow dot that pulses while it waits for the person, and "idle" with a gray dot once it is done with its turn. All three dots SHALL be filled and of the same size, the pulsing one at its largest. Only that one moves (see "Pulsing mark").
+An open session's row SHALL start with a mark and end with its status in words: "working" with a yellow dot that pulses while its agent works, "needs you" with a yellow dot that blinks while it waits for the person, and "idle" with a gray dot that stays still once it is done with its turn. All three dots SHALL be filled and of the same size, the pulsing one at its largest (see "Pulsing mark" and "Blinking mark").
 
 #### Scenario: An agent finishes its turn
 - **GIVEN** a session whose row ends with "working"
 - **WHEN** its agent finishes its turn
-- **THEN** the row ends with "idle", after a filled gray dot, as large as the yellow one was
+- **THEN** the row ends with "idle", after a filled gray dot, as large as the yellow one was at its largest
 
 #### Scenario: An agent asks for permission
 - **GIVEN** a session whose row ends with "working"
 - **WHEN** its agent asks the person to allow a command
-- **THEN** the row ends with "needs you", after a yellow dot that pulses
+- **THEN** the row ends with "needs you", after a yellow dot that blinks
 
 #### Scenario: Three sessions in the heading
 - **GIVEN** three open sessions, one that needs the person, one working and one idle
 - **WHEN** the footer shows
-- **THEN** its heading ends with a yellow dot that pulses, a yellow one that doesn't and a gray one, their middles evenly spaced on one line
+- **THEN** its heading ends with a yellow dot that blinks, a yellow one that pulses and a gray one that stays still, their middles evenly spaced on one line
 
 #### Scenario: Light and dark
 - **GIVEN** a session that needs the person and one whose agent works
@@ -102,28 +102,48 @@ An open session's row SHALL start with a mark and end with its status in words: 
 - **THEN** both dots take the yellow that the task counts of unfinished changes have in that theme
 
 ### Requirement: Pulsing mark
-While an open session needs the person, its yellow mark SHALL pulse, on its row and in the heading alike: the full dot for a second, then a smaller one around the same middle for the next. It SHALL never go out. Nothing around it SHALL move meanwhile. It SHALL stop as soon as the panel learns that the session no longer needs the person. The marks of working and idle sessions SHALL stay as they are.
+While an open session's agent works, its yellow mark SHALL pulse, on its row and in the heading alike: the full dot for a second, then a smaller one around the same middle for the next. It SHALL never go out. Nothing around it SHALL move meanwhile. It SHALL stop as soon as the panel learns that the agent no longer works. The marks of idle sessions SHALL stay as they are.
 
 #### Scenario: A session waits
-- **GIVEN** the footer is collapsed, and an open session waits for the person to allow a command
+- **GIVEN** two open sessions, one waiting for the person and one whose agent works
+- **WHEN** a few seconds pass
+- **THEN** only the second one's mark pulses, and the first one's blinks in step with it: it is out while the other is small
+
+#### Scenario: The person answers
+- **GIVEN** a session's mark blinks
+- **WHEN** the person answers and its agent works on
+- **THEN** its mark pulses in the same place, and no longer goes out
+
+#### Scenario: A session works
+- **GIVEN** the footer is collapsed, and an open session's agent works
 - **WHEN** a few seconds pass
 - **THEN** its mark in the heading, a filled yellow dot, shrinks and grows back, a second each
 - **AND** it shows at every moment
 
-#### Scenario: The person answers
-- **GIVEN** a session's mark pulses
-- **WHEN** the person answers and its agent works on
-- **THEN** its mark is a yellow dot of full size, which doesn't move
+#### Scenario: The agent is done
+- **GIVEN** a session whose mark is a yellow dot that pulses
+- **WHEN** its agent finishes its turn
+- **THEN** its mark is a gray dot that stays still, as large as the yellow one at its largest and around the same middle
+- **AND** its title stays where it starts
 
-#### Scenario: A session works
-- **GIVEN** open sessions whose agents work, and none that needs the person
+#### Scenario: Only idle sessions
+- **GIVEN** open sessions, all of them idle
 - **WHEN** a few seconds pass
 - **THEN** no mark in the panel moves
 
-#### Scenario: The agent is done
-- **GIVEN** a session whose mark is a yellow dot
-- **WHEN** its agent finishes its turn
-- **THEN** its mark is a gray dot, as large as the yellow one and around the same middle
+### Requirement: Blinking mark
+While an open session needs the person, its yellow mark SHALL blink, on its row and in the heading alike: the full dot for a second, then nothing in its place for the next. Nothing around it SHALL move meanwhile. It SHALL stop as soon as the panel learns that the session no longer needs the person.
+
+#### Scenario: The footer is collapsed
+- **GIVEN** the footer is collapsed, and an open session waits for the person to allow a command
+- **WHEN** a few seconds pass
+- **THEN** its mark in the heading, a filled yellow dot, goes out and comes back, a second each
+- **AND** the marks beside it stay in their places
+
+#### Scenario: An agent asks for permission
+- **GIVEN** a session whose mark pulses
+- **WHEN** its agent asks the person to allow a command
+- **THEN** its mark blinks from then on, in the same place
 - **AND** its title stays where it starts
 
 ### Requirement: Changes of a session

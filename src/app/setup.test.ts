@@ -23,6 +23,7 @@ import {
   footerRows,
   group,
   localTime,
+  markIn,
   mountCounting,
   nodes,
   openChat,
@@ -250,7 +251,7 @@ test("reads the chats at once when Orca tells of an agent's new status, for the 
       assert.deepEqual(footer(), ['● Chat a idle'])
       status = 'working'
       await view.emit('agent.status.changed', agentEvent('a', 'working'))
-      assert.deepEqual([asked(), footer()], [1, ['● Chat a working']])
+      assert.deepEqual([asked(), footer()], [1, ['Chat a working']])
       // As with every tool call of a working chat: nothing new.
       await view.emit('agent.status.changed', agentEvent('a', 'working'))
       assert.equal(asked(), 0)
@@ -262,7 +263,7 @@ test("reads the chats at once when Orca tells of an agent's new status, for the 
       // An event that names no worktree may be of this one.
       status = 'needs-you'
       await view.emit('agent.status.changed', agentEvent('a', 'waiting', ''))
-      assert.deepEqual([asked(), footer()], [1, ['Chat a needs you']])
+      assert.deepEqual([asked(), footer()], [1, ['● Chat a needs you']])
       await view.emit('agent.status.changed', agentEvent('new', 'done'))
       assert.equal(asked(), 1, 'a chat not listed yet')
       // The sample chats show: nothing is read.
@@ -304,13 +305,21 @@ test("reads the chats alike while a change's page shows: none as it opens, and n
   )
 })
 
-test('has the marks of a chat that needs the person pulse each second, never out, and nothing else draws the panel', async () => {
-  let status: 'idle' | 'working' | 'needs-you' = 'needs-you'
+/** The box of the mark of the chat `id` in the footer's heading, and where its row starts: what stays as the mark moves. */
+const placeOf = (view: TestPanel, id: string) => {
+  const box = nodes(view).find(({ key }) => key === `sessions-mark-${id}`)
+  return [
+    box?.props?.width,
+    box?.props?.shrink,
+    startOf(view, `sessions-chat-${id}`),
+  ]
+}
+
+// sessions, "Pulsing mark"
+test('has the marks of a chat that works pulse each second, never out, and nothing else draws the panel', async () => {
+  let status: 'idle' | 'working' = 'working'
   await withFooter(
-    () =>
-      chatsAnswer([openChat('a', { status }), openChat('b')], [], {
-        needYou: status === 'needs-you' ? 1 : 0,
-      }),
+    () => chatsAnswer([openChat('a', { status }), openChat('b')]),
     async ({ view, draws, footer, beat }) => {
       /** The widths of the dots that are images, those that pulse: in the heading, then on the row. */
       const marks = () =>
@@ -321,20 +330,17 @@ test('has the marks of a chat that needs the person pulse each second, never out
         [9, 9],
         [6, 6],
       ]
-      const boxOf = () => {
-        const box = nodes(view).find(
-          ({ key }) => key === 'sessions-mark-a'
-        )?.props
-        return [box?.width, box?.shrink, startOf(view, 'sessions-chat-a')]
-      }
-      const place = boxOf()
+      const place = placeOf(view, 'a')
       assert.deepEqual(place.slice(0, 2), [12, false])
-      assert.deepEqual([marks(), footer()[0]], [full, 'Chat a needs you'])
+      assert.deepEqual([marks(), footer()[0]], [full, 'Chat a working'])
       for (const size of [small, full, small, full]) {
         await beat()
         assert.deepEqual([marks(), draws()], [size, 1])
         // It keeps its place, in the heading and on the row.
-        assert.deepEqual([boxOf(), footer()[0]], [place, 'Chat a needs you'])
+        assert.deepEqual(
+          [placeOf(view, 'a'), footer()[0]],
+          [place, 'Chat a working']
+        )
       }
       // On the About page there is no footer, and nothing to draw.
       await beat()
@@ -343,73 +349,87 @@ test('has the marks of a chat that needs the person pulse each second, never out
       await beat(4)
       assert.equal(draws(), 0)
       await pressAbout(view)
-      // Answered, its agent works on: the full dot, in the same place, and no longer an image to pulse.
-      status = 'working'
-      await view.emit('agent.status.changed', agentEvent('a', 'working'))
-      await beat()
-      draws()
-      for (let i = 0; i < 3; i++) {
-        assert.deepEqual(
-          [marks(), footer()[0], boxOf()],
-          [[], '● Chat a working', place]
-        )
-        await beat()
-        assert.equal(draws(), 0)
-      }
+      // Its turn ended while the dot was small: a gray one in the same place, and no longer an image to pulse.
       status = 'idle'
       await view.emit('agent.status.changed', agentEvent('a', 'done'))
-      assert.deepEqual([marks(), footer()[0]], [[], '● Chat a idle'])
+      assert.deepEqual(
+        [marks(), footer()[0], placeOf(view, 'a')],
+        [[], '● Chat a idle', place]
+      )
       await beat()
       draws()
       await beat(10)
-      assert.equal(draws(), 0, 'no chat needs the person')
+      assert.equal(draws(), 0, 'only idle chats')
       // The next one starts at its full size.
-      status = 'needs-you'
-      await view.emit('agent.status.changed', agentEvent('a', 'waiting'))
+      status = 'working'
+      await view.emit('agent.status.changed', agentEvent('a', 'working'))
       assert.deepEqual(marks(), full)
     }
   )
 })
 
-test('moves no mark while chats only work, and shows a gray one in the same place once an agent is done', async () => {
-  let status: 'working' | 'idle' = 'working'
+// sessions, "Blinking mark", and "Pulsing mark" for the chat beside it
+test('has the marks of a chat that needs the person blink each second, on the step of one that works, in one draw', async () => {
+  let status: 'needs-you' | 'working' = 'needs-you'
+  await withFooter(
+    () =>
+      chatsAnswer([
+        openChat('a', { status }),
+        openChat('b', { status: 'working' }),
+        openChat('c'),
+      ]),
+    async ({ view, draws, footer, beat }) => {
+      const ids = ['a', 'b', 'c']
+      const marks = () => ids.map((id) => markIn(view, `sessions-mark-${id}`))
+      const places = () => ids.map((id) => placeOf(view, id))
+      const before = places()
+      const [there, out] = [
+        [['yellow', 'pulse 9', 'gray'], '● Chat a needs you'],
+        [['none', 'pulse 6', 'gray'], 'Chat a needs you'],
+      ]
+      assert.deepEqual([marks(), footer()[0]], there)
+      for (const look of [out, there, out, there]) {
+        await beat()
+        assert.deepEqual([marks(), footer()[0]], look)
+        assert.deepEqual([places(), draws()], [before, 1])
+      }
+      // Answered as its dot is out, its agent works on: a dot that pulses, on the same step as the other.
+      await beat()
+      status = 'working'
+      await view.emit('agent.status.changed', agentEvent('a', 'working'))
+      draws()
+      for (const look of ['pulse 9', 'pulse 6', 'pulse 9']) {
+        await beat()
+        assert.deepEqual(marks(), [look, look, 'gray'])
+        assert.deepEqual([places(), draws()], [before, 1])
+      }
+      // And asks again.
+      status = 'needs-you'
+      await view.emit('agent.status.changed', agentEvent('a', 'waiting'))
+      assert.deepEqual([marks(), footer()[0], places()], [...there, before])
+    }
+  )
+})
+
+test('moves the mark of a chat that needs the person alone too, and none while all are idle', async () => {
+  let status: 'needs-you' | 'idle' = 'needs-you'
   await withFooter(
     () => chatsAnswer([openChat('a', { status }), openChat('b')]),
-    async ({ view, draws, footer, beat }) => {
-      /** The dots of the heading, by their tones: all of them text, and as large as each other. */
+    async ({ view, draws, beat }) => {
       const marks = () =>
-        view
-          .findAll({ type: 'Text', text: '●' })
-          .filter(({ path }) => path.includes('/sessions-mark-'))
-          .map(({ props }) => [
-            props.size,
-            props.tone ?? (props.muted ? 'muted' : 'plain'),
-          ])
-      const place = () => [
-        startOf(view, 'sessions-chat-a'),
-        nodes(view).find(({ key }) => key === 'sessions-mark-a')?.props,
-      ]
-      const before = place()
-      const idle = ['xs', 'muted']
-      for (let i = 0; i < 3; i++) {
-        assert.deepEqual(
-          [marks(), footer()[0]],
-          [[['xs', 'warning'], idle], '● Chat a working']
-        )
-        draws()
+        ['a', 'b'].map((id) => markIn(view, `sessions-mark-${id}`))
+      for (const look of ['none', 'yellow', 'none']) {
         await beat()
-        assert.equal(draws(), 0)
+        assert.deepEqual([marks(), draws()], [[look, 'gray'], 1])
       }
       status = 'idle'
       await view.emit('agent.status.changed', agentEvent('a', 'done'))
-      assert.deepEqual(
-        [marks(), footer()[0], place()],
-        [[idle, idle], '● Chat a idle', before]
-      )
       await beat()
       draws()
-      await beat(10)
-      assert.equal(draws(), 0)
+      for (let i = 0; i < 3; i++) {
+        await beat()
+        assert.deepEqual([marks(), draws()], [['gray', 'gray'], 0])
+      }
     }
   )
 })

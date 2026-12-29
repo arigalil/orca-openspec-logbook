@@ -429,16 +429,8 @@ test("marks the change that an open chat is on with the footer's mark, in step w
       draws()
     }
     marks()
-    for (let i = 0; i < 4; i++) {
-      await beat()
-      assert.deepEqual(
-        marks(),
-        ['yellow', null, 0],
-        'a working chat moves nothing'
-      )
-    }
-    await become('needs-you', 'waiting')
-    for (const look of ['pulse 6', 'pulse 9', 'pulse 6', 'pulse 9']) {
+    const pulsing = ['pulse 6', 'pulse 9', 'pulse 6', 'pulse 9']
+    for (const look of pulsing) {
       await beat()
       assert.deepEqual(
         marks(),
@@ -446,17 +438,28 @@ test("marks the change that an open chat is on with the footer's mark, in step w
         'one draw a second, as for the footer alone'
       )
     }
-    // Answered, as the dot is small: a still one from then on.
+    await become('needs-you', 'waiting')
+    for (const look of ['none', 'yellow', 'none', 'yellow']) {
+      await beat()
+      assert.deepEqual(
+        marks(),
+        [look, null, 1],
+        'one draw a second, as for the footer alone'
+      )
+    }
+    // Answered, as the dot is out.
     await beat()
     await become('working', 'working')
     await beat()
-    assert.deepEqual(marks().slice(0, 2), ['yellow', null])
-    await beat(3)
-    assert.deepEqual(marks(), ['yellow', null, 0])
+    assert.deepEqual(marks(), ['pulse 9', null, 1])
+    for (const look of pulsing) {
+      await beat()
+      assert.deepEqual(marks().slice(0, 2), [look, null])
+    }
     await become('needs-you', 'waiting')
     // Collapsed, the footer still says how its chats are doing, and so does the list.
     await view.press({ testId: 'sessions-toggle' })
-    assert.deepEqual(marks().slice(0, 2), ['pulse 9', null])
+    assert.deepEqual(marks().slice(0, 2), ['yellow', null])
     await become('idle', 'done')
     assert.deepEqual(marks(), ['gray', null, 0])
     await beat(10)
@@ -482,7 +485,7 @@ test('drops the marks as Orca focuses another worktree, until the chats there ar
     () => (reads++ === 0 ? mine : next.promise),
     { changes: [todo('tidy-up')] }
   )
-  assert.deepEqual(marksOn(view, 'tidy-up'), ['pulse 9'])
+  assert.deepEqual(marksOn(view, 'tidy-up'), ['yellow'])
   const focusing = view.emit('workspace.changed', focus('workspace-other'))
   await drawn()
   // The other worktree has a change of that name too.
@@ -517,7 +520,7 @@ test('marks for a chat only the change it logged on last, and none once that one
   const { view } = await mountChats(() => chats, { changes, archive })
   assert.deepEqual(
     marksOn(view, 'add-session-footer', 'add-about-page', 'tidy-up'),
-    ['yellow', null, null]
+    ['pulse 9', null, null]
   )
   await showTab(view, 'archived')
   assert.deepEqual(listed(view), ['archive/2026-12-24-add-notes'])
@@ -533,8 +536,8 @@ test('marks a change with several chats on it once, by the most urgent one', asy
   ) as [OpenChat, OpenChat, OpenChat]
   // As the worker sorts them: those that need the person, then the working ones, then the idle ones.
   for (const [open, look] of [
-    [[asks, works, rests], 'pulse 9'],
-    [[works, rests], 'yellow'],
+    [[asks, works, rests], 'yellow'],
+    [[works, rests], 'pulse 9'],
     [[rests, { ...rests, id: 'another' }], 'gray'],
   ] as const) {
     const { view } = await mountChats(() => chatsAnswer([...open]), {
@@ -558,7 +561,7 @@ test('marks the sample changes that the sample chats are on, and no archived one
         .map((key) => [key, marksOn(view, key)[0]])
         .filter(([, mark]) => mark !== null)
     ),
-    { 'add-view-switcher': 'pulse 9', 'add-data-worker': 'yellow' }
+    { 'add-view-switcher': 'yellow', 'add-data-worker': 'pulse 9' }
   )
   await showTab(view, 'archived')
   const archivedKeys = listed(view)
@@ -2095,8 +2098,9 @@ test('counts the marks of the chats on changes, so expanding the first changes s
   )
   /** Expands the first of them with a chat on each change of `keys`: how many, and the size of the first row. */
   const expandWith = async (keys: string[]) => {
+    // The mark that pulses is the largest.
     const chats = keys.map((key) =>
-      openChat(key, { status: 'needs-you', changes: [key] })
+      openChat(key, { status: 'working', changes: [key] })
     )
     const { view } = await mountChats(() => chatsAnswer(chats), { changes })
     const expands = fitting(view, names.length)

@@ -11,18 +11,19 @@ import type { LeafMark } from '../../shared/ui'
 const chatMarks: Readonly<
   Record<ChatStatus, { mark: LeafMark; offBeat?: LeafMark }>
 > = {
-  working: { mark: { dot: 'warning' } },
-  'needs-you': {
+  working: {
     mark: { dot: 'warning', pulse: 'full' },
     offBeat: { dot: 'warning', pulse: 'small' },
   },
+  'needs-you': { mark: { dot: 'warning' }, offBeat: { kind: 'blank' } },
   idle: { mark: { dot: 'muted' } },
 }
 
 /**
  * The mark of an open chat now, by its `status`, in the Sessions footer and on the row and the page of the change it is
- * on alike: a dot, yellow while it works or needs the person and gray while it is idle, but at every other beat a
- * smaller one while it needs the person (see `pulse`).
+ * on alike: a dot, yellow while it works or needs the person and gray while it is idle. At every other beat it is a
+ * smaller one while the chat works, and none at all while it needs the person (see `pulse`), so the two can be told
+ * apart where no word stands beside them.
  */
 export function chatMark(status: ChatStatus): LeafMark {
   const { mark, offBeat = mark } = chatMarks[status]

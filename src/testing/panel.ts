@@ -1044,7 +1044,8 @@ export const progressTitles = (view: TestPanel, name: string) =>
 
 /**
  * The mark in the box keyed `key`, on a change's row, on its page or in the footer's heading: 'yellow' or 'gray', for a dot of text,
- * or 'pulse' and the width of the one that pulses, an image, such as 'pulse 9'; null without a box.
+ * 'pulse' and the width of the one that pulses, an image, such as 'pulse 9', or 'none' for the one that blinks, while it
+ * is out; null without a box.
  */
 export function markIn(view: TestPanel, key: string): string | null {
   const box = nodes(view).find((node) => node.key === key)

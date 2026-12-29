@@ -118,8 +118,8 @@ function localToday(): string {
  * events and the documents whose views do, once their change was modified (see `refreshEvents` and
  * `refreshDocuments`).
  *
- * While a chat in the footer needs the person, each heartbeat has its mark pulse, over the sample changes too (see
- * `pulse`).
+ * While a chat in the footer works or needs the person, each heartbeat has its mark pulse or blink, over the sample
+ * changes too (see `pulse`).
  *
  * It keeps the local day and the time zone too (see `today`): as the panel opens, and on the heartbeat
  * that finds either changed.

@@ -1173,7 +1173,6 @@ test('lists the open chats, those that need the person first, then the working o
           { ...listed('aaaaaaaa-1'), status: 'idle', ...none },
         ],
         openCount: 5,
-        needYou: 2,
         earlier: [],
         earlierCount: 0,
         workspaceId: wt,
@@ -1377,12 +1376,10 @@ test('lists a chat open in two terminals once, as the one that needs the person'
       agent('aaaaaaaa-1', 'done', 9, { terminalId: 'one' }),
       agent('aaaaaaaa-1', 'waiting', 1, { terminalId: 'two' }),
     ])
-    const { open, openCount, needYou } = chatsOf(
-      await worker.request('openspec.chats')
-    )
+    const { open, openCount } = chatsOf(await worker.request('openspec.chats'))
     assert.deepEqual(
-      [open.map(({ status }) => status), openCount, needYou],
-      [['needs-you'], 1, 1]
+      [open.map(({ status }) => status), openCount],
+      [['needs-you'], 1]
     )
     await worker.deactivate()
   })
@@ -1408,10 +1405,10 @@ test('lists 10 open chats, 10 earlier ones and 3 changes of each at most, and co
       ),
       Array.from({ length: 14 }, (_, n) => past(id(n, 'b'), n))
     )
-    const { open, openCount, needYou, earlier, earlierCount } = chatsOf(
+    const { open, openCount, earlier, earlierCount } = chatsOf(
       await worker.request('openspec.chats')
     )
-    assert.deepEqual([open.length, openCount, needYou], [10, 12, 11])
+    assert.deepEqual([open.length, openCount], [10, 12])
     assert.deepEqual([earlier.length, earlierCount], [10, 14])
     assert.deepEqual([open[0]?.id, open[9]?.id], [id(10, 'a'), id(1, 'a')])
     assert.deepEqual(

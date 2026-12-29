@@ -114,8 +114,8 @@ export function leafMark(mark: LeafMark): OrcaNode {
 export const boxedMarkWidth = 12
 
 /**
- * `mark` in the middle of a box keyed `key` that keeps its width, `boxedMarkWidth`, so a dot that shrinks (see
- * `LeafMark`) moves nothing beside it: for a mark that doesn't start a row.
+ * `mark` in the middle of a box keyed `key` that keeps its width, `boxedMarkWidth`, so a dot that shrinks or
+ * goes out (see `LeafMark`) moves nothing beside it: for a mark that doesn't start a row.
  */
 export function boxedMark(key: string, mark: LeafMark): OrcaNode {
   return (

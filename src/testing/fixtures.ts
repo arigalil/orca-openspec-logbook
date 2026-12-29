@@ -206,7 +206,6 @@ export const chatsAnswer = (
   kind: 'chats',
   open,
   openCount: open.length,
-  needYou: open.filter(({ status }) => status === 'needs-you').length,
   earlier,
   earlierCount: earlier.length,
   ...more,
@@ -238,14 +237,14 @@ export const agentEvent = (
 
 /**
  * The most chats the Sessions footer lists, each on `changes`, three at most, with lines that count what was left out.
- * With a `title`, each chat has that one.
+ * With a `title`, each chat has that one. The open ones work, as the mark that pulses is the largest (see `leafMark`).
  */
 export function mostChats(changes: string[], title?: string): ChatsAnswer {
   const ten = Array.from({ length: 10 }, (_, n) => n)
   const more = { moreChanges: 1, ...(title === undefined ? {} : { title }) }
   return chatsAnswer(
     ten.map((n) =>
-      openChat(`open-${n}`, { changes, status: 'needs-you', ...more })
+      openChat(`open-${n}`, { changes, status: 'working', ...more })
     ),
     ten.map((n) => ({
       ...earlierChat(`earlier-${n}`, n + 1, ...changes),

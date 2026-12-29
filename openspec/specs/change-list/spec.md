@@ -955,23 +955,23 @@ The bar after a row's time or cost SHALL be filled to its share of the largest o
 - **THEN** the first one's bar is full and the second one's isn't
 
 ### Requirement: Session's dot on a change's row
-While an open session of the focused worktree is on an active change, that change's row on the Active tab SHALL show the session's dot: the one that starts its row in the Sessions footer, yellow or gray, and pulsing in step with it while the session needs the person. The dot SHALL show whether or not the footer is collapsed, and SHALL change and go when the footer's does. An archived change's row SHALL show none.
+While an open session of the focused worktree is on an active change, that change's row on the Active tab SHALL show the session's dot: the one that starts its row in the Sessions footer, yellow or gray, and pulsing or blinking in step with it. The dot SHALL show whether or not the footer is collapsed, and SHALL change and go when the footer's does. An archived change's row SHALL show none.
 
 #### Scenario: An agent works
 - **GIVEN** the Active tab lists "add-session-footer" and "tidy-up", and an open session whose agent works is on "add-session-footer"
 - **WHEN** a few seconds pass
-- **THEN** the row of "add-session-footer" shows a yellow dot, as the session's row in the footer does, which doesn't move
+- **THEN** the row of "add-session-footer" shows a yellow dot that shrinks and grows back, a second each, in step with the session's in the footer
 - **AND** the row of "tidy-up" shows none
 
 #### Scenario: An agent asks for permission
-- **GIVEN** a change's row shows a yellow dot that doesn't move
+- **GIVEN** a change's row shows a yellow dot that pulses
 - **WHEN** that session's agent asks the person to allow a command
-- **THEN** within a second the row's dot shrinks and grows back, a second each, in step with the session's in the footer
+- **THEN** within a second the row's dot blinks, a second there and a second out, in step with the session's in the footer
 
 #### Scenario: An agent finishes its turn
-- **GIVEN** a change's row shows a yellow dot
+- **GIVEN** a change's row shows a yellow dot that pulses
 - **WHEN** that session's agent finishes its turn
-- **THEN** within a second the row shows a gray dot, as large as the yellow one, which doesn't move
+- **THEN** within a second the row shows a gray dot, as large as the yellow one at its largest, which doesn't move
 
 #### Scenario: The footer is collapsed
 - **GIVEN** a change's row shows a session's dot
@@ -1021,15 +1021,15 @@ With several open sessions on one change, its row SHALL show one dot: that of a 
 #### Scenario: One works and one waits
 - **GIVEN** two open sessions on "add-session-footer", one working and one waiting for the person to allow a command
 - **WHEN** the Active tab shows
-- **THEN** its row shows one dot, yellow and pulsing
+- **THEN** its row shows one dot, yellow and blinking
 
 #### Scenario: The person answers
-- **GIVEN** that pulsing dot
+- **GIVEN** that blinking dot
 - **WHEN** the person answers and that session's agent works on
-- **THEN** the row's dot is yellow and no longer moves
+- **THEN** the row's dot pulses, and no longer goes out
 
 ### Requirement: Place of a session's dot
-The dot SHALL stand right after the change's name. Names SHALL start at the same place with a dot and without one. A name too long for its row SHALL end in an ellipsis before the dot, and the dot, the amount, the count and its progress line SHALL keep their full width. Nothing in the row SHALL move as the dot pulses, or as its session's status changes.
+The dot SHALL stand right after the change's name. Names SHALL start at the same place with a dot and without one. A name too long for its row SHALL end in an ellipsis before the dot, and the dot, the amount, the count and its progress line SHALL keep their full width. Nothing in the row SHALL move as the dot pulses or blinks, or as its session's status changes.
 
 #### Scenario: A short name
 - **GIVEN** two changes, one with a session on it, whose names fit in their rows

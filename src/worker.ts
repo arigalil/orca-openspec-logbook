@@ -273,9 +273,6 @@ function listChats(
         ...named(changes),
       })),
     openCount: openChats.size,
-    needYou: [...openChats.values()].filter(
-      ({ status }) => status === 'needs-you'
-    ).length,
     earlier: earlier
       .slice(0, chatLimits.earlier)
       .map(({ sessionId, title, agent, updatedAt }) => ({
