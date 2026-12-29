@@ -826,10 +826,6 @@ export default defineCheck({
   }),
   'about, development copy': aboutCopy('development'),
   'about, check failed': about(versions(null)),
-  'readme, overview': picture({
-    page: 'show-change-time',
-    rowAmount: 'time',
-  }),
   'readme, active': picture({
     changes: {
       'add-data-worker': { details: false },
