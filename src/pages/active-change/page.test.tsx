@@ -422,7 +422,7 @@ test('lists no sessions between its cells and its progress line, while the foote
       8,
     ]
   )
-  assert.equal(footerRows(view)[0], '● Chat mine working')
+  assert.equal(footerRows(view)[0], 'Chat mine working')
   await done(view)
 })
 
@@ -808,13 +808,13 @@ test("starts a change's progress row with the status of the open chat on it, in 
   const on = (id: string, status: ChatStatus) =>
     openChat(id, { status, changes: ['add-scan'] })
   for (const [chats, start] of [
-    [[on('a', 'working')], ['yellow', 'working']],
-    [[on('a', 'needs-you')], ['pulse 9', 'needs you']],
+    [[on('a', 'working')], ['pulse 9', 'working']],
+    [[on('a', 'needs-you')], ['yellow', 'needs you']],
     [[on('a', 'idle')], ['gray', 'idle']],
     // The worker lists the most urgent first.
     [
       [on('b', 'needs-you'), on('a', 'working')],
-      ['pulse 9', 'needs you'],
+      ['yellow', 'needs you'],
     ],
     // It worked on this one, and went on to another.
     [
@@ -868,7 +868,7 @@ test("shows a chat's status under the line of a change without tasks, with nothi
     ),
     chats,
   })
-  assert.deepEqual(underLine(planning, 'planning'), ['yellow', 'working'])
+  assert.deepEqual(underLine(planning, 'planning'), ['pulse 9', 'working'])
   await done(planning)
   const unknown = await mountPage({ item: change('planning', [], []), chats })
   assert.equal(progress(unknown, 'planning'), null)
@@ -879,8 +879,8 @@ test("shows a chat's status under the line of a change without tasks, with nothi
 test('shows the status of the sample chats on the pages of the sample changes they are on', async () => {
   const view = await mountPanel()
   for (const [name, start] of [
-    ['add-view-switcher', ['pulse 9', 'needs you']],
-    ['add-data-worker', ['yellow', 'working']],
+    ['add-view-switcher', ['yellow', 'needs you']],
+    ['add-data-worker', ['pulse 9', 'working']],
     ['show-change-time', [null, '13m · $6']],
   ] as const) {
     await openPage(view, name)
@@ -926,16 +926,17 @@ test("follows the chat on the change whose page shows, in step with the footer's
     // The first read of a minute sets "synced", which draws once.
     await beat(5)
     now()
-    for (let i = 0; i < 4; i++) {
+    for (const look of ['pulse 9', 'pulse 6', 'pulse 9', 'pulse 6']) {
       await beat()
       assert.deepEqual(
         now(),
-        ['yellow', 'working', count, 0],
-        'no beat draws a page whose chat needs nobody'
+        [look, 'working', count, 1],
+        'one draw a second, as for the footer alone'
       )
     }
     await become('needs-you', 'waiting')
-    for (const look of ['pulse 6', 'pulse 9', 'pulse 6', 'pulse 9']) {
+    // It asked as its dot was small, so the next beat has the full one.
+    for (const look of ['yellow', 'none', 'yellow']) {
       await beat()
       assert.deepEqual(
         now(),
@@ -955,7 +956,7 @@ test("follows the chat on the change whose page shows, in step with the footer's
     }
     await beat(5)
     assert.match(text(view, 'sessions-failed') ?? '', /no answer/)
-    assert.deepEqual(now().slice(0, 3), ['yellow', 'working', count])
+    assert.deepEqual(now().slice(0, 3), ['pulse 6', 'working', count])
 
     // It goes on to the other change, and comes back.
     answer = () =>
@@ -966,7 +967,7 @@ test("follows the chat on the change whose page shows, in step with the footer's
     assert.deepEqual(now().slice(0, 3), [null, '1h 13m · $12', count])
     answer = () => chatsAnswer(on('working'))
     await beat(5)
-    assert.deepEqual(now().slice(0, 3), ['yellow', 'working', count])
+    assert.deepEqual(now().slice(0, 3), ['pulse 6', 'working', count])
     // Its terminal is closed.
     answer = () => chatsAnswer([], [earlierChat('a', 0, 'add-scan')])
     await beat(5)

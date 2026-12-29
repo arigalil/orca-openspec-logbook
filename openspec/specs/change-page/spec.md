@@ -2428,7 +2428,7 @@ While an open session of the focused worktree is on an active change (see change
 #### Scenario: An agent works
 - **GIVEN** an active change with 2 of its 11 tasks checked, and an open session on it whose agent works
 - **WHEN** its page shows
-- **THEN** its progress row starts with a yellow dot and "working", and reads "2/11 · 18%" at the end
+- **THEN** its progress row starts with a yellow dot that pulses and "working", and reads "2/11 · 18%" at the end
 
 #### Scenario: An idle session
 - **GIVEN** an open session on an active change whose agent finished its turn an hour ago
@@ -2438,7 +2438,7 @@ While an open session of the focused worktree is on an active change (see change
 #### Scenario: One works and one waits
 - **GIVEN** two open sessions on an active change, one working and one waiting for the person to allow a command
 - **WHEN** the change's page shows
-- **THEN** its progress row starts with one dot, yellow and pulsing, and "needs you"
+- **THEN** its progress row starts with one dot, yellow and blinking, and "needs you"
 
 #### Scenario: A session on another change
 - **GIVEN** an open session that worked on "add-about-page" and then started on "add-session-footer", both active
@@ -2466,12 +2466,12 @@ While an open session of the focused worktree is on an active change (see change
 - **THEN** its progress row starts with that session's dot and "needs you"
 
 ### Requirement: Following a session's status
-The status in a change's progress row SHALL change, and go, when the Sessions footer's does (see the `sessions` spec's "Keeping the footer current"), and its dot SHALL pulse in step with the footer's. Once no open session is on the change, the row SHALL start with the change's time and cost again (see "Change time").
+The status in a change's progress row SHALL change, and go, when the Sessions footer's does (see the `sessions` spec's "Keeping the footer current"), and its dot SHALL pulse or blink in step with the footer's. Once no open session is on the change, the row SHALL start with the change's time and cost again (see "Change time").
 
 #### Scenario: An agent asks for permission
 - **GIVEN** a change's page is open, its progress row starting with "working"
 - **WHEN** that session's agent asks the person to allow a command
-- **THEN** within a second the row starts with "needs you", after a yellow dot that shrinks and grows back, a second each, in step with the footer's
+- **THEN** within a second the row starts with "needs you", after a yellow dot that blinks, a second there and a second out, in step with the footer's
 
 #### Scenario: An agent finishes its turn
 - **GIVEN** a change's page is open, its progress row starting with "working"
@@ -2494,7 +2494,7 @@ The status in a change's progress row SHALL change, and go, when the Sessions fo
 - **THEN** the row still starts with "working"
 
 ### Requirement: Room for a session's status
-In a panel 220 px wide or wider, the dot, the status and the count of a change's progress row SHALL show whole, on one line. Nothing else on the page SHALL move as the dot pulses, as the status changes, or as it takes the place of the time and cost or gives it back.
+In a panel 220 px wide or wider, the dot, the status and the count of a change's progress row SHALL show whole, on one line. Nothing else on the page SHALL move as the dot pulses or blinks, as the status changes, or as it takes the place of the time and cost or gives it back.
 
 #### Scenario: A narrow panel
 - **GIVEN** a panel 220 px wide, and a change with 12 of its 48 tasks checked and a session on it that needs the person

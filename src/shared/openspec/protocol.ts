@@ -170,9 +170,8 @@ export type ChatsAnswer =
       kind: 'chats'
       /** The open chats: first those that need the person, then those working, then the idle ones. */
       open: OpenChat[]
-      /** How many chats are open, and how many of them need the person, those left out of `open` too. */
+      /** How many chats are open, those left out of `open` too. */
       openCount: number
-      needYou: number
       /** The closed chats that worked on a change, the latest active first. */
       earlier: EarlierChat[]
       /** How many of those there are, those left out of `earlier` too. */

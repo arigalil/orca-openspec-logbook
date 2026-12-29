@@ -110,8 +110,8 @@ const tones = (view: TestPanel, key: string) => {
 }
 
 /**
- * The marks of a chat that needs the person, of a working one and of an idle one, as `tones` has them. The first is an
- * image, so its row's words are without it.
+ * The marks of a working chat, of one that needs the person and of an idle one, as `tones` has them, each at its full
+ * size. The first is an image, so its row's words are without it.
  */
 const pulsingDot = ['src/shared/ui/yellow-dot-dark.png', 'image']
 const yellowDot = ['●', 'warning']
@@ -226,12 +226,12 @@ test('shows no footer without a chat to list, before the first read, and where t
   await done(view)
 })
 
-test('ends the heading with the marks of the open chats: the dot that pulses for those that need the person, yellow for those working, gray for the idle ones', async () => {
+test('ends the heading with the marks of the open chats: a yellow dot for those that need the person, the dot that pulses for those working, gray for the idle ones', async () => {
   const view = await mountFooter(twoOpen)
   assert.deepEqual(tones(view, 'sessions-heading'), [
     ['Sessions', 'plain'],
-    pulsingDot,
     yellowDot,
+    pulsingDot,
   ])
   // The same marks as those of the rows, in their order, and the footer collapsed shows them too.
   const rows = () =>
@@ -247,19 +247,12 @@ test('ends the heading with the marks of the open chats: the dot that pulses for
     Array.from({ length: count }, (_, n) =>
       openChat(`${n}`, { status: n < 3 ? 'needs-you' : 'idle' })
     )
-  const six = await mountFooter(chatsAnswer(chats(6), [], { needYou: 3 }))
-  const firstSix = [
-    pulsingDot,
-    pulsingDot,
-    pulsingDot,
-    grayDot,
-    grayDot,
-    grayDot,
-  ]
+  const six = await mountFooter(chatsAnswer(chats(6)))
+  const firstSix = [yellowDot, yellowDot, yellowDot, grayDot, grayDot, grayDot]
   assert.deepEqual(tones(six, 'sessions-status'), firstSix)
   await done(six)
   const several = await mountFooter(
-    chatsAnswer(chats(10), [], { openCount: 12, needYou: 3 })
+    chatsAnswer(chats(10), [], { openCount: 12 })
   )
   assert.deepEqual(tones(several, 'sessions-status'), [
     ...firstSix,
@@ -272,8 +265,8 @@ test('ends the heading with the marks of the open chats: the dot that pulses for
     chatsAnswer(statuses.map((status) => openChat(status, { status })))
   )
   assert.deepEqual(tones(each, 'sessions-status'), [
-    pulsingDot,
     yellowDot,
+    pulsingDot,
     grayDot,
   ])
   for (const status of statuses) {
@@ -289,7 +282,7 @@ test('ends the heading with the marks of the open chats: the dot that pulses for
   const quiet = await mountFooter(
     chatsAnswer([openChat('b', { status: 'working' })])
   )
-  assert.deepEqual(tones(quiet, 'sessions-status'), [yellowDot])
+  assert.deepEqual(tones(quiet, 'sessions-status'), [pulsingDot])
   await done(quiet)
   const closed = await mountFooter(
     chatsAnswer([], [earlierChat('c', 2, 'add-scan')])
@@ -402,8 +395,8 @@ test('lists each open chat with its mark, its title, shortened to fit, and its s
   assert.deepEqual(
     ['a', 'b', 'c'].map((id) => tones(view, `sessions-chat-${id}`)),
     [
-      [pulsingDot, ['Chat a', 'plain'], ['needs you', 'muted']],
-      [yellowDot, ['Chat b', 'plain'], ['working', 'muted']],
+      [yellowDot, ['Chat a', 'plain'], ['needs you', 'muted']],
+      [pulsingDot, ['Chat b', 'plain'], ['working', 'muted']],
       [grayDot, ['Question about Biome', 'plain'], ['idle', 'muted']],
     ]
   )
@@ -415,7 +408,7 @@ test('lists each open chat with its mark, its title, shortened to fit, and its s
   await done(view)
 })
 
-test("takes the theme's yellow for the dot that pulses, as the working chat's has it by its tone", async () => {
+test("takes the theme's yellow for the dot that pulses, as that of the chat that needs the person has it by its tone", async () => {
   const view = await mountFooter(twoOpen)
   const lightDot = ['src/shared/ui/yellow-dot-light.png', 'image']
   for (const [colorScheme, dot] of [
@@ -425,12 +418,12 @@ test("takes the theme's yellow for the dot that pulses, as the working chat's ha
     await view.emit('theme', { colorScheme })
     assert.deepEqual(
       tones(view, 'sessions-status'),
-      [dot, yellowDot],
+      [yellowDot, dot],
       colorScheme
     )
     assert.deepEqual(
       ['a', 'b'].map((id) => tones(view, `sessions-chat-${id}`)[0]),
-      [dot, yellowDot]
+      [yellowDot, dot]
     )
   }
   await done(view)
@@ -655,7 +648,7 @@ test("marks a chat's changes with a muted bullet, whatever the chat's own mark s
   const chats = [...statuses, 'closed']
   assert.deepEqual(
     chats.map((id) => mark(`chat-${id}`)),
-    [pulsingDot, yellowDot, grayDot, ['•', 'muted']]
+    [yellowDot, pulsingDot, grayDot, ['•', 'muted']]
   )
   for (const id of chats)
     for (const key of changes)
@@ -860,7 +853,7 @@ test('counts the chats left out in a muted line in their place', async () => {
   const answer = chatsAnswer(
     ten.map((n) => openChat(`open-${n}`)),
     ten.map((n) => earlierChat(`earlier-${n}`, n + 1)),
-    { openCount: 12, needYou: 1, earlierCount: 14 }
+    { openCount: 12, earlierCount: 14 }
   )
   const view = await mountFooter(answer, {
     plugin: { sessions: { open: true, earlier: true } },
@@ -1161,14 +1154,14 @@ test('lists the sample chats with the sample changes, of which each names one, a
   const asked = chatRequests(view.host)
   await pressDataSwitch(view)
   assert.deepEqual(tones(view, 'sessions-status'), [
-    pulsingDot,
     yellowDot,
+    pulsingDot,
     grayDot,
   ])
   assert.deepEqual(footerRows(view), [
-    'Plan a view switcher needs you',
+    '● Plan a view switcher needs you',
     '• add-view-switcher',
-    "● Load the worktree's changes in a worker working",
+    "Load the worktree's changes in a worker working",
     `• add-data-worker ${sampleCount('add-data-worker')}`,
     '• pin-header-and-scroll-body archived',
     '● Question about Biome idle',

@@ -49,10 +49,13 @@ let due = false
 /** Ends once the reads now running have, one asked for meanwhile too. */
 let reads: Promise<void> = Promise.resolve()
 
-/** Whether the marks of the chats that need the person have their full size now, or else are small (see `pulse`). */
+/**
+ * Whether the marks of the chats that work or need the person are at their full size now, or else small or out (see
+ * `pulse`).
+ */
 const full = atom(true)
 
-/** Whether those marks have their full size now. */
+/** Whether those marks are at their full size now. */
 export function isMarkFull(): boolean {
   return read(full)
 }
@@ -213,14 +216,16 @@ export function statusOn(
 }
 
 /**
- * Has the marks of the chats that need the person pulse: full, small and full again from one call to the next, as Orca
- * animates none itself, and draws no animated image in a panel. The panel's heartbeat calls it each second while the
- * footer can show. Each step draws the panel, so without such a chat it sets nothing, but for leaving the marks full,
- * as the next one starts.
+ * Has the marks of the chats that work pulse and those of the chats that need the person blink, all on one step: full,
+ * then small or out, and full again from one call to the next, as Orca animates none itself, and draws no animated
+ * image in a panel. The panel's heartbeat calls it each second while the footer can show. Each step draws the panel, so
+ * without such a chat it sets nothing, but for leaving the marks full, as the next one starts. Those listed are enough
+ * to tell, as the idle ones come last.
  */
 export function pulse(sampleShown: boolean): void {
-  const needYou = shownChats(sampleShown)?.chats?.needYou ?? 0
-  if (needYou > 0 || !read(full)) set(full, !read(full))
+  const open = shownChats(sampleShown)?.chats?.open ?? []
+  const moves = open.some(({ status }) => status !== 'idle')
+  if (moves || !read(full)) set(full, !read(full))
 }
 
 /**

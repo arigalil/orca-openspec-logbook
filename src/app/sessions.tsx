@@ -222,7 +222,8 @@ function goButton({ id, title, terminalId }: OpenChat): OrcaNode {
 /**
  * The end of the heading, keyed `sessions-status`, or nothing without an open chat: the marks of the first
  * `headingMarks`, in the order of their rows, so they show how the chats are doing while the footer is collapsed too,
- * and how many more are open, as "+2". Each mark has a box of its own, which keeps its place while it is out.
+ * and how many more are open, as "+2". Each mark has a box of its own, which keeps its place while the mark is small
+ * or out.
  */
 function openStatus({ open, openCount }: Chats): OrcaNode {
   if (openCount === 0) return null

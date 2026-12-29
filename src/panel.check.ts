@@ -627,7 +627,7 @@ const longest = chatsAnswer(
     ...earlierChat(`earlier-${n}`, n + 1, ...changesOf(n)),
     moreChanges: 2,
   })),
-  { openCount: 12, needYou: 3, earlierCount: 14 }
+  { openCount: 12, earlierCount: 14 }
 )
 
 export default defineCheck({
