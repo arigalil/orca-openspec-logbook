@@ -85,6 +85,8 @@ function answerOf(
 }
 
 const prompt = { kind: 'prompt' } as const
+const typed = (command: string) => ({ kind: 'prompt', command }) as const
+const jobEnded = { kind: 'prompt', by: 'job' } as const
 const stop = { kind: 'stop' } as const
 const phase = (name: string) => ({ kind: 'phase', phase: name }) as const
 const wrote = (file: string, op: 'created' | 'edited' = 'created') =>
@@ -240,7 +242,7 @@ test("shows each line of a change's log as a row, the latest first, with its tim
       },
     })
     await showEvents(view, 'logged', beat)
-    // "From an idea to its first task", "A phase", "A document" and "A ticked task"
+    // "From an idea to its first task", "A phase", "A document", "A ticked task" and "A log from before"
     assert.deepEqual(said(view, 'logged'), [
       '● 1.1 Read the folders +2h 05m',
       'Apply +33m',
@@ -297,13 +299,13 @@ test("shows each line of a change's log as a row, the latest first, with its tim
     )
     // A phase: a little bolder, with no mark.
     assert.deepEqual(looks(1), [['Apply', false, 'medium', true]])
-    // A prompt and the end of a turn: muted, with no mark.
+    // A prompt and the end of a turn: muted, with the ellipsis of one that is cut, and with no mark.
     for (const [index, words] of [
       [2, 'Prompt'],
       [3, 'Turn ended'],
     ] as const)
       assert.deepEqual(looks(index), [
-        [words, false, undefined, true],
+        [words, true, undefined, true],
         [words, true, undefined, false],
       ])
     // A document: a muted bullet, and how it was written muted.
@@ -311,6 +313,82 @@ test("shows each line of a change's log as a row, the latest first, with its tim
       ['•', true, 'semibold', false],
       ['proposal.md · created', false, undefined, true],
       [' · created', true, undefined, false],
+    ])
+  })
+})
+
+// change-page, "Prompts and ends of turns"
+test('names the command or the background job that started a turn, as muted as a plain prompt and the end of a turn', async () => {
+  await withEvents(async (beat) => {
+    const { view } = await mountEvents({
+      changes: [logged()],
+      events: {
+        logged: answerOf([
+          // "An OpenSpec command"
+          [0, typed('openspec-apply-change')],
+          [0, phase('apply')],
+          [10, stop],
+          // "Work between them"
+          [20, prompt],
+          [25, ticked('1.1')],
+          [30, stop],
+          // "A question"
+          [40, prompt],
+          [41, stop],
+          // "A code review"
+          [50, typed('code-review')],
+          [55, jobEnded],
+          [58, stop],
+        ]),
+      },
+    })
+    await showEvents(view, 'logged', beat)
+    assert.deepEqual(said(view, 'logged'), [
+      'Turn ended +58m',
+      'Background job ended +55m',
+      '/code-review +50m',
+      'Turn ended +41m',
+      'Prompt +40m',
+      'Turn ended +30m',
+      '● 1.1 Read the folders +25m',
+      'Prompt +20m',
+      'Turn ended +10m',
+      'Apply +0m',
+      '/openspec-apply-change +0m',
+    ])
+    const looks = eventRows(view, 'logged').map((row) =>
+      looksIn(row).slice(0, -1)
+    )
+    // Muted, on one line that is shortened to fit, its ellipsis muted too, and with no mark before it.
+    for (const [index, words] of [
+      [0, 'Turn ended'],
+      [1, 'Background job ended'],
+      [2, '/code-review'],
+      [4, 'Prompt'],
+      [10, '/openspec-apply-change'],
+    ] as const)
+      assert.deepEqual(looks[index], [
+        [words, true, undefined, true],
+        [words, true, undefined, false],
+      ])
+    assert.deepEqual(looks[9], [['Apply', false, 'medium', true]])
+  })
+})
+
+test('keeps the longest command that the worker sends on one line, shortened to fit before its time', async () => {
+  await withEvents(async (beat) => {
+    const { view } = await mountEvents({
+      changes: [logged()],
+      events: { logged: answerOf([[0, typed('任'.repeat(300))]]) },
+    })
+    await showEvents(view, 'logged', beat)
+    const words = `/${'任'.repeat(200)}…`
+    assert.deepEqual(eventRows(view, 'logged').map(looksIn), [
+      [
+        [words, true, undefined, true],
+        [words, true, undefined, false],
+        ['+0m', true, undefined, false],
+      ],
     ])
   })
 })
@@ -793,6 +871,8 @@ const longNumber = `1${'.1'.repeat(149)}`
 /** Every kind of event, with a name or a task's text of `letters`, as the worker cuts them. */
 const everyKind = (letters: string) => [
   prompt,
+  typed(letters),
+  jobEnded,
   stop,
   phase(letters),
   { kind: 'archived' } as const,

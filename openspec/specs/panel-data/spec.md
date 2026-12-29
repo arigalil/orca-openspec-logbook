@@ -718,7 +718,7 @@ The panel SHALL read a change's time breakdown on its own, from the timing log i
 - **THEN** its time tree shows, and the worktree isn't read
 
 ### Requirement: A change's events
-A change's events SHALL be the lines of its timing log, the latest first, each with its time and what it records: a prompt, the start of a phase, a document of the change created or edited, a task ticked or unticked, the end of a turn, or the change archived. Of two lines at one time, the one written later SHALL come first. Lines that record the same thing again SHALL each be an event.
+A change's events SHALL be the lines of its timing log, the latest first, each with its time and what it records: a prompt, with the command or the background job that its line names, the start of a phase, a document of the change created or edited, a task ticked or unticked, the end of a turn, or the change archived. Of two lines at one time, the one written later SHALL come first. Lines that record the same thing again SHALL each be an event.
 
 #### Scenario: A turn that starts a phase
 - **GIVEN** a change whose log's first two lines, a prompt and the start of explore, have the same time
@@ -734,6 +734,11 @@ A change's events SHALL be the lines of its timing log, the latest first, each w
 - **GIVEN** a change whose log holds a line that isn't JSON, a ticked task without a number and a line of a kind the panel doesn't know
 - **WHEN** its events are read
 - **THEN** none of the three is an event, and all the other lines are
+
+#### Scenario: What started a turn
+- **GIVEN** a change whose log holds a prompt that names `code-review`, one that names a background job and one that names neither
+- **WHEN** its events are read
+- **THEN** the first prompt comes with the command's name, the second with the background job, and the third with neither
 
 ### Requirement: Reading one change's events
 The panel SHALL read a change's events on their own, from the timing log in that change's folder of the focused worktree, active or archived, reading no other folder. A change the worktree doesn't hold, or one without a log, SHALL read as having no log, and its Events view SHALL show "No timing log.", muted.
@@ -771,7 +776,7 @@ Every sample change with a busy time, active or archived, SHALL have events of i
 
 #### Scenario: Every look
 - **WHEN** the person looks through the sample changes' events
-- **THEN** they hold prompts, ends of turns, phases, documents created and edited, tasks ticked and one unticked, and an archive
+- **THEN** they hold plain prompts, commands, a background job's end, ends of turns, phases, documents created and edited, tasks ticked and one unticked, and an archive
 
 ### Requirement: Costs read with the changes
 Each of the worktree's changes, active and archived, SHALL be read with its cost: the price of every request its `timing.jsonl` records, as "A change's cost" prices them, and none when the log records no request or one that can't be priced. Each task ticked done SHALL be read with its own cost: the price of the requests its item's lines record, split as its busy time is (see "A task's busy time"), and none when they record none or one can't be priced.

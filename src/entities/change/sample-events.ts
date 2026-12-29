@@ -13,9 +13,17 @@ type Recorded = ChangeEvent extends infer Event
     : never
   : never
 
+/** The commands that start the sample changes' phases, by the phase. The others start in a plain prompt's turn. */
+const commands: Readonly<Record<string, string>> = {
+  explore: 'openspec-explore',
+  propose: 'openspec-propose',
+  apply: 'openspec-apply-change',
+}
+
 /**
  * What follows an item of a sample change that no breakdown has, `gap` after one another, by the change's key and the
- * item's file or task: a document edited twice more, and a task unticked and ticked again.
+ * item's file or task: a document edited twice more, a task unticked and ticked again, and after the last task the end
+ * of its turn, a code review in the background and the turn that starts once that has ended.
  */
 const more: Readonly<Record<string, Readonly<Record<string, Recorded[]>>>> = {
   'add-openspec-panel': {
@@ -26,6 +34,11 @@ const more: Readonly<Record<string, Readonly<Record<string, Recorded[]>>>> = {
     '1.5': [
       { kind: 'task', id: '1.5', done: false },
       { kind: 'task', id: '1.5', done: true },
+    ],
+    '6.2': [
+      { kind: 'stop' },
+      { kind: 'prompt', command: 'code-review' },
+      { kind: 'prompt', by: 'job' },
     ],
   },
 }
@@ -55,9 +68,9 @@ function recordedBy(
 
 /**
  * The events that a timing log of the sample change keyed `key` would hold, made from its `breakdown`, so that the two
- * agree: for each phase a prompt, the phase's own line, a line for each item once its working time has passed, and the
- * end of the turn. The next phase starts once this one's wall time has. An archived change is archived in its last turn.
- * Their times count from 0, as only those between them show.
+ * agree: for each phase a prompt, which is a command for those in `commands`, the phase's own line, a line for each item
+ * once its working time has passed, and the end of the turn. The next phase starts once this one's wall time has. An
+ * archived change is archived in its last turn. Their times count from 0, as only those between them show.
  */
 function eventsFrom(
   key: string,
@@ -66,7 +79,8 @@ function eventsFrom(
   const events: ChangeEvent[] = []
   let start = 0
   for (const [index, { phase, ms, wallMs, items }] of phases.entries()) {
-    events.push({ at: start, kind: 'prompt' })
+    const command = commands[phase ?? '']
+    events.push({ at: start, kind: 'prompt', ...(command ? { command } : {}) })
     if (phase !== undefined) events.push({ at: start, kind: 'phase', phase })
     let at = start
     for (const item of items) {

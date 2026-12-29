@@ -3599,6 +3599,393 @@ test("logs with the plugin where the project's settings run no copy: a permissio
   }
 })
 
+// What the line of a prompt names: the command that the person typed or the background job that ended, whichever
+// started the turn, and nothing else of the prompt.
+
+// What a background job's end sends to its session.
+const notice = [
+  '<task-notification>',
+  '<task-id>b1</task-id>',
+  '<status>completed</status>',
+  '<summary>Agent "/code-review" finished</summary>',
+  '</task-notification>',
+].join('\n')
+// What a monitor that goes on sends for an event: without a status, but for one in the event's own text, whose tags
+// Claude Code escapes so far.
+const monitored = [
+  '<task-notification>',
+  '<task-id>m1</task-id>',
+  '<summary>Monitor event: "the build"</summary>',
+  '<event>deploy: <status>completed</status></event>',
+  '</task-notification>',
+].join('\n')
+const applied = { skill: 'openspec-apply-change' }
+// Commands whose names could also be text, as a prompt that starts with one, the command's name and its file: a folder's
+// name at the root of the machine, a dot, and letters of another alphabet.
+const unsure = [
+  ['/dev now', 'dev', 'commands/dev.md'],
+  ['/speckit.plan the list', 'speckit.plan', 'commands/speckit.plan.md'],
+  ['/план', 'план', 'skills/план/SKILL.md'],
+]
+
+/** Writes a prompt or a notice to the transcript as it was sent, as Claude Code does with `/code-review` too. */
+function sent(worktree, content) {
+  worktree.add({
+    type: 'user',
+    origin: {
+      kind: content.startsWith('<task-notification>')
+        ? 'task-notification'
+        : 'human',
+    },
+    message: { role: 'user', content },
+  })
+}
+
+/** Has a prompt or a notice start a turn: writes it to the transcript as it was sent, and runs the hook. */
+function sends(worktree, content) {
+  sent(worktree, content)
+  worktree.hook('UserPromptSubmit', { prompt: content })
+}
+
+test('names a code review on the prompt that the person typed, and a background job on that of its notice', () => {
+  const worktree = scratchWorktree('opener-review')
+  worktree.prompt(apply)
+  worktree.stop()
+  sends(worktree, '/code-review low')
+  worktree.stop()
+  worktree.wait(60_000)
+  sends(worktree, notice)
+  worktree.stop()
+  assert.equal(
+    worktree.events(),
+    'prompt phase:apply stop prompt stop prompt stop'
+  )
+  assert.deepEqual(worktree.openers(), [
+    applied,
+    { skill: 'code-review' },
+    { by: 'job' },
+  ])
+})
+
+test('names both also when no stop ended the turn of the review, so its notice waits for the transcript', () => {
+  const worktree = scratchWorktree('opener-review-open')
+  worktree.prompt(apply)
+  worktree.stop()
+  sends(worktree, '/code-review low')
+  worktree.wait(60_000)
+  worktree.hook('UserPromptSubmit', { prompt: notice })
+  assert.deepEqual(worktree.openers(), [applied, { skill: 'code-review' }])
+  sent(worktree, notice)
+  worktree.bash(undefined, 'ls')
+  worktree.stop()
+  assert.equal(worktree.events(), 'prompt phase:apply stop prompt prompt stop')
+  assert.deepEqual(worktree.openers(), [
+    applied,
+    { skill: 'code-review' },
+    { by: 'job' },
+  ])
+})
+
+test('names a background job where a shell command that ran on after its turn has ended', () => {
+  const worktree = scratchWorktree('opener-job')
+  worktree.prompt(apply)
+  worktree.bash(undefined, 'sleep 60')
+  worktree.stop()
+  worktree.wait(60_000)
+  sends(worktree, notice)
+  worktree.stop()
+  assert.deepEqual(worktree.openers(), [applied, { by: 'job' }])
+})
+
+test("names no background job on a monitor's event, and one once the monitor has ended", () => {
+  const worktree = scratchWorktree('opener-monitor')
+  worktree.prompt(apply)
+  worktree.stop()
+  for (const each of [monitored, monitored, notice]) {
+    worktree.wait(10_000)
+    sends(worktree, each)
+    worktree.stop()
+  }
+  assert.deepEqual(worktree.openers(), [applied, {}, {}, { by: 'job' }])
+})
+
+test('names a background job however it ended', () => {
+  const worktree = scratchWorktree('opener-ends')
+  worktree.prompt(apply)
+  worktree.stop()
+  const ends = ['completed', 'failed', 'killed', 'stopped']
+  for (const status of ends) {
+    sends(worktree, notice.replace('completed', status))
+    worktree.stop()
+  }
+  assert.deepEqual(worktree.openers(), [
+    applied,
+    ...ends.map(() => ({ by: 'job' })),
+  ])
+})
+
+test('names an OpenSpec command on its prompt, ahead of the phase that it starts', () => {
+  const worktree = scratchWorktree('opener-openspec')
+  worktree.prompt(apply)
+  worktree.stop()
+  assert.equal(worktree.events(), 'prompt phase:apply stop')
+  assert.deepEqual(worktree.openers(), [applied])
+})
+
+test("names a plugin's skill with the plugin's name", () => {
+  const worktree = scratchWorktree('opener-plugin')
+  worktree.prompt(apply)
+  worktree.stop()
+  worktree.prompt('/design:ux-copy the empty state')
+  worktree.stop()
+  assert.deepEqual(worktree.openers(), [applied, { skill: 'design:ux-copy' }])
+})
+
+for (const [where, name, folder, env] of [
+  [
+    'the project has one of that name',
+    'opener-unsure-project',
+    'opener-unsure-project/.claude',
+  ],
+  [
+    'the person has one of that name',
+    'opener-unsure-home',
+    'home/.claude',
+    { HOME: join(scratch, 'home'), CLAUDE_CONFIG_DIR: '' },
+  ],
+  [
+    'the folder that CLAUDE_CONFIG_DIR gives has one of that name',
+    'opener-unsure-config',
+    'config',
+    { CLAUDE_CONFIG_DIR: join(scratch, 'config') },
+  ],
+])
+  test(`names a command that could also be text only where ${where}`, () => {
+    const worktree = scratchWorktree(name, { env })
+    const sendsAll = () => {
+      for (const [prompt] of unsure) {
+        sends(worktree, prompt)
+        worktree.stop()
+      }
+    }
+    worktree.prompt(apply)
+    worktree.stop()
+    sendsAll()
+    for (const [, , file] of unsure) {
+      const path = join(scratch, folder, file)
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, 'Say ok.\n')
+    }
+    sendsAll()
+    assert.deepEqual(worktree.openers(), [
+      applied,
+      ...unsure.map(() => ({})),
+      ...unsure.map(([, skill]) => ({ skill })),
+    ])
+  })
+
+// A Linux machine has a folder /run, as the one has that runs these tests for a pull request, and a Mac has neither.
+test("names Claude Code's own /run and /init, which some machines have at their root", () => {
+  const worktree = scratchWorktree('opener-bundled')
+  worktree.prompt(apply)
+  worktree.stop()
+  for (const prompt of ['/run the app', '/init']) {
+    sends(worktree, prompt)
+    worktree.stop()
+  }
+  assert.deepEqual(worktree.openers(), [
+    applied,
+    { skill: 'run' },
+    { skill: 'init' },
+  ])
+})
+
+for (const [what, name, ...prompts] of [
+  ['a question', 'plain', 'what is this?'],
+  [
+    'a prompt that starts with a page of a site, or with a word in other letters',
+    'page',
+    '/index.html looks wrong',
+    '/привет всем',
+  ],
+  [
+    'a prompt that starts with a path',
+    'path',
+    '/tmp is full',
+    '/tmp/shot.png looks wrong',
+  ],
+  [
+    'a prompt with a command further on',
+    'further-on',
+    'fix the typo, then run /code-review',
+  ],
+  [
+    'a prompt that quotes a notice or a recorded command',
+    'quotes',
+    `what does this say? ${notice}`,
+    'and this? <command-name>/code-review</command-name>',
+  ],
+])
+  test(`names nothing on ${what}`, () => {
+    const worktree = scratchWorktree(`opener-${name}`)
+    sends(worktree, 'write the design')
+    worktree.bash(() => worktree.file('design.md', '# Design\n'))
+    worktree.stop()
+    for (const prompt of prompts) {
+      sends(worktree, prompt)
+      worktree.stop()
+    }
+    assert.equal(
+      worktree.events(),
+      ['prompt artifact stop', ...prompts.map(() => 'prompt stop')].join(' ')
+    )
+    assert.deepEqual(worktree.openers(), [{}, ...prompts.map(() => ({}))])
+  })
+
+for (const [how, name, write] of [
+  ['in tags', 'opener-waits', (worktree) => worktree.typed('/code-review low')],
+  [
+    'as the person typed it',
+    'opener-waits-typed',
+    (worktree) => sent(worktree, '/code-review low'),
+  ],
+])
+  test(`names a command that waited on the turn that it got, which the transcript has ${how}`, () => {
+    const worktree = scratchWorktree(name)
+    worktree.prompt(apply)
+    // The running turn takes the first one in, so the turn after it is not that one's.
+    for (const prompt of ['and this', '/code-review low'])
+      worktree.hook('UserPromptSubmit', { prompt })
+    worktree.queue('enqueue', 'enqueue', 'remove')
+    worktree.stop()
+    worktree.queue('dequeue')
+    write(worktree)
+    worktree.wait(10_000)
+    worktree.bash(undefined, 'ls')
+    worktree.stop()
+    assert.equal(worktree.events(), 'prompt phase:apply stop prompt stop')
+    assert.deepEqual(worktree.openers(), [applied, { skill: 'code-review' }])
+  })
+
+test('names a command that waited as the transcript records it, whatever characters its name has', () => {
+  const worktree = scratchWorktree('opener-waits-dot')
+  worktree.prompt(apply)
+  worktree.hook('UserPromptSubmit', { prompt: '/speckit.plan the list' })
+  worktree.queue('enqueue')
+  worktree.stop()
+  worktree.queue('dequeue')
+  worktree.typed('/speckit.plan the list')
+  worktree.wait(10_000)
+  worktree.bash(undefined, 'ls')
+  worktree.stop()
+  assert.equal(worktree.events(), 'prompt phase:apply stop prompt stop')
+  assert.deepEqual(worktree.openers(), [applied, { skill: 'speckit.plan' }])
+})
+
+test('names a command that waited by what was sent when there is no transcript', () => {
+  const worktree = scratchWorktree('opener-waits-untold', {
+    transcript: false,
+    errors: true,
+  })
+  for (const prompt of [apply, '/code-review low'])
+    worktree.hook('UserPromptSubmit', { prompt })
+  worktree.hook('Stop')
+  assert.equal(worktree.events(), 'prompt phase:apply prompt stop')
+  assert.deepEqual(worktree.openers(), [applied, { skill: 'code-review' }])
+})
+
+test('names the command that started a turn in the logs of both changes that the turn works on', () => {
+  const worktree = scratchWorktree('opener-two')
+  worktree.prompt(apply)
+  worktree.stop()
+  worktree.prompt('/tidy-up')
+  worktree.bash(() => worktree.file('design.md', '# Design\n'))
+  worktree.wait(10_000)
+  worktree.bash(
+    () => worktree.newChange('other'),
+    'openspec new change other && node edit.mjs openspec/changes/other/proposal.md'
+  )
+  worktree.stop()
+  assert.equal(
+    worktree.events('demo'),
+    'prompt phase:apply stop prompt artifact stop'
+  )
+  assert.equal(worktree.events('other'), 'prompt artifact stop')
+  assert.deepEqual(worktree.openers('demo'), [applied, { skill: 'tidy-up' }])
+  assert.deepEqual(worktree.openers('other'), [{ skill: 'tidy-up' }])
+})
+
+test('names the command that started a turn in the log of a change that the turn archives on the way', () => {
+  const worktree = scratchWorktree('opener-aside')
+  worktree.newChange('other')
+  worktree.prompt('/openspec-apply-change other')
+  worktree.stop()
+  worktree.prompt('/tidy-up')
+  // Work on its own change first, so the archive is on the way.
+  worktree.bash(() => worktree.tasks('other'))
+  worktree.wait(10_000)
+  const archived = worktree.bash(
+    () => worktree.archive(),
+    'openspec archive demo --yes'
+  )
+  worktree.stop()
+  assert.equal(worktree.events(archived), 'prompt archived')
+  assert.equal(worktree.busy(archived), 0)
+  assert.deepEqual(worktree.openers(archived), [{ skill: 'tidy-up' }])
+  assert.deepEqual(worktree.openers('other'), [applied, { skill: 'tidy-up' }])
+})
+
+test('keeps the name of the command that started an exploring turn for the change that its idea becomes', () => {
+  const worktree = scratchWorktree('opener-idea', { change: null })
+  for (const prompt of ['/openspec-explore an idea', 'tell me more']) {
+    worktree.prompt(prompt)
+    worktree.stop()
+  }
+  worktree.prompt('capture it')
+  worktree.bash(() => worktree.newChange('idea'))
+  worktree.stop()
+  assert.equal(
+    worktree.events('idea'),
+    'prompt phase:explore stop prompt stop prompt artifact stop'
+  )
+  assert.deepEqual(worktree.openers('idea'), [
+    { skill: 'openspec-explore' },
+    {},
+    {},
+  ])
+})
+
+test('keeps nothing of what follows a command, in no log and no file of its own', () => {
+  const worktree = scratchWorktree('opener-private', { change: null })
+  const written = () => Object.values(worktree.files('openspec')).join('\n')
+  worktree.prompt('/openspec-explore could we sell the list to Acme')
+  assert.match(written(), /openspec-explore/)
+  assert.doesNotMatch(written(), /Acme/)
+  // One that waits is kept in the hook's state until its turn.
+  worktree.hook('UserPromptSubmit', { prompt: '/tidy-up what Acme sent' })
+  assert.match(written(), /tidy-up/)
+  assert.doesNotMatch(written(), /Acme/)
+  worktree.bash(() => worktree.newChange('idea'))
+  worktree.stop()
+  assert.deepEqual(worktree.openers('idea'), [{ skill: 'openspec-explore' }])
+  assert.doesNotMatch(written(), /Acme/)
+})
+
+test('names nothing on the further prompts of a turn that an earlier version of the hook opened', () => {
+  const worktree = scratchWorktree('opener-update')
+  worktree.prompt('/tidy-up')
+  worktree.bash(() => worktree.file('design.md', '# Design\n'))
+  worktree.earlierState('demo')
+  worktree.bash(() => worktree.file('design.md', '# Another design\n'))
+  worktree.bash(
+    () => worktree.newChange('other'),
+    'openspec new change other && node edit.mjs openspec/changes/other/proposal.md'
+  )
+  worktree.stop()
+  assert.equal(worktree.events('other'), 'prompt artifact stop')
+  assert.deepEqual(worktree.openers('other'), [{}])
+})
+
 // What the hook tells Claude: how to set a change's goal, and nothing else.
 
 /** The fields of a Bash call that ran `command`. */
@@ -4582,6 +4969,14 @@ function scratchWorktree(
       log(folder)
         .map((event) => (event.phase ? `${event.e}:${event.phase}` : event.e))
         .join(' '),
+    /** What each prompt in a change's log names of what started its turn, in order: the fields that not every one has. */
+    openers: (folder = change) =>
+      log(folder)
+        .filter(({ e }) => e === 'prompt')
+        .map(({ skill, by }) => ({
+          ...(skill === undefined ? {} : { skill }),
+          ...(by === undefined ? {} : { by }),
+        })),
     /** The same, each run of a session's events after its letter, B for the other: "A: prompt phase:apply B: stop". */
     bySession: (folder = change) =>
       log(folder)

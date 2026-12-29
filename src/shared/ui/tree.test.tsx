@@ -326,3 +326,24 @@ test('ends a line at its prefix where it has no text, or at what comes after it'
   assert.deepEqual(await words(), ['3.4'])
   assert.deepEqual(await words('unticked'), ['3.4', '\u00a0·\u00a0unticked'])
 })
+
+test('mutes a line without text as a whole, as the ellipsis takes the color of the line that it ends', async () => {
+  const looks = async (text: string) => {
+    const view = await mount(() => (
+      <Box>
+        {treeNode({
+          key: 'leaf',
+          lead: { mark: { kind: 'blank' } },
+          prefix: '3.4',
+          inlinePrefix: true,
+          text,
+        })}
+      </Box>
+    ))
+    const line = nodes(view).find(({ type }) => type === 'Text')
+    await view.unmount()
+    return [line?.props?.muted ?? false, line?.props?.truncate ?? false]
+  }
+  assert.deepEqual(await looks(''), [true, true])
+  assert.deepEqual(await looks('Read the events'), [false, true])
+})
