@@ -293,22 +293,21 @@ test("draws a row's line in parts of one width, each under its title, the tasks'
   )
 })
 
-// change-page, "Current part of a progress line"
-test('gives half of the line to the part that is wide, and equal shares of the rest to the others', async () => {
+// change-page, "Widths of a progress line's parts"
+test("gives half of the line to the tasks' part while it is wide, and equal shares of the rest to the others", async () => {
   const parts = ['a', 'b', 'c'].map((key) => ({
     key,
     title: key,
     full: key === 'a',
     label: `${key} done`,
   }))
-  const widths = async (wide?: string) => {
-    const { lines } = await row({ checked: 0, total: 0, parts, wide })
+  const widths = async (wideTasks?: boolean) => {
+    const { lines } = await row({ checked: 0, total: 0, parts, wideTasks })
     return lines.map(([width]) => width)
   }
   const equal = [0, 0, true]
   const half = [0, '50%', true]
-  assert.deepEqual(await widths('b'), [equal, half, equal, equal])
-  assert.deepEqual(await widths('tasks'), [equal, equal, equal, half])
+  assert.deepEqual(await widths(true), [equal, equal, equal, half])
   assert.deepEqual(await widths(), [equal, equal, equal, equal])
 })
 
@@ -338,7 +337,7 @@ test("draws a row's line whole without parts", async () => {
   const props = { checked: 1, total: 3, start: '9m' }
   assert.deepEqual(await row(props), whole)
   // The tasks' line has nothing to be wider than.
-  assert.deepEqual(await row({ ...props, wide: 'tasks' }), whole)
+  assert.deepEqual(await row({ ...props, wideTasks: true }), whole)
 })
 
 /** What a progress row starts with under its line, with its boxes. */

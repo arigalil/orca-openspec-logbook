@@ -74,14 +74,13 @@ export function planningParts(change: Change): PlanningPart[] {
 }
 
 /**
- * The part of a change's progress that the work is on: the id of its first planning part that is missing (see
- * `planningParts`), such as "specs", or else "tasks", also before it has any. `undefined` once every task is checked,
- * and for an archived change, as the work on it is over, whatever it left.
+ * Whether the work on a change is on its tasks: once none of its planning parts is missing (see `planningParts`), also
+ * before it has any tasks, and until every one is checked. Never for an archived change, as the work on it is over,
+ * whatever it left.
  */
-export function currentPart(change: Change): string | undefined {
-  if (change.archived || isDone(change)) return undefined
-  const missing = planningParts(change).find(({ state }) => state === 'missing')
-  return missing?.id ?? 'tasks'
+export function isOnTasks(change: Change): boolean {
+  if (change.archived || isDone(change)) return false
+  return planningParts(change).every(({ state }) => state !== 'missing')
 }
 
 /**

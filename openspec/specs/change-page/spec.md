@@ -2548,7 +2548,7 @@ When an archived change's progress row can't hold its time, its archive date and
 - **THEN** its archive date shows whole in the middle, and the time and the count end in an ellipsis
 
 ### Requirement: Progress line in parts
-The progress line of a change's page SHALL be drawn as the parts of the change's progress (see change-list's "Parts of a change's progress"), apart by small gaps, in the order of the Artifacts row with the tasks last, and as wide as "Current part of a progress line" says. An artifact's part SHALL be full once the artifact counts as done, and empty before. The tasks' part SHALL be filled as a group's line is. A change with its tasks as the only part SHALL have one unbroken line.
+The progress line of a change's page SHALL be drawn as the parts of the change's progress (see change-list's "Parts of a change's progress"), apart by small gaps, in the order of the Artifacts row with the tasks last, and as wide as "Widths of a progress line's parts" says. An artifact's part SHALL be full once the artifact counts as done, and empty before. The tasks' part SHALL be filled as a group's line is. A change with its tasks as the only part SHALL have one unbroken line.
 
 #### Scenario: Work under way
 - **GIVEN** a change whose proposal, specs and design are done, with 2 of its 11 tasks checked
@@ -2575,8 +2575,8 @@ The progress line of a change's page SHALL be drawn as the parts of the change's
 - **WHEN** their rows show
 - **THEN** each has one unbroken line, filled to the change's progress
 
-### Requirement: Current part of a progress line
-The current part of a page's progress line SHALL take half of the line, and the others SHALL share the rest equally. The current part is the first, in the line's order, that has something left: an artifact's until it counts as done, the tasks' until every task is checked, also while there are none. An archived change, and one with every task checked, SHALL have no current part, and each of its parts SHALL take a quarter of the line, whatever it counts for.
+### Requirement: Widths of a progress line's parts
+The parts of a page's progress line SHALL be equally wide, whatever each counts for, but while the change is on its tasks, their part SHALL take half of the line, and the others SHALL share the rest equally. An active change is on its tasks once each artifact before them counts as done, also while it has no tasks yet, and until every task is checked. An archived change SHALL NOT be on its tasks, also with some left.
 
 #### Scenario: Tasks under way
 - **GIVEN** a change whose proposal, specs and design are done, with 2 of its 11 tasks checked
@@ -2587,27 +2587,22 @@ The current part of a page's progress line SHALL take half of the line, and the 
 #### Scenario: Specs to write
 - **GIVEN** a change whose proposal is done, without specs, design and tasks yet
 - **WHEN** its page shows
-- **THEN** the specs' part takes half of its progress line, and is empty
-
-#### Scenario: Design written before the specs
-- **GIVEN** a change whose proposal and design are done, without specs and tasks yet
-- **WHEN** its page shows
-- **THEN** the specs' part takes half of its progress line
+- **THEN** each of the four parts takes a quarter of its progress line
 
 #### Scenario: Skipped specs
-- **GIVEN** a change that skips specs, whose proposal is done, without a design and tasks yet
+- **GIVEN** a change that skips specs, whose proposal and design are done, without tasks yet
 - **WHEN** its page shows
-- **THEN** the design's part takes half of its progress line
+- **THEN** the tasks' part takes half of its progress line, and is empty
 
 #### Scenario: Planned, without tasks yet
 - **GIVEN** a change whose proposal, specs and design are done, without tasks yet
 - **WHEN** its page shows
 - **THEN** the tasks' part takes half of its progress line, and is empty
 
-#### Scenario: Going on to the next part
-- **GIVEN** the page of a change whose proposal is done is open, without specs, design and tasks yet
-- **WHEN** a reload finds its specs written
-- **THEN** the design's part takes half of its progress line, and the specs' part is as wide as the proposal's
+#### Scenario: Going on to the tasks
+- **GIVEN** the page of a change whose proposal and specs are done is open, without a design and tasks yet
+- **WHEN** a reload finds its design written
+- **THEN** the tasks' part goes from a quarter of its progress line to half of it
 - **AND** everything under the line stays where it is
 
 #### Scenario: Last task checked
@@ -2634,10 +2629,10 @@ Each part of a page's progress line SHALL have a header right over it, from wher
 - **THEN** that header ends in an ellipsis over its part
 - **AND** the part is still as wide as the specs' and the design's
 
-#### Scenario: Current part in a narrow panel
-- **GIVEN** a panel 220px wide and a change without any artifact yet
+#### Scenario: Tasks under way in a narrow panel
+- **GIVEN** a panel 220px wide and a change whose tasks are under way
 - **WHEN** the change's page shows
-- **THEN** "Proposal" shows whole over its part
+- **THEN** "Tasks" shows whole over its part
 
 #### Scenario: Another schema
 - **GIVEN** a change on a schema other than spec-driven, with 1 of its 3 tasks checked

@@ -215,7 +215,7 @@ test("shows an archived change's time spent, archive date, number of tasks and p
   await done(view)
 })
 
-// change-page, "Current part of a progress line": the work on an archived change is over, whatever it left.
+// change-page, "Widths of a progress line's parts": the work on an archived change is over, whatever it left.
 test("draws the parts of an archived change's progress in one width, also with tasks left or without any", async () => {
   const left = '2026-12-17-tidy-up'
   const planning = '2026-12-16-try-out'
