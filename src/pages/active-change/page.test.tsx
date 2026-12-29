@@ -94,8 +94,8 @@ test("opens a change's page from its row, in place of the list", async () => {
   assert.ok(view.find({ testId: 'change-page-back' }), 'a back button')
   assert.equal(
     pageTitle(view),
-    'add-data-worker Active',
-    'the name and the badge over it, and no "2/11" count'
+    'add-data-worker',
+    'the name alone, with no badge and no "2/11" count'
   )
   assert.equal(
     view.find({ testId: 'change-page-body-add-data-worker:tasks' })?.props
@@ -158,7 +158,7 @@ test("shows a change's goal under its name with its facts after it, whole and as
 
   // "A change with a goal": it, in full color, then a dot and the facts, muted, in one text that isn't shortened.
   await openPage(view, 'add-data-worker')
-  assert.equal(pageTitle(view), 'add-data-worker Active')
+  assert.equal(pageTitle(view), 'add-data-worker')
   assert.deepEqual(
     [underName().inset, look(underName().paragraph), look(factsText())],
     [24, ['Text', 'xs', false, false], ['Text', 'xs', true, false]]
@@ -200,13 +200,13 @@ test("shows a change's goal under its name with its facts after it, whole and as
   assert.match(words(), /^Tidy up\u00a0· /)
   await view.press({ testId: 'change-page-back' })
 
-  // "A change no longer found": the name and the badge stay alone.
+  // "A change no longer found": the name stays alone.
   await showTab(view, 'active')
   await openPage(view, 'add-data-worker')
   await reload(view, [change('no-goal')])
   assert.deepEqual(
     [pageTitle(view), node('change-page-under')],
-    ['add-data-worker Active', undefined]
+    ['add-data-worker', undefined]
   )
   await done(view)
 })
@@ -227,7 +227,7 @@ test('keeps the page with a "No longer active" warning when a reload no longer f
   )
   assert.equal(
     pageTitle(view),
-    'add-data-worker Active',
+    'add-data-worker',
     'with its name in the title row'
   )
   assert.equal(
@@ -990,7 +990,7 @@ test('shows the page again when the panel shows again, and goes back to the tab 
   let view = await mountWith([worker(3), change('add-view-switcher')])
   await openPage(view, 'add-view-switcher')
   view = await remount(view)
-  assert.equal(pageTitle(view), 'add-view-switcher Active')
+  assert.equal(pageTitle(view), 'add-view-switcher')
   await view.press({ testId: 'change-page-back' })
   assert.deepEqual(rootKeys(view), [
     'header',

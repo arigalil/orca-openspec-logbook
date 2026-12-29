@@ -49,10 +49,9 @@ export function mutedLine(key: string, inset: number, text: string): OrcaNode {
 
 /**
  * A page's title, as the panel's header draws it: `line`, its first line, beside the header's buttons, or on a change's
- * page under them, and `under`, what comes under that line, as wide as the panel, or null for nothing. With `badge`, the
- * kind of page it is, a badge that says so stands right before those buttons, and not in `line`.
+ * page under them, and `under`, what comes under that line, as wide as the panel, or null for nothing.
  */
-export type PageTitle = { line: OrcaNode; under: OrcaNode; badge?: string }
+export type PageTitle = { line: OrcaNode; under: OrcaNode }
 
 /**
  * A title on one line, in the room its row has left: `text` in `md` text, 16px and medium, one step bolder than

@@ -288,10 +288,17 @@ const notedWorkspace: CheckScenario = {
 
 /**
  * The page of a change under way, in a workspace: both names are too long for their lines in the header, and the goal
- * has 80 characters, which take several. Under the page's tasks, the footer is open, as tall as it gets.
+ * has 80 characters, which take several. Under the page's tasks, the footer is open, as tall as it gets. With
+ * `archive`, the page of the same change in the archive, whose badge comes after its name.
  */
-const longNames = (): CheckScenario => {
+const longNames = ({
+  archive = false,
+}: {
+  archive?: boolean
+} = {}): CheckScenario => {
   const name = 'show-the-name-of-the-workspace-over-the-name-of-its-change'
+  const folder = `2026-12-18-${name}`
+  const page = archive ? `archive/${folder}` : name
   const item = {
     ...worker(3),
     name,
@@ -304,7 +311,7 @@ const longNames = (): CheckScenario => {
         dataSource: 'worktree',
         sessions: { open: true, earlier: true },
         memory: {
-          scopes: { 'worktree:workspace-main': { changes: {}, page: name } },
+          scopes: { 'worktree:workspace-main': { changes: {}, page } },
           recent: ['worktree:workspace-main'],
         },
       },
@@ -325,7 +332,12 @@ const longNames = (): CheckScenario => {
     requests: {
       'openspec.mode': { dev: true, version: '0.5.0' },
       'openspec.versions': versions('0.5.0'),
-      'openspec.changes': { kind: 'changes', changes: [item] },
+      'openspec.changes': { kind: 'changes', changes: archive ? [] : [item] },
+      'openspec.archive': {
+        kind: 'changes',
+        changes: [{ ...item, name: folder, archived: true }],
+        older: 0,
+      },
       'openspec.chats': longest,
     },
   }
@@ -701,6 +713,7 @@ export default defineCheck({
   'workspace with a note': notedWorkspace,
   'change page, goal': expandedRows({ page: true }),
   'change page, long names': longNames(),
+  'change page, archived with long names': longNames({ archive: true }),
   'change page, just created': progressSteps({ page: 'just-created' }),
   'change page, still planned': progressSteps({ page: 'designed' }),
   'change page, under way': progressSteps({ page: 'under-way' }),

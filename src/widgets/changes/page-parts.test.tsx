@@ -319,7 +319,6 @@ test('shortens a long name in the title row', async () => {
     ['Text', 'md', 'medium', true],
     'and ends in an ellipsis'
   )
-  assert.equal(text(view, 'change-page-badge'), 'Active')
   await done(view)
 })
 
@@ -328,7 +327,7 @@ test('shortens a long name in the title row', async () => {
 test('opens the page of a change without tasks, with its artifact strip and "No tasks yet."', async () => {
   const view = await mountWith([change('add-view-switcher')])
   await openPage(view, 'add-view-switcher')
-  assert.equal(pageTitle(view), 'add-view-switcher Active')
+  assert.equal(pageTitle(view), 'add-view-switcher')
   assert.deepEqual(detailKeys(view, 'change-page'), [
     'progress-add-view-switcher',
     'artifacts-add-view-switcher',
@@ -445,7 +444,7 @@ test('starts the title row with a 24px "×" back button, the name right after it
   // At the left edge, a box that grows from zero width, holding the back button, an `xs` icon button,
   // 24px and ghost, as the header's are, and right after it, with no gap, the name in `md` text,
   // 16px, in a box that grows from zero width too, on one line: the name shortened in a box that
-  // may shrink to nothing. Nothing follows: the "Active" badge is on the header's first line, before its buttons, and the
+  // may shrink to nothing. Nothing follows: an active change has no badge, and the
   // groups button starts the header over the groups. Under that row, a muted 12px line of facts
   // about the change, which starts as far in as the name.
   assert.deepEqual(
@@ -509,22 +508,7 @@ test('starts the title row with a 24px "×" back button, the name right after it
     ],
     [undefined, 0, 'Text', 'md', true]
   )
-  const badgeBox = nodes(view).find((node) => node.key === 'change-page-badge')
-  const badge = boxes(badgeBox?.children)[0]
-  assert.deepEqual(
-    [
-      badgeBox?.props,
-      badge?.type,
-      badge?.props?.tone,
-      text(view, 'change-page-badge'),
-    ],
-    [
-      { height: 24, justify: 'center', shrink: false },
-      'Badge',
-      undefined,
-      'Active',
-    ]
-  )
+  assert.equal(view.find({ testId: 'change-page-badge' }), null)
   // So the name starts 24px in, as the list's names do: in both rows an `xs` icon button comes
   // first, with no gap before the name's box, and no box on the way down pads them from the left edge.
   assert.deepEqual(start(backAndName), ['none', ['IconButton', 'Box'], 'xs'])

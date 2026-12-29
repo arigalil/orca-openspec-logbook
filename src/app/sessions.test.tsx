@@ -732,7 +732,7 @@ test('opens an active change from the footer, over the tab that shows, and disab
   )
   await showTab(view, 'archived')
   await view.press({ testId: 'sessions-open-a-add-data-worker' })
-  assert.equal(pageTitle(view), 'add-data-worker Active')
+  assert.equal(pageTitle(view), 'add-data-worker')
   const disabled = (key: string) =>
     view.find({ testId: `sessions-open-a-${key}` })?.props.disabled ?? false
   assert.deepEqual(
@@ -742,7 +742,7 @@ test('opens an active change from the footer, over the tab that shows, and disab
   // From one change's page to another's, which scrolls in a body of its own and so shows from its top.
   assert.equal(parts(view).at(-2), 'change-page-body-add-data-worker:tasks')
   await view.press({ testId: 'sessions-open-a-update-readme' })
-  assert.equal(pageTitle(view), 'update-readme Active')
+  assert.equal(pageTitle(view), 'update-readme')
   assert.equal(parts(view).at(-2), 'change-page-body-update-readme:tasks')
   assert.deepEqual(
     [disabled('add-data-worker'), disabled('update-readme')],
@@ -1191,9 +1191,9 @@ function sampleCount(name: string): string {
 
 test('reads the changes at once for a page opened on one they lack, and shows it, or where it went', async () => {
   for (const [where, shown] of [
-    ['created since the last read', 'add-data-worker Active'],
+    ['created since the last read', 'add-data-worker'],
     ['archived since', 'add-data-worker Archived'],
-    ['removed since', 'add-data-worker Active'],
+    ['removed since', 'add-data-worker'],
   ] as const) {
     const old = archived('2026-12-01-add-data-worker')
     const inTime = { changes: [change('update-readme')], archive: [old] }
@@ -1276,10 +1276,7 @@ test('starts no second read for a page opened on a change its list lacks while o
   assert.equal(pending.length, 2, "Refresh's read alone")
   pending[1].resolve({ kind: 'changes', changes: [worker()] })
   await Promise.all([refreshing, opening])
-  assert.deepEqual(
-    [pageTitle(view), pending.length],
-    ['add-data-worker Active', 2]
-  )
+  assert.deepEqual([pageTitle(view), pending.length], ['add-data-worker', 2])
   assert.ok(view.find({ testId: 'change-page-dashboard' }))
   await done(view)
 })

@@ -58,7 +58,7 @@ const titleTexts = (view: TestPanel) =>
       item.props.truncate ?? false,
     ])
 
-/** The title row's back button and the box after it, with the name. */
+/** The title row's back button and the box after it, with the name and the badge. */
 const backAndTitle = (view: TestPanel) =>
   boxes(
     boxes(
@@ -66,7 +66,7 @@ const backAndTitle = (view: TestPanel) =>
     )[0]?.children
   )
 
-test("opens an archived change's page from its row, with its name alone in the title row and its groups collapsed", async () => {
+test("opens an archived change's page from its row, with its name and its badge in the title row and its groups collapsed", async () => {
   const name = '2026-12-17-show-actual-changes'
   const view = await mountWith(
     [worker(3)],
@@ -79,7 +79,7 @@ test("opens an archived change's page from its row, with its name alone in the t
     ]
   )
   await openArchived(view, name)
-  // The name as an active change's page shows it, and its badge over it. Its date is in the dashboard, under
+  // The name as an active change's page shows it, and its badge right after it. Its date is in the dashboard, under
   // the row. Under the name, a muted 12px line of facts about it, which wraps: here only its artifacts,
   // as it has no creation date to count its days from, then when the sample changes were loaded.
   const [nameLine, factsLine] = titleTexts(view)

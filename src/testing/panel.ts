@@ -466,8 +466,8 @@ export const text = (view: TestPanel, testId: string) =>
   view.find({ testId })?.text
 
 /**
- * What a change's page says that it is: its change's name, and then the badge over it ("add-data-worker Active");
- * `null` while no change's page shows.
+ * What a change's page says that it is: its change's name, and after an archived change's the badge that follows it
+ * ("add-data-worker", "tidy-up Archived"); `null` while no change's page shows.
  */
 export const pageTitle = (view: TestPanel): string | null => {
   if (!view.find({ testId: 'change-page-title' })) return null
@@ -477,7 +477,8 @@ export const pageTitle = (view: TestPanel): string | null => {
       (item) =>
         item.path.includes('/change-page-title/') && item.props.size === 'md'
     )
-  return [name?.text, text(view, 'change-page-badge')].join(' ')
+  const badge = text(view, 'change-page-badge')
+  return [name?.text, ...(badge === undefined ? [] : [badge])].join(' ')
 }
 
 /**
