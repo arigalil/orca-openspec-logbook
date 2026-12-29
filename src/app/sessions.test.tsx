@@ -746,9 +746,11 @@ test('opens an active change from the footer, over the tab that shows, and disab
     [disabled('add-data-worker'), disabled('update-readme')],
     [true, false]
   )
-  // From one change's page to another's.
+  // From one change's page to another's, which scrolls in a body of its own and so shows from its top.
+  assert.equal(parts(view).at(-2), 'change-page-body-add-data-worker:tasks')
   await view.press({ testId: 'sessions-open-a-update-readme' })
   assert.equal(pageTitle(view), 'update-readme Active')
+  assert.equal(parts(view).at(-2), 'change-page-body-update-readme:tasks')
   assert.deepEqual(
     [disabled('add-data-worker'), disabled('update-readme')],
     [false, true]

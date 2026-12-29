@@ -4,6 +4,7 @@
 import type { TestPanel, TreeSnapshot } from 'orca/testing'
 import { assert, test } from 'orca/testing'
 import type { ChangeMemory } from '../../entities/change'
+import { sampleTimings } from '../../entities/change'
 import type { Change, TaskGroup } from '../../shared/openspec'
 import {
   archived,
@@ -19,8 +20,10 @@ import {
   goBack,
   group,
   headerEntries,
+  landed,
   layoutSize,
   layoutWeight,
+  localDaysAgo,
   mostChats,
   mountPage,
   mountPanel,
@@ -46,10 +49,13 @@ import {
   sizeOf,
   startOf,
   stripEnd,
+  stripParts,
+  stripStart,
   task,
   text,
   treeRows,
   weightOf,
+  withHeartbeats,
   worker,
 } from '../../testing'
 import {
@@ -114,8 +120,7 @@ function currentEntries(view: TestPanel, name: string) {
 
 /** How the boxes around a strip's entries size them: [grow, width, minWidth, shrink, maxWidth]. */
 function entryWidths(view: TestPanel, key: string) {
-  const line = boxes(nodes(view).find((node) => node.key === key)?.children)[0]
-  return boxes(line?.children).map(({ props }) => [
+  return boxes(stripParts(view, key).entries?.children).map(({ props }) => [
     props?.grow,
     props?.width,
     props?.minWidth,
@@ -168,7 +173,7 @@ function line(view: TestPanel, key: string) {
 
 // The artifact strip: change-page's "Artifact strip".
 
-test('shows Tasks, Log and Artifacts under the dashboard, as list rows on one row, then the groups button', async () => {
+test('shows Tasks, Log and Artifacts under the dashboard, as list rows on one row, with no button after them', async () => {
   // "Artifacts in progress".
   const states = artifacts({
     proposal: 'done',
@@ -210,12 +215,11 @@ test('shows Tasks, Log and Artifacts under the dashboard, as list rows on one ro
     text(view, 'change-page-artifacts-add-data-worker'),
     'Tasks Log Artifacts'
   )
-  // After the divider, the groups button, and no zap button any more.
-  assert.deepEqual(stripEnd(view, 'change-page-artifacts-add-data-worker'), [
-    33,
-    false,
-    ['Separator', 'change-page-groups-add-data-worker'],
-  ])
+  // Nothing comes after them, and there is no zap button any more.
+  assert.deepEqual(
+    stripEnd(view, 'change-page-artifacts-add-data-worker')[2],
+    []
+  )
   assert.equal(
     view
       .findAll({ type: 'IconButton' })
@@ -447,18 +451,14 @@ test("shows the Log row under the strip, from the left edge to the right, with t
   ])
   assert.deepEqual(currentEntries(view, key), ['Log', 'Spent'])
   assert.ok(view.find({ testId: `change-page-phase-chevron-${key}:1` }))
-  // It keeps no room at its end, as it has no buttons: the button for the phases is the strip's.
+  // Neither it nor the strip keeps room at its end, as they have no buttons: the one for the phases is in their header.
   const row = `change-page-log-row-${key}`
   assert.equal(startOf(view, row), 0)
   assert.equal(
     boxes(nodes(view).find((node) => node.key === row)?.children).length,
     1
   )
-  assert.deepEqual(stripEnd(view, `change-page-artifacts-${key}`), [
-    33,
-    false,
-    ['Separator', `change-page-phases-${key}`],
-  ])
+  assert.equal(stripParts(view, `change-page-artifacts-${key}`).end, undefined)
   await done(view)
 })
 
@@ -497,9 +497,14 @@ test("shows the view of the entry pressed in a change's strip, and of the artifa
     ['Design', false, false],
   ])
   assert.equal(text(view, 'change-page-view-first'), 'No proposal yet.')
-  // The row starts where the strip does, and spans the row's width, keeping only the place at its end of the
-  // button that opens a proposal's file.
-  assert.equal(startOf(view, 'change-page-artifact-row-first'), 0)
+  // The row spans the page's width, as the strip does, keeping only the places of its buttons, here empty: at its
+  // start the one that expands all, 24px and 4px before the entries, and at its end the one that opens a file.
+  assert.equal(startOf(view, 'change-page-artifact-row-first'), 28)
+  assert.deepEqual(stripStart(view, 'change-page-artifact-row-first'), [
+    28,
+    false,
+    [],
+  ])
   assert.deepEqual(stripEnd(view, 'change-page-artifact-row-first'), [
     33,
     false,
@@ -637,32 +642,70 @@ test("keeps the dashboard's progress row over each view of a change's page", asy
   await done(view)
 })
 
-test('shows the groups button only with the Tasks view, and its empty place on Specs, keeping the tabs in place', async () => {
+// change-page's "Expanding the change's groups": "Another view"
+test('shows the groups button only with the Tasks view, keeping the tabs in place', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   const strip = 'change-page-artifacts-add-data-worker'
-  const before = entryWidths(view, strip)
+  const button = () =>
+    view.find({ testId: 'change-page-groups-add-data-worker' })
+  const before = [stripParts(view, strip).start, entryWidths(view, strip)]
+  assert.ok(button())
   await pressEntry(view, 'add-data-worker', 'artifacts')
-  // The proposal's sections have a button of their own there.
-  assert.deepEqual(stripEnd(view, strip), [
-    33,
-    false,
-    ['Separator', 'change-page-sections-add-data-worker'],
-  ])
-  // Without a button, its room stays, empty, with no divider before it.
-  await pressArtifact(view, 'add-data-worker', 'specs')
-  assert.deepEqual(stripEnd(view, strip), [33, false, []])
+  assert.equal(button(), null)
   assert.deepEqual(
-    entryWidths(view, strip),
+    [stripParts(view, strip).start, entryWidths(view, strip)],
     before,
     'the tabs keep their places'
   )
   await pressEntry(view, 'add-data-worker', 'tasks')
-  assert.deepEqual(stripEnd(view, strip), [
-    33,
-    false,
-    ['Separator', 'change-page-groups-add-data-worker'],
-  ])
+  assert.ok(button())
+  await done(view)
+})
+
+// change-page's "Place of the buttons that expand all": "Over the sections" and "From Proposal to Specs"
+
+test('starts the Artifacts row with the button that expands all, over the chevrons, and keeps its place empty on Specs', async () => {
+  const key = 'add-data-worker'
+  const row = `change-page-artifact-row-${key}`
+  const view = await mountWith([worker()])
+  await openPage(view, key)
+  await pressEntry(view, key, 'artifacts')
+  // Its sample proposal: "Collapse all sections", the entries, then the button that opens the file.
+  const button = `change-page-sections-${key}`
+  assert.deepEqual(stripStart(view, row), [28, false, [button]])
+  assert.equal(view.find({ testId: button })?.label, 'Collapse all sections')
+  assert.equal(
+    startOf(view, button),
+    startOf(view, `change-page-section-chevron-${key}:1`)
+  )
+  assert.deepEqual(
+    artifactRow(view, key).map(([name]) => name),
+    ['Proposal', 'Specs', 'Design']
+  )
+  const end = [33, false, ['Separator', `change-page-open-proposal-${key}`]]
+  assert.deepEqual(stripEnd(view, row), end)
+  /** The rows of the entries, by what gives them their places: the room before them, theirs, and that after them. */
+  const places = () => [
+    stripStart(view, row).slice(0, 2),
+    entryWidths(view, row),
+    stripEnd(view, row).slice(0, 2),
+  ]
+  const before = places()
+  await pressArtifact(view, key, 'specs')
+  assert.deepEqual(stripStart(view, row), [28, false, []])
+  assert.deepEqual(places(), before)
+  // The design has a button of its own there.
+  await pressArtifact(view, key, 'design')
+  const design = `change-page-design-rows-${key}`
+  assert.deepEqual(stripStart(view, row), [28, false, [design]])
+  assert.equal(
+    startOf(view, design),
+    startOf(view, `change-page-design-section-chevron-${key}:1`)
+  )
+  assert.deepEqual(places(), before)
+  // The strip over the row has no button any more.
+  assert.deepEqual(stripEnd(view, `change-page-artifacts-${key}`)[2], [])
   await done(view)
 })
 
@@ -900,7 +943,7 @@ test("shows the share of checked tasks as a line in the dashboard on a change's 
     path('change-page-progress-under-way').includes('/change-page-dashboard/')
   )
   assert.ok(
-    path('change-page-group-under-way:1').includes('/change-page-body/')
+    path('change-page-group-under-way:1').includes('/change-page-body-')
   )
   // Orca's Progress, filled to the checked share rounded to a whole percent, and that percentage.
   assert.deepEqual(progress(view, 'under-way'), [
@@ -958,7 +1001,7 @@ test("shows the share of checked tasks as a line in the dashboard on a change's 
   await done(view)
 })
 
-test("steps a change's task groups from the end of its strip, and no other change's, an archived one's too", async () => {
+test("steps a change's task groups from the header over them, and no other change's, an archived one's too", async () => {
   const readme = change('update-readme', [
     group('1. Docs', task('1.1', false)),
     group('2. Links', task('2.1', false)),
@@ -1025,7 +1068,7 @@ test('gives every chevron and expander the same tooltip, Expand or Collapse, and
     ['changes-details', 'Show details for add-data-worker', 'Expand'],
   ])
   await openPage(view, 'add-data-worker')
-  assert.deepEqual(buttons('change-page-body'), [
+  assert.deepEqual(buttons('change-page-body-add-data-worker:tasks'), [
     ['change-page-chevron', 'Expand 1. Worker entry', 'Expand'],
     ['change-page-chevron', 'Collapse 2. Load changes', 'Collapse'],
     ['change-page-expander', 'Show details for task 2.1', 'Expand'],
@@ -1034,7 +1077,7 @@ test('gives every chevron and expander the same tooltip, Expand or Collapse, and
   ])
   // A press flips the tooltip with the state.
   await view.press({ testId: 'change-page-expander-add-data-worker:2:1' })
-  assert.deepEqual(buttons('change-page-body')[2], [
+  assert.deepEqual(buttons('change-page-body-add-data-worker:tasks')[2], [
     'change-page-expander',
     'Hide details for task 2.1',
     'Collapse',
@@ -1174,7 +1217,8 @@ test("starts a change's progress row with its busy time, all muted, and the coun
 })
 
 // change-list, "Times at the end of rows" and "Costs at the end of rows"; change-page, "Times button in a change's Spent cell"
-test("shows the changes', groups' and tasks' busy times, then their costs, as the list's header or the page's button has them", async () => {
+// change-list, "Times at the end of rows" and "Costs at the end of rows"
+test("shows the changes', groups' and tasks' busy times, then their costs, as the list's header or the page's has them", async () => {
   const timed = () => [
     group(
       '1. Work',
@@ -1195,16 +1239,9 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as th
       ]),
     ]
   )
-  /** The button of the page's Spent cell, as [its icon, its name, its variant]. */
-  const spentInfo = () => {
-    const button = view.find({ testId: 'change-page-spent-info' })
-    return button && [button.props.icon, button.label, button.props.variant]
-  }
   const times = () =>
     nodes(view)
-      .filter((node) =>
-        /-time-(?!info|view)|^changes-amount-/.test(node.key ?? '')
-      )
+      .filter((node) => /-task-time-|-amount-/.test(node.key ?? ''))
       .map((node) => node.key)
   await showTab(view, 'archived')
   assert.deepEqual(times(), [], 'no times until they are chosen')
@@ -1218,16 +1255,15 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as th
     'no-log 1/2',
     'none without a log'
   )
-  // On its page, whose button says that the next press shows the costs, the group's, its tasks' added up, comes before
-  // its count, and each ticked task's time at the end of its row, before its expander.
+  // On its page, the group's, its tasks' added up, comes after its count and a dot as the change's does, and each ticked
+  // task's time, muted, at the end of its row, before its expander.
   await openPage(view, key)
-  assert.deepEqual(spentInfo(), ['info', 'Show costs', 'outline'])
   assert.deepEqual(times(), [
-    `change-page-group-time-${key}:1`,
+    `change-page-amount-${key}:1`,
     `change-page-task-time-${key}:1:1`,
     `change-page-task-time-${key}:1:2`,
   ])
-  assert.equal(text(view, `change-page-group-${key}:1`), '1. Work 3m · 2/3')
+  assert.equal(text(view, `change-page-group-${key}:1`), '1. Work 2/3 · 3m')
   assert.deepEqual(
     ['1:1', '1:2', '1:3'].map((n) =>
       text(view, `change-page-task-${key}:${n}`)
@@ -1239,11 +1275,6 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as th
       .findAll({ type: 'Text' })
       .filter((text) => text.path.includes(`/${item}/`))
       .map((text) => [text.text, text.props.size, text.props.muted])
-  assert.deepEqual(words(`change-page-group-time-${key}:1`)[0], [
-    '3m ·',
-    'xs',
-    true,
-  ])
   assert.deepEqual(words(`change-page-task-time-${key}:1:1`), [
     ['1m', 'xs', true],
   ])
@@ -1287,7 +1318,7 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as th
   await openPage(view, 'active-logged')
   assert.equal(
     text(view, 'change-page-group-active-logged:1'),
-    '1. Work $2 · 2/3'
+    '1. Work 2/3 · $2'
   )
   assert.deepEqual(
     ['1:1', '1:2', '1:3'].map((n) =>
@@ -1295,84 +1326,36 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as th
     ),
     ['● 1.1 Task 1.1 $0.50', '● 1.2 Task 1.2 $1', '○ 1.3 Task 1.3']
   )
-  // Its button says that the next press hides them, and that press hides them all, in the list too.
-  assert.deepEqual(spentInfo(), ['info', 'Hide costs', 'outline'])
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.deepEqual(
-    [spentInfo(), times()],
-    [['info', 'Show times', 'ghost'], []]
-  )
+  // "Tasks" in the page's header hides them all, in the list too.
+  await pressHeader(view, 'tasks', 'tasks')
+  assert.deepEqual(times(), [])
   assert.equal(text(view, 'change-page-group-active-logged:1'), '1. Work 2/3')
   await goBack(view)
   assert.deepEqual(
     [headerEntries(view)?.[0], times()],
     [['Tasks', 'current'], []]
   )
-  // Its next presses show the times and the costs again.
   await openPage(view, 'active-logged')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.deepEqual(spentInfo(), ['info', 'Show costs', 'outline'])
+  await pressHeader(view, 'busy', 'tasks')
   assert.equal(
     text(view, 'change-page-group-active-logged:1'),
-    '1. Work 3m · 2/3'
-  )
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.deepEqual(spentInfo(), ['info', 'Hide costs', 'outline'])
-  assert.equal(
-    text(view, 'change-page-group-active-logged:1'),
-    '1. Work $2 · 2/3'
-  )
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.deepEqual(
-    [spentInfo(), times()],
-    [['info', 'Show times', 'ghost'], []]
+    '1. Work 2/3 · 3m'
   )
   // "The same choice as the list's": the archived changes' list still shows its times, whatever was pressed here, and
-  // follows the button on one of its own changes' pages.
+  // follows the header on one of its own changes' pages.
+  await pressHeader(view, 'tasks', 'tasks')
   await goBack(view)
   await showTab(view, 'archived')
   assert.deepEqual(headerEntries(view)?.[1], ['Busy', 'current'])
   await openPage(view, key)
-  await view.press({ testId: 'change-page-spent-info' })
+  await pressHeader(view, 'cost', 'tasks')
   await goBack(view)
   assert.deepEqual(headerEntries(view)?.[2], ['Cost', 'current'])
-  await pressHeader(view, 'busy')
-  assert.deepEqual(
-    [headerEntries(view)?.[1], times()],
-    [['Busy', 'current'], [`changes-amount-${key}`]]
-  )
-  // A page without a busy time has no button: the change without a log.
-  await openPage(view, 'archive/2026-12-16-no-log')
-  assert.equal(spentInfo() ?? undefined, undefined)
   await done(view)
 })
 
-test("shows the Spent cell's button on the page of a change whose log ticked no task", async () => {
-  const name = '2026-12-15-no-ticks'
-  const view = await mountWith(
-    [],
-    [
-      {
-        ...archived(name, [group('1. Work', task('1.1', true))]),
-        busyMs: 60_000,
-        cost: 0.5,
-      },
-    ]
-  )
-  await showTab(view, 'archived')
-  await openPage(view, `archive/${name}`)
-  // Without task times, it still steps the cell and the Spent view, as everywhere.
-  const button = view.find({ testId: 'change-page-spent-info' })
-  assert.equal(button?.label, 'Show times')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(text(view, 'change-page-dashboard-spent'), 'Busy 1m')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(text(view, 'change-page-dashboard-spent'), 'Cost $0.50')
-  await done(view)
-})
-
-// change-list, "Spent cell by what rows show"
-test("names a page's Spent cell for what rows show, and shows that alone in it: Busy, the time; Cost, the cost", async () => {
+// change-list, "Spent cell"
+test("keeps a page's Spent cell as a list's is, the time with the cost and no button, whatever rows show", async () => {
   const work = () => [
     group(
       '1. Work',
@@ -1380,33 +1363,38 @@ test("names a page's Spent cell for what rows show, and shows that alone in it: 
       task('1.2', false)
     ),
   ]
+  const logged = { busyMs: 266 * 60_000, cost: 12.35 }
+  const name = '2026-12-17-logged'
   const view = await mountWith(
-    [{ ...change('active-logged', work()), busyMs: 60_000, cost: 0.5 }],
-    [{ ...archived('2026-12-17-logged', work()), busyMs: 125_000, cost: 1.25 }]
+    [{ ...change('active-logged', work()), ...logged }],
+    [{ ...archived(name, work()), ...logged }]
   )
-  const cell = (id = 'change-page') => text(view, `${id}-dashboard-spent`)
-  // A list's reads "Spent" throughout (see row-amounts.test.tsx), and a page's follows what its button has rows show.
+  /** The cell of the page that shows: its words, its buttons, and the tone of the cost at its end. */
+  const cell = () => {
+    const inCell = (item: { path: string }) =>
+      item.path.includes('/change-page-dashboard-spent/')
+    return [
+      text(view, 'change-page-dashboard-spent'),
+      view.findAll({ type: 'IconButton' }).filter(inCell).length,
+      view.findAll({ type: 'Text' }).filter(inCell).at(-1)?.props.tone,
+    ]
+  }
+  const spent = ['Spent 4h 26m $12', 0, 'success']
+  const check = async () => {
+    for (const entry of ['tasks', 'busy', 'cost'] as const) {
+      await pressHeader(view, entry, 'tasks')
+      assert.deepEqual(cell(), spent, entry)
+    }
+    await goBack(view)
+    assert.equal(text(view, 'changes-dashboard-spent'), 'Spent 4h 26m $12')
+  }
   await openPage(view, 'active-logged')
-  assert.equal(cell(), 'Spent 1m $0.50')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(cell(), 'Busy 1m')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(cell(), 'Cost $0.50')
-  await goBack(view)
-  assert.equal(cell('changes'), 'Spent 1m $0.50')
-  // An archived change's page follows the choice for its own list.
-  await showTab(view, 'archived')
-  assert.equal(cell('changes'), 'Spent 2m $1')
-  await openPage(view, 'archive/2026-12-17-logged')
-  assert.equal(cell(), 'Spent 2m $1')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(cell(), 'Busy 2m')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(cell(), 'Cost $1')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(cell(), 'Spent 2m $1')
+  assert.deepEqual(cell(), spent)
+  await check()
+  await openArchived(view, name)
+  await check()
   await done(view)
-  // With neither a time nor a cost, "Spent" and a dash, whatever rows show.
+  // "Neither": "Spent" and a dash, whatever rows show.
   const noLog = await mountWith(
     [change('no-log', [group('1. Work', task('1.1', true))])],
     [],
@@ -1416,31 +1404,23 @@ test("names a page's Spent cell for what rows show, and shows that alone in it: 
   )
   assert.equal(text(noLog, 'changes-dashboard-spent'), 'Spent –')
   await done(noLog)
-  // A change page without a log has no button to step them, and its rough span is no busy time: "Spent"
-  // over the span, whatever rows show.
+  // "A rough span": "Spent" over the span, which is no busy time.
   for (const rowAmount of ['time', 'cost']) {
     const spanOnly = await mountWith(
-      [{ ...change('span-only', work()), created: '2026-12-17' }],
+      [{ ...change('span-only', work()), created: localDaysAgo(3) }],
       [],
       {
         persisted: { plugin: { rowAmount } },
       }
     )
     await openPage(spanOnly, 'span-only')
-    assert.deepEqual(
-      [
-        text(spanOnly, 'change-page-dashboard-spent')?.startsWith('Spent ~'),
-        spanOnly.find({ testId: 'change-page-spent-info' }),
-      ],
-      [true, null],
-      rowAmount
-    )
+    assert.equal(text(spanOnly, 'change-page-dashboard-spent'), 'Spent ~3d')
     await done(spanOnly)
   }
 })
 
 // change-list, "Long times in the Spent cell"
-test('rounds a busy time of 10h or more to whole hours under "Spent", after a small muted "≈", and keeps its minutes under "Busy"', async () => {
+test('rounds a busy time of 10h or more to whole hours under "Spent", after a small muted "≈", whatever rows show', async () => {
   const work = () => [group('1. Work', task('1.1', true))]
   const hours = (h: number, m: number) => (h * 60 + m) * 60_000
   const view = await mountWith(
@@ -1485,14 +1465,13 @@ test('rounds a busy time of 10h or more to whole hours under "Spent", after a sm
   await showTab(view, 'archived')
   assert.equal(cell('changes'), 'Spent 9h 59m $5')
   assert.equal(mark('changes'), undefined)
-  // Under "Busy", on a page, the time is alone and exact, in an equal share.
+  // While rows show busy times too, in a cell at least a third of its row wide.
   await showTab(view, 'active')
+  await pressHeader(view, 'busy')
   await openPage(view, 'long-one')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(cell('change-page'), 'Busy 10h 40m')
-  assert.equal(mark('change-page'), undefined)
-  assert.equal(share('change-page'), 0)
-  // The list's still rounds it.
+  assert.equal(cell('change-page'), 'Spent ≈ 11h $300')
+  assert.deepEqual(mark('change-page'), ['≈', 'xs', true])
+  assert.equal(share('change-page'), '33%')
   await goBack(view)
   assert.equal(cell('changes'), 'Spent ≈ 14h $374')
   await done(view)
@@ -1773,7 +1752,9 @@ test('lists the task groups with their counts, leaving out groups without tasks'
     'no row for the notes-only group'
   )
   assert.ok(
-    !(text(view, 'change-page-body') ?? '').includes('Workflow follow-up')
+    !(text(view, 'change-page-body-add-data-worker:tasks') ?? '').includes(
+      'Workflow follow-up'
+    )
   )
   // Group 1 comes first, after the progress line and the strip; group 2 (open) then lists its tasks.
   assert.deepEqual(detailKeys(view, 'change-page').slice(0, 5), [
@@ -2482,7 +2463,9 @@ test("shows the sample changes' pages as the spec's cases", async () => {
         `${name}: complete, or without tasks, none open`
       )
       assert.ok(
-        !(text(view, 'change-page-body') ?? '').includes('Workflow follow-up'),
+        !(text(view, `change-page-body-${name}:tasks`) ?? '').includes(
+          'Workflow follow-up'
+        ),
         'its notes-only section hidden'
       )
     }
@@ -2664,17 +2647,13 @@ test('leaves tasks out once the rows show times, and shows them again without', 
     [2, 200],
   ]
   assert.deepEqual(underGroups(view), whole)
-  await view.press({ testId: 'change-page-spent-info' })
+  await pressHeader(view, 'busy', 'tasks')
   assert.equal(text(view, 'change-page-task-time-long:1:200'), '1m')
   const [first, [, shown, line]] = underGroups(view)
   assert.deepEqual(first, [1, 200])
   assert.ok(shown > 50 && shown < 150, `${shown} shown`)
   assert.equal(line, leftLine(200 - shown))
-  // No cost to show, then nothing.
-  for (const label of ['Show costs', 'Hide costs']) {
-    assert.equal(view.find({ testId: 'change-page-spent-info' })?.label, label)
-    await view.press({ testId: 'change-page-spent-info' })
-  }
+  await pressHeader(view, 'tasks', 'tasks')
   assert.deepEqual(underGroups(view), whole)
   await done(view)
 })
@@ -2857,7 +2836,7 @@ test("shows a task only where its details fit too, so a press on its button take
 // What the rows count for as the view works out how many fit (see src/widgets/changes/room.ts), held to what they draw.
 
 /**
- * The change `name` with a busy time on each of its tasks, and what opens all its groups and, for `details`, its tasks'
+ * The change `name` with a busy time and a cost on each of its tasks, and what opens all its groups and, for `details`, its tasks'
  * details.
  */
 function allOpen(
@@ -2867,13 +2846,13 @@ function allOpen(
 ): { item: Change; left: ChangeMemory } {
   const timed = groups.map((of) => ({
     ...of,
-    tasks: of.tasks.map((it) => ({ ...it, busyMs: 60_000 })),
+    tasks: of.tasks.map((it) => ({ ...it, busyMs: 60_000, cost: 1 })),
   }))
   const tasks = groups.flatMap((of, g) =>
     of.tasks.map((_, i) => `${g + 1}:${i + 1}`)
   )
   return {
-    item: { ...change(name, timed), busyMs: 60_000_000 },
+    item: { ...change(name, timed), busyMs: 60_000_000, cost: 1000 },
     left: {
       groups: Object.fromEntries(
         groups.map(({ title }) => [`${title}\n0`, true])
@@ -2901,13 +2880,14 @@ test('counts what the row of a group and of a task uses up of a layout, whatever
         group('2. Started', task('2.1', true, words)),
         group(`3. ${title}`, task('3.1', false, words)),
       ]
-      for (const timed of [false, true]) {
+      for (const amount of ['none', 'time', 'cost'] as const) {
+        const timed = amount !== 'none'
         for (const open of [false, true]) {
           const { item, left } = allOpen(name, groups, open)
           const view = await mountPage({
             item,
             left,
-            amount: timed ? 'time' : 'none',
+            amount,
           })
           /**
            * Fails unless `count` is what the row keyed `key` uses up at least, and little more for a text that fits it.
@@ -2922,11 +2902,11 @@ test('counts what the row of a group and of a task uses up of a layout, whatever
               `${key}: ${count} for ${drawn} that use ${uses}`
             )
           }
-          for (const [g, of] of groups.entries()) {
+          for (const [g, of] of item.taskGroups.entries()) {
             const fits = g < 2 || words === 'One line'
             holds(
               `change-page-group-${name}:${g + 1}`,
-              groupNodes(of, { key: name, timed }),
+              groupNodes(of, { key: name, amount }),
               fits
             )
             const { nodes: count, most } = taskNodes(of.tasks[0], {
@@ -2997,14 +2977,16 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
     busyMs: 73 * 60_000,
     cost: 12.3,
   }
-  const groups = [group('1. Work', task('1.1', true), task('1.2', false))]
+  // With a time and a cost, so the header over the groups has its entries.
+  const ticked = { ...task('1.1', true), busyMs: 60_000, cost: 0.5 }
+  const groups = [group('1. Work', ticked, task('1.2', false))]
   const bare = change('bare', groups, [])
   const view = await mountWith(
     [
       { ...change('long', groups), ...more },
       // The name of a sample change with a session on it that needs the person, whose mark takes the most nodes.
       { ...change('add-view-switcher', groups), ...more },
-      // Without artifacts, the groups' button is in its title's line.
+      // Without artifacts, so without a strip.
       { ...bare, ...more },
       // Without tasks, the planning alone.
       { ...change('planned'), ...more },
@@ -3017,14 +2999,14 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
       },
     ]
   )
-  /** The layout without its page's rows but the `kept` first ones, and without the footer. */
-  const around = (kept = 0) => {
-    const sessions = nodes(view).find(({ key }) => key === 'sessions')
-    const content = nodes(view).find(({ key }) => key === 'change-page-content')
+  /** The layout without the rows of its page's view, and without the footer. */
+  const around = (at: TestPanel = view) => {
+    const sessions = nodes(at).find(({ key }) => key === 'sessions')
+    const content = nodes(at).find(({ key }) => key === 'change-page-content')
     const rows = boxes(boxes(content?.children)[0]?.children)
-    return [...rows.slice(kept), ...(sessions ? [sessions] : [])].reduce(
+    return [...rows, ...(sessions ? [sessions] : [])].reduce(
       (sum, node) => sum - sizeOf(node),
-      layoutSize(view)
+      layoutSize(at)
     )
   }
   const sizes: number[] = []
@@ -3032,13 +3014,38 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
     sizes.push(around())
   )
   assert.ok((sizes[1] ?? 0) > (sizes[0] ?? 0), 'the mark counts')
-  // The Log row and the space under it are around its view's rows.
+  // The Artifacts row is around its view's rows, with its buttons at both ends.
   await openPage(view, 'add-view-switcher')
-  await pressEntry(view, 'add-view-switcher', 'log')
-  sizes.push(around(2))
+  await pressEntry(view, 'add-view-switcher', 'artifacts')
+  for (const artifact of ['proposal', 'design']) {
+    await pressArtifact(view, 'add-view-switcher', artifact)
+    const row = 'change-page-artifact-row-add-view-switcher'
+    const { start, end } = stripParts(view, row)
+    assert.ok(start && end, artifact)
+    sizes.push(around())
+  }
   await goBack(view)
   await openArchived(view, '2026-12-20-long')
+  assert.equal(headerEntries(view, 'tasks')?.length, 3)
   sizes.push(around())
+  // So are the Log row and the header over the phases, here with the longest mark in the dashboard too.
+  await withHeartbeats(async (beat) => {
+    const item = { ...change('long', groups), ...more }
+    const breakdown = sampleTimings['show-change-time']
+    const spent = await mountPage({
+      item,
+      left: { view: 'log', log: 'spent' },
+      chats: mostChats(['long']),
+      breakdown,
+    })
+    beat()
+    await landed(spent, () =>
+      Boolean(spent.find({ testId: 'change-page-phases-long' }))
+    )
+    assert.equal(headerEntries(spent, 'spent')?.length, 2)
+    sizes.push(around(spent))
+    await done(spent)
+  })
   assert.ok(
     Math.max(...sizes) <= pageNodes && Math.min(...sizes) > pageNodes / 2,
     sizes.join()
@@ -3066,7 +3073,11 @@ test('keeps 1,000 tasks of 2,000 characters within what Orca takes, over no sess
           )
         )
       )
-      for (const details of [false, true]) {
+      for (const [details, amount] of [
+        [false, 'none'],
+        [true, 'time'],
+        [true, 'cost'],
+      ] as const) {
         const { item, left } = allOpen(name, groups, details)
         for (const chats of [
           undefined,
@@ -3075,10 +3086,10 @@ test('keeps 1,000 tasks of 2,000 characters within what Orca takes, over no sess
           const view = await mountPage({
             item,
             left,
-            amount: details ? 'time' : 'none',
+            amount,
             ...(chats ? { chats } : {}),
           })
-          const of = `${count} groups of "${letter}", details ${details}, ${chats ? 'with' : 'without'} sessions`
+          const of = `${count} groups of "${letter}", details ${details}, ${amount}, ${chats ? 'with' : 'without'} sessions`
           assert.deepEqual(view.errors, [], of)
           assert.ok(
             layoutWeight(view) <= mostInLayout,

@@ -10,8 +10,11 @@ import { mutedLine, openBranchNodes } from '../../shared/ui'
 /** The most elements and texts, nodes in Orca's count, that Orca takes in a layout. */
 export const mostInLayout = 5000
 
-/** The nodes that a change's page takes at most around the rows of its view, but for the Sessions footer. */
-export const pageNodes = 175
+/**
+ * The nodes that a change's page takes at most around the rows of its view, with all that it pins over them, but for the
+ * Sessions footer. The most that a test finds is 189, over a Spent view, with its Log row and its header.
+ */
+export const pageNodes = 200
 
 /**
  * What a row may say before it counts for more than its nodes, and what counts for a node past that. Orca also limits a

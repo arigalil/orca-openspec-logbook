@@ -101,7 +101,9 @@ test("opens an archived change's page from its row, with its name alone in the t
     'header',
     'change-page-dashboard',
     `change-page-artifacts-archive/${name}`,
-    'change-page-body',
+    'change-page-tasks-header',
+    'change-page-tasks-header-divider',
+    `change-page-body-archive/${name}:tasks`,
   ])
   assert.deepEqual(detailKeys(view, 'change-page'), [
     `progress-archive/${name}`,

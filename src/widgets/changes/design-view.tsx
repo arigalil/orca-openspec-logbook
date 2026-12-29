@@ -83,8 +83,8 @@ function shownDesign(key: string, state: ChangeListState) {
 }
 
 /**
- * A button that steps the rows of the design of `change` through three modes, for the end of its artifact strip while
- * its Design view shows: every section open and every decision closed, so their titles read as an outline, then all of
+ * A button that steps the rows of the design of `change` through three modes, for the start of its Artifacts row while
+ * its Design view shows (see `artifactsRow`), over the sections' chevrons: every section open and every decision closed, so their titles read as an outline, then all of
  * them open, then all closed, and round again. It reads the mode from the rows as they show, so it follows their
  * chevrons too:
  * - while a section is closed, it opens the sections and closes the decisions;

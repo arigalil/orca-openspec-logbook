@@ -19,11 +19,14 @@ import {
   nodes,
   openGallery,
   openPage,
+  pageTitle,
+  pressEntry,
   reload,
   rootKeys,
   sampleActive,
   showTab,
   sixArchived,
+  stripParts,
   tabs,
   tabsOn,
   task,
@@ -139,8 +142,8 @@ test("draws the tabs as it draws a change's artifacts, right under the header", 
   )
   assert.deepEqual(
     [own.endWidth, artifacts.endWidth],
-    [undefined, 33],
-    "the panel's own take the whole row, and the page's leave room for the groups' button"
+    [undefined, undefined],
+    'both take the whole row, as the buttons that expand all are in the rows under the strip'
   )
   assert.deepEqual(
     own.tabs,
@@ -148,9 +151,10 @@ test("draws the tabs as it draws a change's artifacts, right under the header", 
     'the first filled, and the names of the others muted'
   )
   assert.notDeepEqual(own.tabs[0], own.tabs[1])
-  // Between the last tab and the buttons, a vertical divider as tall as the tabs, 4px from each.
-  // Orca's vertical Separator needs its row to have a height.
-  const end = boxes(node('change-page-artifacts-add-data-worker')?.children)[1]
+  // In a row with a button at its end, as the Artifacts row has, a vertical divider as tall as the tabs stands between
+  // the last tab and the button, 4px from each. Orca's vertical Separator needs its row to have a height.
+  await pressEntry(view, 'add-data-worker', 'artifacts')
+  const { end } = stripParts(view, 'change-page-artifact-row-add-data-worker')
   assert.deepEqual(
     [
       end?.props?.direction,
@@ -332,7 +336,8 @@ test("shows a change's title row in the header while its page shows, in place of
   await done(view)
 })
 
-test("ends the title row of a change without artifacts with its groups button, right before the header's buttons", async () => {
+// change-page, "Change page title row": "A change without artifacts"
+test("ends the title row of a change with its name and badge, right before the header's buttons, without artifacts too", async () => {
   const research = change('try-research', [
     group('Tasks', task('1', true), task('2', false)),
   ])
@@ -344,12 +349,8 @@ test("ends the title row of a change without artifacts with its groups button, r
       .filter((button) => button.path.includes('/header/'))
       .map((button) => button.key ?? button.label)
   await openPage(view, 'try-research')
-  assert.deepEqual(buttons(), [
-    'change-page-back',
-    'change-page-groups-try-research',
-    'Refresh',
-    'about-button',
-  ])
+  assert.deepEqual(buttons(), ['change-page-back', 'Refresh', 'about-button'])
+  assert.equal(pageTitle(view), 'try-research Active')
   // Each on the name's line.
   const rows = nodes(view).filter(
     (node) => node.key === 'header-line' || node.key === 'change-page-title'
@@ -361,9 +362,15 @@ test("ends the title row of a change without artifacts with its groups button, r
       ['change-page-title', 'start'],
     ]
   )
-  // With artifacts, the button ends their strip instead.
+  // The groups button is in the header over the groups, with artifacts and without.
+  const inGroupsHeader = (name: string) =>
+    view
+      .find({ testId: `change-page-groups-${name}` })
+      ?.path.includes('/change-page-tasks-header/')
+  assert.ok(inGroupsHeader('try-research'))
   await goBack(view)
   await openPage(view, 'add-data-worker')
   assert.deepEqual(buttons(), ['change-page-back', 'Refresh', 'about-button'])
+  assert.ok(inGroupsHeader('add-data-worker'))
   await done(view)
 })

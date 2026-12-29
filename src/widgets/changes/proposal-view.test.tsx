@@ -30,6 +30,7 @@ import {
   showTab,
   startOf,
   stripEnd,
+  stripStart,
   task,
   text,
   withDocuments,
@@ -175,7 +176,7 @@ test('shows what comes before the sections above them, and a proposal without se
     assert.deepEqual(rowsUnder(view, 'first'), ['First.', 'Second.'])
     assert.equal(
       startOf(view, 'change-page-proposal-intro-first:1'),
-      startOf(view, 'change-page-artifact-row-first')
+      startOf(view, 'change-page-artifacts-first')
     )
     const show = async (proposal: string) => {
       worktree.proposals.first = proposal
@@ -392,7 +393,7 @@ test('keeps the sections the person collapsed over an edit, a hidden panel and a
 })
 
 // change-page, "Sections button"
-test("collapses every section from the strip's last button, then opens them all", async () => {
+test('collapses every section from the button that starts the Artifacts row, then opens them all', async () => {
   await withDocuments(async (beat) => {
     const worktree = oneChange(`${spec}\n## Later\n`)
     const { view } = await mountDocuments(worktree)
@@ -413,6 +414,15 @@ test("collapses every section from the strip's last button, then opens them all"
     assert.equal(toggle(), null, 'not read yet')
     beat()
     await landed(view, () => chevron(view, 'first', 1) !== null)
+    // It starts the row, right over the sections' chevrons.
+    const row = 'change-page-artifact-row-first'
+    assert.deepEqual(stripStart(view, row), [
+      28,
+      false,
+      ['change-page-sections-first'],
+    ])
+    assert.equal(startOf(view, 'change-page-sections-first'), 0)
+    assert.equal(startOf(view, chevron(view, 'first', 1)?.key ?? ''), 0)
     assert.equal(
       view.find({ testId: 'change-page-groups-first' }),
       null,
@@ -443,11 +453,14 @@ test("collapses every section from the strip's last button, then opens them all"
     assert.deepEqual(toggle(), expand)
     await press()
     assert.deepEqual([openSections(view, 'first'), toggle()], [all, collapse])
+    // "One section collapsed".
     await pressSection(view, 'first', 1)
     assert.deepEqual(toggle(), expand)
+    await press()
+    assert.deepEqual([openSections(view, 'first'), toggle()], [all, collapse])
 
     // "Another artifact".
-    await pressArtifact(view, 'first', 'design')
+    await pressArtifact(view, 'first', 'specs')
     assert.equal(toggle(), null)
   })
 })
@@ -468,6 +481,9 @@ test('shows no sections button where no section can be opened', async () => {
       await showProposal(view, 'first', beat)
       assert.ok(rowsUnder(view, 'first').length > 0)
       assert.equal(view.find({ testId: 'change-page-sections-first' }), null)
+      // Its place stays, so the row's entries keep theirs.
+      const row = 'change-page-artifact-row-first'
+      assert.deepEqual(stripStart(view, row), [28, false, []])
     })
   }
 })
@@ -920,7 +936,7 @@ test("draws a proposal of too many parts whole, as Orca's Markdown", async () =>
     ])
     assert.equal(
       startOf(view, 'change-page-proposal-whole-first:1'),
-      startOf(view, 'change-page-artifact-row-first')
+      startOf(view, 'change-page-artifacts-first')
     )
     await pressEntry(view, 'first', 'tasks')
     assert.ok(

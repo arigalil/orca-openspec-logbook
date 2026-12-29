@@ -29,6 +29,7 @@ import {
   showTab,
   startOf,
   stripEnd,
+  stripStart,
   task,
   text,
   withDocuments,
@@ -336,7 +337,7 @@ test("ends the Decisions row with the number of its decisions, and the others wi
 // change-page, "Design button", "Design button's next step" and "Design button's tooltip and name"
 
 const toggleId = 'change-page-design-rows-first'
-/** The button's icon, name and tooltip, or null while the strip has none. */
+/** The button's icon, name and tooltip, or null while the Artifacts row has none. */
 const toggle = (view: TestPanel) => {
   const found = view.find({ testId: toggleId })
   return found && [found.props.icon, found.label, found.props.tooltip]
@@ -345,7 +346,7 @@ const outline = ['expand', 'Expand the sections alone', 'Expand sections']
 const expand = ['expand', 'Expand all sections and decisions', 'Expand all']
 const collapse = ['collapse', 'Collapse all sections', 'Collapse all']
 
-test("steps the design's rows from the strip's last button: everything open, everything closed, the sections alone", async () => {
+test("steps the design's rows from the button that starts the Artifacts row: everything open, everything closed, the sections alone", async () => {
   await withDocuments(async (beat) => {
     const { view } = await mountDocuments(oneChange(spec))
     await openPage(view, 'first')
@@ -354,9 +355,10 @@ test("steps the design's rows from the strip's last button: everything open, eve
     assert.equal(toggle(view), null, 'not read yet')
     beat()
     await landed(view)
-    assert.deepEqual(stripEnd(view, 'change-page-artifacts-first').at(-1), [
-      'Separator',
-      toggleId,
+    assert.deepEqual(stripStart(view, 'change-page-artifact-row-first'), [
+      28,
+      false,
+      [toggleId],
     ])
     const press = () => view.press({ testId: toggleId })
     // "Stepping through the rows". "Later", which can't open, doesn't count.
@@ -426,6 +428,8 @@ test('steps a design without decisions between all of its sections and none, and
       await showDesign(view, 'first', beat)
       assert.ok(rowsUnder(view).length > 0)
       assert.equal(toggle(view), null)
+      const row = 'change-page-artifact-row-first'
+      assert.deepEqual(stripStart(view, row), [28, false, []])
     })
   }
 })

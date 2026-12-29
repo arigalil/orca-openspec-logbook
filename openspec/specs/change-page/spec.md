@@ -60,9 +60,9 @@ A change's page SHALL show a title row at the start of the header: a back button
 - **AND** the header's buttons show in full at the end of the same line
 
 #### Scenario: A change without artifacts
-- **GIVEN** a change without artifacts, whose title row ends with the groups button (see "Expanding the change's groups")
+- **GIVEN** a change without artifacts, with task groups
 - **WHEN** its page shows
-- **THEN** the groups button comes right before the header's buttons, on the name's line
+- **THEN** its title row shows its name and badge, and nothing between them and the header's buttons
 
 ### Requirement: Change page back button
 The title row's back button SHALL be a 24px "×" icon button whose tooltip reads "Back" and whose accessible name reads "Back to Changes".
@@ -145,7 +145,7 @@ Under a change's name, badge and goal, its page SHALL show muted facts its dashb
 Between its title row and its artifact strip, a change's page SHALL show a dashboard: a row of cells, each a muted heading over a larger value, then its progress row. An active change's cells are "Spent", "Tasks" and, while it has an unchecked task, "Next"; an archived one's are "Spent", "Archived" and "Tasks". Its cells SHALL be equally wide, and a text too long for its cell SHALL end in an ellipsis. Once a reload no longer finds the change, no dashboard SHALL show.
 
 #### Scenario: A change under way
-- **GIVEN** an active change with 2 of its 11 tasks checked, the first unchecked one being 2.1, and 1 hour 13 minutes of busy time costing $12.35, no open session is on it, and rows show nothing at their end
+- **GIVEN** an active change with 2 of its 11 tasks checked, the first unchecked one being 2.1, and 1 hour 13 minutes of busy time costing $12.35, and no open session is on it
 - **WHEN** its page shows
 - **THEN** its dashboard shows "1h 13m" and "$12" under "Spent", "2/11" and "+9" under "Tasks" and "2.1" under "Next"
 - **AND** the progress row under them reads "1h 13m · $12" at the start and "2/11 · 18%" at the end
@@ -178,7 +178,7 @@ A change's dashboard SHALL have a vertical line before each of its cells, the fi
 - **AND** the first cell's heading and value start under the change's name, and the progress row under them at the left edge
 
 ### Requirement: Change dashboard's values
-"Spent" SHALL show the change's time, written as in "Change time", or "–" without one, and its cost, as change-list's "Spent cell by what rows show" says. "Archived" SHALL show the change's archive date (see "Archive dates in words"), or "Unknown" without one. "Tasks" SHALL count the change's checked tasks of all of them, as change-list's "Dashboard counts" says, or show "0" without tasks. "Next" SHALL show the number of the change's first unchecked task.
+"Spent" SHALL show the change's time, written as in "Change time", or "–" without one, and its cost, as change-list's "Spent cell" says. "Archived" SHALL show the change's archive date (see "Archive dates in words"), or "Unknown" without one. "Tasks" SHALL count the change's checked tasks of all of them, as change-list's "Dashboard counts" says, or show "0" without tasks. "Next" SHALL show the number of the change's first unchecked task.
 
 #### Scenario: Every task checked
 - **GIVEN** an active change with 16 of its 16 tasks checked
@@ -223,43 +223,6 @@ A change dashboard's "Tasks" SHALL show `<checked>/<total>` in the warning color
 - **WHEN** its page shows
 - **THEN** its dashboard shows "0/3" under "Tasks" in the warning color, and "+3" in the same color
 
-### Requirement: Times button in a change's Spent cell
-While a change has a busy time, even with no task ticked in its log, an info button SHALL follow the "Spent" heading of its page's dashboard. Each press SHALL step the choice that the header of the change's own list makes (see change-list's "Choosing what rows show"): nothing, then busy times, then costs, then nothing again. Its accessible name and tooltip SHALL say what a press shows: "Show times", "Show costs" or "Hide costs". It SHALL look pressed while rows show times or costs.
-
-#### Scenario: Showing the times on a page
-- **GIVEN** the page of an active change whose group "1. Work" has tasks with 3 minutes 5 seconds of busy time added up, with 2 of its 3 tasks checked, and rows show nothing at their end
-- **WHEN** the person presses the button labeled "Show times" after "Spent"
-- **THEN** the group's row ends with "3m · 2/3"
-- **AND** the button's accessible name reads "Show costs", and it looks pressed
-
-#### Scenario: Showing the costs
-- **GIVEN** the same page, whose tasks 1.1 and 1.2 cost $1.50 added up, and rows show busy times
-- **WHEN** the person presses the button labeled "Show costs"
-- **THEN** the group's row ends with "$2 · 2/3"
-- **AND** the button's accessible name reads "Hide costs"
-
-#### Scenario: Hiding them
-- **GIVEN** the same page, and rows show costs
-- **WHEN** the person presses the button labeled "Hide costs"
-- **THEN** the group's row ends with "2/3" and its progress line alone
-- **AND** the button's accessible name reads "Show times", and it no longer looks pressed
-
-#### Scenario: The same choice as the list's
-- **GIVEN** the person showed the times on an archived change's page, and the Active tab's rows show their tasks
-- **WHEN** the person goes back to the Archived tab
-- **THEN** "Busy" is the current entry of its header, and the times show at the end of its rows
-- **AND** the Active tab's rows still show their tasks
-
-#### Scenario: No task times
-- **GIVEN** a change with a busy time but no task ticked in its timing log, and rows show nothing at their end
-- **WHEN** the person presses the button labeled "Show times" after "Spent" on its page
-- **THEN** its first cell reads "Busy" over the change's busy time, and its Spent view shows busy times
-
-#### Scenario: No log
-- **GIVEN** a change with no timing log
-- **WHEN** its page shows
-- **THEN** no button follows "Spent"
-
 ### Requirement: Archive dates in words
 A dashboard SHALL write an archive date as the short name of its month and its day, such as "Dec 17". The year SHALL follow when it isn't the current one, as in "Dec 17, 2025". A date in a folder's name that isn't a real one SHALL show as the name has it.
 
@@ -274,7 +237,7 @@ A dashboard SHALL write an archive date as the short name of its month and its d
 - **THEN** its dashboard shows "2026-13-01" under "Archived"
 
 ### Requirement: Expanding the change's groups
-While a change with task groups shows its Tasks view on its page, its artifact strip SHALL end with the groups button, after a divider. The button steps the groups through three states: only the group holding the first unchecked task open, then every group open, then every group collapsed, and round again. A change without artifacts has no strip, so its title row SHALL end with the button instead. A change without task groups, or one the last reload no longer found, SHALL show no groups button.
+While a change with task groups shows its Tasks view on its page, the view's header SHALL start with the groups button. The button steps the groups through three states: only the group holding the first unchecked task open, then every group open, then every group collapsed, and round again. A change without task groups, or one the last reload no longer found, SHALL show no groups button.
 
 #### Scenario: Stepping through the groups
 - **GIVEN** the page for a change with three groups, whose second group holds its first unchecked task, with only that group open
@@ -286,23 +249,24 @@ While a change with task groups shows its Tasks view on its page, its artifact s
 #### Scenario: At the end of the artifacts
 - **GIVEN** a change with the four artifacts and task groups, showing its Tasks view
 - **WHEN** its page shows
-- **THEN** a divider and then the groups button come after "Artifacts" in its artifact strip
+- **THEN** nothing comes after "Artifacts" in its artifact strip
+- **AND** the groups button comes first in the header under the strip
 
 #### Scenario: No artifacts
 - **GIVEN** a change on a schema other than spec-driven, with task groups
 - **WHEN** its page shows
-- **THEN** its title row ends with the groups button
+- **THEN** the header under its dashboard starts with the groups button
 
 #### Scenario: No groups
 - **GIVEN** a change without task groups
 - **WHEN** its page shows
-- **THEN** neither its artifact strip nor its title row shows a groups button
+- **THEN** no groups button shows on it
 
 #### Scenario: Another view
 - **GIVEN** the page for a change with task groups
 - **WHEN** the person presses "Artifacts" in its artifact strip
-- **THEN** its strip shows no groups button
-- **AND** its entries keep their places
+- **THEN** no groups button shows
+- **AND** the strip's entries keep their places
 
 ### Requirement: Groups button's next step
 A press of the groups button SHALL move on from the groups as they show, however they were last opened or collapsed: while the group holding the first unchecked task is collapsed, it SHALL open that group and collapse the others; while that group is open and another is collapsed, it SHALL open every group; while every group is open, it SHALL collapse every group. When every task is checked, a press SHALL open every group while any is collapsed.
@@ -330,13 +294,23 @@ The groups button's tooltip SHALL name what a press does next, "Expand first inc
 - **AND** its accessible name reads "Expand all groups"
 
 ### Requirement: Fixed title row and artifacts
-A change's page SHALL keep the header, with the change's title row, and, under it, the change's dashboard and artifact strip at the top of the panel, while the content below them scrolls.
+A change's page SHALL keep the header, with the change's title row, and, under it, the change's dashboard, its artifact strip, the Log row or the Artifacts row that shows, and the header of the view at the top of the panel, while the content below them scrolls.
 
 #### Scenario: Scrolling a long page
-- **GIVEN** a change's page whose content is taller than the space the panel gives it
+- **GIVEN** a change's page on its Tasks view, whose content is taller than the space the panel gives it
 - **WHEN** the person scrolls the panel
-- **THEN** the header with its title row, the dashboard and the artifact strip stay visible at the top of the panel
-- **AND** only the content below the artifact strip moves
+- **THEN** the header with its title row, the dashboard, the artifact strip and the header over the groups stay visible at the top of the panel
+- **AND** only the groups and their tasks move
+
+#### Scenario: Scrolling a Spent view
+- **GIVEN** a change's Spent view with more rows than the panel has room for
+- **WHEN** the person scrolls the panel
+- **THEN** "Spent" and "Events" and the header under them stay in place, with "Expand all phases" or "Collapse all phases"
+
+#### Scenario: Scrolling a proposal
+- **GIVEN** a change's Proposal view with more text than the panel has room for
+- **WHEN** the person scrolls the panel
+- **THEN** the Artifacts row stays in place, with the buttons at its start and at its end
 
 ### Requirement: Going back
 Pressing the back button SHALL close the change's page and show the Changes view, with the tab the page was opened from selected and its list as it was when the page opened, also where the page followed its change into the archive or back meanwhile. Changes whose details showed in the list SHALL still show them.
@@ -359,12 +333,12 @@ Pressing the back button SHALL close the change's page and show the Changes view
 - **AND** its list has no row for "add-data-worker"
 
 ### Requirement: Change page content
-Below its dashboard, which ends with its progress row, a change's page SHALL show all of the change's content, of which the lists show only a summary (see change-list's "What a change's details hold"): its artifact strip, which stays in place (see "Fixed title row and artifacts"), then the view chosen in it, which scrolls, the Log row and the Artifacts row included. It SHALL start at the page's left edge.
+Below its dashboard, which ends with its progress row, a change's page SHALL show all of the change's content, of which the lists show only a summary (see change-list's "What a change's details hold"): its artifact strip, then the view chosen in it, whose rows scroll under what stays in place (see "Fixed title row and artifacts"). It SHALL start at the page's left edge.
 
 #### Scenario: Details on the page
 - **GIVEN** a change with tasks, whose second group holds its first unchecked task, and whose view nobody chose
 - **WHEN** its page shows
-- **THEN** the page shows its dashboard, which ends with its progress row, then its artifact strip, then its task groups
+- **THEN** the page shows its dashboard, which ends with its progress row, then its artifact strip, then the header of its Tasks view, then its task groups
 - **AND** the second group is open and the others are collapsed
 
 #### Scenario: Details from the left edge
@@ -380,14 +354,14 @@ Below its dashboard, which ends with its progress row, a change's page SHALL sho
 #### Scenario: Another view on the page
 - **GIVEN** the page for a change with tasks and a timing log
 - **WHEN** the person presses its "Log" entry
-- **THEN** its Log row shows under the strip, starting at the page's left edge, then its time tree, starting with its first phase, in place of the task groups
+- **THEN** its Log row shows under the strip, starting at the page's left edge, then the header of its Spent view and its time tree, starting with its first phase, in place of the task groups
 - **AND** the dashboard and its progress row stay as they were
 
 #### Scenario: Artifacts on the page
 - **GIVEN** the page for a change with tasks and a proposal, whose artifact nobody chose
 - **WHEN** the person presses "Artifacts"
 - **THEN** its Artifacts row shows under the strip, starting at the page's left edge, then its proposal's sections
-- **AND** when the page scrolls, the row moves with the content while the strip stays in place
+- **AND** when the page scrolls, the row stays in place under the strip
 
 ### Requirement: Choices that follow a change
 When a page follows its change into the archive or back, the choices the person made for the change SHALL go with it: its details shown or hidden, its groups, its tasks' details, its view, its artifact and its Log row's entry, its proposal's sections, its design's sections and decisions, and its Spent view's phases and footer branches. What the person made no choice about SHALL follow the change as it now is.
@@ -685,7 +659,7 @@ While the panel reopens a change's page of a worktree and the first read of that
 - **THEN** the page shows the "No longer active" warning in place of the details
 
 ### Requirement: Spent view on a change's page
-A change's Spent view SHALL start at the page's left edge: its phase chevrons and their guides start there. While it shows, the page's strip SHALL end with the phases button (see "Phases button").
+A change's Spent view SHALL start at the page's left edge: its phase chevrons and their guides start there. While it shows, its header stays in place over them (see "Header of the Spent view").
 
 #### Scenario: From the left edge
 - **GIVEN** the page for a change with a timing log, showing its Spent view
@@ -694,8 +668,8 @@ A change's Spent view SHALL start at the page's left edge: its phase chevrons an
 - **AND** the divider over its footer runs from the page's left edge to its right edge
 
 #### Scenario: The measure carries over
-- **GIVEN** the person stepped the Spent cell's button to costs on the page of "add-data-worker"
-- **WHEN** the person goes back and opens the page of another change, on its Spent view
+- **GIVEN** the person pressed "Cost" in the header of the Spent view of "add-data-worker"
+- **WHEN** the person goes back and opens the page of another change of the same list, on its Spent view
 - **THEN** it shows costs
 
 #### Scenario: The wall time open on the page
@@ -704,7 +678,7 @@ A change's Spent view SHALL start at the page's left edge: its phase chevrons an
 - **THEN** a divider follows the last phase's row under "Wall time"
 
 ### Requirement: Artifact strip
-A change's page SHALL show three pressable entries on one row: "Tasks", "Log" and "Artifacts". Each entry SHALL be as wide as its name needs, plus an equal share of the room left; when the names don't all fit, the longer ones SHALL be shortened first, with an ellipsis. The view's entry SHALL show as the current one, its name in full color and bold and the others' muted. Tasks SHALL be disabled while its artifact is blocked or skipped, and Artifacts while every artifact under it is.
+A change's page SHALL show three pressable entries on one full-width row: "Tasks", "Log" and "Artifacts". Each entry SHALL be as wide as its name needs, plus an equal share of the room left; when the names don't all fit, the longer ones SHALL be shortened first, with an ellipsis. The view's entry SHALL show as the current one, its name in full color and bold and the others' muted. Tasks SHALL be disabled while its artifact is blocked or skipped, and Artifacts while every artifact under it is.
 
 #### Scenario: Artifacts in progress
 - **GIVEN** a change with a timing log, whose proposal, specs and design are done and whose tasks artifact is ready, and whose view nobody chose
@@ -768,13 +742,13 @@ Pressing an enabled entry of a change's artifact strip SHALL show that entry's v
 - **THEN** its task groups still show, and Tasks stays the current entry
 
 ### Requirement: Changes without artifacts
-A change without artifacts to show, such as one on a schema other than spec-driven, SHALL show no artifact strip on its page: its task groups, or "No tasks yet.", SHALL come right under its dashboard.
+A change without artifacts to show, such as one on a schema other than spec-driven, SHALL show no artifact strip on its page: the header of its Tasks view and its task groups, or "No tasks yet.", SHALL come right under its dashboard.
 
 #### Scenario: A change on another schema
 - **GIVEN** a change on a schema other than spec-driven, with 1 of its 3 tasks checked
 - **WHEN** its page shows
 - **THEN** no artifact strip shows under its dashboard
-- **AND** its task groups come right under the dashboard
+- **AND** the header, starting with the groups button, and then its task groups come right under the dashboard
 
 #### Scenario: Without tasks either
 - **GIVEN** a change on a schema other than spec-driven, without tasks
@@ -782,7 +756,7 @@ A change without artifacts to show, such as one on a schema other than spec-driv
 - **THEN** "No tasks yet." alone shows under its dashboard
 
 ### Requirement: Task groups
-Below the artifact strip, a change's Tasks view SHALL list the change's task groups in their order in the change's task list. Each group row shows the group's title, its leading number muted, and at the row's end its count of checked tasks and the count's progress line, in the same form as a change row's. A group without any tasks SHALL not be shown.
+Below its header, a change's Tasks view SHALL list the change's task groups in their order in the change's task list. Each group row shows the group's title, its leading number muted, and at the row's end its count of checked tasks and the count's progress line, in the same form as a change row's, or what takes their place while rows show times or costs (see "Groups with times or costs"). A group without any tasks SHALL not be shown.
 
 #### Scenario: Group rows
 - **GIVEN** a change whose task list has the groups "1. Worker entry" with 2 of 2 tasks checked, "2. Load changes" with 2 of 4 tasks checked and "3. Order" with 0 of 3 tasks checked
@@ -1164,7 +1138,7 @@ While a change shows its Log view, a row of two entries SHALL show right under i
 #### Scenario: Scrolling
 - **GIVEN** a change's page showing its Log row
 - **WHEN** the person scrolls the page
-- **THEN** the row moves with the content while the strip stays in place
+- **THEN** the row stays in place under the strip, and the view under it moves
 
 ### Requirement: A Spent view saved before the Log entry
 A change's view saved as Spent, from a strip that showed Spent as an entry of its own, SHALL show as Log with Spent chosen.
@@ -1175,7 +1149,7 @@ A change's view saved as Spent, from a strip that showed Spent as an entry of it
 - **THEN** Log is the strip's current entry, and its row shows Spent current, with the change's time tree under it
 
 ### Requirement: Spent view
-A change's Spent view SHALL show, under its Log row, a row for each phase of the change's time breakdown (see panel-data's "A change's time breakdown"), in its order, then its footer (see "Footer of the Spent view"). An open phase SHALL list its items under its row. The rows SHALL be drawn as the task groups and tasks are: a phase like a group, with a chevron and a guide while open, and an item like a task, its mark where its phase's name starts.
+A change's Spent view SHALL show, under its header, a row for each phase of the change's time breakdown (see panel-data's "A change's time breakdown"), in its order, then its footer (see "Footer of the Spent view"). An open phase SHALL list its items under its row. The rows SHALL be drawn as the task groups and tasks are: a phase like a group, with a chevron and a guide while open, and an item like a task, its mark where its phase's name starts.
 
 #### Scenario: Phases in order
 - **GIVEN** a change whose log started explore, then apply, then verify
@@ -1226,7 +1200,7 @@ The phases the person opened or collapsed SHALL be kept separately for the sampl
 - **THEN** its latest phase is open and "Explore" collapsed
 
 ### Requirement: Phases button
-While a change's Spent view shows, its artifact strip SHALL end with a button, after a divider, that opens every phase with items while any of them is collapsed, and collapses them all once every one is open. It SHALL be named "Expand all phases" or "Collapse all phases", with the tooltip "Expand all" or "Collapse all". Without a phase with items, or until the change's time is read, the strip SHALL show no such button.
+While a change's Spent view shows, its header SHALL start with a button that opens every phase with items while any of them is collapsed, and collapses them all once every one is open. It SHALL be named "Expand all phases" or "Collapse all phases", with the tooltip "Expand all" or "Collapse all". Without a phase with items, the header SHALL show no such button.
 
 #### Scenario: Expanding every phase
 - **GIVEN** a change's Spent view shows explore, apply and verify, each with items, and only verify open
@@ -1247,7 +1221,7 @@ While a change's Spent view shows, its artifact strip SHALL end with a button, a
 #### Scenario: Another view
 - **GIVEN** a change's page on its Tasks view
 - **WHEN** it shows
-- **THEN** its strip ends with the groups button, and no phases button
+- **THEN** its header starts with the groups button, and no phases button shows
 
 ### Requirement: Nothing to open
 A branch of a tree on a change's page, such as a phase, with nothing under it SHALL show its chevron disabled and pointing right, open or not, and SHALL show no guide and no divider. A choice made for it before SHALL be kept, so it opens as chosen once it has something under it.
@@ -1292,20 +1266,31 @@ An open group, and an open phase or footer branch of a Spent view, SHALL end wit
 - **THEN** one divider follows that phase's last item: the footer's
 
 ### Requirement: Spent view's measure
-A change's Spent view SHALL show costs while rows show costs at their end (see change-list's "Choosing what rows show"), and busy times while they show busy times. It SHALL follow the choice for its change's list, the active changes' or the archived ones'.
+A change's Spent view SHALL show costs while the choice for its change's list, the active changes' or the archived ones', is their costs (see "Choosing what a page's rows show"), and busy times otherwise: also while that list's rows show their tasks, which it SHALL leave as they are. A press on the current entry of its header SHALL change nothing, in the list either.
 
 #### Scenario: Costs
 - **GIVEN** a change's Spent view shows busy times, and rows show busy times
-- **WHEN** the person presses the Spent cell's "Show costs" button
+- **WHEN** the person presses "Cost" in its header
 - **THEN** its rows show costs
 
 #### Scenario: Two Spent views
 - **GIVEN** two active changes whose pages are on their Spent views, and rows show busy times
-- **WHEN** the person steps rows to costs on the first one's page, then opens the second one's
+- **WHEN** the person presses "Cost" on the first one's page, then opens the second one's
 - **THEN** its Spent view shows costs too
 
+#### Scenario: A list that shows its tasks
+- **GIVEN** the Active tab's rows show their tasks
+- **WHEN** the person opens an active change's Spent view, and presses "Busy" there
+- **THEN** its rows show busy times, with "Busy" as the current entry, before the press and after it
+- **AND** back on the Active tab, its rows still show their tasks
+
+#### Scenario: Back to busy times
+- **GIVEN** the Active tab's rows show their tasks, and the person pressed "Cost" in an active change's Spent view
+- **WHEN** the person presses "Busy" there and goes back
+- **THEN** the Active tab's rows show busy times, with "Busy" as the current entry of its header
+
 ### Requirement: Spent amounts
-While rows show times or costs at their end, each phase and item row SHALL end with its amount in the Spent view's measure (see "Spent view's measure"), muted, then a line in the task counts' column, filled to the row's share of the change's total in that measure; a share above 0 SHALL fill some of it and one under the whole SHALL not fill it all. Its accessible name SHALL read "<share>% of the busy time" or "<share>% of the cost".
+Each phase and item row SHALL end with its amount in the Spent view's measure (see "Spent view's measure"), muted, then a line in the task counts' column, filled to the row's share of the change's total in that measure; a share above 0 SHALL fill some of it and one under the whole SHALL not fill it all. Its accessible name SHALL read "<share>% of the busy time" or "<share>% of the cost".
 
 #### Scenario: Busy times
 - **GIVEN** a change with 32 minutes of busy time, whose apply phase took 24 minutes and whose task 1.1 took 1 minute 54 seconds
@@ -1327,24 +1312,6 @@ While rows show times or costs at their end, each phase and item row SHALL end w
 - **GIVEN** a change's Spent view, with a phase open
 - **WHEN** it shows
 - **THEN** every row's line ends at the right edge, in the column where the task groups' count lines end
-
-### Requirement: What a Spent row's requests ran on
-While rows show nothing at their end, each phase and item row of a Spent view SHALL end, in place of its amount, with what its requests ran on, the model family and effort with the most output tokens, then the most requests, and "+<n>" for the n others, then a dot and its share of the change's busy time in whole percent, muted, then its line. A row without recorded requests SHALL show its share alone.
-
-#### Scenario: One model
-- **GIVEN** rows show nothing, and a change whose apply phase took 46% of its busy time, all its requests on Opus at high effort
-- **WHEN** its Spent view shows
-- **THEN** the "Apply" row ends with "Opus high · 46%" and a line filled to 46%
-
-#### Scenario: Several models
-- **GIVEN** rows show nothing, and a phase whose requests ran mostly on Opus at max effort and some on another model
-- **WHEN** its Spent view shows
-- **THEN** its row ends with "Opus max +1 · " and its share
-
-#### Scenario: No requests recorded
-- **GIVEN** rows show nothing, and a phase whose lines record no requests, with 12% of the busy time
-- **WHEN** its Spent view shows
-- **THEN** its row ends with "12%"
 
 ### Requirement: Spent items
 An item that ticks a task SHALL show the done mark (see "A done task's mark"), the task's number, muted, and its text's first line, as a task row does. An item that writes an artifact SHALL show a muted bullet, its file and, muted after a dot, how it was written. A phase with time left after its last item SHALL end with "After the last of these", muted, without a mark. A task ticked in the same edit as the one before it SHALL show "with <number>", muted, in place of its amount and line.
@@ -1498,15 +1465,6 @@ While a Spent view shows costs (see "Spent view's measure"), "Models" SHALL read
 - **THEN** its row ends with "100k"
 - **AND** its first row reads "Cache reads", with nothing after it, and ends with "60k" and a line filled to 60%, named "60% of the tokens"
 
-### Requirement: Footer shares alone
-While rows show nothing at their end, each row under the footer's branches SHALL end with its share in whole percent in place of its amount, then its line. "Models" SHALL then end with the model family and effort that ran most and "+<n>" for the n others, as "What a Spent row's requests ran on" says, "Tokens" with nothing, and "Wall time" with its time, as always.
-
-#### Scenario: Shares
-- **GIVEN** rows show nothing, and a change with 71% of its output tokens on Opus at high effort and the rest on two other models, each at max effort
-- **WHEN** its Spent view shows, with "Models" open
-- **THEN** the "Models" row ends with "Opus high +2"
-- **AND** the first row under it ends with "71%" and a line filled to 71%
-
 ### Requirement: Wall time in the Spent view
 A change's Spent view SHALL end with a row for its wall time (see panel-data's "A change's wall time"), a branch of its footer (see "Footer of the Spent view"): "Wall time", then, muted after a dot, its busy time's share of it in whole percent and "busy", and at its end the time, muted, with no line, whatever rows show at their end. The share SHALL pass 100% when sessions that worked at once add up to more. A wall time of nothing SHALL show no share.
 
@@ -1580,7 +1538,7 @@ Only where a log names so many phases or models that their rows don't all fit SH
 - **AND** the panel goes on updating
 
 ### Requirement: Events view
-A change's Events view SHALL show the change's events (see panel-data's "A change's events") as one flat list under its Log row, a row for each, the latest first, with no heading between the rows and nothing to open. While it shows, the page's strip SHALL end with no button. The rows SHALL show neither busy times nor costs, whatever rows show at their end elsewhere.
+A change's Events view SHALL show the change's events (see panel-data's "A change's events") as one flat list under its Log row, a row for each, the latest first, with no heading between the rows and nothing to open. While it shows, no header SHALL come between them and the Log row. The rows SHALL show neither busy times nor costs, whatever rows show at their end elsewhere.
 
 #### Scenario: From an idea to its first task
 - **GIVEN** a change whose log holds, in this order, a prompt, the start of explore, `proposal.md` created, the end of the turn, a prompt, the start of apply and task 1.1 ticked
@@ -1986,7 +1944,7 @@ Each section's row SHALL start with a button that collapses an open section and 
 - **THEN** the new item shows, and "Why" is still collapsed
 
 ### Requirement: Sections button
-While a change's Proposal view shows, its artifact strip SHALL end with a button, after a divider, that opens every section with something in it while any of them is collapsed, and collapses them all once every one is open. It SHALL be named "Expand all sections" or "Collapse all sections", with the tooltip "Expand all" or "Collapse all". While no such section's row shows, the strip SHALL show no such button.
+While a change's Proposal view shows, its Artifacts row SHALL start with a button that opens every section with something in it while any of them is collapsed, and collapses them all once every one is open. It SHALL be named "Expand all sections" or "Collapse all sections", with the tooltip "Expand all" or "Collapse all". While no such section's row shows, the row SHALL show no such button.
 
 #### Scenario: Collapsing every section
 - **GIVEN** a change's Proposal view shows for the first time, every section open
@@ -2007,12 +1965,12 @@ While a change's Proposal view shows, its artifact strip SHALL end with a button
 #### Scenario: Nothing to collapse
 - **GIVEN** a change whose proposal isn't read yet, has no sections, or shows whole as Orca draws Markdown
 - **WHEN** its Proposal view shows
-- **THEN** its strip shows no sections button, and its entries keep their places
+- **THEN** its Artifacts row shows no sections button, and the row's entries keep their places
 
 #### Scenario: Another artifact
 - **GIVEN** a change's Proposal view shows
 - **WHEN** the person presses "Specs" in its Artifacts row
-- **THEN** its strip shows no sections button
+- **THEN** the row shows no sections button
 
 ### Requirement: Remembered section choices
 The sections of a proposal that the person collapsed or opened SHALL be remembered for each change on its own, as the phases of its Spent view are (see "Remembered phase choices"): separately for the sample changes and each worktree, and forgotten with the change's other choices.
@@ -2225,7 +2183,7 @@ Each section's and each decision's row SHALL start with a button that opens it w
 - **THEN** its chevron is disabled and points right
 
 ### Requirement: Design button
-While a change's Design view shows, its artifact strip SHALL end with a button, after a divider, that steps the design's rows through three states: every section open and every decision collapsed, then everything open, then everything collapsed, and round again. For a design without decisions it SHALL step between every section open and every section collapsed. While no row with something in it shows, the strip SHALL show no such button, its entries keeping their places.
+While a change's Design view shows, its Artifacts row SHALL start with a button that steps the design's rows through three states: every section open and every decision collapsed, then everything open, then everything collapsed, and round again. For a design without decisions it SHALL step between every section open and every section collapsed. While no row with something in it shows, the Artifacts row SHALL show no such button, its entries keeping their places.
 
 #### Scenario: Stepping through the rows
 - **GIVEN** a change's Design view shows for the first time
@@ -2242,7 +2200,7 @@ While a change's Design view shows, its artifact strip SHALL end with a button, 
 #### Scenario: Nothing to open
 - **GIVEN** a change whose design isn't read yet, has no sections, or shows whole as Orca draws Markdown
 - **WHEN** its Design view shows
-- **THEN** its strip shows no such button
+- **THEN** its Artifacts row shows no such button
 
 ### Requirement: Design button's next step
 A press of the design button SHALL move on from the rows as they show, however they were last opened or collapsed: while any section is collapsed, it SHALL open every section and collapse every decision; while every section is open and a decision is collapsed, it SHALL open every decision; while everything is open, it SHALL collapse everything.
@@ -2447,7 +2405,7 @@ A change's progress row SHALL start, under its line, with the change's time, mut
 - **GIVEN** an active change with 2 of its 11 tasks checked and 1 hour 13 minutes of busy time, costing $12.35, and an open session on it whose agent works
 - **WHEN** its page shows
 - **THEN** its progress row shows neither "1h 13m" nor "$12", and "2/11 · 18%" at the end
-- **AND** its dashboard still shows "1h 13m" and "$12" under "Spent" while rows show nothing at their end
+- **AND** its dashboard still shows "1h 13m" and "$12" under "Spent"
 
 ### Requirement: Session's status in the progress row
 While an open session of the focused worktree is on an active change (see change-list's "The change a session is on"), the change's progress row SHALL start, under its line, with that session's dot and, muted, its status in words, both as on the session's row in the Sessions footer: "working", "needs you" or "idle". Of several sessions, it SHALL be the one that change-list's "Several sessions on one change" names. An archived change's page SHALL show no status.
@@ -2673,3 +2631,169 @@ Each part of a page's progress line that isn't empty SHALL have an accessible na
 - **GIVEN** a change that skips specs, whose proposal and design are done, with 2 of its 11 tasks checked
 - **WHEN** its page shows
 - **THEN** the parts of its line are named "Proposal done", "Specs skipped", "Design done" and "2 of 11 tasks done"
+
+### Requirement: Header of the Tasks view
+Over its task groups, a change's Tasks view SHALL show a header on one row, drawn as a list's is (see change-list's "List header"): the groups button (see "Expanding the change's groups"), a muted text (see "What a full bar stands for on a page"), and at its right edge the entries "Tasks", "Busy" and "Cost", in that order. Where they don't all fit, the text SHALL be shortened, with an ellipsis. A divider across the page SHALL follow it. Without task groups, no header SHALL show.
+
+#### Scenario: Over the groups
+- **GIVEN** a change with a timing log and tasks ticked in it
+- **WHEN** its Tasks view shows
+- **THEN** its header's button stands over the groups' chevrons, and its text starts where the groups' titles do
+- **AND** "Cost", its last entry, ends at the page's right edge, and a divider comes between the header and the first group
+
+#### Scenario: A narrow panel
+- **GIVEN** a panel too narrow for the header's text beside its entries
+- **WHEN** the header shows
+- **THEN** the text ends in an ellipsis, on one line, and the three entries show whole
+
+#### Scenario: No tasks yet
+- **GIVEN** a change without tasks
+- **WHEN** its Tasks view shows
+- **THEN** "No tasks yet." shows, with no header over it
+
+### Requirement: Choosing what a page's rows show
+The current entry of a header on a change's page SHALL be the one that names what the rows under it show. A press on another entry SHALL have them show what it names. It SHALL be the same choice as in the header of the change's own list (see change-list's "Choosing what rows show"), so it holds for that list and for the pages of all its changes, and leaves the other list's as it is.
+
+#### Scenario: Straight to the costs
+- **GIVEN** an active change's Tasks view, whose rows show their tasks, and whose tasks have busy times and costs
+- **WHEN** the person presses "Cost" in its header
+- **THEN** its groups' and tasks' rows show their costs, and "Cost" is the current entry
+
+#### Scenario: Back to the tasks
+- **GIVEN** the same view, whose rows show costs
+- **WHEN** the person presses "Tasks"
+- **THEN** every group's row ends with its count and progress line, in their colors, and no task's row shows a cost
+
+#### Scenario: The same choice as the list's
+- **GIVEN** the rows of both lists show their tasks, and the person pressed "Busy" on an archived change's page
+- **WHEN** the person goes back to the Archived tab
+- **THEN** "Busy" is the current entry of its header, and its rows show their busy times
+- **AND** the Active tab's rows still show their tasks
+
+#### Scenario: From one view to the other
+- **GIVEN** the person pressed "Cost" in the header of a change's Tasks view
+- **WHEN** the person presses "Log" in its strip, with "Spent" current in its Log row
+- **THEN** "Cost" is the current entry of its Spent view's header too, and its phases' rows show their costs
+
+### Requirement: Groups with times or costs
+While rows show busy times or costs, a group's row SHALL end with its count of tasks, muted, then a dot, its tasks' times or costs added up, and a bar filled to its share of the largest group's. The amount and the bar SHALL have the colors of a change's in a list (see change-list's "Colors of a row's time or cost"), by the group's tasks. The bar SHALL be named "<share>% of the longest time" or "<share>% of the highest cost". A group without that amount SHALL show its muted count alone.
+
+#### Scenario: Busy times
+- **GIVEN** rows show busy times, and a change whose group "1. Setup" has its 2 tasks checked, with 1 minute of busy time added up, and "2. Load" 2 of its 4, with 5 minutes
+- **WHEN** its Tasks view shows
+- **THEN** the first group's row ends with "2 · 1m", "1m" in the success color, and a bar filled to 20% in the accent color, named "20% of the longest time"
+- **AND** the second one's ends with "2/4 · 5m", "5m" in the warning color, and a full bar in the warning color
+
+#### Scenario: Costs
+- **GIVEN** rows show costs, and the same change, whose groups cost $0.50 and $2
+- **WHEN** its Tasks view shows
+- **THEN** their rows end with "2 · $0.50" and "2/4 · $2", and bars filled to 25% and to the end
+
+#### Scenario: A group not started
+- **GIVEN** rows show busy times, and the same change has a third group, "3. Order", with none of its 5 tasks checked
+- **WHEN** its Tasks view shows
+- **THEN** the third group's row ends with "5", muted, with no bar, where the other rows' texts end
+
+### Requirement: Tasks without the chosen time or cost
+While no group of a change has a busy time that doesn't round to 0 seconds, "Busy" SHALL be disabled in the header of its Tasks view, and while none has a cost, "Cost". With neither, the header SHALL show without its entries. While what the person chose can't show so, the rows SHALL show their tasks, with "Tasks" as the current entry. The choice SHALL stay as it is, for the list and for the other pages, until the person presses an entry, "Tasks" too.
+
+#### Scenario: No log
+- **GIVEN** the person chose "Busy" for the active changes
+- **WHEN** the page of an active change with tasks and no timing log shows
+- **THEN** its header shows the groups button and "Full: all done", and no entries
+- **AND** its groups' rows show their counts and progress lines, in their colors
+
+#### Scenario: No task ticked in the log
+- **GIVEN** a change with 6 minutes of busy time, none of whose tasks is ticked in its log
+- **WHEN** its Tasks view shows
+- **THEN** its header shows no entries
+- **AND** once an agent ticks a task and the log holds 40 seconds for it, the header shows them
+
+#### Scenario: No cost
+- **GIVEN** the person chose "Cost", and a change whose tasks have busy times, but whose requests can't be priced
+- **WHEN** its Tasks view shows
+- **THEN** its header shows "Cost" disabled and "Tasks" as the current entry
+- **AND** back on its list, whose other changes have costs, the rows still show their costs
+
+### Requirement: Header of the Spent view
+Between its Log row and its phases, a change's Spent view SHALL show a header, drawn as its Tasks view's is, with a divider after it: the phases button (see "Phases button"), a muted text (see "What a full bar stands for on a page"), and at its right edge the entries "Busy" and "Cost", in that order. "Cost" SHALL be disabled for a change none of whose requests can be priced. Until the change's time is read, and for a change without a timing log, no header SHALL show.
+
+#### Scenario: Over the phases
+- **GIVEN** a change with a timing log, whose requests can be priced
+- **WHEN** its Spent view shows
+- **THEN** a header follows its Log row, its button over the phases' chevrons, and its text where the phases' names start
+- **AND** it reads "Busy" and "Cost" at its right edge, and no "Tasks"
+
+#### Scenario: Nothing priced
+- **GIVEN** the person chose "Cost", and a change whose every request was made on a model the rates don't list
+- **WHEN** its Spent view shows
+- **THEN** "Cost" is disabled in its header and "Busy" the current entry, and its rows show busy times
+
+#### Scenario: Before the first answer
+- **GIVEN** a change whose time isn't read yet
+- **WHEN** its Spent view shows
+- **THEN** "Reading the time…" shows under its Log row, with no header
+
+#### Scenario: Events
+- **GIVEN** a change's Spent view shows, with its header
+- **WHEN** the person presses "Events" in the Log row
+- **THEN** the change's events come right under the Log row, with no header between them
+
+### Requirement: What a full bar stands for on a page
+The header of a change's Tasks view SHALL say what a full bar stands for in its groups' rows: "Full: all done" while they show their tasks, else the longest time or the highest cost of a group, as "Full: 5m" or "Full: $2", written as that group's row writes it. The header of its Spent view SHALL name what its rows' bars are shares of: the change's busy time, as "Full: 13m", or the cost of its requests that can be priced, as "Full: $6".
+
+#### Scenario: Over the groups
+- **GIVEN** a change whose groups took 1 minute and 5 minutes, and whose rows show their tasks
+- **WHEN** the person presses "Busy" in the header of its Tasks view, and then "Tasks"
+- **THEN** its text reads "Full: all done", then "Full: 5m", and then "Full: all done" again
+
+#### Scenario: Over the phases
+- **GIVEN** a change with 13 minutes of busy time, costing $6.20, whose Spent view shows busy times
+- **WHEN** the person presses "Cost" in its header
+- **THEN** its text reads "Full: 13m" and then "Full: $6"
+
+#### Scenario: A long time
+- **GIVEN** a change with 13 hours 55 minutes of busy time
+- **WHEN** its Spent view shows busy times
+- **THEN** its header reads "Full: 13h 55m"
+
+### Requirement: Place of the buttons that expand all
+The button that expands or collapses all that a change's view folds SHALL stand at the page's left edge, right over the chevrons of the view's rows: it starts the header of the Tasks and of the Spent view, and the Artifacts row over the Proposal and the Design view. In a header or an Artifacts row without such a button, its place SHALL stay empty, so what comes after it keeps its own.
+
+#### Scenario: Over the sections
+- **GIVEN** a change's Proposal view shows, with its sections
+- **WHEN** the person looks at its Artifacts row
+- **THEN** the row starts with "Collapse all sections", right over the sections' chevrons, then "Proposal", "Specs" and "Design", then the button that opens the file
+
+#### Scenario: From Proposal to Specs
+- **GIVEN** a change's Proposal view shows
+- **WHEN** the person presses "Specs" in its Artifacts row
+- **THEN** the button at the row's start goes, and "Proposal", "Specs" and "Design" keep their places
+
+#### Scenario: Phases without items
+- **GIVEN** a change none of whose phases holds an item
+- **WHEN** its Spent view shows
+- **THEN** its header shows no button, and its text still starts where the phases' names do
+
+### Requirement: A view opens at its top
+Each view of a change's page SHALL open at its top, however far the view before it was scrolled: those of the artifact strip, the Artifacts row and the Log row. The page of another change SHALL too. A press within a view and a reload SHALL leave the view where it is.
+
+#### Scenario: Another view after scrolling
+- **GIVEN** a change's Proposal view, scrolled to its end
+- **WHEN** the person presses "Design"
+- **THEN** the design shows from its first section
+
+#### Scenario: The other log view after scrolling
+- **GIVEN** a change's Spent view, scrolled down
+- **WHEN** the person presses "Events"
+- **THEN** the latest events show first
+
+#### Scenario: Opening rows in a scrolled view
+- **GIVEN** a change's Tasks view, scrolled down
+- **WHEN** the person opens a group, or a reload brings a task that is done now
+- **THEN** the view stays where it is scrolled to
+
+#### Scenario: Another change after scrolling
+- **GIVEN** a change's page, scrolled down, with the Sessions footer open under it
+- **WHEN** the person opens another change's page from the footer
+- **THEN** that page shows from its top

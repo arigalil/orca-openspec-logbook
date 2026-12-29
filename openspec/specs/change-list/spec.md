@@ -112,7 +112,7 @@ When a change has no tasks, its details SHALL show the line "No tasks yet.", mut
 - **THEN** the details show "No tasks yet." alone
 
 ### Requirement: Count progress line
-Each count, a change's in the lists and a group's on the change's page alike, SHALL be followed by a progress line, but for a change's under "Busy" or "Cost" (see "Rows with times or costs"). A group's line SHALL be filled to the share of its tasks that are checked, and a change's to its progress (see "Parts of a change's progress"). A line SHALL be full only once every task is checked, and a group's empty only while none is. Its accessible name SHALL read "<checked> of <total> tasks done".
+Each count, a change's in the lists and a group's on the change's page alike, SHALL be followed by a progress line, but not while rows show times or costs (see "Rows with times or costs"). A group's line SHALL be filled to the share of its tasks that are checked, and a change's to its progress (see "Parts of a change's progress"). A line SHALL be full only once every task is checked, and a group's empty only while none is. Its accessible name SHALL read "<checked> of <total> tasks done".
 
 #### Scenario: Work under way
 - **GIVEN** a change with 2 of its 11 tasks checked
@@ -166,7 +166,7 @@ A progress line of a change or a group, active or archived, SHALL be filled in t
 - **THEN** its line is partly filled, in the warning color
 
 ### Requirement: Colors of a count
-A count in a change's or a group's row SHALL read `<checked>/<total>` in the warning color while some but not all tasks are checked, only `<total>`, muted, while none is checked, and only `<total>` in the success color once every task is checked. While rows show times or costs, a change's count in the lists SHALL be written so too, but always muted.
+A count in a change's or a group's row SHALL read `<checked>/<total>` in the warning color while some but not all tasks are checked, only `<total>`, muted, while none is checked, and only `<total>` in the success color once every task is checked. While rows show times or costs, a change's count in the lists and a group's on a change's page SHALL be written so too, but always muted.
 
 #### Scenario: Work under way
 - **GIVEN** a change with 2 of its 11 tasks checked, an archived one with 2 of its 3, and a group with 1 of its 4
@@ -479,7 +479,7 @@ A list dashboard SHALL have a vertical line before each of its cells, the first 
 - **AND** the first cell's heading and value start where the changes' names start
 
 ### Requirement: List dashboard's values
-"Spent" SHALL add up the busy times of the listed changes that have one, written as "Times in words" says, or read "–" when none has one, and their costs, as "Spent cell by what rows show" says. "Changes" SHALL count the listed changes with every task checked, of the changes the tab lists; on the Archived tab, the older ones left out of the list SHALL not count. "Tasks" SHALL count the listed changes' checked tasks, of all their tasks. Both SHALL count as "Dashboard counts" says.
+"Spent" SHALL add up the busy times of the listed changes that have one, written as "Times in words" says, or read "–" when none has one, and their costs, as "Spent cell" says. "Changes" SHALL count the listed changes with every task checked, of the changes the tab lists; on the Archived tab, the older ones left out of the list SHALL not count. "Tasks" SHALL count the listed changes' checked tasks, of all their tasks. Both SHALL count as "Dashboard counts" says.
 
 #### Scenario: Every task checked
 - **GIVEN** archived changes with 92 of their 92 tasks checked
@@ -576,7 +576,7 @@ The current entry of a list's header SHALL be the one that names what the list's
 - **AND** its rows end with their counts and progress lines
 
 #### Scenario: After a choice on a change's page
-- **GIVEN** the person had rows show costs with the button after "Spent" on a change's page
+- **GIVEN** the person pressed "Cost" in a header on an active change's page (see change-page's "Choosing what a page's rows show")
 - **WHEN** the person goes back to the Active tab, whose changes have costs
 - **THEN** "Cost" is the current entry of its header
 
@@ -667,15 +667,15 @@ While no change in a list has a busy time that doesn't round to 0 seconds, "Busy
 - **THEN** its rows show their costs, with "Cost" as the current entry
 
 ### Requirement: Times at the end of rows
-While rows show busy times, a change's row in a list SHALL end as "Rows with times or costs" says. On a change's page, a group's row SHALL show its tasks' busy times added up (see "A task's busy time") before its count, muted, then a dot, and a task's row its own busy time, muted, before its details expander. A row without one, or with one that rounds to 0 seconds, SHALL show none. A change's page SHALL follow the choice for its change's list (see "Remembered times").
+While rows show busy times, a change's row in a list SHALL end as "Rows with times or costs" says. On a change's page, a group's row SHALL end with its tasks' busy times added up (see "A task's busy time"), as change-page's "Groups with times or costs" says, and a task's row SHALL show its own, muted, before its details expander. A row without one, or with one that rounds to 0 seconds, SHALL show none. A change's page SHALL follow the choice for its change's list (see "Remembered times").
 
 #### Scenario: A change, a group and a task
 - **GIVEN** the times show, and an archived change with 3 minutes 5 seconds of busy time and 2 of its 4 tasks checked, whose page shows a group "1. Work" with 2 of 3 tasks checked, of which task 1.1 has 1 minute and task 1.2 2 minutes 5 seconds of busy time
 - **WHEN** the Archived tab shows, and then its page with that group open
 - **THEN** the change's row ends with "2/4 · 3m" and a bar
-- **AND** the group's row ends with "3m · 2/3" and its progress line
+- **AND** the group's row ends with "2/3 · 3m" and a bar
 - **AND** task 1.1's row ends with "1m", task 1.2's with "2m", and task 1.3's with no time
-- **AND** every time on the page's rows is muted
+- **AND** the times in the tasks' rows are muted
 
 #### Scenario: A change without a log
 - **GIVEN** the times show, and an active change with no timing log and a rough span of 3 days is listed with one that has a busy time
@@ -738,7 +738,7 @@ The choices the panel remembers about changes, their details, groups and tasks' 
 - **THEN** its details show
 
 ### Requirement: Remembered times
-What rows show at their end SHALL be one choice for the active changes and one for the archived ones, each for its tab's list and for the pages of its changes, whatever set of changes shows. Both SHALL be remembered when the panel is hidden and shown again, and after Orca restarts. Until the person first makes one, in the list's header or with the button after the "Spent" of a page, its rows SHALL show what an earlier version of the panel was left showing, and else nothing but their tasks.
+What rows show at their end SHALL be one choice for the active changes and one for the archived ones, each for its tab's list and for the pages of its changes, whatever set of changes shows. Both SHALL be remembered when the panel is hidden and shown again, and after Orca restarts. Until the person first makes one, in the list's header or in one on a change's page, its rows SHALL show what an earlier version of the panel was left showing, and else nothing but their tasks.
 
 #### Scenario: Hidden and shown again
 - **GIVEN** the person had rows show costs
@@ -787,8 +787,8 @@ Wherever the panel shows a cost, it SHALL write it as "$" and the dollars: whole
 - **WHEN** the panel shows them
 - **THEN** they read "$0.50", "$0.99", "$1", "$1", "$2", "$12" and "$341"
 
-### Requirement: Spent cell by what rows show
-A dashboard's "Spent" cell SHALL read "Spent" over the time, with the cost, when there is one, small and in the success color at the cell's right end, on the time's baseline. On a change's page, a cell with a button (see change-page's "Times button in a change's Spent cell") SHALL follow what rows show: while they show busy times, it SHALL read "Busy" over the time alone, and while they show costs, "Cost" over the cost alone, or "–" without one.
+### Requirement: Spent cell
+A dashboard's "Spent" cell, a list's and a change's page's alike, SHALL read "Spent" over the time, with the cost, when there is one, small and in the success color at the cell's right end, on the time's baseline. It SHALL read so whatever rows show at their end, and have no button.
 
 #### Scenario: Time and cost
 - **GIVEN** the Archived tab lists changes with 4 hours 26 minutes of busy time costing $12.35
@@ -803,12 +803,12 @@ A dashboard's "Spent" cell SHALL read "Spent" over the time, with the cost, when
 #### Scenario: Busy times
 - **GIVEN** a change with 4 hours 26 minutes of busy time costing $12.35, and rows show busy times
 - **WHEN** its page shows
-- **THEN** its first cell shows "4h 26m" under "Busy", with no cost
+- **THEN** its first cell shows "4h 26m" under "Spent" and "$12" at its right end, with no button
 
 #### Scenario: Costs
-- **GIVEN** the same change, and rows show costs
-- **WHEN** its page shows
-- **THEN** its first cell shows "$12" under "Cost"
+- **GIVEN** the same page
+- **WHEN** the person presses "Cost" in the header under its strip
+- **THEN** its first cell still shows "4h 26m" under "Spent" and "$12" at its right end
 
 #### Scenario: Neither
 - **GIVEN** rows show costs, and no active change has a timing log
@@ -818,7 +818,7 @@ A dashboard's "Spent" cell SHALL read "Spent" over the time, with the cost, when
 #### Scenario: A rough span
 - **GIVEN** rows show costs, and an active change with no timing log and a rough span of 3 days
 - **WHEN** its page shows
-- **THEN** its first cell shows "~3d" under "Spent", with no button
+- **THEN** its first cell shows "~3d" under "Spent", with no cost
 
 #### Scenario: A narrow cell
 - **GIVEN** a panel too narrow for the time and the cost in the Spent cell
@@ -826,7 +826,7 @@ A dashboard's "Spent" cell SHALL read "Spent" over the time, with the cost, when
 - **THEN** the time keeps its width and the cost ends in an ellipsis
 
 ### Requirement: Long times in the Spent cell
-Under "Spent", a dashboard's "Spent" cell SHALL show a busy time of 10 hours or more in whole hours, rounded to the nearest, after a small muted "≈", such as "≈14h"; under "Busy" it SHALL keep its minutes. Under "Spent", with a cost and a busy time of an hour or more, the cell SHALL take at least a third of the dashboard's row, the other cells sharing the rest equally; otherwise every cell SHALL take an equal share.
+A dashboard's "Spent" cell SHALL show a busy time of 10 hours or more in whole hours, rounded to the nearest, after a small muted "≈", such as "≈14h". With a cost and a busy time of an hour or more, the cell SHALL take at least a third of the dashboard's row, the other cells sharing the rest equally; otherwise every cell SHALL take an equal share.
 
 #### Scenario: A long time, rounded
 - **GIVEN** the Archived tab lists changes with 13 hours 55 minutes of busy time costing $374
@@ -837,7 +837,8 @@ Under "Spent", a dashboard's "Spent" cell SHALL show a busy time of 10 hours or 
 #### Scenario: A long time on a change's page
 - **GIVEN** a change with 13 hours 55 minutes of busy time costing $374, and rows show busy times
 - **WHEN** its page shows
-- **THEN** its first cell shows "13h 55m" under "Busy", and takes an equal share of the row
+- **THEN** its first cell shows "≈14h" under "Spent" and "$374" at its right end, and takes at least a third of the row
+- **AND** the header of its Spent view still names its minutes, as "Full: 13h 55m" (see change-page's "What a full bar stands for on a page")
 
 #### Scenario: A short time and a cost
 - **GIVEN** the Active tab lists changes with 13 minutes of busy time costing $6
@@ -872,13 +873,13 @@ A busy time (see panel-data's "A change's busy time") SHALL read in whole minute
 - **THEN** they read "~3d" and "<1d"
 
 ### Requirement: Costs at the end of rows
-While rows show costs, each change, group and task row SHALL show its cost where it would show its busy time: a change's own, a group's its tasks' added up and a task's its own (see panel-data's "Costs read with the changes"), written as "Costs in words" says, muted, but for a change's in the lists (see "Colors of a row's time or cost"). A row without a cost SHALL show none.
+While rows show costs, each change, group and task row SHALL show its cost where it would show its busy time: a change's own, a group's its tasks' added up and a task's its own (see panel-data's "Costs read with the changes"), written as "Costs in words" says and in the color that its busy time would have. A row without a cost SHALL show none.
 
 #### Scenario: Costs at the end of rows
 - **GIVEN** the costs show, and a change costing $4.20 with 2 of its 4 tasks checked, whose open group "1. Work" has 2 of its 3 tasks checked: task 1.1, costing $0.40, and task 1.2, costing $1.10
 - **WHEN** its list shows, and then its page
 - **THEN** the change's row ends with "2/4 · $4" and a bar
-- **AND** the group's row ends with "$2 · 2/3", task 1.1's with "$0.40" and task 1.2's with "$1"
+- **AND** the group's row ends with "2/3 · $2" and a bar, task 1.1's with "$0.40" and task 1.2's with "$1"
 
 ### Requirement: Rows with times or costs
 While rows show busy times or costs, a change's row in a list SHALL end with its task count, muted, then a dot, its busy time or its cost, whichever they show, and a bar (see "Share shown by a row's bar"), before its open button. A change without tasks SHALL show no count and no dot. A change without that time or cost, or with a time that rounds to 0 seconds, SHALL show its muted count alone. The count SHALL be written as "Colors of a count" says.

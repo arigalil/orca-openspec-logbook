@@ -1,5 +1,5 @@
 import type { OrcaNode, Tone } from 'orca'
-import { Box, IconButton, Separator, Text } from 'orca'
+import { Box, Separator, Text } from 'orca'
 import { indent, slot } from './layout'
 import type { ProgressPart } from './progress'
 import { countLabel, progressRow } from './progress'
@@ -15,9 +15,6 @@ const beforeLine = 8
  */
 const afterLine = slot / 2 - 1
 
-/** The height of a cell's heading, its 12px text's line: 16px. */
-const headingHeight = 16
-
 /**
  * The least a wide cell takes of its row (see `DashboardCell.wide`): a third of the whole row, lines and
  * spaces included, which leaves it about 40% of the cells' own room among three cells, and changes nothing
@@ -25,27 +22,18 @@ const headingHeight = 16
  */
 const wideShare = '33%'
 
-/** The info button after a cell's heading (see `dashboard`), outlined while `on`. */
-export type CellInfo = {
-  key: string
-  label: string
-  onPress: () => void
-  on?: boolean
-}
-
 /** A small text at the right end of a cell's value (see `dashboard`), in Orca's `tone`. */
 export type CellAddition = { text: string; tone: Tone }
 
 /**
- * A dashboard's cell: a heading over its value, an info button after the heading and an addition at the
- * right end of the value when it has them (see `dashboard`). A `wide` cell takes more of the row than the
+ * A dashboard's cell: a heading over its value, and an addition at the right end of the value when it has one (see
+ * `dashboard`). A `wide` cell takes more of the row than the
  * others, for a value and an addition that need the room.
  */
 export type DashboardCell = {
   cell: string
   heading: string
   value: OrcaNode
-  info?: CellInfo
   addition?: CellAddition
   wide?: boolean
 }
@@ -121,11 +109,6 @@ export function countCell(
  * as their sum.
  * Without `progress`, there is no line, and no space for it.
  *
- * A cell with `info` has, 4px after its heading, an `xs` icon button keyed `info.key` showing Orca's info
- * icon, ghost, or outlined while `info.on`, named `info.label`, which Orca also shows as its tooltip, that
- * calls `info.onPress` when pressed. The heading's line stays 16px tall, so the 24px button reaches 4px
- * into the cell's padding above and below it, and every cell's value stays on one level.
- *
  * A cell with an `addition` ends its value's line with it: `addition.text` in 12px text of its tone, keyed
  * `<id>-dashboard-addition-<cell>`, at the right end of the cell, 4px or more after the value, on the
  * value's baseline. Orca's rows line up their items' bottoms, not their baselines, so the 12px text is drawn
@@ -179,82 +162,57 @@ export function dashboard({
       <Box key={`${id}-dashboard-cells`} direction="row" gap="none">
         {inset === undefined ? null : indent(inset)}
         <Box grow width={0} direction="row" gap="none" height={56}>
-          {cells.flatMap(
-            ({ cell, heading, value, info, addition, wide }, index) => [
-              ...(index > 0 ? [spacer(`before-line-${cell}`, beforeLine)] : []),
-              ...(index > 0 || inset !== undefined
-                ? [
-                    <Separator
-                      key={`${id}-dashboard-line-${cell}`}
-                      orientation="vertical"
-                    />,
-                    spacer(`after-line-${cell}`, afterLine),
-                  ]
-                : []),
-              <Box
-                key={`${id}-dashboard-${cell}`}
-                grow
-                width={0}
-                minWidth={wide ? wideShare : 0}
-                paddingY="sm"
-                gap="none"
-              >
-                {info === undefined ? (
-                  <Text size="xs" muted truncate>
-                    {heading}
-                  </Text>
-                ) : (
-                  <Box
-                    direction="row"
-                    align="center"
-                    gap="xs"
-                    height={headingHeight}
-                  >
-                    <Text size="xs" muted truncate>
-                      {heading}
+          {cells.flatMap(({ cell, heading, value, addition, wide }, index) => [
+            ...(index > 0 ? [spacer(`before-line-${cell}`, beforeLine)] : []),
+            ...(index > 0 || inset !== undefined
+              ? [
+                  <Separator
+                    key={`${id}-dashboard-line-${cell}`}
+                    orientation="vertical"
+                  />,
+                  spacer(`after-line-${cell}`, afterLine),
+                ]
+              : []),
+            <Box
+              key={`${id}-dashboard-${cell}`}
+              grow
+              width={0}
+              minWidth={wide ? wideShare : 0}
+              paddingY="sm"
+              gap="none"
+            >
+              <Text size="xs" muted truncate>
+                {heading}
+              </Text>
+              {addition === undefined ? (
+                <Text size="md" truncate>
+                  {value}
+                </Text>
+              ) : (
+                <Box direction="row" align="end" gap="xs">
+                  <Box shrink={false}>
+                    <Text size="md" truncate>
+                      {value}
                     </Text>
-                    <Box shrink={false}>
-                      <IconButton
-                        key={info.key}
-                        icon="info"
-                        label={info.label}
-                        size="xs"
-                        variant={info.on ? 'outline' : 'ghost'}
-                        onPress={info.onPress}
-                      />
-                    </Box>
                   </Box>
-                )}
-                {addition === undefined ? (
-                  <Text size="md" truncate>
-                    {value}
-                  </Text>
-                ) : (
-                  <Box direction="row" align="end" gap="xs">
-                    <Box shrink={false}>
-                      <Text size="md" truncate>
-                        {value}
+                  <Box
+                    key={`${id}-dashboard-addition-${cell}`}
+                    grow
+                    width={0}
+                    minWidth={0}
+                    direction="row"
+                    justify="end"
+                  >
+                    <Text size="md" tone={addition.tone} truncate>
+                      <Text size="xs" tone={addition.tone}>
+                        {addition.text}
                       </Text>
-                    </Box>
-                    <Box
-                      key={`${id}-dashboard-addition-${cell}`}
-                      grow
-                      width={0}
-                      minWidth={0}
-                      direction="row"
-                      justify="end"
-                    >
-                      <Text size="md" tone={addition.tone} truncate>
-                        <Text size="xs" tone={addition.tone}>
-                          {addition.text}
-                        </Text>
-                      </Text>
-                    </Box>
+                    </Text>
                   </Box>
-                )}
-              </Box>,
-            ]
-          )}
+                </Box>
+              )}
+            </Box>,
+          ])}
         </Box>
       </Box>
       {progress ? (

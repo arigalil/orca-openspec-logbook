@@ -1,4 +1,4 @@
-export type { CellAddition, CellInfo, DashboardCell } from './dashboard'
+export type { CellAddition, DashboardCell } from './dashboard'
 export { cellAddition, countCell, dashboard, tonedValue } from './dashboard'
 export { indent, slot } from './layout'
 export type { ProgressPart } from './progress'

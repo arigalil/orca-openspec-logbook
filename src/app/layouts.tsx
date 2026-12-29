@@ -34,10 +34,14 @@ import { worktreeName } from './setup'
 /** What a tab's page draws in the tabs layout: its dashboard rows and its body. */
 export type TabSlots = { dashboard: OrcaNode[]; body: OrcaNode }
 
-/** What a change's page draws in the change layout: its title, its pinned rows and its body. */
+/**
+ * What a change's page draws in the change layout: its title, its pinned rows and its body, with the key of the box that
+ * scrolls it, one for each thing the body can show (see `changePageBodyKey`).
+ */
 export type ChangeSlots = {
   title: PageTitle
   pinned: OrcaNode[]
+  bodyKey: string
   body: OrcaNode
 }
 
@@ -155,11 +159,17 @@ export function tabsLayout({
  * The change layout, around a change's page: the header, with the page's `title` in it, then the page's
  * `pinned` rows and its `body`, and the footer (see `sessions`).
  *
- * Keys: `header`, and `change-page-body` for the body.
+ * Keys: `header`, and the page's `bodyKey` for the body, so each view of a change scrolls in a body of its own and a
+ * press opens another one at its top, as the tabs do.
  */
-export function changeLayout({ title, pinned, body }: ChangeSlots): OrcaNode {
+export function changeLayout({
+  title,
+  pinned,
+  bodyKey,
+  body,
+}: ChangeSlots): OrcaNode {
   const bodyBox = (
-    <Box key="change-page-body" grow scroll="y">
+    <Box key={bodyKey} grow scroll="y">
       {body}
     </Box>
   )

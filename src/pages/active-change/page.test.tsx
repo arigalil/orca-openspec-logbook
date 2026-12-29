@@ -64,15 +64,20 @@ test("opens a change's page from its row, in place of the list", async () => {
 
   await openPage(view, 'add-data-worker')
   // The page in the place of the tabs and the list, in the main layout's order: the header, with the page's
-  // title row in place of theirs, then the dashboard and the artifacts, pinned, then the body, 8px apart.
+  // title row in place of theirs, then the dashboard, the artifacts and the groups' header, pinned, then the body, 8px
+  // apart.
   assert.deepEqual(rootKeys(view), [
     'header',
     'change-page-dashboard',
     'change-page-artifacts-add-data-worker',
-    'change-page-body',
+    'change-page-tasks-header',
+    'change-page-tasks-header-divider',
+    'change-page-body-add-data-worker:tasks',
   ])
   assert.equal(nodes(view)[0]?.props?.gap, 'sm')
-  const body = nodes(view).find((node) => node.key === 'change-page-body')
+  const body = nodes(view).find(
+    (node) => node.key === 'change-page-body-add-data-worker:tasks'
+  )
   assert.deepEqual(
     [body?.props?.grow, body?.props?.scroll],
     [true, 'y'],
@@ -92,7 +97,8 @@ test("opens a change's page from its row, in place of the list", async () => {
     'then the name and its badge alone: no "2/11" count'
   )
   assert.equal(
-    view.find({ testId: 'change-page-body' })?.props.scroll,
+    view.find({ testId: 'change-page-body-add-data-worker:tasks' })?.props
+      .scroll,
     'y',
     'the content scrolls'
   )
@@ -257,7 +263,9 @@ test('keeps the page with a "No longer active" warning when a reload no longer f
     'header',
     'change-page-dashboard',
     'change-page-artifacts-add-data-worker',
-    'change-page-body',
+    'change-page-tasks-header',
+    'change-page-tasks-header-divider',
+    'change-page-body-add-data-worker:tasks',
   ])
   assert.deepEqual(detailKeys(view, 'change-page').slice(0, 2), [
     'progress-add-data-worker',
@@ -578,7 +586,13 @@ test('draws the dashboard 12px in, as a row of cells that each follow a line and
   await openArchived(view, name)
   assert.deepEqual(
     rootKeys(view),
-    ['header', 'change-page-dashboard', 'change-page-body'],
+    [
+      'header',
+      'change-page-dashboard',
+      'change-page-tasks-header',
+      'change-page-tasks-header-divider',
+      `change-page-body-archive/${name}:tasks`,
+    ],
     'with or without artifacts'
   )
   assert.deepEqual(checkDashboard(`archive/${name}`), [

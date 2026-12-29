@@ -34,9 +34,9 @@ import {
   pressEntry,
   pressLog,
   remount,
+  rootKeys,
   sizeOf,
   startOf,
-  stripEnd,
   task,
   text,
   weightOf,
@@ -261,11 +261,11 @@ test("shows each line of a change's log as a row, the latest first, with its tim
         .current,
       true
     )
-    // The strip ends with no button, and its place stays.
-    assert.deepEqual(stripEnd(view, 'change-page-artifacts-logged'), [
-      33,
-      false,
-      [],
+    // "Events": they come right under the Log row, with no header between them.
+    assert.deepEqual(rootKeys(view).slice(-3), [
+      'change-page-artifacts-logged',
+      'change-page-log-row-logged',
+      'change-page-body-logged:events',
     ])
     assert.deepEqual(
       view
