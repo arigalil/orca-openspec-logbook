@@ -673,8 +673,16 @@ test('goes back to the Changes view with its details as they were', async () => 
   await view.press({ testId: 'change-page-back' })
   assert.deepEqual(
     rootKeys(view),
-    ['header', 'tabs', 'changes-dashboard', 'active-body'],
-    'the header, the tabs, the dashboard and the list are back'
+    [
+      'header',
+      'tabs',
+      'changes-dashboard',
+      'changes-header-space',
+      'changes-header',
+      'changes-header-divider',
+      'active-body',
+    ],
+    "the header, the tabs, the dashboard, the list's header and the list are back"
   )
   assert.ok(
     detailsShown(view, 'update-readme'),

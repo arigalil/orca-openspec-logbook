@@ -20,6 +20,7 @@ import {
   isDone,
   isUnread,
   largestAmounts,
+  listOf,
   planningParts,
   readChangeKey,
   rowAmountText,
@@ -38,8 +39,8 @@ import {
 } from '../../shared/ui'
 import { chatMark, chatStatusOf } from './chat-status'
 import { mostInLayout, sessionsNodes } from './room'
-import type { ChangeListState, RowEnd } from './state'
-import { chooseDetails } from './state'
+import type { ChangeListState } from './state'
+import { chooseDetails, listAmount } from './state'
 import { changeSummary, hasGoalOrDays } from './summary'
 
 /** A row's height: 24px, as tall as a change's row. */
@@ -127,14 +128,13 @@ function showsDetails(
  * while the largest is nothing.
  */
 function shareOfLargest(change: Change, amount: 'time' | 'cost'): number {
-  const largest =
-    read(largestAmounts)[change.archived ? 'archive' : 'active'][amount] ?? 0
+  const largest = read(largestAmounts)[listOf(change)][amount] ?? 0
   const own = (amount === 'time' ? change.busyMs : change.cost) ?? 0
   return largest > 0 ? own / largest : 0
 }
 
 /**
- * What a change's row ends with while the lists hide their tasks (see `changeStatus`): its task count, when it has
+ * What a change's row ends with while rows show times or costs (see `changeStatus`): its task count, when it has
  * tasks, muted, then a dot, its busy time or its cost, whichever `amount` says, and a bar in the place of a count's
  * progress line, filled to its share of the largest (see `shareOfLargest`). The amount and its bar have a count's
  * colors: green for a change that is done (see `isDone`), and yellow for any other. Without that amount, the count
@@ -149,39 +149,25 @@ function amountStatus({
   id: string
   key: string
   change: Change
-  amount: RowAmount
+  amount: Exclude<RowAmount, 'none'>
 }): OrcaNode {
   const { completedTasks: checked, totalTasks: total } = change
   const count = total === 0 ? undefined : countWords(checked, total)
   const text = rowAmountText(amount, [change])
-  if (amount === 'none' || text === undefined) {
+  if (text === undefined) {
     return count === undefined
       ? null
       : shareBadge({ key: `${id}-count-${key}`, text: count })
   }
   const share = shareOfLargest(change, amount)
-  return (
-    <Box
-      key={`${id}-time-${key}`}
-      direction="row"
-      align="center"
-      gap="xs"
-      shrink={false}
-    >
-      {count === undefined ? null : (
-        <Text size="xs" muted>
-          {`${count} ·`}
-        </Text>
-      )}
-      {shareBadge({
-        key: `${id}-amount-${key}`,
-        text,
-        share,
-        label: `${progressPercent(share, 1)}% of the ${amount === 'time' ? 'longest time' : 'highest cost'}`,
-        tone: isDone(change) ? 'success' : 'warning',
-      })}
-    </Box>
-  )
+  return shareBadge({
+    key: `${id}-amount-${key}`,
+    text,
+    share,
+    label: `${progressPercent(share, 1)}% of the ${amount === 'time' ? 'longest time' : 'highest cost'}`,
+    tone: isDone(change) ? 'success' : 'warning',
+    before: count,
+  })
 }
 
 /** The accessible name of the progress line of a change without tasks: "1 of 3 planning artifacts done", skipped ones too. */
@@ -192,58 +178,37 @@ function planningLabel(change: Change): string {
 }
 
 /**
- * What a change's row ends with, in the list and in the Sessions footer alike, as `end` says (see `rowEnd`): its task
- * count, when it has tasks, and its progress line, filled to all of its progress, the planning of it too (see
- * `changeProgress`), and before them, while rows show an amount, its busy time or its cost, muted, when it has a timing
- * log, and a dot before a count. A change of which the panel knows neither artifacts nor tasks has no line, and null
- * stands for one without an amount either. While the lists hide their tasks, the two change places (see
- * `amountStatus`).
+ * What a change's row ends with, in the list and in the Sessions footer alike: for an `amount` of `none`, its task count,
+ * when it has tasks, and its progress line, filled to all of its progress, the planning of it too (see
+ * `changeProgress`), and null for a change of which the panel knows neither artifacts nor tasks. While rows show times or
+ * costs, that is `amount`, the two make room for it and its own bar (see `amountStatus`).
  *
- * Keys: `<id>-count-<key>` for the count with its line, `<id>-time-<key>` for the box of both, and `<id>-amount-<key>`
- * for an amount with a bar.
+ * Keys: `<id>-count-<key>` for a count alone, with its line if it has one, and `<id>-amount-<key>` for an amount with its
+ * bar, after the count.
  */
 export function changeStatus({
   id,
   key,
   change,
-  end,
+  amount,
 }: {
   id: string
   key: string
   change: Change
-  end: RowEnd
+  amount: RowAmount
 }): OrcaNode {
-  if (!end.tasks) return amountStatus({ id, key, change, amount: end.amount })
-  const time = rowAmountText(end.amount, [change])
+  if (amount !== 'none') return amountStatus({ id, key, change, amount })
   const { completedTasks: checked, totalTasks: total } = change
   const percent = changeProgress(change)
-  const count =
-    percent === undefined
-      ? null
-      : countBadge({
-          key: `${id}-count-${key}`,
-          checked,
-          total,
-          percent,
-          // Its tasks name the line, as they follow all of the planning.
-          ...(total === 0 ? { label: planningLabel(change) } : {}),
-        })
-  if (time === undefined) return count
-  return (
-    <Box
-      key={`${id}-time-${key}`}
-      direction="row"
-      align="center"
-      // Without a count, the time ends where the counts do, 8px before the line.
-      gap={total === 0 ? 'sm' : 'xs'}
-      shrink={false}
-    >
-      <Text size="xs" muted>
-        {total === 0 ? time : `${time} ·`}
-      </Text>
-      {count}
-    </Box>
-  )
+  if (percent === undefined) return null
+  return countBadge({
+    key: `${id}-count-${key}`,
+    checked,
+    total,
+    percent,
+    // Its tasks name the line, as they follow all of the planning.
+    ...(total === 0 ? { label: planningLabel(change) } : {}),
+  })
 }
 
 /**
@@ -260,21 +225,21 @@ function countThatFit(changes: readonly Change[]): number {
   let room =
     mostInLayout
     - 500
-    // The panel around the rows takes less.
-    - 100
+    // The panel around the rows takes less, with the list's header, its divider and the room over it, 29 (see `listHeader`).
+    - 125
     - sessionsNodes({ allOpen: true })
     - monthDividerNodes * monthStarts(changes).size
     // A change's row with its count and its open button.
     - 13 * changes.length
     // The strips that fill a line (see `progressLine`): a change's, once anything of it is done (see `changeProgress`),
-    // or, while the lists hide their tasks, a busy time's or a cost's (see `amountStatus`).
+    // or, while rows show busy times or costs, a time's or a cost's (see `amountStatus`).
     - 6
       * count(
         (change) =>
           (changeProgress(change) ?? 0) > 0 || change.busyMs !== undefined
       )
-    // A busy time or a cost before the count, or after it, a box and a text (see `changeStatus`).
-    - 3 * count((change) => change.busyMs !== undefined)
+    // A busy time or a cost after the count, in one text with it, two nodes more than the count's (see `shareBadge`).
+    - 2 * count((change) => change.busyMs !== undefined)
     // A chat's mark at most: a box around the name, the mark's own, and an image in two boxes (see `treeNode`'s `tail`
     // and `leafMark`).
     - 5 * count((change) => chatStatusOf(change) !== undefined)
@@ -397,7 +362,7 @@ function emptyState(
  * like a group's, right while closed and down while open), the change's name in 12px text, shortened
  * with an ellipsis when it is too long, right after it, on an active change that an open chat is on, that
  * chat's mark (see `chatMark` and `statusOn`), then its task count and a small progress line, or what takes their place
- * while the lists hide their tasks, as `end` says (see `changeStatus`), and, at the
+ * while the list shows times or costs (see `changeStatus` and `listAmount`), and, at the
  * right edge, an open button that calls `onOpen` with the change's key, to open the change's page, as the
  * Sessions footer's rows end with one. A change without tasks shows no count, but has the button too, so the
  * counts' lines sit in one column and the buttons in the next. The details button shows the change's details, its
@@ -429,7 +394,6 @@ export function changeList({
   changes,
   older = 0,
   state,
-  end,
   onOpen,
   empty,
 }: {
@@ -437,12 +401,12 @@ export function changeList({
   changes: readonly Change[]
   older?: number
   state: ChangeListState
-  end: RowEnd
   onOpen: (key: string) => void
   empty: EmptyList
 }): OrcaNode {
   if (changes.length === 0 && older === 0) return emptyState(id, empty)
   const choices = read(state.detailChoices)
+  const amount = listAmount(changes)
 
   // A change's row and, while they show, its details, its children in the tree, ending with the
   // divider, and the space after it. The button that starts the row shows or hides the details, and
@@ -469,7 +433,7 @@ export function changeList({
         ...(chatStatus
           ? { tail: { key: `${id}-dot-${key}`, mark: chatMark(chatStatus) } }
           : {}),
-        trailing: changeStatus({ id, key, change, end }),
+        trailing: changeStatus({ id, key, change, amount }),
         end: [
           <IconButton
             key={`${id}-open-${key}`}
@@ -545,8 +509,7 @@ const emptyReasons: Record<
  * `reading`, such as "Reading changes", takes its place. When the last read failed, a warning titled
  * `failed`, such as "Couldn't read changes", gives the reason above the changes the last read that
  * worked found, or alone when none has. When there is nowhere to read changes from, an empty state
- * that says why takes its place, and a list without changes shows `empty` (see `changeList`). Its rows end as `end`
- * says (see `rowEnd`).
+ * that says why takes its place, and a list without changes shows `empty` (see `changeList`).
  *
  * Keys: `<id>-reading` for the spinner's box, `<id>-failed` and `<id>-error` for the box holding the
  * warning and the warning, `<id>-empty` for the empty state, and the list's own (see `changeList`).
@@ -556,7 +519,6 @@ export function changesContent({
   changes,
   list,
   state,
-  end,
   onOpen,
   reading,
   failed,
@@ -566,7 +528,6 @@ export function changesContent({
   changes: readonly Change[]
   list: ListState
   state: ChangeListState
-  end: RowEnd
   onOpen: (key: string) => void
   reading: string
   failed: string
@@ -582,7 +543,7 @@ export function changesContent({
   }
   const content =
     kind === undefined ? null : kind === 'changes' ? (
-      changeList({ id, changes, older, state, end, onOpen, empty })
+      changeList({ id, changes, older, state, onOpen, empty })
     ) : (
       <EmptyState
         key={`${id}-empty`}

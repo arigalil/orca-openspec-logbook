@@ -1,13 +1,19 @@
 import type { ReadonlyAtom } from 'orca'
 import { derived, read, set } from 'orca'
-import type { ChangeMemory, LogView, RowAmount } from '../../entities/change'
+import type {
+  ChangeMemory,
+  ListName,
+  LogView,
+  RowAmount,
+} from '../../entities/change'
 import {
   changeView,
+  listOf,
   rememberChange,
   rememberChanges,
-  rowAmountChoice,
+  rowAmountChoices,
   rowAmountText,
-  rowTasksChoice,
+  sharedRowAmount,
   shownMemory,
 } from '../../entities/change'
 import type { Change } from '../../shared/openspec'
@@ -19,7 +25,7 @@ import type { Change } from '../../shared/openspec'
  * themselves, by `<change>\n<title>\n<index>` (see `groupKey`), and the tasks showing their details,
  * as `<change>:<n>:<i>` for the ith task of the nth shown group, the view the person chose for each
  * change in its artifact strip and those chosen in its Artifacts row and its Log row, all by `<change>` (see
- * `chooseView`, `chooseArtifact` and `chooseLog`), what rows show at their end and the Spent views measure (see `rowAmount`), the phases of
+ * `chooseView`, `chooseArtifact` and `chooseLog`), what the rows of each list's changes show at their end and their Spent views measure (see `rowAmount`), the phases of
  * Spent views the person opened (true) or collapsed (false), by `<change>\n<phase>` (see `choosePhase`), and the
  * branches of Spent views' footers they opened or collapsed, by `<change>\n<branch>` (see `chooseFooter`), and the
  * sections of proposals they opened or collapsed, by `<change>\n<title>\n<index>` (see `chooseSection`), and
@@ -40,7 +46,7 @@ export type ChangeListState = {
   views: ReadonlyAtom<Readonly<Record<string, string>>>
   artifacts: ReadonlyAtom<Readonly<Record<string, string>>>
   logViews: ReadonlyAtom<Readonly<Record<string, LogView>>>
-  rowAmount: ReadonlyAtom<RowAmount>
+  rowAmounts: ReadonlyAtom<Readonly<Record<ListName, RowAmount>>>
   phaseChoices: ReadonlyAtom<Readonly<Record<string, boolean>>>
   footerChoices: ReadonlyAtom<Readonly<Record<string, boolean>>>
   sectionChoices: ReadonlyAtom<Readonly<Record<string, boolean>>>
@@ -100,7 +106,10 @@ export function changeListState(): ChangeListState {
         })
       )
     ),
-    rowAmount: derived(() => rowAmount()),
+    rowAmounts: derived(() => ({
+      active: rowAmount('active'),
+      archive: rowAmount('archive'),
+    })),
     phaseChoices: derived(() =>
       Object.fromEntries(
         rememberedChanges().flatMap(([key, { phases = {} }]) =>
@@ -191,80 +200,63 @@ export function toggleTaskDetails(key: string, task: string): void {
 }
 
 /**
- * What rows show at their end: the person's choice for the whole panel (see `rowAmountChoice`), or, until
- * they first make one, the busy times where they showed them for the changes that show before it was one
+ * What the rows of the changes of `list` show at their end, in the list and on the changes' pages: the person's choice
+ * for that list (see `rowAmountChoices`), or, until they first make one, what an earlier version kept for both lists
+ * (see `sharedRowAmount`), then the busy times where they showed them for the changes that show before even that was one
  * choice, and nothing elsewhere.
  */
-export function rowAmount(): RowAmount {
-  return read(rowAmountChoice) ?? (read(shownMemory).rowTimes ? 'time' : 'none')
+export function rowAmount(list: ListName): RowAmount {
+  return (
+    read(rowAmountChoices)[list]
+    ?? read(sharedRowAmount)
+    ?? (read(shownMemory).rowTimes ? 'time' : 'none')
+  )
 }
 
 /**
- * What rows end with: whether their tasks show, a count and its progress line, and the amount, before the count while
- * the tasks show, and in place of the line while they don't (see `changeStatus`). `kept` says that the tasks show though
- * the person hid them, as nothing could take their place (see `rowEnd`).
+ * Whether some change of `listed` has `amount` to show at the end of its row, a time or a cost (see `rowAmountText`). A
+ * log has neither while its lines hold no time yet, as when its session has just started, and no cost where the rates
+ * price none of its requests.
  */
-export type RowEnd = { tasks: boolean; amount: RowAmount; kept?: true }
-
-/** The amount that rows show in place of their tasks: what they show beside them, or busy times where that is nothing. */
-function amountAlone(): Exclude<RowAmount, 'none'> {
-  const amount = rowAmount()
-  return amount === 'none' ? 'time' : amount
-}
-
-/**
- * Whether a list of `listed` can hide its tasks: only once some change's row would have an amount in their place, a cost
- * while rows show costs, else a busy time. A log has neither while its lines hold no time yet, as when its session has
- * just started, and no cost where the rates price none of its requests. The Tasks cell has its button only then.
- */
-export function canHideTasks(listed: readonly Change[]): boolean {
-  const amount = amountAlone()
+export function hasAmount(
+  listed: readonly Change[],
+  amount: Exclude<RowAmount, 'none'>
+): boolean {
   return listed.some((change) => rowAmountText(amount, [change]) !== undefined)
 }
 
 /**
- * What the rows of a list of `listed` end with, and the Sessions footer's with the Active tab's list. Their tasks show
- * unless the person hid them (see `rowTasksChoice`), and also then where nothing could take their place (see
- * `canHideTasks`), which `kept` says. While they are hidden, rows set to show no amount show their busy times. This is
- * worked out here and never stored, so showing the tasks again brings back what rows showed before (see `rowAmount`). A
- * change's page always shows its tasks, so it doesn't ask.
+ * What the rows of a list of `listed` show at their end, and so the current entry of its header (see `listHeader`): what
+ * the person chose for the list (see `rowAmount`), or `none`, so their tasks, where no change of it has that amount. The
+ * choice stays as it is, for when one has.
  */
-export function rowEnd(listed: readonly Change[]): RowEnd {
-  if (read(rowTasksChoice)) return { tasks: true, amount: rowAmount() }
-  if (!canHideTasks(listed))
-    return { tasks: true, amount: rowAmount(), kept: true }
-  return { tasks: false, amount: amountAlone() }
+export function listAmount(listed: readonly Change[]): RowAmount {
+  const [first] = listed
+  const amount = first ? rowAmount(listOf(first)) : 'none'
+  return amount !== 'none' && hasAmount(listed, amount) ? amount : 'none'
 }
 
-/** Hides the tasks of the lists' rows, or shows them again, from a list's Tasks cell's info button (see `rowTasksChoice`). */
-export function toggleRowTasks(): void {
-  set(rowTasksChoice, !read(rowTasksChoice))
+/** Has the rows of the changes of `list` show `amount` at their end, and leaves the other list's as they are. */
+export function chooseRowAmount(list: ListName, amount: RowAmount): void {
+  set(rowAmountChoices, { ...read(rowAmountChoices), [list]: amount })
 }
 
 /** The order a Spent cell's info button steps through what rows show (see `stepRowAmount`). */
 const rowAmountOrder: readonly RowAmount[] = ['none', 'time', 'cost']
 
-/**
- * What rows that end with `end` show after its amount, at the next press of a Spent cell's info button: none, time,
- * cost, then none again, or, while the person has their tasks hidden, time and cost in turn, also where the list keeps
- * them: none would show times there, in place of the tasks.
- */
-export function nextRowAmount({ tasks, amount, kept }: RowEnd): RowAmount {
-  const steps =
-    tasks && !kept
-      ? rowAmountOrder
-      : rowAmountOrder.filter((step) => step !== 'none')
-  return steps[(steps.indexOf(amount) + 1) % steps.length] ?? 'none'
+/** What rows that show `amount` show at the next press of a Spent cell's info button: none, time, cost, then none again. */
+export function nextRowAmount(amount: RowAmount): RowAmount {
+  const next = rowAmountOrder.indexOf(amount) + 1
+  return rowAmountOrder[next % rowAmountOrder.length] ?? 'none'
 }
 
 /**
- * Steps what the rows show at their end, the changes', their groups' and their tasks', in the lists and on
- * the changes' pages: from nothing to their busy times, then their costs, then nothing again, which the button over
- * rows with their tasks hidden skips (see `nextRowAmount`). One choice for the whole panel, from any Spent cell's info
- * button, whose rows end with `end`, kept across panel runs and Orca restarts.
+ * Steps what the rows of the changes of `list` show at their end from `amount`, with the Spent cell's info button on the
+ * page of one of them: from nothing to their busy times, then their costs, then nothing again. It is the choice that the
+ * list's header makes too (see `chooseRowAmount`).
  */
-export function stepRowAmount(end: RowEnd): void {
-  set(rowAmountChoice, nextRowAmount(end))
+export function stepRowAmount(list: ListName, amount: RowAmount): void {
+  chooseRowAmount(list, nextRowAmount(amount))
 }
 
 /**

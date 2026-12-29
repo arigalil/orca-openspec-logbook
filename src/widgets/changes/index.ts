@@ -3,15 +3,15 @@ export {
   progressParts,
   progressStart,
   spentCell,
-  tasksCell,
   timeAndCost,
 } from './details'
-export { changeStatus, changesContent, changesToggle } from './list'
+export { changeStatus, changesContent } from './list'
+export { listHeader } from './list-header'
 export {
   changePageArtifacts,
   changePageContent,
   changePageReading,
   changePageTitle,
 } from './page-parts'
-export type { ChangeListState, RowEnd } from './state'
-export { canHideTasks, changeListState, rowEnd } from './state'
+export type { ChangeListState } from './state'
+export { changeListState, listAmount } from './state'

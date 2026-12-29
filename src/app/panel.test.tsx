@@ -120,7 +120,7 @@ function endsHeaderRow(tree: Drawn, matches: Matcher): boolean {
   return row.children?.at(-1) === chain[chain.indexOf(row) + 1]
 }
 
-test('pins the header, with the title row in it, and the tabs and the dashboard under it above the scrolling body', async () => {
+test("pins the header, with the title row in it, and the tabs, the dashboard and the list's header under it above the scrolling body", async () => {
   const view = await mountPanel()
   const chain = chainTo(view.tree(), isHeader)
   assert.ok(chain, 'the header is drawn')
@@ -130,17 +130,26 @@ test('pins the header, with the title row in it, and the tabs and the dashboard 
     )
 
   // The root fills the panel, so the body, not Orca's container, is what scrolls. It holds the
-  // header, the tabs, the dashboard and the body, then the Sessions footer (see sessions.test.tsx).
+  // header, the tabs, the dashboard, the list's header and the body, then the Sessions footer (see sessions.test.tsx).
   assert.equal(chain[0].props?.height, '100%')
   assert.deepEqual(keys(chain[0]), [
     'header',
     'tabs',
     'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+    'changes-header-divider',
     'active-body',
     'sessions',
   ])
   // Any of those rows inside anything that scrolls would scroll out of view with it.
-  const pinned = ['worktree-title', 'tabs', 'changes-dashboard'].flatMap(
+  const pinned = [
+    'worktree-title',
+    'tabs',
+    'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+  ].flatMap(
     (key) => chainTo(view.tree(), (element) => element.key === key) ?? []
   )
   const scrollingAncestors = [...chain, ...pinned].filter(
@@ -444,12 +453,22 @@ test('names the focused worktree in the header while its changes show, above the
       .find((text) => text.path.includes('/worktree-title/'))
   const nameText = () => (title() ? name()?.text : null)
   // The panel's rows are the same with a title or without: the tabs come right under the header either way.
-  const rows = ['header', 'tabs', 'changes-dashboard', 'active-body']
+  const rows = [
+    'header',
+    'tabs',
+    'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+    'changes-header-divider',
+    'active-body',
+  ]
 
-  // Until Orca names the focused workspace: no title row. The button that expands the changes ends the tabs
-  // all the same.
+  // Until Orca names the focused workspace: no title row. The button that expands the changes starts
+  // their list's header all the same.
   assert.deepEqual([title(), rootKeys(view)], [null, rows])
-  assert.ok(view.find({ testId: 'changes-toggle' })?.path.includes('/tabs/'))
+  assert.ok(
+    view.find({ testId: 'changes-toggle' })?.path.includes('/changes-header/')
+  )
 
   // Then the worktree's name starts the header, as a change's name does on its page: pinned with it above
   // the tabs, the dashboard and the scrolling body.
@@ -999,6 +1018,9 @@ test("holds the header's buttons alone where there is no title, in the place the
     'header',
     'tabs',
     'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+    'changes-header-divider',
     'active-body',
   ])
 
@@ -1033,7 +1055,15 @@ test('names the sample project over the sample changes, in the header above the 
     titleRow()?.path.includes('/header/'),
     rootKeys(view),
   ]
-  const rows = ['header', 'tabs', 'changes-dashboard', 'active-body']
+  const rows = [
+    'header',
+    'tabs',
+    'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+    'changes-header-divider',
+    'active-body',
+  ]
 
   // The title row starts the header, with how many sample changes are active and archived under it, and
   // when they were loaded. No branch and no sync, as they are never read.

@@ -38,7 +38,12 @@ import {
   slot,
   treeNode,
 } from '../shared/ui'
-import { changeStatus, chatMark, rowEnd, statusWords } from '../widgets/changes'
+import {
+  changeStatus,
+  chatMark,
+  listAmount,
+  statusWords,
+} from '../widgets/changes'
 import { openChange, openFromFooter } from './navigation'
 
 // The Sessions footer: the chats with coding agents that the focused worktree has, and the changes each worked
@@ -65,21 +70,21 @@ const agoText = (at: number): OrcaNode => (
 )
 
 /**
- * What the rows of the changes under the chats end with: what those of the Active tab do, also while another view shows
- * (see `rowEnd`). So a change ends in one way in both places, even where that tab's list keeps its tasks, though the
- * person hid them, as nothing could take their place (see `canHideTasks`).
+ * What the rows of the changes under the chats show at their end: what those of the Active tab do, also while another
+ * view shows (see `listAmount`). So a change ends in one way in both places, even where that tab's list shows its tasks
+ * for want of what the person chose.
  */
-const activeRowEnd = derived(() => rowEnd(read(panelData).changes))
+const activeAmount = derived(() => listAmount(read(panelData).changes))
 
 /**
  * The row of the change keyed `change` (see `changeKey`) under the chat `chat`, `inset` in: a bullet, the change's
  * name, without the date an archived one's folder starts with, then "archived", muted, or what the change's row in
- * the list ends with, once that list is read: its busy time or cost, while rows show one, and its task count, or the two
- * the other way round while the lists hide their tasks (see `changeStatus`), so the two always agree; and at the end the button that opens its page, disabled while that page
+ * the list ends with, once that list is read: its task count and its progress line, or its count, its busy time or cost
+ * and a bar while rows show one (see `changeStatus`), so the two always agree; and at the end the button that opens its page, disabled while that page
  * shows.
  *
- * Keys: `sessions-change-<chat>-<change>` for the row, and `sessions-time-…`, `sessions-count-…`, `sessions-amount-…`
- * and `sessions-open-…` for its amount with its count, its count, its amount with a bar and its button.
+ * Keys: `sessions-change-<chat>-<change>` for the row, and `sessions-count-…`, `sessions-amount-…` and
+ * `sessions-open-…` for its count, its amount with its count and a bar, and its button.
  */
 function changeRow(chat: string, change: string, inset: number): OrcaNode[] {
   const { archived, name } = readChangeKey(change)
@@ -92,7 +97,7 @@ function changeRow(chat: string, change: string, inset: number): OrcaNode[] {
         id: 'sessions',
         key: id,
         change: listed,
-        end: read(activeRowEnd),
+        amount: read(activeAmount),
       })
     : null
   return treeNode({

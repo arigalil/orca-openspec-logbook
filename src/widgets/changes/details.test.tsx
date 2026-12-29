@@ -18,6 +18,7 @@ import {
   doneMark,
   goBack,
   group,
+  headerEntries,
   layoutSize,
   layoutWeight,
   mostChats,
@@ -36,6 +37,7 @@ import {
   pressChevron,
   pressDetails,
   pressEntry,
+  pressHeader,
   progress,
   progressTitles,
   reload,
@@ -1171,7 +1173,8 @@ test("starts a change's progress row with its busy time, all muted, and the coun
   await done(view)
 })
 
-test("shows the changes', groups' and tasks' busy times, then their costs, as a Spent cell's info button steps", async () => {
+// change-list, "Times at the end of rows" and "Costs at the end of rows"; change-page, "Times button in a change's Spent cell"
+test("shows the changes', groups' and tasks' busy times, then their costs, as the list's header or the page's button has them", async () => {
   const timed = () => [
     group(
       '1. Work',
@@ -1192,37 +1195,33 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
       ]),
     ]
   )
-  /** The Spent cell's button of the list, or with `change-page` the page's, as [its icon, its name, its variant]. */
-  const spentInfo = (id = 'changes') => {
-    const button = view.find({ testId: `${id}-spent-info` })
+  /** The button of the page's Spent cell, as [its icon, its name, its variant]. */
+  const spentInfo = () => {
+    const button = view.find({ testId: 'change-page-spent-info' })
     return button && [button.props.icon, button.label, button.props.variant]
   }
   const times = () =>
     nodes(view)
-      .filter((node) => /-time-(?!info|view)/.test(node.key ?? ''))
+      .filter((node) =>
+        /-time-(?!info|view)|^changes-amount-/.test(node.key ?? '')
+      )
       .map((node) => node.key)
   await showTab(view, 'archived')
-  assert.deepEqual(spentInfo(), ['info', 'Show times', 'ghost'])
-  assert.deepEqual(times(), [], 'no times until it is pressed')
+  assert.deepEqual(times(), [], 'no times until they are chosen')
 
-  // Its first press shows the times, and its name says the next one shows the costs. A change's time, then a dot,
-  // comes before its count; a row without one shows none.
-  await view.press({ testId: 'changes-spent-info' })
-  assert.deepEqual(
-    [spentInfo(), view.errors],
-    [['info', 'Show costs', 'outline'], []]
-  )
-  assert.deepEqual(times(), [`changes-time-${key}`])
-  assert.equal(text(view, `changes-row-${key}`), 'logged 3m · 2/4')
+  // A change's time comes after its count and a dot; a row without one shows its count alone.
+  await pressHeader(view, 'busy')
+  assert.deepEqual([times(), view.errors], [[`changes-amount-${key}`], []])
+  assert.equal(text(view, `changes-row-${key}`), 'logged 2/4 · 3m')
   assert.equal(
     text(view, 'changes-row-archive/2026-12-16-no-log'),
     'no-log 1/2',
     'none without a log'
   )
-  // On its page, with the same button in its Spent cell, the group's, its tasks' added up, comes before its count
-  // too, and each ticked task's time at the end of its row, before its expander.
+  // On its page, whose button says that the next press shows the costs, the group's, its tasks' added up, comes before
+  // its count, and each ticked task's time at the end of its row, before its expander.
   await openPage(view, key)
-  assert.deepEqual(spentInfo('change-page'), ['info', 'Show costs', 'outline'])
+  assert.deepEqual(spentInfo(), ['info', 'Show costs', 'outline'])
   assert.deepEqual(times(), [
     `change-page-group-time-${key}:1`,
     `change-page-task-time-${key}:1:1`,
@@ -1271,20 +1270,19 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
   assert.equal(raw(details).at(-1), '\u00a0·\u00a01m')
   await view.press({ testId: `change-page-expander-${key}:1:1` })
   await goBack(view)
-  // The active list shows them too, with the same button in its Spent cell.
+  // The active list shows its own once they are chosen there.
   await showTab(view, 'active')
-  assert.deepEqual(spentInfo(), ['info', 'Show costs', 'outline'])
+  assert.equal(text(view, 'changes-row-active-logged'), 'active-logged 2/4')
+  await pressHeader(view, 'busy')
   assert.equal(
     text(view, 'changes-row-active-logged'),
-    'active-logged 3m · 2/4'
+    'active-logged 2/4 · 3m'
   )
-  // The second press shows the costs in the same places, as the Spent views write them; a row without one
-  // shows none.
-  await view.press({ testId: 'changes-spent-info' })
-  assert.deepEqual(spentInfo(), ['info', 'Hide costs', 'outline'])
+  // The costs show in the same places, as the Spent views write them; a row without one shows none.
+  await pressHeader(view, 'cost')
   assert.equal(
     text(view, 'changes-row-active-logged'),
-    'active-logged $2 · 2/4'
+    'active-logged 2/4 · $2'
   )
   await openPage(view, 'active-logged')
   assert.equal(
@@ -1297,42 +1295,55 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as a 
     ),
     ['● 1.1 Task 1.1 $0.50', '● 1.2 Task 1.2 $1', '○ 1.3 Task 1.3']
   )
-  await goBack(view)
-  // The third hides them all.
-  await view.press({ testId: 'changes-spent-info' })
+  // Its button says that the next press hides them, and that press hides them all, in the list too.
+  assert.deepEqual(spentInfo(), ['info', 'Hide costs', 'outline'])
+  await view.press({ testId: 'change-page-spent-info' })
   assert.deepEqual(
     [spentInfo(), times()],
     [['info', 'Show times', 'ghost'], []]
   )
-  // And on an active change's page, whose button steps them too, everywhere.
+  assert.equal(text(view, 'change-page-group-active-logged:1'), '1. Work 2/3')
+  await goBack(view)
+  assert.deepEqual(
+    [headerEntries(view)?.[0], times()],
+    [['Tasks', 'current'], []]
+  )
+  // Its next presses show the times and the costs again.
   await openPage(view, 'active-logged')
   await view.press({ testId: 'change-page-spent-info' })
-  assert.deepEqual(spentInfo('change-page'), ['info', 'Show costs', 'outline'])
+  assert.deepEqual(spentInfo(), ['info', 'Show costs', 'outline'])
   assert.equal(
     text(view, 'change-page-group-active-logged:1'),
     '1. Work 3m · 2/3'
   )
   await view.press({ testId: 'change-page-spent-info' })
-  assert.deepEqual(spentInfo('change-page'), ['info', 'Hide costs', 'outline'])
+  assert.deepEqual(spentInfo(), ['info', 'Hide costs', 'outline'])
   assert.equal(
     text(view, 'change-page-group-active-logged:1'),
     '1. Work $2 · 2/3'
   )
   await view.press({ testId: 'change-page-spent-info' })
   assert.deepEqual(
-    [spentInfo('change-page'), times()],
-    [['info', 'Show times', 'ghost'], []]
-  )
-  await goBack(view)
-  // The archived list's button reads the same choice.
-  await showTab(view, 'archived')
-  assert.deepEqual(
     [spentInfo(), times()],
     [['info', 'Show times', 'ghost'], []]
   )
+  // "The same choice as the list's": the archived changes' list still shows its times, whatever was pressed here, and
+  // follows the button on one of its own changes' pages.
+  await goBack(view)
+  await showTab(view, 'archived')
+  assert.deepEqual(headerEntries(view)?.[1], ['Busy', 'current'])
+  await openPage(view, key)
+  await view.press({ testId: 'change-page-spent-info' })
+  await goBack(view)
+  assert.deepEqual(headerEntries(view)?.[2], ['Cost', 'current'])
+  await pressHeader(view, 'busy')
+  assert.deepEqual(
+    [headerEntries(view)?.[1], times()],
+    [['Busy', 'current'], [`changes-amount-${key}`]]
+  )
   // A page without a busy time has no button: the change without a log.
   await openPage(view, 'archive/2026-12-16-no-log')
-  assert.equal(spentInfo('change-page') ?? undefined, undefined)
+  assert.equal(spentInfo() ?? undefined, undefined)
   await done(view)
 })
 
@@ -1360,7 +1371,8 @@ test("shows the Spent cell's button on the page of a change whose log ticked no 
   await done(view)
 })
 
-test('names a Spent cell for what rows show, and shows that alone in it: Busy, the time; Cost, the cost', async () => {
+// change-list, "Spent cell by what rows show"
+test("names a page's Spent cell for what rows show, and shows that alone in it: Busy, the time; Cost, the cost", async () => {
   const work = () => [
     group(
       '1. Work',
@@ -1372,26 +1384,27 @@ test('names a Spent cell for what rows show, and shows that alone in it: Busy, t
     [{ ...change('active-logged', work()), busyMs: 60_000, cost: 0.5 }],
     [{ ...archived('2026-12-17-logged', work()), busyMs: 125_000, cost: 1.25 }]
   )
-  const cell = (id: string) => text(view, `${id}-dashboard-spent`)
-  // Nothing at the rows' ends: the time, and the cost small at the cell's end.
-  assert.equal(cell('changes'), 'Spent 1m $0.50')
-  await view.press({ testId: 'changes-spent-info' })
-  assert.equal(cell('changes'), 'Busy 1m')
+  const cell = (id = 'change-page') => text(view, `${id}-dashboard-spent`)
+  // A list's reads "Spent" throughout (see row-amounts.test.tsx), and a page's follows what its button has rows show.
   await openPage(view, 'active-logged')
-  assert.equal(cell('change-page'), 'Busy 1m')
+  assert.equal(cell(), 'Spent 1m $0.50')
   await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(cell('change-page'), 'Cost $0.50')
+  assert.equal(cell(), 'Busy 1m')
+  await view.press({ testId: 'change-page-spent-info' })
+  assert.equal(cell(), 'Cost $0.50')
   await goBack(view)
-  assert.equal(cell('changes'), 'Cost $0.50')
-  // The archived changes' dashboard and an archived change's page follow the same choice.
+  assert.equal(cell('changes'), 'Spent 1m $0.50')
+  // An archived change's page follows the choice for its own list.
   await showTab(view, 'archived')
-  assert.equal(cell('changes'), 'Cost $1')
-  await openPage(view, 'archive/2026-12-17-logged')
-  assert.equal(cell('change-page'), 'Cost $1')
-  await view.press({ testId: 'change-page-spent-info' })
-  assert.equal(cell('change-page'), 'Spent 2m $1')
-  await goBack(view)
   assert.equal(cell('changes'), 'Spent 2m $1')
+  await openPage(view, 'archive/2026-12-17-logged')
+  assert.equal(cell(), 'Spent 2m $1')
+  await view.press({ testId: 'change-page-spent-info' })
+  assert.equal(cell(), 'Busy 2m')
+  await view.press({ testId: 'change-page-spent-info' })
+  assert.equal(cell(), 'Cost $1')
+  await view.press({ testId: 'change-page-spent-info' })
+  assert.equal(cell(), 'Spent 2m $1')
   await done(view)
   // With neither a time nor a cost, "Spent" and a dash, whatever rows show.
   const noLog = await mountWith(
@@ -1426,6 +1439,7 @@ test('names a Spent cell for what rows show, and shows that alone in it: Busy, t
   }
 })
 
+// change-list, "Long times in the Spent cell"
 test('rounds a busy time of 10h or more to whole hours under "Spent", after a small muted "≈", and keeps its minutes under "Busy"', async () => {
   const work = () => [group('1. Work', task('1.1', true))]
   const hours = (h: number, m: number) => (h * 60 + m) * 60_000
@@ -1471,12 +1485,16 @@ test('rounds a busy time of 10h or more to whole hours under "Spent", after a sm
   await showTab(view, 'archived')
   assert.equal(cell('changes'), 'Spent 9h 59m $5')
   assert.equal(mark('changes'), undefined)
-  // Under "Busy", the time is alone and exact, in an equal share.
+  // Under "Busy", on a page, the time is alone and exact, in an equal share.
   await showTab(view, 'active')
-  await view.press({ testId: 'changes-spent-info' })
-  assert.equal(cell('changes'), 'Busy 13h 55m')
-  assert.equal(mark('changes'), undefined)
-  assert.equal(share('changes'), 0)
+  await openPage(view, 'long-one')
+  await view.press({ testId: 'change-page-spent-info' })
+  assert.equal(cell('change-page'), 'Busy 10h 40m')
+  assert.equal(mark('change-page'), undefined)
+  assert.equal(share('change-page'), 0)
+  // The list's still rounds it.
+  await goBack(view)
+  assert.equal(cell('changes'), 'Spent ≈ 14h $374')
   await done(view)
   // Under an hour, a time and a cost fit an equal share, and without a cost the time alone does.
   const short = await mountWith([
@@ -1503,7 +1521,8 @@ test('rounds a busy time of 10h or more to whole hours under "Spent", after a sm
   await done(short)
 })
 
-test('remembers what rows show across a hidden panel, one choice for the whole panel, and reads the old choice of a scope until then', async () => {
+// change-list, "Remembered times": the exception for changes that an earlier version was left showing the times for
+test('reads the old choice of a scope until the person first makes the one for its list', async () => {
   const timed = [
     group(
       '1. Work',
@@ -1514,7 +1533,7 @@ test('remembers what rows show across a hidden panel, one choice for the whole p
   const logged = { ...archived('2026-12-17-logged', timed), busyMs: 60_000 }
   const shownTimes = (view: TestPanel) =>
     nodes(view).some(
-      (node) => node.key === 'changes-time-archive/2026-12-17-logged'
+      (node) => node.key === 'changes-amount-archive/2026-12-17-logged'
     )
   // Times shown among the sample changes before it was one choice: shown still.
   let view = await mountWith([], [logged], {
@@ -1529,8 +1548,8 @@ test('remembers what rows show across a hidden panel, one choice for the whole p
   })
   await showTab(view, 'archived')
   assert.deepEqual(
-    [shownTimes(view), view.find({ testId: 'changes-spent-info' })?.label],
-    [true, 'Show costs']
+    [shownTimes(view), headerEntries(view)?.[1]],
+    [true, ['Busy', 'current']]
   )
   await done(view)
   // Among another scope's changes only: hidden among the sample changes.
@@ -1550,16 +1569,10 @@ test('remembers what rows show across a hidden panel, one choice for the whole p
     false,
     'hidden among the sample changes, where nobody showed them'
   )
-  // "Hidden and shown again": a press chooses for the whole panel, kept as one value.
-  await view.press({ testId: 'changes-spent-info' })
+  // A press chooses for the list, whatever scope shows.
+  await pressHeader(view, 'busy')
   assert.equal(shownTimes(view), true)
-  view = await remount(view)
-  await showTab(view, 'archived')
-  assert.deepEqual(
-    [shownTimes(view), view.find({ testId: 'changes-spent-info' })?.label],
-    [true, 'Show costs']
-  )
-  assert.equal(view.persisted.plugin?.rowAmount, 'time')
+  assert.deepEqual(view.persisted.plugin?.rowAmounts, { archive: 'time' })
   await done(view)
 })
 

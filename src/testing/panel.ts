@@ -227,6 +227,7 @@ export async function mountPage({
   const more = ['second', 'third'].map((name) => ({
     ...change(name, [group('1. Work', task('1.1', true), task('1.2', false))]),
     busyMs: 600_000,
+    cost: 10,
   }))
   const host = mockHost({
     requests: {
@@ -849,6 +850,35 @@ export const pressLog = (
   key: string,
   entry: 'spent' | 'events'
 ) => view.press({ testId: `change-page-log-choice-${key}:${entry}` })
+
+/** Presses the entry `entry` of the header over the list that shows. */
+export const pressHeader = (
+  view: TestPanel,
+  entry: 'tasks' | 'busy' | 'cost'
+) => view.press({ testId: `changes-header-${entry}` })
+
+/**
+ * The entries of the header over the list that shows, as [its name, whether it is current or disabled]: none where there
+ * is nothing to choose, and null without a header.
+ */
+export function headerEntries(view: TestPanel): string[][] | null {
+  if (!view.find({ testId: 'changes-header' })) return null
+  return ['tasks', 'busy', 'cost'].flatMap((entry) => {
+    const item = view.find({ testId: `changes-header-${entry}` })
+    if (!item) return []
+    return [
+      [
+        text(view, `changes-header-slot-${entry}`) ?? '',
+        ...(item.props.current ? ['current'] : []),
+        ...(item.props.disabled ? ['disabled'] : []),
+      ],
+    ]
+  })
+}
+
+/** What the header over the list that shows says a full bar stands for, such as "Full: $37", or null without a header. */
+export const headerCaption = (view: TestPanel) =>
+  text(view, 'changes-header-caption')
 
 /** Opens the page of each change keyed `keys` in turn, calls `check` with the key while it shows, and goes back. */
 export async function onPages(

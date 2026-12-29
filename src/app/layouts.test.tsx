@@ -24,7 +24,6 @@ import {
   sampleActive,
   showTab,
   sixArchived,
-  stripEnd,
   tabs,
   tabsOn,
   task,
@@ -92,6 +91,9 @@ test("draws the tabs as it draws a change's artifacts, right under the header", 
     'header',
     'tabs',
     'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+    'changes-header-divider',
     'active-body',
   ])
   /**
@@ -103,15 +105,13 @@ test("draws the tabs as it draws a change's artifacts, right under the header", 
     return look({ ...tab, props })
   }
   /**
-   * A strip of tabs: its layout and that of what it holds, its row and its buttons' box but
-   * for its width, which depends on how many buttons there are, then that width, then each tab's look.
+   * A strip of tabs: its layout and that of its tabs' row, then the width of its buttons' box, then each tab's look.
    */
   const strip = (key: string) => {
     const [row, end] = boxes(node(key)?.children)
-    const { width, ...endLayout } = end?.props ?? {}
     return {
-      layout: [node(key)?.props, row?.props, endLayout],
-      endWidth: width,
+      layout: [node(key)?.props, row?.props],
+      endWidth: end?.props?.width,
       tabs: boxes(row?.children).map(tabLook),
     }
   }
@@ -135,12 +135,12 @@ test("draws the tabs as it draws a change's artifacts, right under the header", 
   assert.deepEqual(
     own.layout,
     artifacts.layout,
-    'in the same row, with the same gaps and room for buttons'
+    'in the same row, with the same gaps'
   )
   assert.deepEqual(
     [own.endWidth, artifacts.endWidth],
-    [33, 33],
-    "one button's room in each: the groups' on the page"
+    [undefined, 33],
+    "the panel's own take the whole row, and the page's leave room for the groups' button"
   )
   assert.deepEqual(
     own.tabs,
@@ -191,31 +191,32 @@ test('gives each tab a scrolling body of its own, so that a press opens another 
   await done(view)
 })
 
-test('ends the tabs with the changes button while the tab lists changes, active or archived, and keeps its room otherwise', async () => {
+// Sidebar-panel's "Selected view marking": "Without the changes button", and change-list's "Changes button": "Only
+// archived changes"
+test("starts a list's header with the changes button while the tab lists changes, active or archived, and gives the tabs the whole row on each", async () => {
   const view = await mountWith([worker()], sixArchived())
-  const button = ['Separator', 'changes-toggle']
-  // The divider goes with it, but not their 33px, so that a press on a tab doesn't move the tabs.
+  const node = (key: string) => nodes(view).find((item) => item.key === key)
+  /** Whether the button shows, and what the tabs' row holds: the tabs alone, with nothing after them. */
+  const drawn = () => [
+    view.find({ testId: 'changes-toggle' })?.path.includes('/changes-header/')
+      ?? false,
+    boxes(node('tabs')?.children).map(({ props }) => props?.grow),
+  ]
   for (const [tab, shown] of [
-    ['archived', button],
-    ['specs', []],
-    ['active', button],
+    ['archived', true],
+    ['specs', false],
+    ['active', true],
   ] as const) {
     await showTab(view, tab)
-    assert.deepEqual(stripEnd(view, 'tabs'), [33, false, shown], tab)
+    assert.deepEqual(drawn(), [shown, [true]], tab)
   }
   // Each tab goes by its own list.
   await reload(view, [], sixArchived())
-  assert.deepEqual(
-    [stripEnd(view, 'tabs'), listed(view)],
-    [[33, false, []], []]
-  )
+  assert.deepEqual([drawn(), listed(view)], [[false, [true]], []])
   await showTab(view, 'archived')
-  assert.deepEqual(stripEnd(view, 'tabs'), [33, false, button])
+  assert.deepEqual(drawn(), [true, [true]])
   await reload(view, [worker()])
-  assert.deepEqual(
-    [stripEnd(view, 'tabs'), listed(view)],
-    [[33, false, []], []]
-  )
+  assert.deepEqual([drawn(), listed(view)], [[false, [true]], []])
   await done(view)
 })
 
