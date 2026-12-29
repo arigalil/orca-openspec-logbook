@@ -29,11 +29,11 @@ The panel's tab in the right sidebar's activity bar SHALL show Orca's built-in b
 - **THEN** the two icons differ
 
 ### Requirement: The plugin's icon
-The plugin SHALL have an icon of its own, which Orca shows beside its name: a light green book with a dark green tick on its cover, on a dark green square with rounded corners. The tick SHALL stand out from the book, and the book from the square, with a contrast of at least 4.5 to 1.
+The plugin SHALL have an icon of its own, which Orca shows beside its name: a book with a tick on its cover, in a gradient from mint over sky blue and lilac to pink, on a square with rounded corners, in a gradient from midnight blue to violet. The square SHALL show through the tick and the gap of the book's pages. The space around the book SHALL be the same on all four sides. The tick SHALL stand out from the book, and the book from the square, with a contrast of at least 4.5 to 1 all over.
 
 #### Scenario: In the list of plugins
 - **WHEN** the person finds OpenSpec Logbook in Orca's Settings → Plugins
-- **THEN** the green book with the tick shows beside its name
+- **THEN** the book with the tick shows beside its name, mint at its top left and pink at its bottom right, on the dark blue and violet square
 
 #### Scenario: Dark and light themes
 - **WHEN** the person switches Orca from a dark theme to a light one
@@ -43,6 +43,10 @@ The plugin SHALL have an icon of its own, which Orca shows beside its name: a li
 #### Scenario: A small size
 - **WHEN** the icon shows 24px wide
 - **THEN** the book, the tick on its cover and the gap of its pages can be told apart
+
+#### Scenario: Space around the book
+- **WHEN** the icon shows at its full size, 512px
+- **THEN** the book is as far from the square's left and right edges as from its top and bottom ones
 
 ### Requirement: Title and Refresh in the header
 The panel SHALL show a header at its top. It SHALL start with the title row of what shows, the one above the tabs (see "Title row above the tabs") or "About" (see `about-page`), or with the workspace's name over a change's (see `change-page`), and an icon-only Refresh button, then the About button, SHALL end its first line. Where there is no title to show, the header SHALL show its buttons alone. Off the About page, "OpenSpec Logbook" SHALL show only as the sample project's name.

@@ -2,7 +2,8 @@
   <title>OpenSpec Logbook</title>
   <!--
     The source of icon.png, which Orca shows. The book follows the outline of
-    Lucide's "book" (https://lucide.dev/icons/book), whose license is:
+    Lucide's "book" (https://lucide.dev/icons/book), but is wider, so the space
+    around it is the same on all sides. That icon's license is:
 
     ISC License
 
@@ -20,10 +21,36 @@
     ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
     OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
   -->
-  <rect width="512" height="512" rx="116" fill="#166534"/>
-  <g transform="translate(40 40) scale(18)">
-    <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H19A1 1 0 0 1 20 3V21A1 1 0 0 1 19 22H6.5A2.5 2.5 0 0 1 4 19.5Z" fill="#86efac"/>
-    <path d="M7 17H20V20H7A1.5 1.5 0 0 1 7 17Z" fill="#166534"/>
-    <path d="M8.4 9.8L11 12.4L15.8 6.8" fill="none" stroke="#166534" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="square" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1026"/>
+      <stop offset=".5" stop-color="#1e1b4b"/>
+      <stop offset="1" stop-color="#3b1a6b"/>
+    </linearGradient>
+    <radialGradient id="violet" cx=".9" cy=".95" r=".7">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyan" cx=".05" cy=".05" r=".6">
+      <stop offset="0" stop-color="#0891b2" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#0891b2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="book" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6ee7b7"/>
+      <stop offset=".333" stop-color="#7dd3fc"/>
+      <stop offset=".667" stop-color="#c4b5fd"/>
+      <stop offset="1" stop-color="#f5b8f0"/>
+    </linearGradient>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="#fff"/>
+      <path d="M5 17H23V20H5A1.5 1.5 0 0 1 5 17Z" fill="#000"/>
+      <path d="M8.4 10.6L11 13.2L15.8 7.6" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#square)"/>
+  <rect width="512" height="512" rx="116" fill="url(#violet)"/>
+  <rect width="512" height="512" rx="116" fill="url(#cyan)"/>
+  <g transform="translate(64 64) scale(16)">
+    <path d="M2 4.5A2.5 2.5 0 0 1 4.5 2H21A1 1 0 0 1 22 3V21A1 1 0 0 1 21 22H4.5A2.5 2.5 0 0 1 2 19.5Z" fill="url(#book)" mask="url(#cut)"/>
   </g>
 </svg>
