@@ -667,21 +667,24 @@ const longEvents = (): CheckScenario => {
 }
 
 /**
- * A state for a picture of the README's manual, which `scripts/pictures.mjs` takes: the sample changes on `tab`, or
- * the page of the change keyed `page`, with what the person chose for `changes`, rows that show `rowAmount`, and the
- * footer's earlier chats shown or not.
+ * A state for a picture of the README's manual or of the plugin's page in Orca's directory, which
+ * `scripts/pictures.mjs` takes: the sample changes on `tab`, or the page of the change keyed `page`, with what the
+ * person chose for `changes`, rows that show `rowAmount`, and the footer collapsed (`open: false`) or with its
+ * earlier chats shown.
  */
 const picture = ({
   tab = 'active',
   page,
   changes = {},
   rowAmount,
+  open = true,
   earlier = false,
 }: {
   tab?: 'active' | 'archived'
   page?: string
   changes?: Record<string, ChangeMemory>
   rowAmount?: RowAmount
+  open?: boolean
   earlier?: boolean
 }): CheckScenario => {
   const scope = { changes, tab, ...(page ? { page } : {}) }
@@ -689,7 +692,7 @@ const picture = ({
     persisted: {
       plugin: {
         memory: { scopes: { sample: scope }, recent: ['sample'] },
-        sessions: { open: true, earlier },
+        sessions: { open, earlier },
         ...(rowAmount
           ? { rowAmounts: { active: rowAmount, archive: rowAmount } }
           : {}),
@@ -864,4 +867,47 @@ export default defineCheck({
   }),
   'readme, sessions': picture({ earlier: true }),
   'readme, about': about(versions('0.5.1', { hook: hookAt('0.4.4') })),
+  'listing, progress': picture({ open: false }),
+  'listing, costs': picture({
+    changes: {
+      'add-data-worker': { details: false },
+      'show-change-time': { details: true },
+    },
+    rowAmount: 'cost',
+    open: false,
+  }),
+  'listing, change': picture({
+    page: 'show-change-time',
+    rowAmount: 'time',
+    open: false,
+  }),
+  'listing, spent': picture({
+    page: 'show-change-time',
+    changes: { 'show-change-time': { view: 'log', log: 'spent' } },
+    rowAmount: 'cost',
+    open: false,
+  }),
+  'listing, events': picture({
+    page: 'show-change-time',
+    changes: { 'show-change-time': { view: 'log', log: 'events' } },
+    open: false,
+  }),
+  'listing, proposal': picture({
+    page: 'add-data-worker',
+    changes: {
+      'add-data-worker': {
+        view: 'artifacts',
+        artifact: 'proposal',
+        sections: { 'What Changes\n0': false },
+      },
+    },
+    open: false,
+  }),
+  'listing, design': picture({
+    page: 'add-data-worker',
+    changes: { 'add-data-worker': { view: 'artifacts', artifact: 'design' } },
+    open: false,
+  }),
+  'listing, sessions': picture({ earlier: true }),
+  'listing, session': picture({ page: 'add-data-worker', open: false }),
 })
