@@ -61,13 +61,9 @@ const icon = ['images/icon.png', 48]
 const pictures = {
   overview: {
     top: 0,
-    height: 620,
+    height: 546,
     marks: [],
-    images: [
-      [...dot, 143.5, 285.2],
-      [...dot, 310.3, 407.6],
-      [...dot, 54.9, 488],
-    ],
+    images: [],
   },
   active: {
     top: 0,
