@@ -201,7 +201,9 @@ export function childInset(
  * Text inline, so the prefix and `after` flow with the line: what wraps starts under the prefix, and with
  * no-break spaces around the dot and in `after`, the dot and `after` wrap with the line's last word. With
  * `truncate` the line is shortened at its end. The space, 3.12px in Geist at 12px, is the same whether
- * the line is shortened or wraps. With `medium`, `line` alone is in medium weight, for a branch.
+ * the line is shortened or wraps. With `medium`, `line` alone is in medium weight, for a branch. Where
+ * `line` is empty, all that shows is muted, and so is the Text around it: Orca draws an ellipsis in the
+ * color of the Text that it shortens.
  */
 function inlineLine({
   prefix,
@@ -237,7 +239,7 @@ function inlineLine({
     )
   }
   return (
-    <Text size="xs" {...looks}>
+    <Text size="xs" {...looks} {...(line === '' ? { muted: true } : {})}>
       <Text size="xs" muted {...regular}>
         {prefix}
       </Text>

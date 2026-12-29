@@ -39,6 +39,36 @@ test("gives each line of a change's log as an event, the latest first, repeats t
   assert.deepEqual(eventsOf(''), [])
 })
 
+test('says what started a turn where the line of its prompt does', () => {
+  // "What started a turn"
+  assert.deepEqual(
+    eventsOf(
+      line('09:00', 'prompt', { skill: 'code-review', ms: 0 }),
+      line('09:05', 'prompt', { by: 'job', ms: 0 }),
+      line('09:10', 'prompt', { ms: 0 })
+    ),
+    [
+      { at: at('09:10'), kind: 'prompt' },
+      { at: at('09:05'), kind: 'prompt', by: 'job' },
+      { at: at('09:00'), kind: 'prompt', command: 'code-review' },
+    ]
+  )
+})
+
+test('takes a prompt for a plain one where its line names nothing that it knows', () => {
+  for (const named of [
+    { skill: '' },
+    { skill: ' ' },
+    { skill: 7 },
+    { skill: null },
+    { by: 'clock' },
+    { by: true },
+  ])
+    assert.deepEqual(eventsOf(line('09:00', 'prompt', named)), [
+      { at: at('09:00'), kind: 'prompt' },
+    ])
+})
+
 test('places lines added later, from a transcript, among the others by their times', () => {
   // "Lines rebuilt from a transcript"
   assert.deepEqual(
@@ -78,9 +108,11 @@ test('cuts a long name after 300 characters', () => {
     eventsOf(
       line('09:00', 'phase', { phase: long }),
       line('09:01', 'artifact', { file: long, op: 'created' }),
-      line('09:02', 'task', { id: long, done: true })
+      line('09:02', 'task', { id: long, done: true }),
+      line('09:03', 'prompt', { skill: long })
     ).map(({ at: _, ...event }) => event),
     [
+      { kind: 'prompt', command: cut },
       { kind: 'task', id: cut, done: true },
       { kind: 'document', file: cut, op: 'created' },
       { kind: 'phase', phase: cut },

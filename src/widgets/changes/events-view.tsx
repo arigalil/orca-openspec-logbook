@@ -39,6 +39,15 @@ export function sinceStart(ms: number): string {
 
 const blank: LeafMark = { kind: 'blank' }
 
+/** What a prompt's row says: the command that the person typed or the background job that ended, where the log names one. */
+function promptWords({
+  command,
+  by,
+}: Extract<ChangeEvent, { kind: 'prompt' }>): string {
+  if (command) return `/${oneLine(command)}`
+  return by === 'job' ? 'Background job ended' : 'Prompt'
+}
+
 /**
  * What the row of `event` says. A prompt and the end of a turn are muted, and a phase and the archive a little bolder,
  * all four without a mark, so what the agent did stands out between them. `taskTitle` gives a task's first line by its
@@ -50,7 +59,7 @@ export function wordsOf(
 ): RowWords {
   switch (event.kind) {
     case 'prompt':
-      return { mark: blank, prefix: 'Prompt', text: '' }
+      return { mark: blank, prefix: promptWords(event), text: '' }
     case 'stop':
       return { mark: blank, prefix: 'Turn ended', text: '' }
     case 'archived':

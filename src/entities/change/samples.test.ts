@@ -430,6 +430,8 @@ test("every sample change's events start its phases, write its documents and tic
       kinds.add(
         [
           event.kind,
+          event.kind === 'prompt' && event.command ? 'command' : '',
+          event.kind === 'prompt' ? (event.by ?? '') : '',
           event.kind === 'document' ? event.op : '',
           event.kind === 'task' && !event.done ? 'unticked' : '',
         ]
@@ -441,6 +443,14 @@ test("every sample change's events start its phases, write its documents and tic
       phases.flatMap(({ phase }) => (phase === undefined ? [] : [phase])),
       `${key}: phases`
     )
+    for (const [index, event] of events.entries())
+      if (event.kind === 'prompt' && event.command?.startsWith('openspec-')) {
+        const next = events[index + 1]
+        assert.ok(
+          next?.kind === 'phase' && event.command.includes(next.phase),
+          `${key}: ${event.command} starts its phase`
+        )
+      }
     const items = phases.flatMap((phase) => phase.items)
     const unique = (names: string[]) => [...new Set(names)].sort()
     assert.deepEqual(
@@ -482,6 +492,8 @@ test("every sample change's events start its phases, write its documents and tic
     'document edited',
     'phase',
     'prompt',
+    'prompt command',
+    'prompt job',
     'stop',
     'task',
     'task unticked',

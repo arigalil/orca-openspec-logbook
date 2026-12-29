@@ -3,12 +3,15 @@
 // too. So an edit here does nothing until it is released, but for a session started with `claude --plugin-dir
 // claude-plugin`, where it replaces the installed copy. Each event is a line in
 // openspec/changes/<name>/timing.jsonl, which the archive moves along with the change:
-//   prompt    a turn starts, or goes on to this change
+//   prompt    a turn starts, or goes on to this change: with `skill`, the command that the person typed to
+//             start it, or with `by: 'job'` where a background job that ended did
 //   stop      a turn ends, by itself or interrupted, or goes on to another change
 //   phase     /openspec-<skill> or a Skill call: explore, propose, apply, verify or archive
 //   artifact  proposal.md, design.md, tasks.md or a spec created or edited (ticks aside)
 //   task      a task in tasks.md ticked (done: true) or unticked
 //   archived  the change moved to openspec/changes/archive/: the last line of its log
+// Of what the person typed, a log holds no more than the name of that command, neither a prompt's text nor what
+// follows the name, as the log is committed with its change.
 // A line also says what its session spent since its previous line, read from the session's transcript by
 // openspec-transcript.mjs:
 //   ms    its working time, the person's waits left out
@@ -112,6 +115,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { awaitEnd, awaitsAnswer, spent } from './openspec-transcript.mjs'
 
@@ -137,6 +141,18 @@ const MAKES = new Set([
 const TASK = /^\s*- \[([ xX])\] (\d+(?:\.\d+)*)/gm
 const COMMAND =
   /<command-name>\/?([\w:-]+)<\/command-name>(?:\s*<command-args>([\s\S]*?)<\/command-args>)?/
+// How a prompt starts that is a command, as the transcript records most of them and as the person typed it, and the
+// notice of a background job that ended.
+const RECORDED =
+  /^\s*(?:<command-message>[^<]*<\/command-message>\s*)?<command-name>\/?([^\s<]+)<\/command-name>/
+const TYPED = /^\s*\/([^\s/<]+)(?!\S)/
+// The commands that Claude Code brings along whose names some machines have at their root: Linux has a folder /run, and
+// WSL and some containers have a file /init.
+const BUNDLED = new Set(['run', 'init'])
+// Only the notice of an end has a status, ahead of the summary: that of a monitor's event has none, nor that of an agent
+// that the person resumed. What follows the summary may quote anything.
+const ENDED =
+  /^\s*<task-notification>(?:(?!<summary>)[\s\S])*<status>(?:completed|failed|killed|stopped)<\/status>/
 // The background tasks whose agents make calls in the session, for which the hook runs: no shell, monitor or MCP task.
 const AGENTS = new Set(['subagent', 'workflow', 'teammate'])
 // In a shell command, a call of `openspec`, also by its package's name and version, up to what of it follows here: the
@@ -262,16 +278,21 @@ function run(held) {
 
   switch (input.hook_event_name) {
     case 'UserPromptSubmit': {
+      const text = input.prompt ?? ''
       const phase = phaseOf(
-        COMMAND.exec(input.prompt ?? '')
-          ?? /^\s*\/([\w:-]+)(?:\s+(\S+))?/.exec(input.prompt ?? '')
+        COMMAND.exec(text) ?? /^\s*\/([\w:-]+)(?:\s+(\S+))?/.exec(text)
       )
       // A prompt queued earlier may have its turn by now: not this one's, sent just now.
       started(state, session, Date.parse(t) - SLACK)
       // What changed up to here is none of the work of the turn that this prompt starts, also if that one has to wait.
       scan(state, session)
       older = scanned(state)
-      const prompt = { start: t, ...phase, size: transcriptSize() }
+      const prompt = {
+        start: t,
+        ...phase,
+        opener: openerOf(text),
+        size: transcriptSize(),
+      }
       const open = state.turns[session]
       if (open)
         state.queued[session] ??= { ...prompt, after: latest(open.start) }
@@ -403,9 +424,10 @@ function shareOut(state) {
 
 /**
  * Opens the session's turn, which `prompt` started, and writes its prompt and the phase it starts. The phase's change
- * is the session's only from here on: a queued prompt was sent while a turn on another one may have been running.
+ * is the session's only from here on: a queued prompt was sent while a turn on another one may have been running. The
+ * turn keeps what its prompt's line names, `opener`, for the other logs that get one.
  */
-function begin(state, session, { start, phase, skill, change, size }) {
+function begin(state, session, { start, phase, skill, change, opener, size }) {
   const from = state.changes[session]
   // No stop ended the turn that this one replaces, as after an API error. What it did since its last line counts on
   // this one's prompt if that goes to the same log, else on a stop of its own, or nowhere if no log takes that.
@@ -426,11 +448,12 @@ function begin(state, session, { start, phase, skill, change, size }) {
     start,
     phase: Boolean(phase),
     doing: phase,
+    opener,
     size,
     from,
   }
   enter(state, session, { phase, skill, change })
-  write(state, { t: start, s: session, e: 'prompt' })
+  write(state, { t: start, s: session, e: 'prompt', ...opener })
   if (phase) write(state, { t: start, s: session, e: 'phase', phase, skill })
 }
 
@@ -649,7 +672,7 @@ function end(state, session) {
 /**
  * Opens the turn of the session's queued prompt once the transcript shows it: the newest turn, if it
  * started after the turn the prompt was sent in (after its stop, once it stopped) and at most SLACK before
- * the prompt was sent. Its first entry has the phase it starts, as the prompt may be a later one: the running
+ * the prompt was sent. Its first entry has what started it and its phase, as the prompt may be a later one: the running
  * turn takes most in, and the person may take one back and send another. As long as one still waits, the next turn
  * is looked for as well. A transcript that shows no turn's start at all can't tell: the prompt starts when it was
  * sent, as before it waited. Turns that started from `before` on are left out.
@@ -666,7 +689,11 @@ function started(state, session, before) {
   )
     return
   const prompt = first
-    ? { start: new Date(start).toISOString(), ...phaseOf(commandOf(first)) }
+    ? {
+        start: new Date(start).toISOString(),
+        ...phaseOf(commandOf(first)),
+        opener: openerOf(textOf(first)),
+      }
     : queued
   begin(state, session, { ...prompt, size: queued.size })
   if (isWaiting(state, session)) queued.after = prompt.start
@@ -729,6 +756,38 @@ function startsTurn(entry) {
   return entry.type === 'user' && Boolean(entry.origin) && !entry.isMeta
 }
 
+/**
+ * What the line of a prompt with this text names: the command that it is, by its whole name, or a background job that
+ * ended, and nothing for any other. Only how the text starts tells, as the rest may quote either. A word after a slash
+ * may also be text: what the machine has at its root, such as /tmp, or a name with other characters than most, such as
+ * /index.html. Claude Code takes it as text unless there is a command of that name.
+ */
+function openerOf(text) {
+  if (ENDED.test(text)) return { by: 'job' }
+  const recorded = RECORDED.exec(text)?.[1]
+  if (recorded) return { skill: recorded }
+  const typed = TYPED.exec(text)?.[1]
+  if (!typed) return {}
+  const isClear = /^[\w:-]+$/.test(typed) && !existsSync(`/${typed}`)
+  return isClear || isCommand(typed) ? { skill: typed } : {}
+}
+
+/**
+ * Whether there is a command of that name: one that Claude Code brings along (see BUNDLED), or a command or a skill of
+ * the project or the person, by its file. One of a plugin isn't looked for.
+ */
+function isCommand(name) {
+  const own = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')
+  return (
+    BUNDLED.has(name)
+    || [join(root, '.claude'), own].some(
+      (folder) =>
+        existsSync(join(folder, 'commands', `${name}.md`))
+        || existsSync(join(folder, 'skills', name, 'SKILL.md'))
+    )
+  )
+}
+
 /** The phase a skill starts, with the change its arguments name first, if that change exists. */
 function phaseOf(match) {
   const skill = match?.[1]?.split(':').pop()
@@ -755,12 +814,15 @@ function lastCommand() {
 
 /** The slash command of a transcript's entry of a prompt, as a COMMAND match. */
 function commandOf(entry) {
+  return COMMAND.exec(textOf(entry)) ?? undefined
+}
+
+/** The text of a transcript's entry of a prompt. */
+function textOf(entry) {
   const content = entry.message?.content
-  const text =
-    typeof content === 'string'
-      ? content
-      : (content ?? []).map((block) => block.text ?? '').join(' ')
-  return COMMAND.exec(text) ?? undefined
+  return typeof content === 'string'
+    ? content
+    : (content ?? []).map((block) => block.text ?? '').join(' ')
 }
 
 /** The session transcript's entries, newest first: none if it can't be read. It is read once per run. */
@@ -1218,7 +1280,14 @@ function write(state, event, change) {
     turn.logs ??= turn.logged ? [name] : []
     if (!turn.logs.includes(name)) {
       turn.logs.push(name)
-      if (isAside) append(log, { t: event.t, s: event.s, e: 'prompt', ms: 0 })
+      if (isAside)
+        append(log, {
+          t: event.t,
+          s: event.s,
+          e: 'prompt',
+          ...turn.opener,
+          ms: 0,
+        })
       else if (event.e !== 'prompt') append(log, promptFor(state, event))
     }
     if (event.e !== 'prompt' && !hasWorked(turn, name))
@@ -1245,7 +1314,12 @@ function write(state, event, change) {
  */
 function promptFor(state, event) {
   const turn = state.turns[event.s]
-  const prompt = { t: turn?.start ?? event.t, s: event.s, e: 'prompt' }
+  const prompt = {
+    t: turn?.start ?? event.t,
+    s: event.s,
+    e: 'prompt',
+    ...turn?.opener,
+  }
   if (turn && !turn.logged) return withAmounts(state, prompt)
   const { at, ahead = at } = state.spent[event.s] ?? { at: Date.parse(event.t) }
   const from = Math.min(

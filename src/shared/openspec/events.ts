@@ -8,8 +8,16 @@ import type { TimingEvent } from './timing'
  */
 export type ChangeEvent = { at: number } & (
   | {
-      /** The person's prompt, which starts a turn, the end of a turn, or the change archived. */
-      kind: 'prompt' | 'stop' | 'archived'
+      /** A prompt, which starts a turn. */
+      kind: 'prompt'
+      /** The command that the person typed, by its whole name without the slash, where the prompt was one. */
+      command?: string
+      /** What sent the prompt where the person didn't, as far as the log says: a background job that ended. */
+      by?: 'job'
+    }
+  | {
+      /** The end of a turn, or the change archived. */
+      kind: 'stop' | 'archived'
     }
   | {
       /** A phase of OpenSpec's workflow started, by its name, such as `apply`. */
@@ -34,14 +42,18 @@ export type ChangeEvent = { at: number } & (
 function eventOf({
   at,
   e,
+  skill,
+  by,
   phase,
   file,
   op,
   id,
   done,
 }: TimingEvent): ChangeEvent[] {
-  if (e === 'prompt' || e === 'stop' || e === 'archived')
-    return [{ at, kind: e }]
+  if (e === 'prompt' && typeof skill === 'string' && skill.trim())
+    return [{ at, kind: e, command: shortened(skill) }]
+  if (e === 'prompt') return [{ at, kind: e, ...(by === 'job' ? { by } : {}) }]
+  if (e === 'stop' || e === 'archived') return [{ at, kind: e }]
   if (e === 'phase' && typeof phase === 'string')
     return [{ at, kind: 'phase', phase: shortened(phase) }]
   if (e === 'artifact' && typeof file === 'string')
