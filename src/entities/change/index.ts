@@ -42,7 +42,8 @@ export {
   retryEvents,
   staleEvents,
 } from './events'
-export { changeKey, readChangeKey } from './keys'
+export type { ListName } from './keys'
+export { changeKey, listOf, readChangeKey } from './keys'
 export {
   archiveDate,
   archivedDayText,
@@ -77,8 +78,8 @@ export {
   rememberChanges,
   rememberedScopes,
   rememberTab,
-  rowAmountChoice,
-  rowTasksChoice,
+  rowAmountChoices,
+  sharedRowAmount,
   shownMemory,
   shownPage,
   shownScope,

@@ -66,7 +66,7 @@ export const lineNodes = 4
  * What the Sessions footer draws at most, as Orca counts a layout (see `sessions` in src/app/sessions.tsx, which draws
  * it): 73 for its box, divider, space and heading with its six marks, each in a box and at most the dot that pulses, an
  * image in two boxes of its own (see `leafMark`), and its guide, the row of its earlier chats with their divider and
- * guide, and the two lines about what failed; then 23 for each chat, 25 for each of their changes with its amount,
+ * guide, and the two lines about what failed; then 23 for each chat, 24 for each of their changes with its amount,
  * count and button, both more with a long title or name (see `rowNodes`), and 4 for each line that counts some left
  * out. Without a footer, nothing.
  *
@@ -77,13 +77,12 @@ export const lineNodes = 4
 export function sessionsNodes({ allOpen }: { allOpen: boolean }): number {
   const content = footerContent(read(dataSource) === 'sample', { allOpen })
   if (!content) return 0
-  // A chat's title is also in the names of its two buttons, and a change's name in that of its button and, with a time,
-  // in one key more than a leaf has it.
+  // A chat's title is also in the names of its two buttons, and a change's name in that of its button.
   const chats = content.titles.map((title) =>
     rowNodes({ row: 'branch', nodes: 23, texts: [title, title, title] })
   )
   const changes = content.changes.map((key) =>
-    rowNodes({ row: 'leaf', nodes: 25, texts: [key, key, key], key })
+    rowNodes({ row: 'leaf', nodes: 24, texts: [key, key], key })
   )
   return [...chats, ...changes].reduce(
     (sum, nodes) => sum + nodes,

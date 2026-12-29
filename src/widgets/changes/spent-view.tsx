@@ -1,7 +1,12 @@
 import type { OrcaNode } from 'orca'
 import { IconButton, read } from 'orca'
 import type { RowAmount, TimeMeasure } from '../../entities/change'
-import { changeKey, noteSpentView, timingOf } from '../../entities/change'
+import {
+  changeKey,
+  listOf,
+  noteSpentView,
+  timingOf,
+} from '../../entities/change'
 import type {
   Change,
   TimingAmounts,
@@ -34,9 +39,9 @@ import type { ChangeListState } from './state'
 import { chooseFooter, choosePhase, choosePhaseStates } from './state'
 
 /**
- * The measure a change's Spent view shows, from what rows show at their end (see `ChangeListState.rowAmount`),
- * which a Spent cell's info button steps: the costs while they show costs, unless no request of the change
- * can be priced, else the busy times.
+ * The measure a change's Spent view shows, from what rows show at their end (see `ChangeListState.rowAmounts`),
+ * which a list's header sets and a page's Spent cell steps: the costs while they show costs, unless no request of the
+ * change can be priced, else the busy times.
  */
 export function shownMeasure(
   breakdown: TimingBreakdown,
@@ -674,7 +679,7 @@ export function spentView({
   if (answer.kind !== 'timing')
     return [mutedLine(`${id}-time-none-${key}`, slot, 'No timing log.')]
   const { breakdown } = answer
-  const rowAmount = read(state.rowAmount)
+  const rowAmount = read(state.rowAmounts)[listOf(change)]
   const measure = shownMeasure(breakdown, rowAmount)
   // While rows show nothing at their end, the phases and items show only their shares of the busy time.
   const shareOnly = rowAmount === 'none'

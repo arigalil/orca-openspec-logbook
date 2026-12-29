@@ -12,7 +12,7 @@ export {
 } from './progress'
 export type { ProseBlock, ProseItem, ProseSpan } from './prose'
 export { bullet, prose, proseNodes } from './prose'
-export { tabStrip } from './tab-strip'
+export { endStrip, tabStrip } from './tab-strip'
 export type { PageTitle } from './text'
 export { badgedTitle, mutedLine, prefixedText, underTitle } from './text'
 export type { LeafMark } from './tree'

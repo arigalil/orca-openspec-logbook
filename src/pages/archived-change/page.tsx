@@ -64,10 +64,14 @@ function archivedChangeDashboard(
       time: changeTimeText(change),
       busyMs: change.busyMs,
       cost: change.cost === undefined ? undefined : costText(change.cost),
-      infoKey:
-        change.busyMs === undefined ? undefined : 'change-page-spent-info',
-      // A page shows its tasks, also while the lists hide theirs.
-      end: { tasks: true, amount: read(state.rowAmount) },
+      step:
+        change.busyMs === undefined
+          ? undefined
+          : {
+              key: 'change-page-spent-info',
+              list: 'archive',
+              amount: read(state.rowAmounts).archive,
+            },
     }),
     {
       cell: 'archived',

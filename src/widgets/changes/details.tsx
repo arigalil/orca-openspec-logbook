@@ -1,10 +1,11 @@
 import type { OrcaNode } from 'orca'
 import { Box, IconButton, read, Text } from 'orca'
-import type { LogView, RowAmount } from '../../entities/change'
+import type { ListName, LogView, RowAmount } from '../../entities/change'
 import {
   changeKey,
   changeTimeText,
   currentGroup,
+  listOf,
   planningParts,
   rowAmountText,
   shownGroups,
@@ -21,7 +22,6 @@ import {
   cellAddition,
   childInset,
   countBadge,
-  countCell,
   expanderTooltip,
   markWidth,
   mutedLine,
@@ -36,7 +36,7 @@ import { eventsView } from './events-view'
 import { proposalView, sectionsToggle } from './proposal-view'
 import { leftOut, pageRoom, rowNodes, rowsThatFit } from './room'
 import { phasesToggle, spentView } from './spent-view'
-import type { ChangeListState, RowEnd } from './state'
+import type { ChangeListState } from './state'
 import {
   chooseArtifact,
   chooseGroupStates,
@@ -44,7 +44,6 @@ import {
   chooseView,
   nextRowAmount,
   stepRowAmount,
-  toggleRowTasks,
   toggleTaskDetails,
 } from './state'
 
@@ -97,17 +96,22 @@ const rowAmountLabels: Readonly<Record<RowAmount, string>> = {
 }
 
 /**
- * The info button after a Spent cell's heading (see `dashboard`), keyed `key`, that steps what the rows under it,
- * which end with `end`, show at their end (see `stepRowAmount`): busy times, then costs, then nothing, but for rows
- * with their tasks hidden, which go from one of the two to the other. It is named for what its press shows, "Show
- * times", "Show costs" or "Hide costs", and outlined while rows show either.
+ * What a change page's Spent cell steps with its info button, keyed `key`: what the rows of the changes of `list`, the
+ * one its change is in, show at their end, `amount` now (see `stepRowAmount`).
  */
-export function spentInfo(key: string, end: RowEnd): CellInfo {
+type SpentStep = { key: string; list: ListName; amount: RowAmount }
+
+/**
+ * The info button after the heading of a change page's Spent cell (see `dashboard`), which steps what rows show at their
+ * end: busy times, then costs, then nothing. It is named for what its press shows, "Show times", "Show costs" or "Hide
+ * costs", and outlined while rows show either.
+ */
+export function spentInfo({ key, list, amount }: SpentStep): CellInfo {
   return {
     key,
-    label: rowAmountLabels[nextRowAmount(end)],
-    onPress: () => stepRowAmount(end),
-    on: end.amount !== 'none',
+    label: rowAmountLabels[nextRowAmount(amount)],
+    onPress: () => stepRowAmount(list, amount),
+    on: amount !== 'none',
   }
 }
 
@@ -119,12 +123,13 @@ const spentHeadings: Record<RowAmount, string> = {
 }
 
 /**
- * A dashboard's Spent cell, keyed `spent`, as what the rows under it end with, `end`, steps it (see `spentInfo`): while
- * they show nothing, "Spent" over `time`, or a dash, with `cost`, when there is one, small and green at its
- * right end (see `cellAddition`); while they show busy times, "Busy" over `time` alone; while they show
- * costs, "Cost" over `cost` alone, or a dash. With `infoKey`, its info button, keyed so (see `spentInfo`).
- * Without it, as for a change page's rough span, which is no busy time, the cell can't step what rows show,
- * so it stays "Spent", whatever they show.
+ * A dashboard's Spent cell, keyed `spent`: "Spent" over `time`, or a dash, with `cost`, when there is one, small and green
+ * at its right end (see `cellAddition`).
+ *
+ * With `step`, as on the page of a change with a busy time, it has an info button that steps what rows show (see
+ * `spentInfo`), and follows it: while they show busy times, it is "Busy" over `time` alone, and while
+ * they show costs, "Cost" over `cost` alone, or a dash. Without it, as in the lists' dashboards, whose header sets what
+ * rows show (see `listHeader`), or for a change's rough span, which is no busy time, it stays "Spent", whatever they show.
  *
  * Under "Spent", with a cost and a busy time of an hour or more, such as "1h 03m $34", it is a wide cell
  * (see `DashboardCell.wide`), as the two don't fit an equal share side by side; otherwise, with one short
@@ -138,21 +143,19 @@ export function spentCell({
   time,
   busyMs,
   cost,
-  infoKey,
-  end,
+  step,
 }: {
   time: string | undefined
   busyMs: number | undefined
   cost: string | undefined
-  infoKey: string | undefined
-  end: RowEnd
+  step?: SpentStep | undefined
 }): DashboardCell {
-  const amount = infoKey === undefined ? 'none' : end.amount
-  const info = infoKey === undefined ? {} : { info: spentInfo(infoKey, end) }
-  const heading = spentHeadings[amount]
-  if (amount === 'time')
+  const shown = step?.amount ?? 'none'
+  const info = step ? { info: spentInfo(step) } : {}
+  const heading = spentHeadings[shown]
+  if (shown === 'time')
     return { cell: 'spent', heading, value: time ?? '–', ...info }
-  if (amount === 'cost')
+  if (shown === 'cost')
     return { cell: 'spent', heading, value: cost ?? '–', ...info }
   const hours = busyMs === undefined ? undefined : roundedHours(busyMs)
   const value = hours === undefined ? (time ?? '–') : rounded(hours)
@@ -166,39 +169,6 @@ export function spentCell({
     value,
     wide,
     ...cellAddition(cost, 'success'),
-    ...info,
-  }
-}
-
-/**
- * A list dashboard's Tasks cell, keyed `tasks`: the `checked` tasks of all `total` that its changes have (see
- * `countCell`). With `infoKey`, an info button after its heading, keyed so, hides the tasks of the lists' rows, or shows
- * them again (see `toggleRowTasks`). It is named for what its press does, "Hide tasks" or "Show tasks", and outlined
- * while the rows, which end with `end`, show them. The list gives none where nothing could take the tasks' place (see
- * `canHideTasks`).
- */
-export function tasksCell({
-  checked,
-  total,
-  infoKey,
-  end,
-}: {
-  checked: number
-  total: number
-  infoKey: string | undefined
-  end: RowEnd
-}): DashboardCell {
-  const label = end.tasks ? 'Hide tasks' : 'Show tasks'
-  const info =
-    infoKey === undefined
-      ? {}
-      : {
-          info: { key: infoKey, label, onPress: toggleRowTasks, on: end.tasks },
-        }
-  return {
-    cell: 'tasks',
-    heading: 'Tasks',
-    ...countCell(checked, total),
     ...info,
   }
 }
@@ -684,7 +654,7 @@ export function changeDetails({
   const choices = read(state.groupChoices)
   const taskDetails = read(state.taskDetails)
   // The busy times or costs of the groups and tasks, while the person shows them (see `stepRowAmount`).
-  const amount = read(state.rowAmount)
+  const amount = read(state.rowAmounts)[listOf(change)]
 
   // A task keyed `taskKey`, a leaf of its group, `inset` in: its mark, the number, the first line of
   // the text, shortened to fit, and at the right edge a details expander. While its details show, the

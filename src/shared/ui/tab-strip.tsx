@@ -12,22 +12,62 @@ export type StripTab = {
   onPress: () => void
 }
 
+/**
+ * What a strip draws for a tab, in the box that gives it its width: a pressable list row, its name centred in it. The
+ * current tab's row is filled, and its name is the only one that isn't muted, and is semibold, the boldest weight Orca
+ * has. Each row is a one-row list of its own, 24px tall: 6px padding above and below 12px of content, the name's font
+ * size. The name keeps its 16px line in a box that can't shrink, centred so it overflows the 12px evenly; a truncating
+ * name left to itself would shrink to 12px and lose the bottom of its letters. That box is as wide as the name but never
+ * wider than the row, so a long name still shortens.
+ */
+function stripEntry({
+  rowKey,
+  name,
+  current,
+  disabled = false,
+  onPress,
+}: StripTab): OrcaNode {
+  return (
+    <List label={name}>
+      <ListItem
+        key={rowKey}
+        current={current}
+        disabled={disabled}
+        onPress={onPress}
+      >
+        <Box height={12} justify="center" align="center" minWidth={0}>
+          <Box
+            height={16}
+            shrink={false}
+            justify="center"
+            minWidth={0}
+            maxWidth="100%"
+          >
+            <Text
+              size="xs"
+              muted={!current}
+              {...(current ? { weight: 'semibold' } : {})}
+              truncate
+            >
+              {name}
+            </Text>
+          </Box>
+        </Box>
+      </ListItem>
+    </List>
+  )
+}
+
 /** The room the strip keeps at its right end for `buttons` buttons: the divider, 4px from each side, then the buttons, 4px apart. */
 function endWidth(buttons: number): number {
   return 4 + 1 + 4 + buttons * slot + Math.max(0, buttons - 1) * 4
 }
 
 /**
- * A strip of tabs: a pressable list row each, all on one
- * row, each as wide as its name needs plus an equal share of the room left, and its name centred in
- * it. (With equal tabs, a narrow panel would cut "Proposal" while "Tasks" has room to spare.) Once
+ * A strip of tabs: an entry each (see `stripEntry`), all on one row, each as wide as its name needs plus an equal share
+ * of the room left. (With equal tabs, a narrow panel would cut "Proposal" while "Tasks" has room to spare.) Once
  * the names don't fit, the longer ones are shortened first, with an ellipsis: a name no longer than
- * the average keeps its width, until that is more than an equal share of the row. The current tab's
- * row is filled, and its name is the only one that isn't muted, and is semibold, the boldest weight Orca has. Each row is a one-row list of its
- * own, 24px tall: 6px padding above and below 12px of content, the name's font size. The name keeps
- * its 16px line in a box that can't shrink, centred so it overflows the 12px evenly; a truncating
- * name left to itself would shrink to 12px and lose the bottom of its letters. That box is as wide as
- * the name but never wider than the row, so a long name still shortens.
+ * the average keeps its width, until that is more than an equal share of the row.
  *
  * `end` holds the `xs` icon buttons for the strip's right end, 4px apart, each in a 24px place of its
  * own. A vertical divider, a 1px line as tall as the tabs, comes between the last tab and them, 4px
@@ -57,44 +97,16 @@ export function tabStrip({
   return (
     <Box key={key} direction="row" gap="none">
       <Box grow width={0} direction="row" align="center" gap="xs">
-        {tabs.map(
-          ({ rowKey, slotKey, name, current, disabled = false, onPress }) => (
-            <Box
-              key={slotKey}
-              grow
-              minWidth={0}
-              {...(name.length > averageLength ? {} : keepsWidth)}
-            >
-              <List label={name}>
-                <ListItem
-                  key={rowKey}
-                  current={current}
-                  disabled={disabled}
-                  onPress={onPress}
-                >
-                  <Box height={12} justify="center" align="center" minWidth={0}>
-                    <Box
-                      height={16}
-                      shrink={false}
-                      justify="center"
-                      minWidth={0}
-                      maxWidth="100%"
-                    >
-                      <Text
-                        size="xs"
-                        muted={!current}
-                        {...(current ? { weight: 'semibold' } : {})}
-                        truncate
-                      >
-                        {name}
-                      </Text>
-                    </Box>
-                  </Box>
-                </ListItem>
-              </List>
-            </Box>
-          )
-        )}
+        {tabs.map((tab) => (
+          <Box
+            key={tab.slotKey}
+            grow
+            minWidth={0}
+            {...(tab.name.length > averageLength ? {} : keepsWidth)}
+          >
+            {stripEntry(tab)}
+          </Box>
+        ))}
       </Box>
       {end.length > 0 && (
         <Box
@@ -117,6 +129,49 @@ export function tabStrip({
             : []}
         </Box>
       )}
+    </Box>
+  )
+}
+
+/**
+ * A strip for the head of a list: `start`, an `xs` icon button over those that start its rows, and right after it, over
+ * the rows' names, `caption`, muted and shortened with an ellipsis where it doesn't fit; then, at the strip's right edge,
+ * its entries (see `stripEntry`), over what the rows end with, 4px apart and each as wide as its name needs. Without
+ * entries, the caption has the rest of the strip.
+ *
+ * Keys: `key` for the strip, `<key>-caption` for the caption's box, and each tab's own.
+ */
+export function endStrip({
+  key,
+  start,
+  caption,
+  tabs,
+}: {
+  key: string
+  start: OrcaNode
+  caption: string
+  tabs: readonly StripTab[]
+}): OrcaNode {
+  return (
+    <Box key={key} direction="row" align="center" gap="xs">
+      {/* One array in each box, its only child: Orca keeps its elements' keys only then. */}
+      {[
+        <Box grow width={0} direction="row" align="center" gap="none">
+          {[
+            start,
+            <Box key={`${key}-caption`} grow width={0}>
+              <Text size="xs" muted truncate>
+                {caption}
+              </Text>
+            </Box>,
+          ]}
+        </Box>,
+        ...tabs.map((tab) => (
+          <Box key={tab.slotKey} shrink={false}>
+            {stripEntry(tab)}
+          </Box>
+        )),
+      ]}
     </Box>
   )
 }

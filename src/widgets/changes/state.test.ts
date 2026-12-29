@@ -5,19 +5,21 @@ import {
   focusedWorktree,
   panelMemory,
   rememberChange,
-  rowAmountChoice,
-  rowTasksChoice,
+  rowAmountChoices,
+  sharedRowAmount,
 } from '../../entities/change'
-import { archived, change } from '../../testing'
+import { change } from '../../testing'
 import {
   changeListState,
   chooseArtifact,
   chooseLog,
+  chooseRowAmount,
   chooseView,
+  hasAmount,
+  listAmount,
+  nextRowAmount,
   rowAmount,
-  rowEnd,
   stepRowAmount,
-  toggleRowTasks,
 } from './state'
 
 /** Starts from nothing remembered, the sample changes showing and no worktree known. */
@@ -25,101 +27,83 @@ function reset(): void {
   set(panelMemory, { scopes: {}, recent: [] })
   set(dataSource, 'sample')
   set(focusedWorktree, undefined)
-  set(rowAmountChoice, null)
-  set(rowTasksChoice, true)
+  set(rowAmountChoices, {})
+  set(sharedRowAmount, null)
 }
 
 const logged = [change('no-log'), { ...change('logged'), busyMs: 60_000 }]
 const priced = { ...change('priced'), busyMs: 60_000, cost: 0.02 }
 
-// change-list, "Times or costs while tasks are hidden" and "Remembered choice of tasks"
-test('shows the tasks at first, and busy times in place of nothing while they are hidden, leaving the choice alone', () => {
+// change-list, "Choosing what rows show" and "Lists without the chosen time or cost"
+test('shows what the person chose in a list that has it, and its tasks elsewhere, leaving the choice alone', () => {
   reset()
-  assert.deepEqual(rowEnd(logged), { tasks: true, amount: 'none' })
-  toggleRowTasks()
-  assert.deepEqual(rowEnd(logged), { tasks: false, amount: 'time' })
-  assert.deepEqual(
-    [rowAmount(), read(rowAmountChoice)],
-    ['none', null],
-    'hiding the tasks chooses no amount'
-  )
-  toggleRowTasks()
-  assert.deepEqual(
-    rowEnd(logged),
-    { tasks: true, amount: 'none' },
-    'back to neither'
-  )
-  // Costs stay costs either way.
-  set(rowAmountChoice, 'cost')
-  assert.deepEqual(rowEnd([...logged, priced]), { tasks: true, amount: 'cost' })
-  toggleRowTasks()
-  assert.deepEqual(rowEnd([...logged, priced]), {
-    tasks: false,
-    amount: 'cost',
-  })
+  const all = [...logged, priced]
+  assert.equal(listAmount(all), 'none', 'the tasks, before any choice')
+  const lists = { all, logged, none: [change('no-log')], empty: [] }
+  const shown = () => [
+    ...Object.values(lists).map(listAmount),
+    read(rowAmountChoices).active,
+  ]
+  chooseRowAmount('active', 'time')
+  assert.deepEqual(shown(), ['time', 'time', 'none', 'none', 'time'])
+  chooseRowAmount('active', 'cost')
+  assert.deepEqual(shown(), ['cost', 'none', 'none', 'none', 'cost'])
+  chooseRowAmount('active', 'none')
+  assert.deepEqual(shown(), ['none', 'none', 'none', 'none', 'none'])
 })
 
-// change-list, "Times or costs while tasks are hidden": "Stepping while tasks are hidden", "A choice made meanwhile"
-test('steps through nothing, times and costs with the tasks shown, and between times and costs while they are hidden', () => {
+// change-list, "Remembered times"
+test('keeps a choice for each list, starting from the one that earlier versions kept for both', () => {
   reset()
-  const step = () => {
-    stepRowAmount(rowEnd(logged))
-    return rowEnd(logged).amount
-  }
-  assert.deepEqual([step(), step(), step()], ['time', 'cost', 'none'])
-  toggleRowTasks()
-  assert.deepEqual(
-    [step(), step(), step()],
-    ['cost', 'time', 'cost'],
-    'from the times that show in place of nothing'
-  )
-  toggleRowTasks()
-  assert.deepEqual(
-    rowEnd(logged),
-    { tasks: true, amount: 'cost' },
-    'what was chosen meanwhile stays'
-  )
+  const both = () => [rowAmount('active'), rowAmount('archive')]
+  set(sharedRowAmount, 'cost')
+  assert.deepEqual(both(), ['cost', 'cost'])
+  chooseRowAmount('archive', 'time')
+  assert.deepEqual(both(), ['cost', 'time'])
+  chooseRowAmount('active', 'none')
+  assert.deepEqual(both(), ['none', 'time'])
+  assert.equal(read(sharedRowAmount), 'cost', 'which stays as it was left')
 })
 
-// change-list, "Lists that keep their tasks"
-test('keeps the tasks of a list with nothing to show in their place, whatever the choice, and hides those of the next one', () => {
+// change-list, "When the list header shows": "A log without time yet"
+test('counts a time that rounds to nothing as none', () => {
   reset()
-  toggleRowTasks()
-  const kept = { tasks: true, amount: 'none', kept: true }
-  assert.deepEqual(
-    rowEnd([change('no-log'), archived('2026-12-17-no-log')]),
-    kept
-  )
-  assert.deepEqual(rowEnd([]), kept)
-  assert.deepEqual(rowEnd(logged), { tasks: false, amount: 'time' })
-  // A log whose lines hold no time yet, or less than rounds to a second, until one shows.
+  chooseRowAmount('active', 'time')
   const started = (busyMs: number) => [
     change('no-log'),
     { ...change('started'), busyMs },
   ]
-  assert.deepEqual([rowEnd(started(0)), rowEnd(started(499))], [kept, kept])
-  assert.deepEqual(rowEnd(started(500)), { tasks: false, amount: 'time' })
-  // Times without a cost, while rows show costs, and one change with a cost among them.
-  set(rowAmountChoice, 'cost')
-  assert.deepEqual(rowEnd(logged), { tasks: true, amount: 'cost', kept: true })
-  assert.deepEqual(rowEnd([...logged, priced]), {
-    tasks: false,
-    amount: 'cost',
-  })
+  assert.deepEqual(
+    [0, 499, 500].map((ms) => [
+      hasAmount(started(ms), 'time'),
+      listAmount(started(ms)),
+    ]),
+    [
+      [false, 'none'],
+      [false, 'none'],
+      [true, 'time'],
+    ]
+  )
+  assert.deepEqual(
+    [hasAmount(logged, 'cost'), hasAmount([...logged, priced], 'cost')],
+    [false, true]
+  )
 })
 
-// change-list, "Lists that keep their tasks": "No cost in a list"
-test('steps between times and costs alone while the person has the tasks hidden, also where a list keeps them', () => {
+// change-page, "Times button in a change's Spent cell"
+test("steps from what rows show to the next with a page's button: nothing, times, costs, and nothing again", () => {
   reset()
-  toggleRowTasks()
   const step = () => {
-    stepRowAmount(rowEnd(logged))
-    return rowEnd(logged)
+    stepRowAmount('archive', rowAmount('archive'))
+    return rowAmount('archive')
   }
-  // No change of `logged` has a cost.
-  assert.deepEqual(step(), { tasks: true, amount: 'cost', kept: true })
-  assert.deepEqual(step(), { tasks: false, amount: 'time' })
-  assert.deepEqual(step(), { tasks: true, amount: 'cost', kept: true })
+  assert.deepEqual([step(), step(), step()], ['time', 'cost', 'none'])
+  assert.equal(rowAmount('active'), 'none', "and leaves the other list's")
+  assert.deepEqual((['none', 'time', 'cost'] as const).map(nextRowAmount), [
+    'time',
+    'cost',
+    'none',
+  ])
 })
 
 // change-page, "Artifacts row": "The last choice comes back"

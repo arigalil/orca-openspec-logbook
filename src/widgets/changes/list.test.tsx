@@ -48,6 +48,7 @@ import {
   pressChevron,
   pressDetails,
   pressEntry,
+  pressHeader,
   reload,
   remount,
   rootKeys,
@@ -57,7 +58,6 @@ import {
   sixArchived,
   sizeOf,
   startOf,
-  stripEnd,
   tabs,
   task,
   text,
@@ -284,9 +284,12 @@ test('shows each change as a row with its details button, name and task count, a
   await done(view)
 })
 
-/** The end of a change's row in the list: its words, its line's name and percent or `empty`, and what fills the line. */
+/** The end of a change's row in the list: its words, its line's or bar's name and percent or `empty`, and what fills it. */
 function endOf(view: TestPanel, name: string) {
-  const badge = nodes(view).find(({ key }) => key === `changes-count-${name}`)
+  const badge = nodes(view).find(
+    ({ key }) =>
+      key === `changes-count-${name}` || key === `changes-amount-${name}`
+  )
   const line = boxes(badge?.children).at(-1)
   const [progress, ...strips] = boxes(line?.children)
   return {
@@ -359,30 +362,26 @@ test("fills a change's line to all of its progress, its planning too, with no co
 })
 
 // "Times at the end of rows": "A change without tasks"
-test("shows the time or cost of a change without tasks before its line, with no dot, where the others' counts end", async () => {
+test("shows the time or cost of a change without tasks before its bar, with no dot, where the others' counts end", async () => {
   const spent = { busyMs: 6 * 60_000, cost: 2 }
   const view = await mountWith([
     { ...change('proposed', [], planned(['proposal'])), ...spent },
     { ...change('other-schema', [], []), ...spent },
   ])
-  for (const [amount, words] of [
-    ['time', '6m'],
-    ['cost', '$2'],
-  ]) {
-    await view.press({ testId: 'changes-spent-info' })
-    assert.deepEqual(
-      endOf(view, 'proposed'),
-      {
-        words,
-        line: ['1 of 3 planning artifacts done', 15],
-        fill: 'warning',
-      },
-      amount
-    )
-    assert.equal(endOf(view, 'other-schema').words, words, amount)
-    // 8px before the line, as a count is.
+  for (const [entry, words, line] of [
+    ['busy', '6m', '100% of the longest time'],
+    ['cost', '$2', '100% of the highest cost'],
+  ] as const) {
+    await pressHeader(view, entry)
+    for (const key of ['proposed', 'other-schema'])
+      assert.deepEqual(
+        endOf(view, key),
+        { words, line: [line, 100], fill: 'warning' },
+        `${key}, ${entry}`
+      )
+    // 8px before the bar, as a count is before its line.
     assert.equal(
-      nodes(view).find(({ key }) => key === 'changes-time-proposed')?.props
+      nodes(view).find(({ key }) => key === 'changes-amount-proposed')?.props
         ?.gap,
       'sm'
     )
@@ -1102,7 +1101,7 @@ test("ends an open change's details with a divider, 4px from either side, that m
   await done(view)
 })
 
-test("starts the list right under the dashboard, and a page's groups right under its artifacts", async () => {
+test("starts the list right under its header, and a page's groups right under its artifacts", async () => {
   const view = await mountWith([worker()])
   const node = (key: string) => nodes(view).find((item) => item.key === key)
   const childKeys = (key: string) =>
@@ -1110,10 +1109,18 @@ test("starts the list right under the dashboard, and a page's groups right under
   /** The panel root's children, by key, and its gap. */
   const root = () => [rootKeys(view), nodes(view)[0]?.props?.gap]
 
-  // The main layout: the panel's 8px gap between the header, the tabs, the dashboard and the body,
-  // which the first change's row starts, with no padding or row above it.
+  // The main layout: the panel's 8px gap between the header, the tabs, the dashboard, the list's
+  // header and the body, which the first change's row starts, with no padding or row above it.
   assert.deepEqual(root(), [
-    ['header', 'tabs', 'changes-dashboard', 'active-body'],
+    [
+      'header',
+      'tabs',
+      'changes-dashboard',
+      'changes-header-space',
+      'changes-header',
+      'changes-header-divider',
+      'active-body',
+    ],
     'sm',
   ])
   assert.deepEqual(
@@ -1161,7 +1168,7 @@ test("starts the list right under the dashboard, and a page's groups right under
   await done(view)
 })
 
-test("shows every change's details from the end of the tabs, then hides them all, and leaves the page's groups alone", async () => {
+test("shows every change's details from the start of the list's header, then hides them all, and leaves the page's groups alone", async () => {
   const view = await mountWith([
     change('add-view-switcher'),
     change('all-done', [group('1. One', task('1.1', true))]),
@@ -1188,13 +1195,15 @@ test("shows every change's details from the end of the tabs, then hides them all
   const expandAll = ['expand', 'Expand all changes', 'Expand all']
   const collapseAll = ['collapse', 'Collapse all changes', 'Collapse all']
 
-  // At the right end of the tabs' row, after Specs and a divider: an `xs` ghost icon button, 24px, as
-  // the page's groups button is at the end of the artifacts.
-  assert.deepEqual(stripEnd(view, 'tabs'), [
-    33,
-    false,
-    ['Separator', 'changes-toggle'],
-  ])
+  // At the left edge of the list's header, over the rows' details buttons, with its text right after it: an `xs` ghost
+  // icon button, 24px, as they are, and as the page's groups button is at the end of the artifacts.
+  const [start] = boxes(
+    nodes(view).find(({ key }) => key === 'changes-header')?.children
+  )
+  assert.deepEqual(
+    boxes(start?.children).map(({ key, type }) => key ?? type),
+    ['changes-toggle', 'changes-header-caption']
+  )
   assert.deepEqual(
     [toggle()?.type, toggle()?.props.size, toggle()?.props.variant],
     ['IconButton', 'xs', 'ghost']
@@ -1664,7 +1673,6 @@ function mountArchive(changes: Change[], older: number): Promise<TestPanel> {
       changes,
       older,
       state,
-      end: { tasks: true, amount: 'none' },
       onOpen: () => {},
       empty: {
         icon: 'package',
@@ -1853,37 +1861,26 @@ test("expands 100 archived changes the size of this repository's at once, withou
     'Expand all'
   )
   await view.press({ testId: 'changes-toggle' })
-  // Then the times and the costs at the end of every row, with one press each.
-  for (let presses = 0; presses < 2; presses++) {
+  // Over their tasks, then over the times and the costs, each with a bar in place of the count's line.
+  for (const entry of ['tasks', 'busy', 'cost'] as const) {
+    await pressHeader(view, entry)
     // Orca refuses a layout past 5,000 elements, which `view.errors` would report, and keeps the last.
     assert.deepEqual(
       [listed(view).length, shownDetails(view).length, view.errors],
       [100, 100, []]
     )
-    assert.ok(layoutSize(view) <= 4500, `${layoutSize(view)} for 100 changes`)
-    await view.press({ testId: 'changes-spent-info' })
+    assert.equal(
+      nodes(view).filter(({ key }) => key?.startsWith('changes-amount-'))
+        .length,
+      entry === 'tasks' ? 0 : 100,
+      'the bars'
+    )
+    assert.ok(
+      layoutSize(view) <= 4500,
+      `${layoutSize(view)} for 100 changes, ${entry}`
+    )
   }
   await done(view)
-  // And with their tasks hidden, a bar for each time or cost in place of the count's line.
-  for (const rowAmount of ['time', 'cost']) {
-    const hidden = await mountArchived(alike(100, full, groups), {
-      persisted: { plugin: { rowTasks: false, rowAmount } },
-    })
-    await hidden.press({ testId: 'changes-toggle' })
-    assert.deepEqual(
-      [listed(hidden).length, shownDetails(hidden).length, hidden.errors],
-      [100, 100, []]
-    )
-    assert.ok(
-      nodes(hidden).some(({ key }) => key?.startsWith('changes-amount-')),
-      'the bars show'
-    )
-    assert.ok(
-      layoutSize(hidden) <= 4500,
-      `${layoutSize(hidden)} for 100 changes with their tasks hidden`
-    )
-    await done(hidden)
-  }
 })
 
 /** How many changes the changes button says it expands next, of `all` listed. */
@@ -1955,33 +1952,34 @@ test('expands only the first changes that fit in what Orca accepts, and says how
     await done(view)
   }
 
-  // With their tasks hidden, changes with a time and no task checked draw a filled bar that no count would have. As many
-  // fit as with their tasks shown, since the person can show and hide them with one press.
+  // While rows show times or costs, changes with no task checked draw a filled bar that no count would have. As many fit
+  // whatever rows show, since one press changes that.
   const unchecked = [group('1. Work', task('1.1', false))]
   const counts: number[] = []
-  for (const rowTasks of [false, true]) {
-    const persisted = { plugin: { rowTasks, rowAmount: 'time' } }
+  for (const rowAmount of ['none', 'time', 'cost']) {
     const view = await mountArchived(
-      alike(160, { goal, created: '2026-12-14', busyMs: 60_000 }, unchecked),
-      {
-        persisted,
-      }
+      alike(
+        160,
+        { goal, created: '2026-12-14', busyMs: 60_000, cost: 1 },
+        unchecked
+      ),
+      { persisted: { plugin: { rowAmount } } }
     )
     counts.push(fitting(view, 160))
     await press(view)
     assert.deepEqual([shownDetails(view).length, view.errors], [counts[0], []])
     assert.ok(
       layoutSize(view) <= 4500,
-      `${layoutSize(view)} for ${counts[0]} changes, tasks shown: ${rowTasks}`
+      `${layoutSize(view)} for ${counts[0]} changes, ${rowAmount}`
     )
-    if (!rowTasks)
+    if (rowAmount !== 'none')
       assert.ok(
         layoutSize(view) > 4000,
         `${layoutSize(view)} leaves little unused`
       )
     await done(view)
   }
-  assert.equal(counts[0], counts[1])
+  assert.deepEqual(counts, Array(3).fill(counts[0]))
 
   // What a change's page has open costs nothing in the list: as many fit.
   const many = alike(160, { goal, busyMs: 60_000 })
@@ -2014,17 +2012,19 @@ test('counts the Sessions footer, all of it open, so expanding the first changes
   const hundred = alike(100, {
     goal: 'Read changes in the worker',
     busyMs: 60_000,
+    cost: 1,
   })
-  // Active changes with a busy time and a count, whose rows draw the most while rows show the times.
+  // Active changes with a busy time, a cost and a count, whose rows draw the most while rows show either amount.
   const active = ['one', 'two', 'three'].map((name) => ({
     ...worker(3),
     name,
     busyMs: 600_000,
+    cost: 10,
   }))
   const changes = active.map(({ name }) => name)
   const longest = mostChats(changes)
   /** Expands the first archived changes over a worktree whose chats are `chats`: how many, and the footer's size. */
-  const expandOver = async (chats: ChatsAnswer, rowTasks = true) => {
+  const expandOver = async (chats: ChatsAnswer, rowAmount = 'time') => {
     const host = mockHost({
       requests: {
         'openspec.changes': { kind: 'changes', changes: active },
@@ -2032,7 +2032,7 @@ test('counts the Sessions footer, all of it open, so expanding the first changes
         'openspec.chats': chats,
       },
     })
-    const plugin = { dataSource: 'worktree', rowAmount: 'time', rowTasks }
+    const plugin = { dataSource: 'worktree', rowAmount }
     const view = await mountPanel({ host, persisted: { plugin } })
     // Without a focused worktree, a press on the changes' button is remembered nowhere.
     const context = {
@@ -2061,7 +2061,7 @@ test('counts the Sessions footer, all of it open, so expanding the first changes
   const most = await expandOver(longest)
   assert.deepEqual(
     [none.footer, most.footer],
-    [0, 2090],
+    [0, 2030],
     'the most it can draw but for a failed read'
   )
   assert.equal(none.count, 100, 'all of them without a footer')
@@ -2069,13 +2069,15 @@ test('counts the Sessions footer, all of it open, so expanding the first changes
     most.count > 0 && most.count < 100,
     `${most.count} changes with the footer`
   )
-  // With the lists' tasks hidden, the footer's rows draw no more, so as many changes fit above it.
-  const hidden = await expandOver(longest, false)
-  assert.ok(
-    hidden.footer <= most.footer,
-    `${hidden.footer} for the footer with the tasks hidden`
-  )
-  assert.equal(hidden.count, most.count)
+  // As many fit above it whatever rows show, as one press changes that, and its own rows draw no more over their tasks.
+  for (const rowAmount of ['none', 'cost']) {
+    const other = await expandOver(longest, rowAmount)
+    assert.ok(
+      other.footer <= most.footer,
+      `${other.footer} for the footer, ${rowAmount}`
+    )
+    assert.equal(other.count, most.count, rowAmount)
+  }
 })
 
 test('counts the marks of the chats on changes, so expanding the first changes still fits with ten of them', async () => {
@@ -2158,15 +2160,16 @@ test('counts the goals and days of changes, so expanding the first changes still
 test('counts the busy times of rows whether or not they show, so showing them after expanding still fits', async () => {
   const changes = alike(140, { busyMs: 60_000 })
   const times = (view: TestPanel) =>
-    nodes(view).filter((node) => node.key?.startsWith('changes-time-archive/'))
-      .length
+    nodes(view).filter((node) =>
+      node.key?.startsWith('changes-amount-archive/')
+    ).length
   const view = await mountArchived(changes)
   // Expanded with the times hidden, then shown at the end of every row with one press.
   await view.press({ testId: 'changes-toggle' })
   const expanded = shownDetails(view)
   assert.ok(expanded.length < changes.length, `${expanded.length} fit`)
   assert.equal(times(view), 0)
-  await view.press({ testId: 'changes-spent-info' })
+  await pressHeader(view, 'busy')
   assert.deepEqual(
     [times(view), shownDetails(view), view.errors],
     [changes.length, expanded, []]

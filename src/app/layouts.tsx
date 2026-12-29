@@ -31,8 +31,8 @@ import { worktreeName } from './setup'
 // it is the whole change's. Their rows are one array of children, so the rows that only show at times
 // leave no empty slot behind.
 
-/** What a tab's page draws in the tabs layout: the end of the tabs' row, its dashboard rows and its body. */
-export type TabSlots = { end: OrcaNode; dashboard: OrcaNode[]; body: OrcaNode }
+/** What a tab's page draws in the tabs layout: its dashboard rows and its body. */
+export type TabSlots = { dashboard: OrcaNode[]; body: OrcaNode }
 
 /** What a change's page draws in the change layout: its title, its pinned rows and its body. */
 export type ChangeSlots = {
@@ -88,10 +88,8 @@ function workspaceFacts({
  * `badgedTitle`), and under them, as wide as the panel, a muted line of facts about the changes that show (see
  * `underTitle` and `workspaceFacts`). Over the worktree's changes, the workspace's note comes before the facts, when it
  * has one, in full color, as a change's goal does on its page (see `workspaceNote`). While the worktree's changes show and no worktree is named, there is no title, and
- * the header holds its buttons alone. Then the tabs, each shown by a press (see `showTab`), their row ending
- * with the page's `end`, such as the button that expands or collapses the listed changes' details (see
- * `changesToggle`), as the artifacts' row ends with the one for a change's groups; then the page's
- * `dashboard` rows and its `body`, and the footer (see `sessions`).
+ * the header holds its buttons alone. Then the tabs, each shown by a press (see `showTab`), over the panel's whole width; then the page's
+ * `dashboard` rows, a list's header among them (see `listHeader`), and its `body`, and the footer (see `sessions`).
  *
  * Keys: `header`, `worktree-title` for the title, the sample changes' too, `worktree-title-badge` for
  * its badge, `worktree-title-description` for what is under it, `tabs`, and `<tab>-body`
@@ -99,7 +97,6 @@ function workspaceFacts({
  */
 export function tabsLayout({
   tab,
-  end,
   dashboard,
   body,
 }: { tab: Tab } & TabSlots): OrcaNode {
@@ -133,7 +130,7 @@ export function tabsLayout({
         }
   const tabRow = tabStrip({
     key: 'tabs',
-    end: [end],
+    end: [],
     tabs: tabs.map(({ id, name }) => ({
       rowKey: `tab-${id}`,
       slotKey: `tab-slot-${id}`,

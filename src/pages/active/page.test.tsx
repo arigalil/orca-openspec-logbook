@@ -124,11 +124,6 @@ test('sums up the listed changes under the tabs, active or archived, without a p
   // count as the active ones do: one of the four has every task checked.
   await showTab(view, 'archived')
   assert.equal(dashboard(), 'Spent 1h 02m Changes 1/4 +3 Tasks 6/8 +2')
-  assert.equal(
-    view.find({ testId: 'changes-spent-info' })?.label,
-    'Show times',
-    'a times button with a time'
-  )
   /** The tones of the texts in the Tasks cell of the dashboard. */
   const tasksTones = () =>
     view
@@ -161,11 +156,6 @@ test('sums up the listed changes under the tabs, active or archived, without a p
   await reload(view, active, [undated])
   await showTab(view, 'archived')
   assert.equal(dashboard(), 'Spent – Changes 0/1 +1 Tasks 0/1 +1')
-  // And no times button after "Spent": there is nothing to show at the end of the rows.
-  assert.equal(
-    view.find({ testId: 'changes-spent-info' }) ?? undefined,
-    undefined
-  )
   await done(view)
 })
 

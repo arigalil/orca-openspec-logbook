@@ -56,6 +56,9 @@ test("opens a change's page from its row, in place of the list", async () => {
     'header',
     'tabs',
     'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+    'changes-header-divider',
     'active-body',
   ])
 
@@ -273,6 +276,9 @@ test('goes back from the warning to a list without the change', async () => {
     'header',
     'tabs',
     'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+    'changes-header-divider',
     'active-body',
   ])
   assert.equal(
@@ -968,6 +974,9 @@ test('shows the page again when the panel shows again, and goes back to the tab 
     'header',
     'tabs',
     'changes-dashboard',
+    'changes-header-space',
+    'changes-header',
+    'changes-header-divider',
     'active-body',
   ])
   assert.deepEqual(

@@ -13,6 +13,7 @@ import type {
   DocumentId,
   HookState,
   PluginOrigin,
+  TaskGroup,
   VersionsAnswer,
 } from './shared/openspec'
 import { parseDesign } from './shared/openspec'
@@ -374,12 +375,24 @@ const longPage = (): CheckScenario => {
 }
 
 /**
- * The Archived tab once the person hid the lists' tasks, over busy times: finished changes, the longest first, one that
- * stopped part way, one without a timing log and one without tasks; and a session on an active change, whose row in the
- * footer ends in the same way.
+ * A list, on the Archived tab or the Active one, once the person had rows show `rowAmount`: finished changes, the longest
+ * first, one that stopped part way, one without a timing log and one without tasks; and a session on an active change,
+ * whose row in the footer ends as the Active tab's rows do. With `has`, what of times and costs the changes have: with
+ * times alone, the list's header has "Cost" disabled, and with neither, it has no entries.
  */
-const hiddenTasks = (): CheckScenario => {
-  const minute = 60_000
+const amountRows = ({
+  tab,
+  rowAmount,
+  has = 'costs',
+}: {
+  tab: 'active' | 'archived'
+  rowAmount: 'time' | 'cost'
+  has?: 'costs' | 'times' | 'neither'
+}): CheckScenario => {
+  const spent = (minutes: number, cost: number) => ({
+    ...(has === 'neither' ? {} : { busyMs: minutes * 60_000 }),
+    ...(has === 'costs' ? { cost } : {}),
+  })
   const work = (checked: number, total: number) => [
     group(
       '1. Work',
@@ -388,37 +401,35 @@ const hiddenTasks = (): CheckScenario => {
       )
     ),
   ]
-  const archive = [
+  const named = (name: string, day: number, groups: TaskGroup[]) =>
+    tab === 'archived'
+      ? archived(`2026-12-${day}-${name}`, groups)
+      : change(name, groups)
+  const changes = [
     {
-      ...archived('2026-12-24-track-the-change-of-each-session', work(24, 24)),
-      busyMs: 379 * minute,
-      cost: 96,
+      ...named('track-the-change-of-each-session', 24, work(24, 24)),
+      ...spent(379, 96),
     },
-    {
-      ...archived('2026-12-23-show-proposals', work(31, 31)),
-      busyMs: 75 * minute,
-      cost: 40,
-    },
-    {
-      ...archived('2026-12-22-stopped-part-way', work(3, 8)),
-      busyMs: 150 * minute,
-      cost: 51,
-    },
-    archived('2026-12-21-without-a-log', work(7, 7)),
-    { ...archived('2026-12-20-without-tasks'), busyMs: 6 * minute, cost: 1.35 },
+    { ...named('show-proposals', 23, work(31, 31)), ...spent(75, 40) },
+    { ...named('stopped-part-way', 22, work(3, 8)), ...spent(150, 51) },
+    named('without-a-log', 21, work(7, 7)),
+    { ...named('without-tasks', 20, []), ...spent(6, 1.35) },
   ]
+  const underWay = { ...worker(3), ...spent(31, 10) }
   return {
-    persisted: {
-      plugin: { dataSource: 'worktree', shownTab: 'archived', rowTasks: false },
-    },
+    persisted: { plugin: { dataSource: 'worktree', shownTab: tab, rowAmount } },
     requests: {
       'openspec.mode': { dev: true, version: '0.5.0' },
       'openspec.versions': versions('0.5.0'),
       'openspec.changes': {
         kind: 'changes',
-        changes: [{ ...worker(3), busyMs: 31 * minute, cost: 10 }],
+        changes: tab === 'active' ? [underWay, ...changes] : [underWay],
       },
-      'openspec.archive': { kind: 'changes', changes: archive, older: 0 },
+      'openspec.archive': {
+        kind: 'changes',
+        changes: tab === 'active' ? [] : changes,
+        older: 0,
+      },
       'openspec.chats': chatsAnswer([
         openChat('working', {
           status: 'working',
@@ -622,7 +633,18 @@ export default defineCheck({
   },
   'changes, sessions on them': markedList,
   'changes, expanded': expandedRows(),
-  'changes, tasks hidden': hiddenTasks(),
+  'changes, costs': amountRows({ tab: 'active', rowAmount: 'cost' }),
+  'changes, no cost to show': amountRows({
+    tab: 'active',
+    rowAmount: 'cost',
+    has: 'times',
+  }),
+  'changes, no log': amountRows({
+    tab: 'active',
+    rowAmount: 'time',
+    has: 'neither',
+  }),
+  'archive, busy times': amountRows({ tab: 'archived', rowAmount: 'time' }),
   'changes, each step of progress': progressSteps(),
   'archive, each step of progress': progressSteps({ archive: true }),
   'workspace with a note': notedWorkspace,

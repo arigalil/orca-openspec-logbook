@@ -173,7 +173,7 @@ export function spentTotal(changes: readonly Change[]): string {
 }
 
 /**
- * What to show at the end of a row while rows show `amount` (see `ChangeListState.rowAmount`): of `items`,
+ * What to show at the end of a row while rows show `amount` (see `ChangeListState.rowAmounts`): of `items`,
  * a change, a group's tasks or a task, their busy times added up (see `rowTime`), or their costs added up
  * (see `costText`); `undefined` for `none`, or when none of them has one.
  */

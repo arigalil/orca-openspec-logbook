@@ -176,6 +176,9 @@ function tasksLabel(checked: number, total: number): string {
  *
  * With a `tone`, the amount has a count's colors (see `countText` and `lineFill`): for `success`, green text and a
  * line in the accent, as a count with every task checked, and for `warning`, both yellow, as one with tasks left.
+ *
+ * With a `tone`, `before` may come first, such as a change's count, muted, then a dot, as a part of the amount's text: a
+ * box and a text of its own would cost a list of many rows a layout node more for each.
  */
 export function shareBadge({
   key,
@@ -183,12 +186,14 @@ export function shareBadge({
   share,
   label = '',
   tone,
+  before,
 }: {
   key: string
   text: string
   share?: number
   label?: string
   tone?: 'success' | 'warning'
+  before?: string | undefined
 }): OrcaNode {
   return (
     <Box key={key} direction="row" align="center" gap="sm" shrink={false}>
@@ -198,6 +203,10 @@ export function shareBadge({
         </Text>
       ) : (
         <Text size="xs" tone={tone}>
+          {before === undefined ? null : (
+            // No-break spaces keep the dot between the two, and all of it on one line.
+            <Text size="xs" muted>{`${before}\u00a0·\u00a0`}</Text>
+          )}
           {text}
         </Text>
       )}

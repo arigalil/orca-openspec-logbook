@@ -1,4 +1,5 @@
 import { atom, derived, read, set } from 'orca'
+import type { ListName } from './keys'
 import { readChangeKey } from './keys'
 import { dataSource } from './source'
 
@@ -64,9 +65,9 @@ export function changeView({
  * What the panel remembers for the changes of one scope (see `shownScope`): each change's choices, by
  * its key (see `changeKey`), the tab the person chose last, by its id, none until they press one, the key of the change whose page was
  * left open, none while the Changes view shows, whether rows showed their busy times, written by a Spent
- * cell's info button before it chose for the whole panel (see `rowAmountChoice`) and read only until it
- * is pressed again. A `measure` an earlier version kept here for the Spent views is no longer read: they
- * follow `rowAmountChoice`.
+ * cell's info button before it chose for the whole panel (see `sharedRowAmount`) and read only until what rows
+ * show is chosen again. A `measure` an earlier version kept here for the Spent views is no longer read: they
+ * follow `rowAmountChoices`.
  */
 export type ScopeMemory = {
   changes: Readonly<Record<string, ChangeMemory>>
@@ -82,21 +83,20 @@ export type TimeMeasure = 'busy' | 'cost'
 export type RowAmount = 'time' | 'cost' | 'none'
 
 /**
- * What the changes', groups' and tasks' rows show at their end, chosen with a Spent cell's info button: one
- * choice for the whole panel, every list, page and set of changes, kept across panel runs and Orca restarts.
- * Null until the button is first pressed (see `rowAmount`).
+ * What the changes', groups' and tasks' rows show at their end, by the list that the changes are in: chosen in that
+ * list's header, or with the info button of the Spent cell on the page of one of its changes. One choice for each list,
+ * whatever set of changes shows, kept across panel runs and Orca restarts. A list has none until it is first made (see
+ * `rowAmount`).
  */
-export const rowAmountChoice = atom<RowAmount | null>('rowAmount', null, {
-  persist: 'plugin',
-  version: 1,
-})
+export const rowAmountChoices = atom<
+  Readonly<Partial<Record<ListName, RowAmount>>>
+>('rowAmounts', {}, { persist: 'plugin', version: 1 })
 
 /**
- * Whether the lists' rows show their changes' tasks, chosen with a list's Tasks cell's info button: one choice for
- * the whole panel, every list and set of changes, kept across panel runs and Orca restarts. They do until the button
- * is first pressed. A list with nothing to show in their place shows them whatever it says (see `rowEnd`).
+ * The same as earlier versions kept it, one choice for both lists, null for none: only read, for a list without a
+ * choice of its own.
  */
-export const rowTasksChoice = atom<boolean>('rowTasks', true, {
+export const sharedRowAmount = atom<RowAmount | null>('rowAmount', null, {
   persist: 'plugin',
   version: 1,
 })

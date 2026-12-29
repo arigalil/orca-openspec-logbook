@@ -33,3 +33,11 @@ export function readChangeKey(key: string): {
 export function isArchiveOf(folder: string, name: string): boolean {
   return folder === name || splitArchiveName(folder).name === name
 }
+
+/** Which of the two lists a change is in: the active changes', of the Active tab, or the archive's, of the Archived one. */
+export type ListName = 'active' | 'archive'
+
+/** The list that `change` is in. */
+export function listOf(change: Change): ListName {
+  return change.archived ? 'archive' : 'active'
+}
