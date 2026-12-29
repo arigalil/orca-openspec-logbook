@@ -51,10 +51,12 @@ Alternatives:
 
 <one sentence: the question that the view answers>
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/spent-light.png">
   <img src="images/manual/spent-dark.png" width="350" alt="<one sentence of 40 to 150 characters>">
 </picture>
+</p>
 
 1. Press **Log**, then **Spent**.
 2. ...
@@ -63,6 +65,8 @@ Alternatives:
 ```
 
 There is one numbered list, and its numbers are those on the picture. So a step and what it points at are the same thing, and the list still reads as steps where pictures don't show. The numbers go from top to bottom in the picture and start at 1 in each section.
+
+The paragraph around the picture is for GitHub: without it, the list starts right at the picture's edge.
 
 The list comes under the picture. Beside it, with `align="right"`, it would save height on a wide screen, but on a phone it would leave a column a few words wide, or none.
 

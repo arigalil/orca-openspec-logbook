@@ -6,10 +6,12 @@
 
 An [Orca](https://github.com/stablyai/orca) plugin that follows [OpenSpec](https://github.com/Fission-AI/OpenSpec) work in Orca's right sidebar: what each change is for, how far along it is, and how much agent time and cost it took.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/overview-light.png">
   <img src="images/manual/overview-dark.png" width="350" alt="The panel on its Active tab: totals, one row for each change with its progress, and the open agent sessions below">
 </picture>
+</p>
 
 - **[Compare your changes](#compare-your-changes)** by progress, working time or cost.
 - **[Look back at the archive](#look-back-at-the-archive)**, month by month.
@@ -48,10 +50,12 @@ The panel shows the changes of the worktree you have focused in Orca, and keeps 
 
 Which changes are done, and which took the most?
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/active-light.png">
   <img src="images/manual/active-dark.png" width="350" alt="The Active tab with costs: a row for each change with its tasks, cost and bar, and one row expanded to its goal">
 </picture>
+</p>
 
 1. Press **Tasks**, **Busy** or **Cost** to choose what the rows show: progress, the agent's working time, or its cost.
 2. What a full bar stands for, here the highest cost.
@@ -65,10 +69,12 @@ Which changes are done, and which took the most?
 
 What got finished, when, and what did it take?
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/archive-light.png">
   <img src="images/manual/archive-dark.png" width="350" alt="The Archived tab with busy times: a month's totals over its changes, one of them expanded to its goal and days open">
 </picture>
+</p>
 
 1. Press **Busy** or **Cost** to compare the archived changes.
 2. Each month adds up the time and cost of its changes.
@@ -80,10 +86,12 @@ What got finished, when, and what did it take?
 
 How far along is it, and what comes next?
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/change-light.png">
   <img src="images/manual/change-dark.png" width="350" alt="A change's page on its tasks: its goal, its progress in four parts, and its tasks in groups with the time of each">
 </picture>
+</p>
 
 1. Its goal, the day it was created and how many of its artifacts are done.
 2. Its progress, in four parts: proposal, specs, design and tasks.
@@ -97,10 +105,12 @@ How far along is it, and what comes next?
 
 Which phase or task was the expensive one?
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/spent-light.png">
   <img src="images/manual/spent-dark.png" width="350" alt="The Spent view of a change's log: the cost of each phase and of the tasks in it, then rows for models, tokens and wall time">
 </picture>
+</p>
 
 1. Press **Log**.
 2. **Spent** shows first.
@@ -114,10 +124,12 @@ Which phase or task was the expensive one?
 
 What did the agent do, and in what order?
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/events-light.png">
   <img src="images/manual/events-dark.png" width="350" alt="The Events view of a change's log: ticked tasks, phases, documents and prompts, the latest first, each with its time">
 </picture>
+</p>
 
 1. Press **Log**, then **Events**. The latest event comes first.
 2. The time since the log's first line.
@@ -129,10 +141,12 @@ What did the agent do, and in what order?
 
 Is this the change you asked for?
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/documents-light.png">
   <img src="images/manual/documents-dark.png" width="350" alt="The Proposal view of a change: its sections, open, and a row for each capability that says whether it is new or modified">
 </picture>
+</p>
 
 1. Press **Artifacts**.
 2. Collapse or open all sections.
@@ -146,10 +160,12 @@ Is this the change you asked for?
 
 Which agent is working, and which one waits for you?
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/sessions-light.png">
   <img src="images/manual/sessions-dark.png" width="350" alt="The Sessions footer: three open sessions, one that needs you, one working and one idle, and an earlier one below">
 </picture>
+</p>
 
 1. One circle for each open session: pulsing yellow while it works, blinking yellow when it needs you, gray when it is idle.
 2. Each session says how it is doing.
@@ -163,10 +179,12 @@ Which agent is working, and which one waits for you?
 
 Are you on the latest version?
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/about-light.png">
   <img src="images/manual/about-dark.png" width="350" alt="The About page: the plugin and the timing hook, each with its version, a newer one, the command and an Update button">
 </picture>
+</p>
 
 1. Press the (i) button. It gets a yellow frame when a newer release is out.
 2. The exact command that the button under it runs.

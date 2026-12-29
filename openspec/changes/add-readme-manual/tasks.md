@@ -25,7 +25,7 @@
 
 ## 5. Checks of the whole
 
-- [ ] 5.1 Once the person agrees to push the branch, look at the README and the three files in `docs/` on GitHub. Verify that every picture shows, in the version that fits the theme, in light and in dark; that at a phone's width the pictures and lists stay readable; that every link opens its file or heading; and that both note boxes are drawn as such.
+- [x] 5.1 Once the person agrees to push the branch, look at the README and the three files in `docs/` on GitHub. Verify that every picture shows, in the version that fits the theme, in light and in dark; that at a phone's width the pictures and lists stay readable; that every link opens its file or heading; and that both note boxes are drawn as such.
 - [x] 5.2 Run `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, `pnpm run check`, `pnpm run validate`, `pnpm run release:check` and `openspec validate add-readme-manual --strict`, and `orca plugin inspect` on a copy of the repo's own files, as it refuses the links in `node_modules`. Verify that all pass.
 
 ## Workflow follow-up
