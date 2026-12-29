@@ -5,7 +5,7 @@
 
 import type { CheckScenario } from 'orca/testing'
 import { defineCheck } from 'orca/testing'
-import type { LogView, RowAmount } from './entities/change'
+import type { ChangeMemory, LogView, RowAmount } from './entities/change'
 import { sampleDesigns } from './entities/change'
 import type {
   ChangeEvent,
@@ -666,6 +666,42 @@ const longEvents = (): CheckScenario => {
   }
 }
 
+/**
+ * A state for a picture of the README's manual, which `scripts/pictures.mjs` takes: the sample changes on `tab`, or
+ * the page of the change keyed `page`, with what the person chose for `changes`, rows that show `rowAmount`, and the
+ * footer's earlier chats shown or not.
+ */
+const picture = ({
+  tab = 'active',
+  page,
+  changes = {},
+  rowAmount,
+  earlier = false,
+}: {
+  tab?: 'active' | 'archived'
+  page?: string
+  changes?: Record<string, ChangeMemory>
+  rowAmount?: RowAmount
+  earlier?: boolean
+}): CheckScenario => {
+  const scope = { changes, tab, ...(page ? { page } : {}) }
+  return {
+    persisted: {
+      plugin: {
+        memory: { scopes: { sample: scope }, recent: ['sample'] },
+        sessions: { open: true, earlier },
+        ...(rowAmount
+          ? { rowAmounts: { active: rowAmount, archive: rowAmount } }
+          : {}),
+      },
+    },
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0'),
+    },
+  }
+}
+
 /** As many chats as the footer lists at most, each with a title too long for its row and as many changes as fit. */
 const tenOf = <T>(make: (n: number) => T): T[] =>
   Array.from({ length: 10 }, (_, n) => make(n))
@@ -787,4 +823,42 @@ export default defineCheck({
   }),
   'about, development copy': aboutCopy('development'),
   'about, check failed': about(versions(null)),
+  'readme, overview': picture({}),
+  'readme, active': picture({
+    changes: {
+      'add-data-worker': { details: false },
+      'show-change-time': { details: true },
+    },
+    rowAmount: 'cost',
+  }),
+  'readme, archive': picture({
+    tab: 'archived',
+    changes: { 'archive/2026-12-09-try-html-panel': { details: true } },
+    rowAmount: 'time',
+  }),
+  'readme, change': picture({
+    page: 'show-change-time',
+    rowAmount: 'time',
+  }),
+  'readme, spent': picture({
+    page: 'show-change-time',
+    changes: { 'show-change-time': { view: 'log', log: 'spent' } },
+    rowAmount: 'cost',
+  }),
+  'readme, events': picture({
+    page: 'show-change-time',
+    changes: { 'show-change-time': { view: 'log', log: 'events' } },
+  }),
+  'readme, documents': picture({
+    page: 'add-data-worker',
+    changes: {
+      'add-data-worker': {
+        view: 'artifacts',
+        artifact: 'proposal',
+        sections: { 'What Changes\n0': false },
+      },
+    },
+  }),
+  'readme, sessions': picture({ earlier: true }),
+  'readme, about': about(versions('0.5.1', { hook: hookAt('0.4.4') })),
 })

@@ -4,26 +4,21 @@
 [![Release](https://img.shields.io/github/v/release/arigalil/orca-openspec-logbook)](https://github.com/arigalil/orca-openspec-logbook/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-An [Orca](https://github.com/stablyai/orca) plugin that follows [OpenSpec](https://github.com/Fission-AI/OpenSpec) work in Orca's right sidebar. It shows the changes of the worktree you have focused, from proposal to archive: their artifacts, their tasks and how far along they are, and how much agent time and cost each one took.
+An [Orca](https://github.com/stablyai/orca) plugin that follows [OpenSpec](https://github.com/Fission-AI/OpenSpec) work in Orca's right sidebar: what each change is for, how far along it is, and how much agent time and cost it took.
 
-<img src="images/panel.png" alt="Five views of the OpenSpec Logbook panel on its sample changes, with numbered callouts. The Active list, showing costs: the dashboard, with what is left in yellow; the list's header, with the button that expands every change, what a full bar stands for, and the entries Tasks, Busy and Cost, of which Cost is chosen; and a row for each change, finished, under way or without tasks yet, with a muted count of tasks, its cost with a bar where it has one, and the button that opens its page; two rows are expanded to the change's goal and the day it was created, and a yellow circle after a change's name means that a session is working on it, or needs you when it blinks. The Archived list, showing busy times: its dashboard, the same header with Busy chosen, a month divider, and rows that end with a muted count of tasks and the change's busy time with a bar, green for a finished change and yellow for any other; two are expanded to the change's goal and how many days it stayed open. A change's page on its tasks, showing busy times: a line with the name of the workspace and the buttons Refresh and About, under it the change's name with its goal and a few facts, its dashboard, its progress as four bars, three short green ones for the proposal, the specs and the design, which are done, and one for the tasks, which the change is on, as wide as half of the line and partly yellow, and under them its time and cost, the switch between tasks, log and artifacts, and a header like the lists', with the button that expands every group, what a full bar stands for, and the entries Tasks, Busy and Cost, of which Busy is chosen; then the tasks grouped as in tasks.md, each group with a muted count of tasks and, where the log has one, its busy time with a bar, and a green circle and the time on each task done; and at the bottom the Sessions footer: three open sessions, one that needs you, one working and one idle, with the changes that the first two worked on, and an earlier one. The same page on its log, showing costs, whose row switches between Spent and Events: under a header with the button that expands every phase and the entries Busy and Cost, Spent is a tree of the cost per phase, artifact and task, then the models, the tokens and the wall time of the whole change. Under it, the Events view from its row down: a list, the latest first, of ends of turns, tasks ticked, a phase, the command /openspec-apply-change that started it, and documents created, each with the time since the log's first line at its right end." width="1157">
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/overview-light.png">
+  <img src="images/manual/overview-dark.png" width="350" alt="The panel on its Active tab: totals, one row for each change with its progress, and the open agent sessions below">
+</picture>
+</p>
 
-## Features
-
-- **Active, Archived and Specs tabs.** The Active tab lists every change that isn't archived yet, and the Archived tab the archived ones. Each has a dashboard that sums up its changes, such as how many of them are done. The Specs tab is a placeholder for now.
-- **Change rows.** Each change takes one row, with how many of its tasks are done and a small progress bar (yellow while tasks are left). The bar counts the planning too: the proposal, the specs and the design fill 15% each, and the tasks the rest. So a change that is still being planned has a bar already, and one with 2 of its 11 tasks done is 55% full, not 18%. Expand a row to read what the change is for and when it was created, or press the button at its end to open the change's page. To compare what the changes took instead, press **Busy** or **Cost** in the header over the list: each row then ends with its number of tasks in gray, its time or cost, and a bar for that. **Tasks** brings the progress bars back. On the Active tab, a circle after a change's name means that an open session is on it: the same circle as in the Sessions footer, for the change that the session logged on last. It comes from the logs that the [timing hook](#time-and-cost) writes, so a change without one may still have a session at work, such as one of another agent.
-- **A page per change**, active or archived: its goal, its progress, as a line in four named parts for its proposal, specs, design and tasks with the share of the tasks done under it, its tasks grouped as in its `tasks.md`, the time and cost of each phase, and its artifacts. The four parts are equally wide, but while the change is on its tasks, theirs takes half of the line, so you see each task done move it. Over its name stands the workspace it is in, and under it its creation day, how many of its artifacts are done and, once it's archived, how many days it stayed open. While an open session is on an active change, the row under its progress line starts with that session's circle and says whether it is working, needs you or is idle, as the Sessions footer does. Without one, the change's time and cost stand there. Either way, the first cell above the line shows both. A header over the tasks starts with the button that opens or collapses their groups, and its entries **Tasks**, **Busy** and **Cost** have each group and task show its time or cost, as in the lists. It stays in place while the tasks scroll. Like the circle in the list, this comes from the logs that the [timing hook](#time-and-cost) writes.
-- **Each change's proposal**, to review it without leaving the panel: press **Artifacts** on the change's page. Its sections fold, each capability has a row that says whether it is new or modified, and breaking changes stand out. It follows the agent's edits, and a button opens the file in an editor tab of Orca.
-- **Each change's design**, next to its proposal: press **Design** under **Artifacts**. Its decisions show as a list of titles, so you see what was decided at a glance, and each one opens to its reasons and the alternatives it turned down. The specs don't show yet.
-- **A goal for each change**: one sentence that says what the change does, under its name on its page and in its expanded row in the lists. The panel reads it from `goal` in the change's `.openspec.yaml`. The Claude Code plugin has Claude write it, and other agents can too (see [Goals](#goals)).
-- **Your workspace's note** under its name, above the tabs: the first paragraph of the Notes field in the workspace's details in Orca, as you wrote it. Edit it there, and the panel follows within seconds. It shows at most 300 characters.
-- **What happened on a change, event by event**: press **Log** on its page, then **Events**. One list, the latest first, has a row for each prompt, phase, document created or edited, task ticked or unticked and end of a turn, and for the archive. A prompt's row names the command that you typed, such as "/code-review", or says "Background job ended" where that started the turn. Each row ends with the time since the log's first line, such as "+1h 05m". It follows the agent as it works. It comes from the same `timing.jsonl` log, which doesn't hold what else a prompt said, which code was edited or what was committed, so the list doesn't show these.
-- **The archive by day**, newest first, with month dividers that add up time and cost.
-- **Time and cost** for each change, phase, artifact and task, read from the change's `timing.jsonl` log (see [Time and cost](#time-and-cost)). On a change's page, press **Log**: its **Spent** view shows where the time and the tokens went, as times or as costs, whichever of **Busy** and **Cost** you press in its header. In the lists, **Busy** and **Cost** in the header have each row show its change's time or cost. A full bar is then the longest time or the highest cost of all active changes, or of the archived ones, and the time or cost is green for a finished change and yellow for any other. The header names that time or cost, such as "Full: $37". The two show once a change in the list has a time or a cost, and what no change has can't be pressed. Each tab keeps its own choice, and the headers on a change's page make the choice of its tab. There, a full bar is the group of tasks that took the most, or, in the **Spent** view, all that the change took. A change without a log shows a rough span in days since it was created.
-- **A Sessions footer** under the lists and a change's page: the sessions with coding agents in the worktree you focused, which of them need you, are working or are idle, and the changes each one worked on, with their progress. The footer collapses to one line, with a circle for each open session: a yellow one that pulses means that the session is working, a yellow one that blinks that it needs you, and a gray one that it is idle. A button on each session shows it in Orca, and one on each change opens its page. Closed sessions that worked on a change are listed under "Earlier". The footer needs no hooks to list your open sessions, but it takes a session's changes from the logs that the [timing hook](#time-and-cost) writes.
-- **Always current.** While the panel shows, it re-reads the changes every few seconds and redraws only when something changed. It follows the worktree you focus in Orca.
-- **Remembers your view per worktree:** the tab, the open page, the rows you expanded, and what you opened on each change's page.
-- **An About page**, behind the (i) button: which versions of the plugin and of its [timing hook](#time-and-cost) you have, and buttons that install and update them. The (i) button gets a yellow frame when a newer release is out.
+- **[Compare your changes](#compare-your-changes)** by progress, working time or cost.
+- **[Look back at the archive](#look-back-at-the-archive)**, month by month.
+- **[Follow one change](#follow-one-change)** from its proposal to its last task.
+- **[See where time and money went](#see-where-time-and-money-went)**, by phase and task.
+- **[Review the proposal and design](#review-the-proposal-and-design)** without leaving the panel.
+- **[Keep an eye on your sessions](#keep-an-eye-on-your-sessions)**: which agent is working, and which one needs you.
 
 ## Install
 
@@ -35,75 +30,197 @@ In Orca, open **Settings → Plugins → Add plugin → From a Git URL…** and 
 https://github.com/arigalil/orca-openspec-logbook
 ```
 
-Add `#v<version>` to the URL to pin a [release](https://github.com/arigalil/orca-openspec-logbook/releases). From a terminal, `orca plugin install arigalil/orca-openspec-logbook` does the same (on Linux, Orca's command is `orca-ide`). Orca then shows what the plugin can access (see [Permissions](#permissions)). It runs only once you approve it.
+Add `#v<version>` to the URL to pin a [release](https://github.com/arigalil/orca-openspec-logbook/releases). From a terminal, `orca plugin install arigalil/orca-openspec-logbook` does the same (on Linux, Orca's command is `orca-ide`).
+
+> [!IMPORTANT]
+> Orca then shows what the plugin can access (see [Permissions](#permissions)). It runs only once you approve it.
 
 Open the panel from its icon (book) in the right sidebar's activity bar.
 
 To update, press the (i) button at the top of the panel, then the plugin's **Update** button. From a terminal, `orca plugin update arigalil.openspec-logbook` does the same. An update moves you to the latest release, also when you pinned one in the URL. If the new version asks for more access, Orca keeps the one you have until you review the update in **Settings → Plugins**.
 
+## Using the panel
+
+The panel shows the changes of the worktree you have focused in Orca, and keeps itself up to date. The numbers in each picture are those of the list under it. The [manual](docs/manual.md) has the details. The **Specs** tab is a placeholder for now.
+
+> [!NOTE]
+> Times, costs and which change a session is on come from the [timing hook](#time-and-cost), a separate install: press the (i) button, then **Install**. Everything else works without it.
+
+### Compare your changes
+
+Which changes are done, and which took the most?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/active-light.png">
+  <img src="images/manual/active-dark.png" width="350" alt="The Active tab with costs: a row for each change with its tasks, cost and bar, and one row expanded to its goal">
+</picture>
+</p>
+
+1. Press **Tasks**, **Busy** or **Cost** to choose what the rows show: progress, the agent's working time, or its cost.
+2. What a full bar stands for, here the highest cost.
+3. A yellow circle means that an open session is on the change.
+4. Expand a row for the change's goal and creation day.
+5. Press the button at a row's end to open the change's page.
+
+[More details](docs/manual.md#compare-your-changes)
+
+### Look back at the archive
+
+What got finished, when, and what did it take?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/archive-light.png">
+  <img src="images/manual/archive-dark.png" width="350" alt="The Archived tab with busy times: a month's totals over its changes, one of them expanded to its goal and days open">
+</picture>
+</p>
+
+1. Press **Busy** or **Cost** to compare the archived changes.
+2. Each month adds up the time and cost of its changes.
+3. Expand a row to see how many days the change stayed open.
+
+[More details](docs/manual.md#look-back-at-the-archive)
+
+### Follow one change
+
+How far along is it, and what comes next?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/change-light.png">
+  <img src="images/manual/change-dark.png" width="350" alt="A change's page on its tasks: its goal, its progress in four parts, and its tasks in groups with the time of each">
+</picture>
+</p>
+
+1. Its goal, the day it was created and how many of its artifacts are done.
+2. Its progress, in four parts: proposal, specs, design and tasks.
+3. Switch between its tasks, its log and its artifacts.
+4. Its tasks, grouped as in `tasks.md`. The group with the next task is open.
+5. Press **+** to read a task in full.
+
+[More details](docs/manual.md#follow-one-change)
+
+### See where time and money went
+
+Which phase or task was the expensive one?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/spent-light.png">
+  <img src="images/manual/spent-dark.png" width="350" alt="The Spent view of a change's log: the cost of each phase and of the tasks in it, then rows for models, tokens and wall time">
+</picture>
+</p>
+
+1. Press **Log**.
+2. **Spent** shows first.
+3. Press **Busy** for times or **Cost** for costs.
+4. Open a phase for its artifacts and tasks. A bar shows the share of the whole change.
+5. The models, tokens and wall time of the whole change.
+
+[More details](docs/manual.md#see-where-time-and-money-went)
+
+### See what happened
+
+What did the agent do, and in what order?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/events-light.png">
+  <img src="images/manual/events-dark.png" width="350" alt="The Events view of a change's log: ticked tasks, phases, documents and prompts, the latest first, each with its time">
+</picture>
+</p>
+
+1. Press **Log**, then **Events**. The latest event comes first.
+2. The time since the log's first line.
+3. A command that you typed, and above it the phase it started.
+
+[More details](docs/manual.md#see-what-happened)
+
+### Review the proposal and design
+
+Is this the change you asked for?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/documents-light.png">
+  <img src="images/manual/documents-dark.png" width="350" alt="The Proposal view of a change: its sections, open, and a row for each capability that says whether it is new or modified">
+</picture>
+</p>
+
+1. Press **Artifacts**.
+2. Collapse or open all sections.
+3. Choose the proposal or the design.
+4. Open the file in an editor tab of Orca.
+5. Each capability says whether it is new or modified.
+
+[More details](docs/manual.md#review-the-proposal-and-design)
+
+### Keep an eye on your sessions
+
+Which agent is working, and which one waits for you?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/sessions-light.png">
+  <img src="images/manual/sessions-dark.png" width="350" alt="The Sessions footer: three open sessions, one that needs you, one working and one idle, and an earlier one below">
+</picture>
+</p>
+
+1. One circle for each open session: pulsing yellow while it works, blinking yellow when it needs you, gray when it is idle.
+2. Each session says how it is doing.
+3. Press this button to show the session in Orca.
+4. The changes that the session worked on, each with a button that opens its page.
+5. **Earlier** lists closed sessions that worked on a change.
+
+[More details](docs/manual.md#keep-an-eye-on-your-sessions)
+
+### Update the plugin and its hook
+
+Are you on the latest version?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/about-light.png">
+  <img src="images/manual/about-dark.png" width="350" alt="The About page: the plugin and the timing hook, each with its version, a newer one, the command and an Update button">
+</picture>
+</p>
+
+1. Press the (i) button. It gets a yellow frame when a newer release is out.
+2. The exact command that the button under it runs.
+3. Press **Update** to update the plugin.
+4. The [timing hook](#time-and-cost) has a button of its own, which installs it the first time.
+
+[More details](docs/manual.md#update-the-plugin-and-its-hook)
+
 ## Time and cost
 
-The busy times and costs come from `openspec/changes/<name>/timing.jsonl`, a log that Claude Code hooks write as an agent works on a change. The log records the phases (explore, propose, apply, verify, archive), the artifacts written and the tasks ticked, with each step's working time and tokens. Where you start a turn with a command, such as `/code-review`, the log also records the command's name, and it marks the turns that a background job's end started. That name is all it holds of what you type: never what follows it, nor the text of any other prompt. The panel prices the tokens at the API's list prices for the models in [`rates.ts`](src/shared/openspec/rates.ts). That is an estimate, not a bill.
-
-The hooks are a Claude Code plugin of their own, `openspec-timing`, which this repository also holds. Orca doesn't install it along with the panel. They need Claude Code 2.1.335 or later and `node` on your `PATH`. To log your own projects, press the (i) button at the top of the panel, then **Install**, or send this in a Claude Code chat:
+The busy times and costs come from `timing.jsonl`, a log in each change's folder. Claude Code hooks write it: a plugin of their own, `openspec-timing`, which needs Claude Code 2.1.335 or later and `node` on your `PATH`. To install it, press the (i) button at the top of the panel, then **Install**, or send this in a Claude Code chat:
 
 ```text
 /plugin install openspec-timing --marketplace arigalil/orca-openspec-logbook
 ```
 
-Then run `/reload-plugins`, or start a new session. The plugin logs every project that has an `openspec/changes/` folder and writes nothing in the others. Commit each change's `timing.jsonl` along with the change. Archiving moves the log with it and ends it, so one prompt can archive a change and commit it. The plugin keeps its own files in `openspec/.local/timing/`, which Git ignores.
+Then run `/reload-plugins`, or start a new session. Commit each change's `timing.jsonl` along with the change.
 
-Each chat's time and cost go to its own change: the one it last named in an OpenSpec command, created or edited. When it goes on to another change, the time up to there stays with the first. So several chats can work in one folder at once, and a chat that works on no change isn't logged. What a chat explores before it has a change waits, for up to 30 days, for the change that it goes on to. A chat that you start with `/clear` takes over nothing: neither the change nor the time that was still waiting for one.
+The costs are the API's list prices for the tokens used: an estimate, not a bill. Of what you type, the log holds only the names of commands, such as `/code-review`.
 
-Claude Code doesn't update the plugin by itself, unless you turn on auto-update for the `openspec-logbook` marketplace in `/plugin`. The panel's About page tells you when it is outdated and has a button that updates it. To update it from a terminal instead, refresh the marketplace first, then start a new session:
-
-```sh
-claude plugin marketplace update openspec-logbook
-claude plugin update openspec-timing@openspec-logbook
-```
-
-If you copied the hooks into a project by hand before there was a plugin, your copy goes on logging there and the plugin stays out of its way. To switch, remove the entries that run `openspec-timing.mjs` from the project's `.claude/settings.json`, then delete `openspec-timing.mjs` and `openspec-transcript.mjs` from its `.claude/hooks/`. The logs stay.
-
-The About page looks for the hooks in Claude Code's default folder, `~/.claude`. If you set `CLAUDE_CONFIG_DIR` in your shell, use the commands above in place of its buttons.
-
-Without the hooks, the panel shows everything but times, costs and which changes a session worked on.
+[The timing hook](docs/timing-hook.md) says how to update it, what it logs and which change a chat's time goes to.
 
 ## Goals
 
-The same Claude Code plugin asks Claude for a change's goal. When Claude runs `openspec instructions proposal`, as OpenSpec's skills do before they write a proposal, the plugin tells it to set `goal` in the change's `.openspec.yaml` as well. That is the only thing it tells Claude, and it edits no change itself.
-
-For another agent, or for Claude without the plugin, add this rule to the project's `openspec/config.yaml`. OpenSpec then gives it to every agent that asks how to write a proposal:
-
-```yaml
-rules:
-  proposal:
-    - >-
-      When you write this proposal, also set `goal` in the change's `.openspec.yaml`:
-      one sentence of at most 80 characters, in double quotes, that says what the
-      change does, not the problem it solves. Leave a goal that still fits as it is, and
-      update it when the proposal's scope changes.
-```
-
-You can also write a goal yourself, in that file or as you make the change: `openspec new change <name> --goal "<goal>"`. In the file, put it in quotes: without them, a colon in it is an error for OpenSpec, and a `#` after a space cuts it off. The panel shows at most 300 characters of a goal.
+A change's goal is one sentence that says what the change does. The timing hook's plugin has Claude write it, and [a rule for your project](docs/timing-hook.md#goals) has other agents do so too.
 
 ## Permissions
 
-The plugin's worker ([`src/worker.ts`](src/worker.ts)) runs as a `trusted-worker`: Orca runs it in a separate Node.js process with your account's access, so it asks you to approve the plugin first. The plugin asks for four capabilities:
+The plugin's worker runs with your account's access, so Orca asks you to approve the plugin first. It asks for:
 
 - `workspace:read`, to find the worktree you have focused.
-- `workspace:write`, to show a session in Orca when you press its button in the Sessions footer, and to open a change's `proposal.md` or `design.md` in an editor tab when you press the button for it. Orca has no narrower capability for either: this one would also let a plugin rename workspaces, hide projects and run Orca's own actions, none of which this one does.
-- `agent:read`, to list the sessions open in that worktree for the Sessions footer, and to hear when one starts working, needs you or is done.
-- `history:read`, to list that worktree's closed sessions there too.
+- `workspace:write`, to show a session in Orca or open a proposal or design in an editor tab, when you press the button for it.
+- `agent:read`, to list the open sessions and hear how they are doing.
+- `history:read`, to list the closed ones.
 
-What it does with them, and with your account's access:
-
-- Of a session, it reads what Orca lists: its title, agent, status, id and times. A title can be the start of the session's first message. It never reads a session's messages, and it writes nothing about your sessions to a file or a log.
-- In your projects, the worker reads only that worktree's `openspec/` folder, and follows no links in it. It writes no files itself.
-- To show the note of the workspace you have focused, the worker runs `orca worktree show --worktree <id> --json`, which changes nothing, every few seconds while the panel shows its tabs over your changes. Orca gives plugins a workspace's Notes field in no other way. The worker takes the note's first paragraph from the answer and passes over the rest, and it writes no note to a file or a log.
-- Once a day while the panel shows, and each time the About page needs it, the worker looks up versions. It runs `claude plugin list --json` and `orca plugin list --json`, which change nothing, and sends GitHub one request for this repository's latest release. The request names neither you, nor your projects, nor the version you have.
-- It installs or updates something only when you press a button on the About page, which shows the exact command first: `claude plugin install`, `claude plugin marketplace update` and `claude plugin update` for the hooks, and `orca plugin update` for the panel. It never approves more access for itself.
-- It collects no data.
-- Changes in remote worktrees can't be read yet.
+In your projects, it reads only the `openspec/` folder of the worktree you have focused. It installs or updates something only when you press a button for it, and it collects no data. [The full account](docs/permissions.md) names every command it runs and the one request it sends.
 
 ## Develop
 
