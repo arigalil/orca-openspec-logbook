@@ -1,5 +1,15 @@
 # openspec-logbook
 
+## 0.29.0
+
+### Minor Changes
+
+- 78118d9: The plugin's icon has a new look. It is still a book with a tick on its cover, but the book now shimmers from mint to pink, on a square that runs from midnight blue to violet, in place of the two flat greens. The space around the book is now the same on all sides.
+
+### Patch Changes
+
+- 268035c: The plugin's page in Orca's directory now shows the panel before you install it: a cover, and five screenshots of what you can do with it, from comparing your changes to seeing which agent needs you.
+
 ## 0.28.1
 
 ### Patch Changes
