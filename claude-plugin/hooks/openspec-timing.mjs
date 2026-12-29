@@ -168,7 +168,7 @@ const ABOUT = new RegExp(
 const PROPOSING = new RegExp(
   String.raw`${CLI}\binstructions(?:[ \t]|\\\n)(?:(?:\\\n|[^\n;&|])*?(?:[ \t]|\\\n))?["']?proposal["']?(?![\w./-])`
 )
-// What Claude is told then. The README has the same words as a rule for other agents.
+// What Claude is told then. `docs/timing-hook.md` has the same words as a rule for other agents.
 const GOAL =
   "When you write this proposal, also set `goal` in the change's `.openspec.yaml`: one sentence of at most 80 characters, in double quotes, that says what the change does, not the problem it solves. Leave a goal that still fits as it is, and update it when the proposal's scope changes."
 // In a shell command, a call that may bring commits, by Git or by GitHub's CLI, and one that makes a commit.

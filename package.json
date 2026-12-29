@@ -15,6 +15,7 @@
     "test:hooks": "node --test 'claude-plugin/hooks/*.test.mjs'",
     "check": "orca plugin check .",
     "validate": "orca plugin validate .",
+    "pictures": "node scripts/pictures.mjs",
     "timing": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/openspec-timing.mjs",
     "timing:rebuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/openspec-timing-rebuild.mjs",
     "changeset": "changeset",
