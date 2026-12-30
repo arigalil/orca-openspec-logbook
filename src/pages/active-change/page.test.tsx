@@ -49,7 +49,7 @@ import {
   worker,
 } from '../../testing'
 
-test("[PAGE-002] [PAGE-065] opens a change's page from its row, in place of the list", async () => {
+test("[qnCseqInnOn9GFgurqBjxy] [HuDblWQcRhlLC6sXsIZcke] opens a change's page from its row, in place of the list", async () => {
   const view = await mountWith([worker(3), change('add-view-switcher')])
   // The header, with the sample changes' title row, the tabs and the dashboard, then the list.
   assert.deepEqual(rootKeys(view), [
@@ -106,7 +106,7 @@ test("[PAGE-002] [PAGE-065] opens a change's page from its row, in place of the 
   await done(view)
 })
 
-test("[PAGE-024] [PAGE-025] [PAGE-026] [PAGE-027] [PAGE-028] [PAGE-029] [PAGE-030] [PAGE-035] [PANEL-034] shows a change's goal under its name with its facts after it, whole and as wide as the panel, in the header alone, active or archived", async () => {
+test("[Ozoim2eELutHjRnexSJ1LY] [2XGJmGXuzJYGD9f6CAZmk7] [mRAbYFM9KLXhZZEwcfScWU] [aHQwOHOfOmoXwDQq4CjjIb] [tkqOrMFY5WG2wLjCg8BInu] [n79vWSXYEtMEg2xHtvSNgX] [RVsvI5Zf3lIgFLmzqDhkQ2] [ECR708QsChbXwALXQNu3Lh] [h6t5U8M2YyU0ySoK1kWGBc] shows a change's goal under its name with its facts after it, whole and as wide as the panel, in the header alone, active or archived", async () => {
   // "A goal longer than a line": 80 characters.
   const goal =
     'Read the changes of the focused worktree in the worker, and keep them up to date'
@@ -213,7 +213,7 @@ test("[PAGE-024] [PAGE-025] [PAGE-026] [PAGE-027] [PAGE-028] [PAGE-029] [PAGE-03
 
 // A change a reload no longer finds.
 
-test('[PAGE-039] [PAGE-087] [PAGE-088] keeps the page with a "No longer active" warning when a reload no longer finds the change', async () => {
+test('[W421q6HJS4DRdHRlIUMShR] [Jd0osOFEDQM8WFXCjLqFmx] [YQtcuSlP4N7DK7khY7uQie] keeps the page with a "No longer active" warning when a reload no longer finds the change', async () => {
   const other = change('update-readme', [group('1. Docs', task('1.1', false))])
   const view = await mountWith([worker(3), other])
   await openPage(view, 'add-data-worker')
@@ -280,7 +280,7 @@ test('[PAGE-039] [PAGE-087] [PAGE-088] keeps the page with a "No longer active" 
   await done(view)
 })
 
-test('[PAGE-089] goes back from the warning to a list without the change', async () => {
+test('[nBYXUt799xCudGCLRanfWi] goes back from the warning to a list without the change', async () => {
   const other = change('update-readme', [group('1. Docs', task('1.1', false))])
   const view = await mountWith([worker(3), other])
   await openPage(view, 'add-data-worker')
@@ -307,7 +307,7 @@ test('[PAGE-089] goes back from the warning to a list without the change', async
 
 // The dashboard under the title row.
 
-test("[PAGE-036] [PAGE-041] [PAGE-042] [PAGE-045] [PAGE-046] [PAGE-047] [PAGE-392] shows an active change's time spent, number of tasks, next task and progress in the dashboard under its title row", async () => {
+test("[HdgZCWks3t85XnANVcnfU4] [bLKnbmF0uYSMkxZxF69tRu] [GrrVOD0Wq6TYrn4HeYqsCC] [ltcCiGlc9DA2iKNB4bS01a] [y4AyHrgSY2Uv6Pqm3emsNt] [JlkQg0ArIfBt5ApnyNNRsc] [iqFa1q8abqBROeI5uCwTlh] shows an active change's time spent, number of tasks, next task and progress in the dashboard under its title row", async () => {
   const daysAgo = (days: number) =>
     new Date(Date.now() - days * 24 * 60 * 60_000).toISOString()
   const groups = [
@@ -434,7 +434,7 @@ test('lists no sessions between its cells and its progress line, while the foote
   await done(view)
 })
 
-test('[LIST-075] [LIST-132] [PAGE-038] [PAGE-040] [PAGE-386] [PAGE-389] [PAGE-391] draws the dashboard 12px in, as a row of cells that each follow a line and show a small muted heading over a larger value, then the progress line', async () => {
+test('[MOm9q2eTbVvVOVgbAw0toW] [ZdjMbyyI9Wjrm6FJIOaGO7] [CjN9u5lLVhve57cM5F2Y7E] [AmCpRGNC6f7L45htRo6vKh] [HyGu70piZH4v1zN6qGUkHX] [fdVJbR2Vn7sjNEKVb0JM32] [p544dTXUvyQzLGz7wgxbBg] draws the dashboard 12px in, as a row of cells that each follow a line and show a small muted heading over a larger value, then the progress line', async () => {
   const name = '2026-12-17-show-actual-changes'
   const active = worker(3)
   const view = await mountWith(
@@ -613,7 +613,7 @@ test('[LIST-075] [LIST-132] [PAGE-038] [PAGE-040] [PAGE-386] [PAGE-389] [PAGE-39
 
 // change-page, "Progress line in parts", "Headers of a progress line's parts", "Colors of a progress line's parts", "Names of a progress line's parts" and
 // "Change progress row"
-test("[PAGE-389] [PAGE-390] [PAGE-391] [PAGE-418] [PAGE-419] [PAGE-420] [PAGE-421] [PAGE-425] [PAGE-430] [PAGE-433] [PAGE-434] [PAGE-435] [PAGE-436] draws a change's progress as its proposal, specs, design and tasks, with the tasks' count and percent alone", async () => {
+test("[fdVJbR2Vn7sjNEKVb0JM32] [RJRtzgQjcYTxDLqJJuZUzn] [p544dTXUvyQzLGz7wgxbBg] [jhHcPolTP1SDfQUnaezkJQ] [Kc8dxnEs5BgpDZfgipx5Fv] [Kpmb3Vx3rIJWdoFSOcCXeP] [J3FsMniXpn8feZtFq8jNKz] [mvBbVYL2d57roTdjTDoDPc] [EbMSlGG0cFpBbWpjydPZyV] [qahIHYvBsKYhTntCXC80gn] [Osfm6dYUoLMIfHwuLBgpdt] [GXo6GBROpTXwp4UUltKFaG] [mbJnlFVg6CtltGiOVIGFu7] draws a change's progress as its proposal, specs, design and tasks, with the tasks' count and percent alone", async () => {
   const tasks = (checked: number, total: number) => [
     group(
       '1. Work',
@@ -755,7 +755,7 @@ const eleven = (checked: number) => [
   ),
 ]
 
-test("[PAGE-423] [PAGE-424] [PAGE-425] [PAGE-426] [PAGE-431] [PAGE-432] gives the tasks half of a page's progress line while the change is on them, and every part one width before and after", async () => {
+test("[tzWtn1EoxLo2NVhfuHRRZk] [5gC5RcJmWpXRhhKc9QgUMM] [mvBbVYL2d57roTdjTDoDPc] [pWiU8kIy1CswzoBCfsycPZ] [5xbsN9o3PYciyO3hLKLR83] [bDeJe6eyeTt9iS6bOpi1b2] gives the tasks half of a page's progress line while the change is on them, and every part one width before and after", async () => {
   const planned = ['proposal', 'specs', 'design']
   const cases = [
     { item: change('created', [], written([])), wide: false },
@@ -788,7 +788,7 @@ test("[PAGE-423] [PAGE-424] [PAGE-425] [PAGE-426] [PAGE-431] [PAGE-432] gives th
   await done(view)
 })
 
-test('[PAGE-427] [PAGE-428] widens the tasks once a reload finds the last artifact before them written, until every task is checked', async () => {
+test('[hE4RCX6wTyWiVFHgIgUM09] [FJkqHu4IOlaAT5y9vpqbF5] widens the tasks once a reload finds the last artifact before them written, until every task is checked', async () => {
   const name = 'add-scan'
   const steps = [
     { item: change(name, [], written(['proposal', 'specs'])), wide: false },
@@ -849,7 +849,7 @@ const underWay = (name: string): Change => ({
   cost: 12.35,
 })
 
-test("[PAGE-036] [PAGE-398] [PAGE-399] [PAGE-400] [PAGE-401] [PAGE-402] [PAGE-403] starts a change's progress row with the status of the open chat on it, in place of its time and cost", async () => {
+test("[HdgZCWks3t85XnANVcnfU4] [5fGQ8eKRT0N9CcypvA5Hue] [OWTVtcv8Ryy7RcIMqbvLyt] [x5P2SD5fNBHgEC9iAUJZtl] [zR3SesnRSxeDnmFXuTjNPL] [tnu7cLG2ciR2xcWan0yVXq] [XU4uiSnHYCiBhCbGAVXsxL] starts a change's progress row with the status of the open chat on it, in place of its time and cost", async () => {
   const on = (id: string, status: ChatStatus) =>
     openChat(id, { status, changes: ['add-scan'] })
   for (const [chats, start] of [
@@ -903,7 +903,7 @@ test("[PAGE-036] [PAGE-398] [PAGE-399] [PAGE-400] [PAGE-401] [PAGE-402] [PAGE-40
   }
 })
 
-test("[PAGE-404] shows a chat's status under the line of a change without tasks, with nothing at the end, and none where there is no line", async () => {
+test("[e7PomskCOYEcX5JyYJD8h8] shows a chat's status under the line of a change without tasks, with nothing at the end, and none where there is no line", async () => {
   const chats = chatsAnswer([
     openChat('a', { status: 'working', changes: ['planning'] }),
   ])
@@ -928,7 +928,7 @@ test("[PAGE-404] shows a chat's status under the line of a change without tasks,
   await done(unknown)
 })
 
-test('[PAGE-406] shows the status of the sample chats on the pages of the sample changes they are on', async () => {
+test('[Q7U9yNoarxKPahN2IlnYUK] shows the status of the sample chats on the pages of the sample changes they are on', async () => {
   const view = await mountPanel()
   for (const [name, start] of [
     ['add-view-switcher', ['yellow', 'needs you']],
@@ -942,7 +942,7 @@ test('[PAGE-406] shows the status of the sample chats on the pages of the sample
   await done(view)
 })
 
-test("[PAGE-399] [PAGE-401] [PAGE-407] [PAGE-408] [PAGE-409] [PAGE-410] [PAGE-411] follows the chat on the change whose page shows, in step with the footer's mark, and gives the time back once none is on it", async () => {
+test("[OWTVtcv8Ryy7RcIMqbvLyt] [zR3SesnRSxeDnmFXuTjNPL] [Ob8CAlIxr5TgivAbsHCLA8] [VrBlLoNOPIjrQ0s5j9Jnrw] [5iVFR3g30MVrFEP1QgTaDn] [xFV1LyRRMITIQyabX4kouF] [Kbyju9m7XU6Y5NnZH4GHkP] follows the chat on the change whose page shows, in step with the footer's mark, and gives the time back once none is on it", async () => {
   const count = '2/11 · 18%'
   const on = (status: ChatStatus) => [
     openChat('a', { status, changes: ['add-scan', 'tidy-up'] }),
@@ -1029,7 +1029,7 @@ test("[PAGE-399] [PAGE-401] [PAGE-407] [PAGE-408] [PAGE-409] [PAGE-410] [PAGE-41
 })
 
 // change-page, "Room for a session's status": "The status changes"
-test("[PAGE-413] moves nothing on a change's page as the status under its progress line changes", async () => {
+test("[Xiu9tEileKAD7TpXlts3h8] moves nothing on a change's page as the status under its progress line changes", async () => {
   await withHeartbeats(async () => {
     let status: ChatStatus = 'idle'
     const { view } = await mountChats(
@@ -1064,7 +1064,7 @@ test("[PAGE-413] moves nothing on a change's page as the status under its progre
 // The remembered page: a second mount with what the first persisted stands for the panel shown again
 // after being hidden, which Orca unloads, and for Orca restarted (see `remount`).
 
-test('[PAGE-109] shows the page again when the panel shows again, and goes back to the tab it was opened from', async () => {
+test('[FTIbXeIOnpjunevqyFd4z7] shows the page again when the panel shows again, and goes back to the tab it was opened from', async () => {
   let view = await mountWith([worker(3), change('add-view-switcher')])
   await openPage(view, 'add-view-switcher')
   view = await remount(view)
@@ -1090,7 +1090,7 @@ test('[PAGE-109] shows the page again when the panel shows again, and goes back 
   await done(view)
 })
 
-test('[PAGE-112] shows the list when the panel shows again after the person went back from the page', async () => {
+test('[5c04palaj7z1t9MyR22f1w] shows the list when the panel shows again after the person went back from the page', async () => {
   let view = await mountWith([worker(3)])
   await openPage(view, 'add-data-worker')
   await view.press({ testId: 'change-page-back' })

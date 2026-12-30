@@ -313,7 +313,7 @@ const leaves = (view: TestPanel, branch: string, count: number) =>
 
 // change-page, "Spent view"
 
-test('[PAGE-194] [PAGE-195] [PAGE-197] [PAGE-211] draws the phases in order, the latest open with its items beside a guide, then the wall time', async () => {
+test('[WhN2CFIl6Eoup1ymq12EWB] [T5oiZGiLeZGDA4GKrdJyZS] [JWzrhkhxinCIQCSOl6lv5R] [vJ6v3JYVGTHwGcPEqOVu6G] draws the phases in order, the latest open with its items beside a guide, then the wall time', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -364,7 +364,7 @@ test('[PAGE-194] [PAGE-195] [PAGE-197] [PAGE-211] draws the phases in order, the
   })
 })
 
-test('[PAGE-196] [PAGE-206] starts with the lines before the first phase, as "Before a phase", which has nothing to open', async () => {
+test('[Mfrb3ruxX5lfWgchDYEP75] [n3BTBch2f8GonzsGZQShMy] starts with the lines before the first phase, as "Before a phase", which has nothing to open', async () => {
   await withSpentViews(async (beat) => {
     const early = {
       ...breakdown(),
@@ -399,7 +399,7 @@ test('[PAGE-196] [PAGE-206] starts with the lines before the first phase, as "Be
   })
 })
 
-test('[PAGE-207] [PAGE-208] keeps the latest phase closed, its chevron disabled, until a read finds an item in it', async () => {
+test('[be7VPhj3X1J98Pen2NjnZo] [YjdZoQhut8EELtTtGaAhJ0] keeps the latest phase closed, its chevron disabled, until a read finds an item in it', async () => {
   await withSpentViews(async (beat) => {
     const [explore, apply, verify] = breakdown().phases
     assert.ok(explore && apply && verify)
@@ -433,7 +433,7 @@ test('[PAGE-207] [PAGE-208] keeps the latest phase closed, its chevron disabled,
 
 // change-page, "Spent measure" and "Spent amounts"
 
-test('[PAGE-117] [PAGE-119] [PAGE-211] [PAGE-212] [PAGE-232] [PAGE-244] [PAGE-247] ends with a footer under a divider across the view, its wall time split by phase', async () => {
+test('[4Cgq1TRaSnKsFeTxgM9wOx] [djDnjJZbideSmrdZpdZXEp] [vJ6v3JYVGTHwGcPEqOVu6G] [rSgSz3zMaCKrY9mtGXojOP] [VJFVugDtF1Oy1lkHznOngS] [E0acPw2yrK1P31mTktqqxM] [1Fsj8rm28GzJDKtfJ68JnC] ends with a footer under a divider across the view, its wall time split by phase', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -531,7 +531,7 @@ test('keeps the wall time while rows show costs, the phases under it ending with
   })
 })
 
-test('[PAGE-245] [PAGE-246] says more than 100% busy when sessions worked at once, and nothing for a log of one moment', async () => {
+test('[uqE6Ik4BG6K4UurpRwdtXj] [OkPxoq3Aq0i0rv89Y7vz8R] says more than 100% busy when sessions worked at once, and nothing for a log of one moment', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('moment')],
@@ -550,7 +550,7 @@ test('[PAGE-245] [PAGE-246] says more than 100% busy when sessions worked at onc
   })
 })
 
-test('[PAGE-217] [PAGE-220] shows busy times with lines filled to their share, and the wall time last, with no line of its own', async () => {
+test('[dbn00ilGpAtxt7BaTIlYjy] [NE8CZVBXnHmpuQKcfcNJIK] shows busy times with lines filled to their share, and the wall time last, with no line of its own', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -592,7 +592,7 @@ test('[PAGE-217] [PAGE-220] shows busy times with lines filled to their share, a
   })
 })
 
-test('[PAGE-118] [PAGE-213] [PAGE-214] [PAGE-218] shows costs in every Spent view once "Cost" is pressed in the header of one, and the wall time still', async () => {
+test('[mBG5v0QKYPVxwMKP6sK4sa] [GLj3vVg73GhroX01XLaAGB] [kIrwnnaIoSi9ahTFsFPnrY] [fxf05mCWkfmSC1SjfOhCL5] shows costs in every Spent view once "Cost" is pressed in the header of one, and the wall time still', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('second')],
@@ -620,7 +620,7 @@ test('[PAGE-118] [PAGE-213] [PAGE-214] [PAGE-218] shows costs in every Spent vie
 })
 
 // change-page, "Spent amounts", "Models by output tokens" and "Tokens in the Spent view"
-test("[PAGE-217] [PAGE-240] shows a change's busy times and its footer's amounts, never shares alone, while its list's rows show their tasks", async () => {
+test("[dbn00ilGpAtxt7BaTIlYjy] [KAZUtzt6AopDipBuviYemz] shows a change's busy times and its footer's amounts, never shares alone, while its list's rows show their tasks", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('second')],
@@ -663,7 +663,7 @@ test("[PAGE-217] [PAGE-240] shows a change's busy times and its footer's amounts
   })
 })
 
-test("[PAGE-219] fills a tiny share's line a little", async () => {
+test("[8NSkcTXqVLQt4GSkeU8e14] fills a tiny share's line a little", async () => {
   await withSpentViews(async (beat) => {
     const long = {
       ...breakdown(),
@@ -698,7 +698,7 @@ test("[PAGE-219] fills a tiny share's line a little", async () => {
 
 // change-page, "Spent items"
 
-test('[PAGE-148] [PAGE-221] [PAGE-222] [PAGE-223] [PAGE-224] shows a task item with its mark, number and first line, an artifact with a bullet and how it was written, the rest, and a tick with the one before it', async () => {
+test('[YGcZIglkdalBtLwTfSxYsS] [XjeNnbn7Kl8VuKCKOvxWTg] [84On5duQNgJOsDei7vuM8k] [OwciHzAhtBYk5OBFdPdffb] [vAMPHo2t4z1JDS5Ls2mrHX] shows a task item with its mark, number and first line, an artifact with a bullet and how it was written, the rest, and a tick with the one before it', async () => {
   await withSpentViews(async (beat) => {
     // A third artifact, written in a way the hook doesn't write today.
     const base = breakdown()
@@ -808,7 +808,7 @@ test('[PAGE-148] [PAGE-221] [PAGE-222] [PAGE-223] [PAGE-224] shows a task item w
 
 // change-page, "Unpriced time"
 
-test('[PAGE-225] shows no cost for a part the rates cannot price', async () => {
+test('[zOCGv7gYVwy1sbvY6eHMQp] shows no cost for a part the rates cannot price', async () => {
   await withSpentViews(async (beat) => {
     const partly: TimingBreakdown = {
       ...unpriced(breakdown()),
@@ -832,7 +832,7 @@ test('[PAGE-225] shows no cost for a part the rates cannot price', async () => {
   })
 })
 
-test('[PAGE-226] [PAGE-451] [PAGE-459] shows busy times for a change with nothing priced while another shows costs', async () => {
+test('[pBQ1jjzkUNyMe7G6yyGi36] [gE6ELI6uwW1adcEw8XhXV8] [d1XGqpN82S8CxrnHMyI4um] shows busy times for a change with nothing priced while another shows costs', async () => {
   await withSpentViews(async (beat) => {
     const none: TimingBreakdown = {
       ...unpriced(breakdown()),
@@ -881,7 +881,7 @@ test('[PAGE-226] [PAGE-451] [PAGE-459] shows busy times for a change with nothin
 
 // change-page, "Opening and closing phases", "Remembered Spent measure" and "Remembered phase choices"
 
-test('[PAGE-198] keeps the phases the person opened or collapsed, and follows the latest phase for the others', async () => {
+test('[nA1Nuh0urREWn9rdqiqLcq] keeps the phases the person opened or collapsed, and follows the latest phase for the others', async () => {
   await withSpentViews(async (beat) => {
     let current = breakdown()
     const { view } = await mountTimed({
@@ -906,7 +906,7 @@ test('[PAGE-198] keeps the phases the person opened or collapsed, and follows th
 const openPhases = (view: TestPanel, key: string) =>
   openBranches(view, `change-page-phase-chevron-${key}`)
 
-test('[PAGE-199] remembers the measure and the phases opened when the panel shows again', async () => {
+test('[5TPhGgF7WupHPncGyasJce] remembers the measure and the phases opened when the panel shows again', async () => {
   await withSpentViews(async (beat) => {
     const timed = await mountTimed({
       changes: [logged()],
@@ -943,7 +943,7 @@ test('shows the same measure in every worktree, as it is chosen for the whole pa
 })
 
 // change-page, "Phases button"
-test("[PAGE-202] [PAGE-203] [PAGE-204] [PAGE-205] [PAGE-450] expands every phase from the button that starts the view's header, then collapses them all", async () => {
+test("[dWOAQNqjnpYWpfhFRkKm0q] [1JKJMcveSQnqMZNKCgQbW9] [ztTM2gxoEYL9U9JTnLuOY0] [tHf1gHBgb9mKCjun0m5w5l] [Dmni1fPupP2kiPOtiSvKcR] expands every phase from the button that starts the view's header, then collapses them all", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -999,7 +999,7 @@ test("[PAGE-202] [PAGE-203] [PAGE-204] [PAGE-205] [PAGE-450] expands every phase
   })
 })
 
-test('[PAGE-238] [PAGE-239] names a run by its model, version, effort and speed', () => {
+test('[28A9R8fLED6mTicRANf6Lp] [XVIn8pRXTSTFJrdXrwu2Vy] names a run by its model, version, effort and speed', () => {
   assert.deepEqual(
     [
       { model: 'claude-opus-5-5', effort: 'high' },
@@ -1038,7 +1038,7 @@ const onThreeRuns = (): TimingBreakdown => ({
   ],
 })
 
-test('[PAGE-232] [PAGE-235] [PAGE-237] [PAGE-238] [PAGE-240] [PAGE-241] lists the models under "Models" in the footer, each with its requests, amount and share', async () => {
+test('[VJFVugDtF1Oy1lkHznOngS] [RHlEqaqOvtx7NSGeP6k1Jt] [BTPkaHjmhG81GAhm7M8IJI] [28A9R8fLED6mTicRANf6Lp] [KAZUtzt6AopDipBuviYemz] [7zXeLDdeQqzOnhDYx09l6r] lists the models under "Models" in the footer, each with its requests, amount and share', async () => {
   await withSpentViews(async (beat) => {
     const { view, again } = await mountTimed({
       changes: [logged()],
@@ -1149,7 +1149,7 @@ const withTokens = (more: Partial<TimingBreakdown> = {}): TimingBreakdown => ({
   ...more,
 })
 
-test('[PAGE-242] splits the cost by kind of token under "Tokens", whatever rows show', async () => {
+test('[qjAhRosB8JcYpLFyyTptkW] splits the cost by kind of token under "Tokens", whatever rows show', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1179,7 +1179,7 @@ test('[PAGE-242] splits the cost by kind of token under "Tokens", whatever rows 
   })
 })
 
-test('[PAGE-243] counts the tokens by kind when none of the requests can be priced', async () => {
+test('[k8uKLTDpVWKzuYFFfKFJ1C] counts the tokens by kind when none of the requests can be priced', async () => {
   await withSpentViews(async (beat) => {
     const use = [
       { ...opusTokens, fast: true as const, read: 60_000, w1h: 9_600 },
@@ -1204,7 +1204,7 @@ test('[PAGE-243] counts the tokens by kind when none of the requests can be pric
   })
 })
 
-test('[PAGE-234] leaves the footer as it is when the phases button opens and collapses every phase', async () => {
+test('[3QyOh02YgLVLVDv9Rvj98t] leaves the footer as it is when the phases button opens and collapses every phase', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1231,7 +1231,7 @@ test('[PAGE-234] leaves the footer as it is when the phases button opens and col
   })
 })
 
-test('[PAGE-233] leaves "Models" and "Tokens" out for a change whose log records no requests', async () => {
+test('[wo3qjERSoVjAmYubUL8AwE] leaves "Models" and "Tokens" out for a change whose log records no requests', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1244,7 +1244,7 @@ test('[PAGE-233] leaves "Models" and "Tokens" out for a change whose log records
   })
 })
 
-test('[PAGE-201] forgets the phases opened of a change a read no longer finds', async () => {
+test('[3ZtZ9PYxg2g3L2z0hbfoks] forgets the phases opened of a change a read no longer finds', async () => {
   await withSpentViews(async (beat) => {
     let found = true
     const { view } = await mountTimed({
@@ -1270,7 +1270,7 @@ test('[PAGE-201] forgets the phases opened of a change a read no longer finds', 
 
 // change-page, "Header of the Spent view" and "What a full bar stands for on a page"
 
-test("[LIST-134] [PAGE-060] [PAGE-068] [PAGE-450] [PAGE-453] [PAGE-455] [PAGE-456] stands over a page's phases, and says what a full bar of its rows stands for", async () => {
+test("[T6TwC0fERw9X0rTdT2kfEo] [L5Bx0NAhD5hpusWxY3edgk] [4gjy0s8SvsuyP06pFk4FJN] [Dmni1fPupP2kiPOtiSvKcR] [ChzGFa0v1LBJ4T3dGMH0YN] [hnBPYvoLSvSoRR1GNALcrv] [Qq0bftpaRbmwJLzib14Dkr] stands over a page's phases, and says what a full bar of its rows stands for", async () => {
   await withSpentViews(async (beat) => {
     const long = {
       ...breakdown(),
@@ -1332,7 +1332,7 @@ test("[LIST-134] [PAGE-060] [PAGE-068] [PAGE-450] [PAGE-453] [PAGE-455] [PAGE-45
 })
 
 // change-page, "Spent view's measure": "A list that shows its tasks" and "Back to busy times"
-test('[PAGE-215] [PAGE-216] leaves a list that shows its tasks as it is on a press on the current entry, and has it follow a press on the other', async () => {
+test('[lU26fZHNHRhARnsd3SjasP] [u2FGVE1OvWm0Sl8WMisCDf] leaves a list that shows its tasks as it is on a press on the current entry, and has it follow a press on the other', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1379,7 +1379,7 @@ test('[PAGE-215] [PAGE-216] leaves a list that shows its tasks as it is on a pre
 
 // change-page, "Reading a change's time"
 
-test('[PAGE-227] [PAGE-452] reads a change\'s time only once its Spent view shows, with "Reading the time…" until it lands', async () => {
+test('[3pLeDkkWGzpfbQgxp5RSUn] [4fU55JOZiyvj0Nl3vDEc7a] reads a change\'s time only once its Spent view shows, with "Reading the time…" until it lands', async () => {
   await withSpentViews(async (beat) => {
     const later = deferred<TimingBreakdown>()
     const { view, asked } = await mountTimed({
@@ -1422,7 +1422,7 @@ test('[PAGE-227] [PAGE-452] reads a change\'s time only once its Spent view show
   })
 })
 
-test('[PAGE-228] [PAGE-229] [PAGE-231] reads the time again only when a read of the changes finds the busy time changed, and not while hidden', async () => {
+test('[zGgduFryZaDM9GXq53eQyY] [HkIIp80Jx76kEZDVeiZqbQ] [ci9QoeKRxHaLDa2TgeCHdk] reads the time again only when a read of the changes finds the busy time changed, and not while hidden', async () => {
   await withSpentViews(async (beat) => {
     let busy = minutes(32)
     const { view, asked } = await mountTimed({
@@ -1466,7 +1466,7 @@ test('[PAGE-228] [PAGE-229] [PAGE-231] reads the time again only when a read of 
   })
 })
 
-test('[PAGE-230] says why a read of the time failed, or keeps what an earlier read found', async () => {
+test('[6zumStWINjXktcQgiGIf9s] says why a read of the time failed, or keeps what an earlier read found', async () => {
   await withSpentViews(async (beat) => {
     const denied =
       "EACCES: permission denied, open '/repo/openspec/changes/logged/timing.jsonl'"
@@ -1561,7 +1561,7 @@ test('keeps the time that shows over an answer for another worktree, and reads i
 
 // change-page, "Spent view on a change's page"
 
-test("[PAGE-117] [PAGE-118] [PAGE-200] [PAGE-214] starts a change's Spent view at its page's left edge, and keeps the measure on another change's page", async () => {
+test("[4Cgq1TRaSnKsFeTxgM9wOx] [mBG5v0QKYPVxwMKP6sK4sa] [05vu5EzYzqjboxztCJXRaB] [kIrwnnaIoSi9ahTFsFPnrY] starts a change's Spent view at its page's left edge, and keeps the measure on another change's page", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('second')],
@@ -1582,7 +1582,7 @@ test("[PAGE-117] [PAGE-118] [PAGE-200] [PAGE-214] starts a change's Spent view a
   })
 })
 
-test("[PAGE-236] keeps the footer's open branches when the page closes and opens again", async () => {
+test("[kjpSm6sBD9JXmheVMaP7s4] keeps the footer's open branches when the page closes and opens again", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1613,7 +1613,7 @@ test("[PAGE-236] keeps the footer's open branches when the page closes and opens
   })
 })
 
-test("[DATA-122] shows a sample change's own breakdown, asking the worker for nothing", async () => {
+test("[IhyGqkjrBd706YAiZ7LtHU] shows a sample change's own breakdown, asking the worker for nothing", async () => {
   await withSpentViews(async (beat) => {
     const host = mockHost({ requests: {} })
     const view = await mountPanel({ host })
@@ -1736,7 +1736,7 @@ function underPhases(view: TestPanel): [number, number, string?][] {
   })
 }
 
-test('[PAGE-249] [PAGE-251] shows as many items of a long phase as fit, then a line that counts the others, and the footer', async () => {
+test('[78PSRc3xbwMxc33W3hwF5a] [nhj7CYFLHD98E4EaQKdu2M] shows as many items of a long phase as fit, then a line that counts the others, and the footer', async () => {
   await withSpentViews(async (beat) => {
     // "A long apply phase"
     const view = await showLong(beat, longBreakdown({ explore: 5, apply: 400 }))
@@ -1767,7 +1767,7 @@ test('[PAGE-249] [PAGE-251] shows as many items of a long phase as fit, then a l
   })
 })
 
-test("[PAGE-250] shows the latest phase's items before those of the others from the top", async () => {
+test("[pEI8v5mVtYwTHPoTy73rxL] shows the latest phase's items before those of the others from the top", async () => {
   await withSpentViews(async (beat) => {
     // "The latest phase"
     const phases = { explore: true, apply: true, verify: true }
@@ -1798,7 +1798,7 @@ test("[PAGE-250] shows the latest phase's items before those of the others from 
   })
 })
 
-test("[PAGE-252] shows every row of the footer's open branches before any item", async () => {
+test("[vtq2mGkOqcVmYwce9LbhCz] shows every row of the footer's open branches before any item", async () => {
   await withSpentViews(async (beat) => {
     // "Opening a branch of the footer"
     const view = await showLong(beat, longBreakdown({ apply: 400 }, 12))
@@ -1834,7 +1834,7 @@ const drawnPhases = (view: TestPanel) =>
     )
     .map(Number)
 
-test('[PAGE-253] counts the phases, and the rows of the footer, of a log that names more than fit', async () => {
+test('[wCR978X6LoSPmIVwTzGG34] counts the phases, and the rows of the footer, of a log that names more than fit', async () => {
   await withSpentViews(async (beat) => {
     // "More phases than fit", with long names in a script that takes 3 bytes for each letter
     const items = Object.fromEntries(

@@ -42,7 +42,7 @@ test('stops refreshing once the load settles, also when it rejects', async () =>
   assert.equal(read(refreshing), false)
 })
 
-test('[PANEL-037] does not call the loader again while a load is pending', async () => {
+test('[TLiD4BjhXkt0FW5kSVIZoV] does not call the loader again while a load is pending', async () => {
   const pending = manualLoad()
   const first = refresh(pending.load)
   const second = refresh(pending.load)

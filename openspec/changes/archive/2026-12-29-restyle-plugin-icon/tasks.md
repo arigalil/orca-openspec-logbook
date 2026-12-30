@@ -2,8 +2,8 @@
 
 ## 1. The icon
 
-- [x] 1.1 Draw `images/icon.svg` as in the design's "A book cut out in gradients", with the comment that holds Lucide's license after its `<title>`. Verify that `pnpm run lint` passes. Covers PANEL-005.
-- [x] 1.2 Make `images/icon.png` from it with the command in the design of `add-plugin-icon`, under "A 512px PNG beside its SVG". Verify that it is a 512 x 512 RGBA PNG under 256 KB with transparent corners, that the book is 96px from all four edges, that the lowest contrast between book and square at one point is at least 4.5 to 1, that the book, the tick and the gap can be told apart at 24px on a dark and a light background, and that `pnpm run validate` passes. Covers PANEL-008.
+- [x] 1.1 Draw `images/icon.svg` as in the design's "A book cut out in gradients", with the comment that holds Lucide's license after its `<title>`. Verify that `pnpm run lint` passes. Covers [Hg7VAnqAjk5mdqhFFt8ABw].
+- [x] 1.2 Make `images/icon.png` from it with the command in the design of `add-plugin-icon`, under "A 512px PNG beside its SVG". Verify that it is a 512 x 512 RGBA PNG under 256 KB with transparent corners, that the book is 96px from all four edges, that the lowest contrast between book and square at one point is at least 4.5 to 1, that the book, the tick and the gap can be told apart at 24px on a dark and a light background, and that `pnpm run validate` passes. Covers [f6d7ZnqHIsZ5vCQ1n1BC6k].
 - [x] 1.3 Replace the changeset `widen-the-icons-book.md` by one for this change (minor) that says how the icon looks now. Verify that `pnpm run lint` passes and that no other changeset names the icon.
 
 ## 2. The pictures

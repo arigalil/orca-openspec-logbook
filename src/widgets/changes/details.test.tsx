@@ -183,7 +183,7 @@ function line(view: TestPanel, key: string) {
 
 // The artifact strip: change-page's "Artifact strip".
 
-test('[PAGE-120] [PAGE-122] shows Tasks, Log and Artifacts under the dashboard, as list rows on one row, with no button after them', async () => {
+test('[qnQHlrHKtAEHHdi6uecQYb] [t2dC9PgduXSIWlbIKXITWy] shows Tasks, Log and Artifacts under the dashboard, as list rows on one row, with no button after them', async () => {
   // "Artifacts in progress".
   const states = artifacts({
     proposal: 'done',
@@ -317,7 +317,7 @@ test('[PAGE-120] [PAGE-122] shows Tasks, Log and Artifacts under the dashboard, 
   await done(view)
 })
 
-test('[PAGE-121] [PAGE-123] [PAGE-124] [DATA-024] disables Tasks while its artifact is blocked or skipped, and Artifacts while all of its own are', async () => {
+test('[ZkrnHO3CnrzxnXHBkBWXod] [KTuuSV9YKuutKsKKCBgovJ] [D41S9H52GAX6nmXH98cMlw] [w7EQeZ1aYkgX1YWXb8HRh1] disables Tasks while its artifact is blocked or skipped, and Artifacts while all of its own are', async () => {
   const view = await mountWith([
     // "Blocked and skipped artifacts".
     change(
@@ -373,7 +373,7 @@ test('[PAGE-121] [PAGE-123] [PAGE-124] [DATA-024] disables Tasks while its artif
 
 // change-page's "Log entry".
 
-test('[PAGE-183] [PAGE-186] [PAGE-187] enables Log only for a change with a timing log', async () => {
+test('[turmf34BVUF6SbnE5fkuQp] [U9gxvmZ8ARJjHV2vfYOga1] [T7m9HWmNuQhDtIjHMHgIFF] enables Log only for a change with a timing log', async () => {
   // "A change with a timing log", "A rough span only" and "No time at all".
   const work = [group('1. Work', task('1.1', false))]
   const view = await mountWith([
@@ -393,7 +393,7 @@ test('[PAGE-183] [PAGE-186] [PAGE-187] enables Log only for a change with a timi
   await done(view)
 })
 
-test('[PAGE-129] keeps the task groups and Tasks current when a disabled entry is pressed', async () => {
+test('[S4fXMMzoAkLrsDDkOB3A5G] keeps the task groups and Tasks current when a disabled entry is pressed', async () => {
   // "A disabled entry", in "Change views".
   const work = [
     group('1. Plan', task('1.1', true)),
@@ -417,7 +417,7 @@ test('[PAGE-129] keeps the task groups and Tasks current when a disabled entry i
   await done(view)
 })
 
-test('[PAGE-179] [PAGE-184] [PAGE-185] marks the chosen entry, keeps it on a second press, and shows Tasks while the chosen one is disabled', async () => {
+test('[tYAbcK6TpbsE6sBaUHnMMS] [SjUrO5Uqn6TpQSEp5QOY88] [aRfN132O7Pm8SjyY6Gsb7T] marks the chosen entry, keeps it on a second press, and shows Tasks while the chosen one is disabled', async () => {
   // "Showing the time" and "Back to Tasks from the time", and "An entry disabled since" in "Remembered view".
   const work = [group('1. Work', task('1.1', false))]
   const logged = { ...change('logged', work), busyMs: 13 * 60_000 }
@@ -447,7 +447,7 @@ test('[PAGE-179] [PAGE-184] [PAGE-185] marks the chosen entry, keeps it on a sec
 
 // change-page's "Log row".
 
-test("[PAGE-068] [PAGE-184] [PAGE-188] shows the Log row under the strip, from the left edge to the right, with the change's time tree under it", async () => {
+test("[4gjy0s8SvsuyP06pFk4FJN] [SjUrO5Uqn6TpQSEp5QOY88] [uwgoZ59uOdrxNrtd4A2xFv] shows the Log row under the strip, from the left edge to the right, with the change's time tree under it", async () => {
   // "The row for the first time": the sample change has a breakdown (see `sampleTimings`), so nothing is read.
   const key = 'show-change-time'
   const view = await mountWith([
@@ -475,7 +475,7 @@ test("[PAGE-068] [PAGE-184] [PAGE-188] shows the Log row under the strip, from t
 
 // change-page's "Change views" and "Artifacts row".
 
-test("[PAGE-125] [PAGE-126] [PAGE-127] [PAGE-128] [PAGE-279] [PAGE-281] [PAGE-283] [PAGE-339] [PAGE-377] shows the view of the entry pressed in a change's strip, and of the artifact pressed in its row, for that change alone", async () => {
+test("[O04oVkUttEe2mk2UvDbAda] [Tp8WLik5MC9bXwwXsr8P2o] [0dwPJQ1OvolBLxsSjQGauf] [la6qVjnpPaExlKTZcgNwK9] [3wbdCzXtsmEl5LUDEDidl6] [JNWPVSrnnNpODCRtGXarog] [X2t63Y3imC6eoZmCWDnrAK] [zirGMIhzBbYFZLK50qzvic] [FLTNjqkVSrxNCUwmk9f1G4] shows the view of the entry pressed in a change's strip, and of the artifact pressed in its row, for that change alone", async () => {
   const work = () => [
     group('1. Plan', task('1.1', true)),
     group('2. Build', task('2.1', false)),
@@ -590,7 +590,7 @@ test("[PAGE-125] [PAGE-126] [PAGE-127] [PAGE-128] [PAGE-279] [PAGE-281] [PAGE-28
   await done(view)
 })
 
-test('[PAGE-280] [PAGE-282] [DATA-024] [DATA-025] disables blocked and skipped artifacts in the row, and shows the first enabled one once the chosen one is', async () => {
+test('[r1jFiXzVdaF9d62evDaDoE] [UgPYdraS1dT02zmon4xr8r] [w7EQeZ1aYkgX1YWXb8HRh1] [5KlTvFmyrHXDILSVAp8jjb] disables blocked and skipped artifacts in the row, and shows the first enabled one once the chosen one is', async () => {
   // "Blocked and skipped artifacts in the row" and "A choice disabled since".
   const work = [group('1. Work', task('1.1', false))]
   const view = await mountWith([
@@ -693,7 +693,7 @@ test("keeps the dashboard's progress row over each view of a change's page", asy
 })
 
 // change-page's "Expanding the change's groups": "Another view"
-test('[PAGE-055] shows the groups button only with the Tasks view, keeping the tabs in place', async () => {
+test('[LJqM8rZa7LPEVWwkEya33H] shows the groups button only with the Tasks view, keeping the tabs in place', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   const strip = 'change-page-artifacts-add-data-worker'
@@ -715,7 +715,7 @@ test('[PAGE-055] shows the groups button only with the Tasks view, keeping the t
 
 // change-page's "Place of the buttons that expand all": "Over the sections" and "From Proposal to Specs"
 
-test('[PAGE-061] [PAGE-328] [PAGE-345] [PAGE-381] [PAGE-457] [PAGE-458] starts the Artifacts row with the button that expands all, over the chevrons, and keeps its place empty on Specs', async () => {
+test('[d7NuetcOGQucs7gPGuMVch] [ZLk5vbsq7TLk7RDH8OAYpo] [HISh58NXaU3r25FJTX22S5] [5FqlkzcQkV5YtDChI1pZxF] [xhWIeRDOIzpNS2D3OzGalr] [dqQwwQLQgRA42oUKYAybjD] starts the Artifacts row with the button that expands all, over the chevrons, and keeps its place empty on Specs', async () => {
   const key = 'add-data-worker'
   const row = `change-page-artifact-row-${key}`
   const view = await mountWith([worker()])
@@ -763,7 +763,7 @@ test('[PAGE-061] [PAGE-328] [PAGE-345] [PAGE-381] [PAGE-457] [PAGE-458] starts t
 
 // change-page's "Remembered view".
 
-test("[PAGE-176] [PAGE-177] [PAGE-182] [PAGE-281] shows a change's chosen view again when its page opens again and when the panel shows again", async () => {
+test("[AzCViMAcvMflKoup8VyYu1] [xOo75DtIyHajpJaUAc8xeA] [P2dezW33l1qS91YvYPfkPp] [JNWPVSrnnNpODCRtGXarog] shows a change's chosen view again when its page opens again and when the panel shows again", async () => {
   // "Page closed and opened" and "Hidden and shown again": the panel opens on the page left open.
   let view = await mountWith([{ ...worker(), busyMs: 60_000 }])
   await openPage(view, 'add-data-worker')
@@ -809,7 +809,7 @@ test("[PAGE-176] [PAGE-177] [PAGE-182] [PAGE-281] shows a change's chosen view a
   await done(view)
 })
 
-test('[PAGE-181] [PAGE-193] shows a view saved before the Artifacts and Log entries as the entry that holds it now, with that view chosen', async () => {
+test('[BBvBuVUf44yDBgUJN2M6tL] [lHbQBLhqw5EciFyh635nVH] shows a view saved before the Artifacts and Log entries as the entry that holds it now, with that view chosen', async () => {
   // "A view saved before the Artifacts entry", and "A Spent view saved before the Log entry".
   const memory = {
     'add-data-worker': { view: 'design' },
@@ -927,7 +927,7 @@ function fillOf(view: TestPanel, key: string): unknown {
   return boxes(line?.children)[1]?.props?.border ?? null
 }
 
-test('[LIST-024] [LIST-025] [PAGE-434] [PAGE-435] fills the lines of changes and groups in yellow while tasks are left, and in the accent once all are checked', async () => {
+test('[RdbQibHBmJ38wp1xjgkgyK] [pNQHIobSYAPLLjtPQS0g8p] [Osfm6dYUoLMIfHwuLBgpdt] [GXo6GBROpTXwp4UUltKFaG] fills the lines of changes and groups in yellow while tasks are left, and in the accent once all are checked', async () => {
   const [ticked, left] = [task('1.1', true), task('1.2', false)]
   const groups = [
     group('1. All', ticked, ticked),
@@ -968,7 +968,7 @@ test('[LIST-024] [LIST-025] [PAGE-434] [PAGE-435] fills the lines of changes and
   await done(view)
 })
 
-test("[PAGE-386] [PAGE-426] shows the share of checked tasks as a line in the dashboard on a change's page", async () => {
+test("[HyGu70piZH4v1zN6qGUkHX] [pWiU8kIy1CswzoBCfsycPZ] shows the share of checked tasks as a line in the dashboard on a change's page", async () => {
   const view = await mountWith(
     [worker(), worker(4), change('add-view-switcher')].map((item, i) => ({
       ...item,
@@ -1060,7 +1060,7 @@ test("[PAGE-386] [PAGE-426] shows the share of checked tasks as a line in the da
   await done(view)
 })
 
-test("[PAGE-051] steps a change's task groups from the header over them, and no other change's, an archived one's too", async () => {
+test("[OggSIEydSGiKv8VAfeqjG4] steps a change's task groups from the header over them, and no other change's, an archived one's too", async () => {
   const readme = change('update-readme', [
     group('1. Docs', task('1.1', false)),
     group('2. Links', task('2.1', false)),
@@ -1102,7 +1102,7 @@ test("[PAGE-051] steps a change's task groups from the header over them, and no 
   await done(view)
 })
 
-test('[LIST-039] [LIST-040] [LIST-041] gives every chevron and expander the same tooltip, Expand or Collapse, and keeps their names', async () => {
+test('[sykOtj9Aj4iFSEu4pS5Q55] [UVwd2DAqMzmEiYhyL6XwaO] [UvhrBUeVlD3nWTm1s04Nn1] gives every chevron and expander the same tooltip, Expand or Collapse, and keeps their names', async () => {
   const view = await mountWith([worker()])
   // Each of them in drawing order as [what it is, its accessible name, its tooltip]: "Expand" on each
   // closed one and "Collapse" on each open one. The buttons that open the page and step all the groups are neither.
@@ -1144,7 +1144,7 @@ test('[LIST-039] [LIST-040] [LIST-041] gives every chevron and expander the same
   await done(view)
 })
 
-test('[PAGE-387] [PAGE-390] draws a full line as a full Progress with a muted 100%, and an empty one as a plain muted pill with a muted 0%', async () => {
+test('[OXt1lqO1rU2tOmp13LRMe8] [RJRtzgQjcYTxDLqJJuZUzn] draws a full line as a full Progress with a muted 100%, and an empty one as a plain muted pill with a muted 0%', async () => {
   const view = await mountWith([
     change('all-done', [
       group('1. Done', task('1.1', true), task('1.2', true)),
@@ -1212,7 +1212,7 @@ async function underLine(
   return texts
 }
 
-test("[PAGE-386] [PAGE-387] [PAGE-392] [PAGE-393] [PAGE-394] [PAGE-396] [PAGE-397] starts a change's progress row with its busy time, all muted, and the count and percentage at the end", async () => {
+test("[HyGu70piZH4v1zN6qGUkHX] [OXt1lqO1rU2tOmp13LRMe8] [iqFa1q8abqBROeI5uCwTlh] [dA4lqZmqdZJDJ0WYsN1739] [F6n4LiGj15IvBsAAWerrla] [hD3SHLv1i4FG29LhCfKqUJ] [Z7087zxFcTtZlaRhuO1HL4] starts a change's progress row with its busy time, all muted, and the count and percentage at the end", async () => {
   const minutes = (count: number) => count * 60_000
   const eleven = [
     group(
@@ -1277,7 +1277,7 @@ test("[PAGE-386] [PAGE-387] [PAGE-392] [PAGE-393] [PAGE-394] [PAGE-396] [PAGE-39
 
 // change-list, "Times at the end of rows" and "Costs at the end of rows"; change-page, "Times button in a change's Spent cell"
 // change-list, "Times at the end of rows" and "Costs at the end of rows"
-test("[LIST-107] [LIST-140] [PAGE-158] [PAGE-159] [PAGE-441] [PAGE-442] [DATA-056] shows the changes', groups' and tasks' busy times, then their costs, as the list's header or the page's has them", async () => {
+test("[tpCv3vvcBovZWq84mPYziQ] [pboB0KdPvPl9JM8aScz4H6] [UEaLFfbQ1v9LNvyVuNeKfv] [YeoKiuIUy3w9ZKmXDl9x3A] [fItTCuQ5vZ8Tg4Kc7r1d5k] [GIs2ifwFM2ZDR0PPUlG5IS] [2zQHSL6lSxGxrF8Jr44qxY] shows the changes', groups' and tasks' busy times, then their costs, as the list's header or the page's has them", async () => {
   const timed = () => [
     group(
       '1. Work',
@@ -1414,7 +1414,7 @@ test("[LIST-107] [LIST-140] [PAGE-158] [PAGE-159] [PAGE-441] [PAGE-442] [DATA-05
 })
 
 // change-list, "Spent cell"
-test("[LIST-126] [LIST-127] [LIST-128] [LIST-129] [LIST-130] [LIST-131] [LIST-132] keeps a page's Spent cell as a list's is, the time with the cost and no button, whatever rows show", async () => {
+test("[LGJpR6QfJlCThnKLaRmx3m] [OxPdlgUXptzImQVz1mIbdB] [PVlpM9pLEt8BgEXwCHDYVH] [Q3KCRxsoimJT5Y34c0jPxd] [5gThLLp7QA7cRMAS2RLtkC] [SkPqUPUDruLQ5LCO2qVdJ2] [ZdjMbyyI9Wjrm6FJIOaGO7] keeps a page's Spent cell as a list's is, the time with the cost and no button, whatever rows show", async () => {
   const work = () => [
     group(
       '1. Work',
@@ -1491,7 +1491,7 @@ test("[LIST-126] [LIST-127] [LIST-128] [LIST-129] [LIST-130] [LIST-131] [LIST-13
 })
 
 // change-list, "Long times in the Spent cell"
-test('[LIST-133] [LIST-134] [LIST-135] rounds a busy time of 10h or more to whole hours under "Spent", after a small muted "≈", whatever rows show', async () => {
+test('[MIO6OxvP5SDiYpqVr4Sb3I] [T6TwC0fERw9X0rTdT2kfEo] [cSVGL9MfwumXVp0g2QCt0k] rounds a busy time of 10h or more to whole hours under "Spent", after a small muted "≈", whatever rows show', async () => {
   const work = () => [group('1. Work', task('1.1', true))]
   const hours = (h: number, m: number) => (h * 60 + m) * 60_000
   const view = await mountWith(
@@ -1626,7 +1626,7 @@ test('reads the old choice of a scope until the person first makes the one for i
   await done(view)
 })
 
-test('[PAGE-388] rounds the percentage in the progress row to a whole number, but never to an end it has not reached', async () => {
+test('[lJvILkT5ubOgkz2F5W2ZOH] rounds the percentage in the progress row to a whole number, but never to an end it has not reached', async () => {
   // "A share that rounds to an end".
   const tasks = (checked: number) => [
     group(
@@ -1644,7 +1644,7 @@ test('[PAGE-388] rounds the percentage in the progress row to a whole number, bu
   }
 })
 
-test('[PAGE-395] starts an archived change\'s progress row with "<1d" when it was archived the day it was created, and its archive date in the middle', async () => {
+test('[BaMeyj4Z5DhHH7NOuYGi9a] starts an archived change\'s progress row with "<1d" when it was archived the day it was created, and its archive date in the middle', async () => {
   // "Less than a day". The date as Orca writes its own, without the year while it is the current one.
   const year = new Date().getFullYear()
   const name = `${year}-12-17-quick-fix`
@@ -1666,7 +1666,7 @@ test('[PAGE-395] starts an archived change\'s progress row with "<1d" when it wa
   await done(view)
 })
 
-test("[PAGE-392] [PAGE-396] [PAGE-414] [PAGE-417] starts a change's progress row with its time and cost, a dot apart, and an archived change's with its days in the middle", async () => {
+test("[iqFa1q8abqBROeI5uCwTlh] [hD3SHLv1i4FG29LhCfKqUJ] [cBKKkefW7mRlAC279X07Zg] [aE16dEkOsY5U73aFkSIHha] starts a change's progress row with its time and cost, a dot apart, and an archived change's with its days in the middle", async () => {
   const year = new Date().getFullYear()
   const name = `${year}-12-19-show-spent-times`
   const tidy = [group('1. Tidy', task('1.1', true))]
@@ -1733,7 +1733,7 @@ test("[PAGE-392] [PAGE-396] [PAGE-414] [PAGE-417] starts a change's progress row
   await done(view)
 })
 
-test("[PAGE-415] [PAGE-416] starts an archived change's progress row with its archive date alone without a time", async () => {
+test("[4Gy9QHeNxTwipBpeoysx3x] [nOaPF05KD8mqrd3u8BIsob] starts an archived change's progress row with its archive date alone without a time", async () => {
   const view = await mountWith(
     [],
     [
@@ -1765,7 +1765,7 @@ test("[PAGE-415] [PAGE-416] starts an archived change's progress row with its ar
 
 // Groups, tasks, the read-only checklist and changes without tasks.
 
-test('[LIST-019] [LIST-028] [LIST-029] [PAGE-132] [PAGE-133] [PAGE-135] lists the task groups with their counts, leaving out groups without tasks', async () => {
+test('[VEmBzx2ZyWKPS3mxn8SrnC] [6crcvD5b5EZJWuEU7EcdK0] [ChppMPKYl17uMDhpsciEWC] [x4Tzmp9GBlWAFsszZz53F3] [NTEpzNm4YIIEFfNK9eek5n] [gWNnwg2YnKhP4FNz1tqiZs] lists the task groups with their counts, leaving out groups without tasks', async () => {
   const view = await mountWith([
     change('add-data-worker', [
       group('1. Worker entry', task('1.1', true), task('1.2', true)),
@@ -1838,7 +1838,7 @@ test('[LIST-019] [LIST-028] [LIST-029] [PAGE-132] [PAGE-133] [PAGE-135] lists th
   await done(view)
 })
 
-test('[PAGE-138] [PAGE-139] opens and collapses a group from its chevron, named after the group', async () => {
+test('[a1eSPWdB1PzWmTsBGLgSS2] [iSod4xOfqAIU4voAyUBLM2] opens and collapses a group from its chevron, named after the group', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   const chevron = () =>
@@ -1880,7 +1880,7 @@ test('[PAGE-138] [PAGE-139] opens and collapses a group from its chevron, named 
   await done(view)
 })
 
-test('[PAGE-145] [PAGE-146] [PAGE-147] [PAGE-148] [PAGE-149] [PAGE-151] shows each task with its mark, its number and the first line of its text', async () => {
+test('[xgHx6medC7fyQXZuuH3188] [pQDTUXzUDM2dChkh0AmWSk] [0MUZf8hcxt4VFlOp7depVz] [YGcZIglkdalBtLwTfSxYsS] [fkOVag7W0KdW9kzS11byE3] [vXG04UiH7JMOfivKESF5Lr] shows each task with its mark, its number and the first line of its text', async () => {
   const long =
     "Parse each change's `tasks.md` into task groups, keeping `## ` headings as titles and every `- [ ] X.Y` line as a task.\n- nested bullet\n\nVerify with fixtures."
   const view = await mountWith([
@@ -1944,7 +1944,7 @@ test('[PAGE-145] [PAGE-146] [PAGE-147] [PAGE-148] [PAGE-149] [PAGE-151] shows ea
   await done(view)
 })
 
-test("[PAGE-152] [PAGE-153] [PAGE-156] [PAGE-157] shows a task's full text in its row while its details show, each line on its own", async () => {
+test("[MvKdPbIeEd9qMS49cphmUs] [ufc5Vrvm7vnAzwdHjzzBai] [MrCpJ3vyTR7pqYOTiO68k6] [5yprubRqHgEZYXE3MCUB5N] shows a task's full text in its row while its details show, each line on its own", async () => {
   const long =
     "Parse each change's `tasks.md` into task groups, keeping every `- [ ] X.Y` line as a task.\nVerify with `fixtures`.\n\nThen a last line."
   const view = await mountWith([
@@ -2041,7 +2041,7 @@ test("keeps a task's number when its details show and it has no text", async () 
   await done(view)
 })
 
-test("[PAGE-160] keeps the checklist read-only: a task row's only control is its details expander", async () => {
+test("[3YBjuuowSU52FUmOdBu0xK] keeps the checklist read-only: a task row's only control is its details expander", async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   for (let n = 1; n <= 3; n++) {
@@ -2082,7 +2082,7 @@ test("[PAGE-160] keeps the checklist read-only: a task row's only control is its
   await done(view)
 })
 
-test("[PAGE-147] [PAGE-152] [PAGE-153] [PAGE-154] shows and hides a task's details from the expander at the end of its row", async () => {
+test("[0MUZf8hcxt4VFlOp7depVz] [MvKdPbIeEd9qMS49cphmUs] [ufc5Vrvm7vnAzwdHjzzBai] [eAVoa4VlGL8s7Rfh5WfE3h] shows and hides a task's details from the expander at the end of its row", async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   // Group 2 holds the first unchecked task, so it is open: its first task is 2.1.
@@ -2161,7 +2161,7 @@ test("[PAGE-147] [PAGE-152] [PAGE-153] [PAGE-154] shows and hides a task's detai
   await done(view)
 })
 
-test("[LIST-041] [PAGE-155] says in the name of a task's details button that the task is done, and not in its tooltip", async () => {
+test("[UvhrBUeVlD3nWTm1s04Nn1] [JEGizd5h4l4vf1R3NbuMIw] says in the name of a task's details button that the task is done, and not in its tooltip", async () => {
   // Task 2.1 is done and 2.2 isn't.
   const view = await mountWith([worker(3)])
   await openPage(view, 'add-data-worker')
@@ -2208,7 +2208,7 @@ test('shows tasks that repeat a number, as a mistyped tasks.md can', async () =>
   await done(view)
 })
 
-test('[PAGE-067] says "No tasks yet." under the artifacts of a change without task groups', async () => {
+test('[4UMNnnfOOBDiSbhMU4BkBS] says "No tasks yet." under the artifacts of a change without task groups', async () => {
   const states = artifacts({
     proposal: 'done',
     specs: 'ready',
@@ -2236,7 +2236,7 @@ test('[PAGE-067] says "No tasks yet." under the artifacts of a change without ta
 
 // Changes without artifacts, such as those on a schema other than spec-driven.
 
-test("[PAGE-147] [PAGE-157] gives a task's full text and its first line, without code marks", () => {
+test("[0MUZf8hcxt4VFlOp7depVz] [5yprubRqHgEZYXE3MCUB5N] gives a task's full text and its first line, without code marks", () => {
   const three = {
     id: '2.1',
     done: false,
@@ -2257,7 +2257,7 @@ test("[PAGE-147] [PAGE-157] gives a task's full text and its first line, without
 
 // change-page, "Long texts in a task list"
 
-test("[PAGE-173] [PAGE-174] [PAGE-175] cuts a task's first line after 300 characters until its details show, and the details after 10,000 or 200 lines", async () => {
+test("[cfvh0vEYdSysyArfHVgmw1] [clIC35IF9KBWwdyk6VPclu] [Z6CRFquZzaFA1N5i7sMPwN] cuts a task's first line after 300 characters until its details show, and the details after 10,000 or 200 lines", async () => {
   const lines = (count: number) =>
     Array.from({ length: count }, (_, n) => `Line ${n + 1}`).join('\n')
   const texts = [
@@ -2322,7 +2322,7 @@ test('cuts the title of a group after 300 characters, in the name of its chevron
   await done(view)
 })
 
-test('[PAGE-133] [PAGE-134] splits a group title into its number and the rest', () => {
+test('[NTEpzNm4YIIEFfNK9eek5n] [hUIHHaam8oWAhvLYMZrqrs] splits a group title into its number and the rest', () => {
   assert.deepEqual(splitGroupTitle('1. Worker entry'), {
     number: '1.',
     name: 'Worker entry',
@@ -2343,7 +2343,7 @@ test('[PAGE-133] [PAGE-134] splits a group title into its number and the rest', 
   )
 })
 
-test("[PAGE-134] shows a group's title without a number whole, in the color of a change's name", async () => {
+test("[hUIHHaam8oWAhvLYMZrqrs] shows a group's title without a number whole, in the color of a change's name", async () => {
   const view = await mountWith([
     change('plan', [group('2024 roadmap', task('1.1', false))]),
   ])
@@ -2366,7 +2366,7 @@ test("[PAGE-134] shows a group's title without a number whole, in the color of a
 
 // The current group and the person's own choices.
 
-test('[PAGE-136] opens the group with the first unchecked task and collapses the rest', async () => {
+test('[nHxhJJClfXLI1GvNU2Kaer] opens the group with the first unchecked task and collapses the rest', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   assert.deepEqual(openGroups(view, 'add-data-worker'), [2])
@@ -2385,7 +2385,7 @@ test('[PAGE-136] opens the group with the first unchecked task and collapses the
   await done(view)
 })
 
-test('[PAGE-137] collapses every group once every task is checked', async () => {
+test('[kKnmzvCjQcVA7MjmFVn8yz] collapses every group once every task is checked', async () => {
   const view = await mountWith([
     change('add-openspec-panel', [
       group('1. One', task('1.1', true)),
@@ -2402,7 +2402,7 @@ test('[PAGE-137] collapses every group once every task is checked', async () => 
   await done(view)
 })
 
-test('[PAGE-140] moves the open group with the work after a reload', async () => {
+test('[Sy9Lmr7CdjUZlMCSLAqMO8] moves the open group with the work after a reload', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   assert.deepEqual(openGroups(view, 'add-data-worker'), [2])
@@ -2415,7 +2415,7 @@ test('[PAGE-140] moves the open group with the work after a reload', async () =>
   await done(view)
 })
 
-test('[PAGE-141] keeps a group the person opened open across a reload', async () => {
+test('[NkyJe7fPkg1o4eYmaPEfJZ] keeps a group the person opened open across a reload', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   await pressChevron(view, 'add-data-worker', 1)
@@ -2432,7 +2432,7 @@ test('[PAGE-141] keeps a group the person opened open across a reload', async ()
   await done(view)
 })
 
-test('[PAGE-142] keeps a group the person collapsed collapsed when the page closes and opens again', async () => {
+test('[wQWBC7e2rDc0kp0mZb5Unn] keeps a group the person collapsed collapsed when the page closes and opens again', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   await pressChevron(view, 'add-data-worker', 2)
@@ -2487,7 +2487,7 @@ test('keeps a separate choice for each of two groups with the same title', async
 // Remembered choices: a second mount with what the first persisted stands for the panel shown again
 // after being hidden, which Orca unloads, and for Orca restarted (see `remount`).
 
-test('[PAGE-143] [PAGE-144] keeps the groups the person opened or collapsed when the panel shows again, as after a restart', async () => {
+test('[BjDjkGTGGChbxfLjc8rUep] [wN1QhhKIhLOleq7R14S7oM] keeps the groups the person opened or collapsed when the panel shows again, as after a restart', async () => {
   let view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   // The current group is the second: the person opens the first and collapses it.
@@ -2518,7 +2518,7 @@ test('[PAGE-143] [PAGE-144] keeps the groups the person opened or collapsed when
   await done(view)
 })
 
-test("[LIST-114] keeps a task's details shown when the panel shows again", async () => {
+test("[aBoJBGBPY4ihZQEZa24vHT] keeps a task's details shown when the panel shows again", async () => {
   let view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   await view.press({ testId: 'change-page-expander-add-data-worker:2:1' })
@@ -2536,7 +2536,7 @@ test("[LIST-114] keeps a task's details shown when the panel shows again", async
   await done(view)
 })
 
-test("[PAGE-135] [DATA-025] shows the sample changes' pages as the spec's cases", async () => {
+test("[gWNnwg2YnKhP4FNz1tqiZs] [5KlTvFmyrHXDILSVAp8jjb] shows the sample changes' pages as the spec's cases", async () => {
   const view = await mountPanel()
   await onPages(
     view,
@@ -2646,7 +2646,7 @@ const isLineMuted = (view: TestPanel, key: string) =>
   view.findAll({ type: 'Text' }).find(({ path }) => path.includes(`/${key}/`))
     ?.props.muted === true
 
-test('[PAGE-161] [PAGE-162] shows as many tasks as fit with every group open, and counts the others under their groups', async () => {
+test('[mOB3sz1OfTwLmmJKUA9Cyv] [lAyvcdLdXDhsQh9CrNteni] shows as many tasks as fit with every group open, and counts the others under their groups', async () => {
   // "Every group opened"
   const view = await mountPage({
     item: change('long', tasksIn({ groups: 50 })),
@@ -2677,7 +2677,7 @@ test('[PAGE-161] [PAGE-162] shows as many tasks as fit with every group open, an
   await done(view)
 })
 
-test('[PAGE-163] [PAGE-164] counts the tasks of one group that is too long by itself, from where their text starts', async () => {
+test('[n8jJanbiB0LcHrJNkrCrAK] [FNKcyTgTqo6YodXhSIUo5D] counts the tasks of one group that is too long by itself, from where their text starts', async () => {
   // "One group too long by itself"
   const view = await mountPage({
     item: change('long', tasksIn({ count: 1000 })),
@@ -2713,7 +2713,7 @@ test('[PAGE-163] [PAGE-164] counts the tasks of one group that is too long by it
   assert.ok(lines.includes("1 task isn't shown."), lines.join())
 })
 
-test('[PAGE-166] shows more of a long group once the sessions under it are collapsed', async () => {
+test('[7i167SYyEdEYC5Fn7W2FLz] shows more of a long group once the sessions under it are collapsed', async () => {
   // "Sessions collapsed"
   const item = change('long', tasksIn({ count: 400 }))
   const view = await mountPage({
@@ -2736,7 +2736,7 @@ test('[PAGE-166] shows more of a long group once the sessions under it are colla
   await done(view)
 })
 
-test('[PAGE-165] leaves tasks out once the rows show times, and shows them again without', async () => {
+test('[UuxVL3uX5QIHZKWyswAKtw] leaves tasks out once the rows show times, and shows them again without', async () => {
   // "More at a row's end"
   const item = change('long', tasksIn({ groups: 2, count: 200 }))
   const timed = item.taskGroups.map((of) => ({
@@ -2763,7 +2763,7 @@ test('[PAGE-165] leaves tasks out once the rows show times, and shows them again
   await done(view)
 })
 
-test('[PAGE-167] [PAGE-168] shows the tasks of the group with the first unchecked task before the others', async () => {
+test('[7HOIcct0V4rCom0PkLG9so] [zXAFxVJfXVDKhpVffjL3KP] shows the tasks of the group with the first unchecked task before the others', async () => {
   // "Work in a late group"
   const view = await mountPage({
     item: change('long', tasksIn({ groups: 50, checked: 485 })),
@@ -2799,7 +2799,7 @@ test('[PAGE-167] [PAGE-168] shows the tasks of the group with the first unchecke
   await done(checked)
 })
 
-test('[PAGE-169] shows a long list again after the panel was hidden with every group open, and goes on updating', async () => {
+test('[Yjokj73QWuwvhZVgKjajvp] shows a long list again after the panel was hidden with every group open, and goes on updating', async () => {
   // "Shown again"
   const long = (checked: number) =>
     change('long', tasksIn({ groups: 50, checked }))
@@ -2832,7 +2832,7 @@ const startedGroups = (count: number) =>
     group(`${n}. Group`, task(`${n}.1`, true), task(`${n}.2`, false))
   )
 
-test('[PAGE-171] shows the first of so many groups that their rows do not fit, then that at work, and counts the others', async () => {
+test('[lgys1BiYtdhbBWs7S7X4IJ] shows the first of so many groups that their rows do not fit, then that at work, and counts the others', async () => {
   // "More groups than fit"
   const item = (checked: number) =>
     change('long', tasksIn({ groups: 1000, count: 3, checked }))
@@ -2861,7 +2861,7 @@ test('[PAGE-171] shows the first of so many groups that their rows do not fit, t
   await done(view)
 })
 
-test('[PAGE-172] leaves out the last groups once their rows no longer fit all open, and shows them again collapsed', async () => {
+test('[z1baumVwcD8piPsAwqs7kB] leaves out the last groups once their rows no longer fit all open, and shows them again collapsed', async () => {
   // "Opening more groups than fit"
   const view = await mountPage({ item: change('long', startedGroups(200)) })
   const line = 'change-page-groups-left-long'
@@ -3166,7 +3166,7 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
   await done(view)
 })
 
-test('[PAGE-170] keeps 1,000 tasks of 2,000 characters within what Orca takes, over no sessions and the most there can be', async () => {
+test('[OzNp75HNzIEm5uBH0aYU4a] keeps 1,000 tasks of 2,000 characters within what Orca takes, over no sessions and the most there can be', async () => {
   // In a script that takes 3 bytes for each letter too, where the size of Orca's message is what limits them.
   for (const [letter, name] of [
     ['x', 'long'],

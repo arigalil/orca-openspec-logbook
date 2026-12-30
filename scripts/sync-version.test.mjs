@@ -19,7 +19,7 @@ const script = 'scripts/sync-version.mjs'
 const orca = 'orca-plugin.json'
 const timing = 'claude-plugin/.claude-plugin/plugin.json'
 
-test("[TIMING-107] gives both plugins the version that a release raises package.json's to", () => {
+test("[6nbKJPD5mEBds6htf1a49Q] gives both plugins the version that a release raises package.json's to", () => {
   const { status, versions } = run({
     'package.json': '0.2.0',
     [orca]: '0.1.0',
@@ -33,7 +33,7 @@ test("[TIMING-107] gives both plugins the version that a release raises package.
   })
 })
 
-test("[TIMING-108] fails the check while the plugins' versions differ, and names the file that is behind", () => {
+test("[gR68pTex2NziQoxT4DcSib] fails the check while the plugins' versions differ, and names the file that is behind", () => {
   for (const behind of [orca, timing]) {
     const { status, stderr } = run(
       {

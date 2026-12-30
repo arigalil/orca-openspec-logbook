@@ -1,8 +1,0 @@
-# The prefix of each capability's scenario IDs. The next number comes from the specs and the archive, not from here.
-about-page: ABOUT
-change-list: LIST
-change-page: PAGE
-panel-data: DATA
-sessions: SESSION
-sidebar-panel: PANEL
-timing-log: TIMING

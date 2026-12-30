@@ -5,12 +5,12 @@
 ### Requirement: Requested access
 The plugin SHALL ask Orca for one capability, reading the person's projects and workspaces, and SHALL run its own code in a separate process only to read the `openspec` folder of the worktree focused in Orca. It SHALL change no file, and SHALL read no file outside that folder.
 
-#### Scenario: [PANEL-046] Approving the plugin
+#### Scenario: [4NoHQ8FGlOezBsgE6vcMAS] Approving the plugin
 - **WHEN** Orca asks the person to approve the plugin
 - **THEN** the approval says that the plugin runs its own code in a separate process
 - **AND** reading the person's projects and workspaces is the only capability it lists
 
-#### Scenario: [PANEL-047] Reading the worktree
+#### Scenario: [DPtXGm13lIPjNSHsdmJHB1] Reading the worktree
 - **GIVEN** the worktree's changes show
 - **WHEN** the panel reads them
 - **THEN** no file in the worktree changes
@@ -21,23 +21,23 @@ The plugin SHALL ask Orca for one capability, reading the person's projects and 
 ### Requirement: Views
 The panel SHALL show three views, Changes, Archive and Specs, in that order, as a row under the header, or under the title row while one shows there, and SHALL show the selected view's content below that row. The panel SHALL open on Changes. While a change's page shows, the views row and the selected view's content SHALL be hidden, and closing the page SHALL show them again with Changes selected.
 
-#### Scenario: [PANEL-050] Views on first show
+#### Scenario: [l0eb92nKTIJP7fpOTbTjIO] Views on first show
 - **WHEN** the panel is shown for the first time
 - **THEN** a row under the header shows "Changes", "Archive" and "Specs" in that order
 - **AND** Changes is the selected view and its content shows below the row
 
-#### Scenario: [PANEL-051] Switching views
+#### Scenario: [XSqhntwAc2dO9iGPoJUI7J] Switching views
 - **GIVEN** Changes is the selected view
 - **WHEN** the person presses "Archive"
 - **THEN** Archive becomes the selected view and its content replaces the Changes content
 
-#### Scenario: [PANEL-052] A change's page
+#### Scenario: [0ppXb5njQAZnKsjt22ID9Q] A change's page
 - **GIVEN** Changes is the selected view
 - **WHEN** the person opens a change's page
 - **THEN** the views row and the Changes content no longer show
 - **AND** closing the page shows them again, with Changes selected
 
-#### Scenario: [PANEL-053] Under a title row
+#### Scenario: [EktuiWe6bNdy3qNEjFkoR3] Under a title row
 - **GIVEN** a title row shows under the header, such as "Sample changes"
 - **WHEN** the panel is shown
 - **THEN** the views row comes directly under the title row
@@ -45,37 +45,37 @@ The panel SHALL show three views, Changes, Archive and Specs, in that order, as 
 ### Requirement: Empty state
 A view with nothing to show SHALL show, below the header and the views row, an empty state titled "Nothing to show yet" whose description names what the view will list. While the Changes view shows the focused worktree's changes and there is nowhere to read them from, the description SHALL say why instead: "Open a worktree to see its changes.", "This worktree has no openspec folder." or "Changes in remote worktrees can't be read yet."
 
-#### Scenario: [PANEL-066] Empty state on first show
+#### Scenario: [rQus7oNtilTIKLyXwK6GUL] Empty state on first show
 - **GIVEN** the person chose the worktree's changes
 - **AND** the focused worktree's `openspec/changes` folder holds no change
 - **WHEN** the panel is shown for the first time after Orca starts, and its first read finishes
 - **THEN** an empty state titled "Nothing to show yet" appears below the views row, with the description "Active changes will show up here."
 
-#### Scenario: [PANEL-068] Empty state for each view
+#### Scenario: [D0LOtqQdA1fQahQn32Dr8m] Empty state for each view
 - **WHEN** the selected view has nothing to show
 - **THEN** an empty state titled "Nothing to show yet" appears below the views row
 - **AND** its description reads "Active changes will show up here." for Changes, unless it says why there is nothing to read, "Archived changes will show up here." for Archive and "Specs will show up here." for Specs
 
-#### Scenario: [PANEL-067] Empty state after a reload
+#### Scenario: [6N1uIph5aHupNpKSr3Xh0Z] Empty state after a reload
 - **GIVEN** the selected view has nothing to show
 - **WHEN** a reload finishes and the view still has nothing to show
 - **THEN** the panel shows the same empty state
 
-#### Scenario: [PANEL-069] A view with content
+#### Scenario: [0N1w44qo4cAySWLv8nx3V0] A view with content
 - **WHEN** the selected view has something to show
 - **THEN** no empty state appears
 
-#### Scenario: [PANEL-043] No worktree focused
+#### Scenario: [Q62fiIni8kUqHSECXOHI3t] No worktree focused
 - **GIVEN** the worktree's changes show
 - **WHEN** Orca focuses no worktree
 - **THEN** the Changes view's empty state reads "Open a worktree to see its changes."
 
-#### Scenario: [PANEL-044] No openspec folder
+#### Scenario: [uBP5OUn3Q4ENZVNDxUDMxW] No openspec folder
 - **GIVEN** the worktree's changes show
 - **WHEN** a read finds no `openspec` folder in the focused worktree
 - **THEN** the Changes view's empty state reads "This worktree has no openspec folder."
 
-#### Scenario: [PANEL-045] A remote worktree
+#### Scenario: [3bli5IxSN04iSrdlahKpBl] A remote worktree
 - **GIVEN** the worktree's changes show
 - **WHEN** Orca focuses a worktree on another machine, such as one reached over SSH
 - **THEN** the Changes view's empty state reads "Changes in remote worktrees can't be read yet."

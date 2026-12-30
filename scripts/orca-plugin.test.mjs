@@ -43,7 +43,7 @@ function pixelRows(png) {
   return rows
 }
 
-test('[PANEL-008] has as much space beside the book as above and below it', () => {
+test('[f6d7ZnqHIsZ5vCQ1n1BC6k] has as much space beside the book as above and below it', () => {
   const rows = pixelRows(readFileSync(icon))
   const columns = Array.from({ length: rows[0].length / 4 }, (_, x) => x)
   assert.deepEqual([columns.length, rows.length], [512, 512])
@@ -60,14 +60,14 @@ test('[PANEL-008] has as much space beside the book as above and below it', () =
 // What Orca itself does, and how the icon reads there, takes a person's eyes. The tests in TypeScript can't hold these:
 // Orca's typings don't have `test.todo`.
 test.todo(
-  "[PANEL-001] shows the panel in the right sidebar once the plugin's tab is selected"
+  "[n79HMCBQTQLf7iCp4516Vg] shows the panel in the right sidebar once the plugin's tab is selected"
 )
 test.todo(
-  '[PANEL-005] shows the book beside the name in Settings → Plugins, mint to pink on dark blue and violet'
+  '[Hg7VAnqAjk5mdqhFFt8ABw] shows the book beside the name in Settings → Plugins, mint to pink on dark blue and violet'
 )
 test.todo(
-  '[PANEL-006] keeps its colors in a light theme, with nothing around its corners but the background'
+  '[6bBo96csKxlpBu7X2dvrla] keeps its colors in a light theme, with nothing around its corners but the background'
 )
 test.todo(
-  '[PANEL-007] tells the book, its tick and the gap of its pages apart at 24px'
+  '[NdVwVgnHxcMzYl0aYiyv27] tells the book, its tick and the gap of its pages apart at 24px'
 )

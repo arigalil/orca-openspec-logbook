@@ -6,8 +6,8 @@
 
 ## 2. The full text in the row
 
-- [x] 2.1 Add `taskText(task)` to `src/widgets/changes/details.tsx`: the task's full text without backticks, its lines kept. Make `taskLine(task)` its first line (design: "`taskText()` beside `taskLine()`"). Add a test next to `splitGroupTitle`'s (`taskLine` had none of its own): a task of three lines keeps them, backticks go from every line, and `taskLine` still gives the first line. Verify that the new tests and `npm run typecheck` pass. Covers LIST-197, LIST-251.
-- [x] 2.2 Give `treeNode()` in `src/shared/ui/tree.tsx` the `wrap: { key }` option: the text split on line breaks, blank lines skipped, one untruncated `xs` `Text` per line in a column keyed `wrap.key`; the label's box with `paddingY="xs"`, number included; and `align="start"` on the row and on the prefix's box in `src/shared/ui/text.tsx` (design: "`treeNode()` gets `wrap`"). Update `treeNode`'s doc comment to match. Nothing passes `wrap` yet, so verify that `npm run typecheck`, `npm run lint`, `npm test` and `npm run check` pass with no test changed. Revised on 2026-12-19 at the person's ask: the number now starts the first line inside the column, as one block with the text, so `prefixedText()` is back as it was; checked again with tests and shots at 241, 280 and 330px. Then, at the same ask, collapsed task and group rows became one line too (`inlinePrefix`), so the gap after the number is the same space in both states, and the task expander shows a plus and a minus; checked the same way. Covers LIST-214, LIST-250, LIST-251.
+- [x] 2.1 Add `taskText(task)` to `src/widgets/changes/details.tsx`: the task's full text without backticks, its lines kept. Make `taskLine(task)` its first line (design: "`taskText()` beside `taskLine()`"). Add a test next to `splitGroupTitle`'s (`taskLine` had none of its own): a task of three lines keeps them, backticks go from every line, and `taskLine` still gives the first line. Verify that the new tests and `npm run typecheck` pass. Covers [uItduEEycI7y38cGUqAbVe], [ZI4dgfrXVjEnI9U4OyTmcm].
+- [x] 2.2 Give `treeNode()` in `src/shared/ui/tree.tsx` the `wrap: { key }` option: the text split on line breaks, blank lines skipped, one untruncated `xs` `Text` per line in a column keyed `wrap.key`; the label's box with `paddingY="xs"`, number included; and `align="start"` on the row and on the prefix's box in `src/shared/ui/text.tsx` (design: "`treeNode()` gets `wrap`"). Update `treeNode`'s doc comment to match. Nothing passes `wrap` yet, so verify that `npm run typecheck`, `npm run lint`, `npm test` and `npm run check` pass with no test changed. Revised on 2026-12-19 at the person's ask: the number now starts the first line inside the column, as one block with the text, so `prefixedText()` is back as it was; checked again with tests and shots at 241, 280 and 330px. Then, at the same ask, collapsed task and group rows became one line too (`inlinePrefix`), so the gap after the number is the same space in both states, and the task expander shows a plus and a minus; checked the same way. Covers [j3LIyeMtIooDC5M1bvkmB6], [fjIoAfryw3g6fLtbGShbCT], [ZI4dgfrXVjEnI9U4OyTmcm].
 - [x] 2.3 In `taskNode` (`details.tsx`), pass the full text with `wrap: { key: '<id>-task-details-<taskKey>' }` while the task's details show, and drop the placeholder line. Update `changeDetails()`'s doc comment, which describes the placeholder. Then update the tests in `src/widgets/changes/details.test.tsx`, `list.test.tsx` and `page-parts.test.tsx` that read the placeholder, its place under the row or its inset, so they check that:
   - while the details show, the `changes-task-details-…` column sits inside the task's row and holds one `Text` per line, none truncated;
   - while they are hidden, the row shows one truncated first line, as before;
@@ -15,7 +15,7 @@
   - the expander's names and tooltips are as they were;
   - a task whose details were left showing shows its full text after `remount()`.
 
-  Verify that `npm test` and `npm run check` pass. Covers LIST-111, LIST-197, LIST-214, LIST-215.
+  Verify that `npm test` and `npm run check` pass. Covers [tveRnC6F2z0hCS8b5LVf8S], [uItduEEycI7y38cGUqAbVe], [j3LIyeMtIooDC5M1bvkmB6], [gNpgQa45EPPYeGvo6RiMRt].
 
 ## 3. In Orca
 
@@ -26,7 +26,7 @@
   - the group's guide runs past the full text to the group's last task;
   - a task whose details are hidden looks as it did.
 
-  If the text is squeezed, apply the fallback in design.md's Risks, record what was done there, and take the shots again. Done on 2026-12-19 with tasks 2.1 and 2.2 open, by swapping `dataSource` (not persisted), `taskDetails` and the route, restored afterwards: no refused layout, the text wraps across the full width (no fallback needed), 2.2's lines each start their own line, the mark, number and expander sit on the first line, and the group's guide runs past both. Covers LIST-239, LIST-250.
+  If the text is squeezed, apply the fallback in design.md's Risks, record what was done there, and take the shots again. Done on 2026-12-19 with tasks 2.1 and 2.2 open, by swapping `dataSource` (not persisted), `taskDetails` and the route, restored afterwards: no refused layout, the text wraps across the full width (no fallback needed), 2.2's lines each start their own line, the mark, number and expander sit on the first line, and the group's guide runs past both. Covers [1sR6w0brOtoJ8le6kYS7f4], [fjIoAfryw3g6fLtbGShbCT].
 - [x] 3.2 Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run check`, `npm run validate` and `openspec validate show-full-task-text --strict`. Verify that each exits 0, and that `npm test` reports at least the count from 1.1.
 
 ## Workflow follow-up

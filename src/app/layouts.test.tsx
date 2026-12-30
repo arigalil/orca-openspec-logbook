@@ -41,7 +41,7 @@ import {
 const tabNames = (view: TestPanel) =>
   view.findAll({ type: 'Text' }).filter((item) => item.path.includes('/tabs/'))
 
-test('[PANEL-039] [PANEL-050] [PANEL-051] [PANEL-061] shows the active changes, the archived ones or the specs, one at a time, from the tabs under the title', async () => {
+test('[6rasmVGIzuzUwZ7ypPooK3] [l0eb92nKTIJP7fpOTbTjIO] [XSqhntwAc2dO9iGPoJUI7J] [tUwyvME30rQOeDf1tIHeJ1] shows the active changes, the archived ones or the specs, one at a time, from the tabs under the title', async () => {
   const readme = change('update-readme', [group('1. Docs', task('1.1', false))])
   const view = await mountWith([worker(), readme], sixArchived().slice(0, 2))
   const active = ['add-data-worker', 'update-readme']
@@ -86,7 +86,7 @@ test('[PANEL-039] [PANEL-050] [PANEL-051] [PANEL-061] shows the active changes, 
 })
 
 // "Press on the selected tab"
-test('[PANEL-055] changes nothing on a press on the tab that shows', async () => {
+test('[spikcNwZhV4MOPSDMOjaE3] changes nothing on a press on the tab that shows', async () => {
   const tidyUp = change('tidy-up', [group('1. Work', task('1.1', true))])
   const view = await mountWith(
     [worker(), tidyUp, change('add-view-switcher')],
@@ -106,7 +106,7 @@ test('[PANEL-055] changes nothing on a press on the tab that shows', async () =>
   await done(view)
 })
 
-test("[PANEL-050] [PANEL-061] [PANEL-062] draws the tabs as it draws a change's artifacts, under the header, with as much room over them", async () => {
+test("[l0eb92nKTIJP7fpOTbTjIO] [tUwyvME30rQOeDf1tIHeJ1] [q3rdaTvn25d8KsOSWmxwFL] draws the tabs as it draws a change's artifacts, under the header, with as much room over them", async () => {
   // With a timing log, so the change's Spent is enabled, as the panel's own tabs are.
   const view = await mountWith([{ ...worker(), busyMs: 60_000 }])
   const node = (key: string) => nodes(view).find((item) => item.key === key)
@@ -210,7 +210,7 @@ test("[PANEL-050] [PANEL-061] [PANEL-062] draws the tabs as it draws a change's 
   await done(view)
 })
 
-test('[PANEL-051] gives each tab a scrolling body of its own, so that a press opens another one at its top', async () => {
+test('[XSqhntwAc2dO9iGPoJUI7J] gives each tab a scrolling body of its own, so that a press opens another one at its top', async () => {
   const view = await mountWith([worker()], sixArchived())
   /**
    * What scrolls but the Sessions footer's rows, as [its key, whether it fills the height left]. Orca keeps a
@@ -233,7 +233,7 @@ test('[PANEL-051] gives each tab a scrolling body of its own, so that a press op
 
 // Sidebar-panel's "Selected view marking": "Without the changes button", and change-list's "Changes button": "Only
 // archived changes"
-test("[LIST-064] [PANEL-063] starts a list's header with the changes button while the tab lists changes, active or archived, and gives the tabs the whole row on each", async () => {
+test("[hlPgZYWQxlFFnN7Cb8OJXO] [sNIWlXbs8P5ZhuUwfpEiFu] starts a list's header with the changes button while the tab lists changes, active or archived, and gives the tabs the whole row on each", async () => {
   const view = await mountWith([worker()], sixArchived())
   const node = (key: string) => nodes(view).find((item) => item.key === key)
   /** Whether the button shows, and what the tabs' row holds: the tabs alone, with nothing after them. */
@@ -260,7 +260,7 @@ test("[LIST-064] [PANEL-063] starts a list's header with the changes button whil
   await done(view)
 })
 
-test("[PAGE-063] [PANEL-052] shows the tabs neither on a change's page nor under the component gallery", async () => {
+test("[1mIvLQqnS9Mz40ytnFPGe3] [0ppXb5njQAZnKsjt22ID9Q] shows the tabs neither on a change's page nor under the component gallery", async () => {
   const view = await mountWith([worker()], sixArchived())
   await showTab(view, 'archived')
   await openPage(view, 'archive/2026-12-17-f')
@@ -272,7 +272,7 @@ test("[PAGE-063] [PANEL-052] shows the tabs neither on a change's page nor under
   await done(view)
 })
 
-test('[DATA-086] [PANEL-050] [PANEL-056] [PANEL-057] opens on the tab the person left showing, and on the active changes until the first press', async () => {
+test('[qfzvuPM0lwZKDVHpvNEtRi] [l0eb92nKTIJP7fpOTbTjIO] [LkrgqOBbrJ73doEgqxAdL1] [V33iqRHjqOc1Em0kn4OhYE] opens on the tab the person left showing, and on the active changes until the first press', async () => {
   const view = await mountPanel()
   const samples = sampleActive
   const archivedSamples = sampleArchivedChanges.map(
@@ -364,7 +364,7 @@ const workspaceOnPage = (view: TestPanel) =>
     .find((item) => item.path.includes('/change-page-workspace/'))
 
 // Change-page's "Change page header": "Header on a change's page" and "Leaving the page"
-test("[PAGE-004] [PAGE-016] [PAGE-017] [DATA-011] starts the header of a change's page with the worktree's name and the buttons as they were, with the change's title row under them, and shows the worktree's title again once it closes", async () => {
+test("[IU6lTTWtUvLjYSCg0hYcPb] [mCSANlmUgJEMOJXlHTuWZu] [7yfz4vyZjLo7smPLVNa0B9] [d1X7fhBuzAB7hSZq7vw72c] starts the header of a change's page with the worktree's name and the buttons as they were, with the change's title row under them, and shows the worktree's title again once it closes", async () => {
   const view = await mountOnWorktree({ changes: [worker()] })
   await focus(view, 'main')
   const inHeader = (type: 'Text' | 'Badge' | 'IconButton') =>
@@ -420,7 +420,7 @@ test("[PAGE-004] [PAGE-016] [PAGE-017] [DATA-011] starts the header of a change'
 })
 
 // change-page, "Change page title row": "A change without artifacts"
-test('[PAGE-018] [PAGE-022] ends the title row of a change with its name, without artifacts too', async () => {
+test('[FCHk4ZjR7WMlqEcgYRQVOU] [3BvX4xb0h161UUSRgziwvl] ends the title row of a change with its name, without artifacts too', async () => {
   const research = change('try-research', [
     group('Tasks', task('1', true), task('2', false)),
   ])
@@ -457,7 +457,7 @@ test('[PAGE-018] [PAGE-022] ends the title row of a change with its name, withou
 // The workspace's name on a change's page: change-page's "Workspace's name on a change's page".
 
 // "An active change", "An archived change" and "A workspace without a name of its own"
-test("[PAGE-004] [PAGE-005] [PAGE-006] names the workspace over the change's name on its page, active or archived, muted and small, from the panel's left edge", async () => {
+test("[IU6lTTWtUvLjYSCg0hYcPb] [O4mbVBt1tkXxu1FKLiC4mq] [lk0CJTPJcxDI8lkNAxdKYP] names the workspace over the change's name on its page, active or archived, muted and small, from the panel's left edge", async () => {
   const view = await mountOnWorktree({
     changes: [worker()],
     archive: sixArchived(),
@@ -504,7 +504,7 @@ test("[PAGE-004] [PAGE-005] [PAGE-006] names the workspace over the change's nam
 })
 
 // Change-page's "Badge of an archived change": "An active change", "An archived change" and "A long name"
-test("[PAGE-012] [PAGE-013] [PAGE-014] [PAGE-019] [PAGE-091] shows an archived change's badge right after its name, whole beside a long name too, and an active change's page without one", async () => {
+test("[3lhsNGlg23ZMa4ff57KfsX] [1650GPQQVv6TIBm10nC8YD] [pGoSMAwo6P6sRLmec7uq6X] [CX8Dgg5c8sqebmdaI2t9eD] [q3VmuLRzo5SbJOpHieeYpe] shows an archived change's badge right after its name, whole beside a long name too, and an active change's page without one", async () => {
   const long = 'a-name-that-is-much-longer-than-the-room-that-a-panel-has'
   const view = await mountOnWorktree({
     changes: [worker()],
@@ -561,7 +561,7 @@ test("[PAGE-012] [PAGE-013] [PAGE-014] [PAGE-019] [PAGE-091] shows an archived c
 })
 
 // "Another workspace focused"
-test('[PAGE-007] names the workspace that Orca focuses over the page left open there', async () => {
+test('[5jfXRaDrz0kC3YfJfEXAJk] names the workspace that Orca focuses over the page left open there', async () => {
   const view = await mountOnWorktree({
     changes: [worker(), change('add-scan')],
   })
@@ -577,7 +577,7 @@ test('[PAGE-007] names the workspace that Orca focuses over the page left open t
 })
 
 // "A sample change"
-test("[PAGE-008] names the sample project over a sample change's name, whatever workspace Orca focuses", async () => {
+test("[CP4vJ3AMQAeUZUvaoPkJnw] names the sample project over a sample change's name, whatever workspace Orca focuses", async () => {
   const view = await mountPanel()
   await focus(view, 'OSLB-11')
   const [sample] = sampleActive
@@ -589,7 +589,7 @@ test("[PAGE-008] names the sample project over a sample change's name, whatever 
 })
 
 // "A long name", and that of "Change page title row"
-test("[PAGE-009] [PAGE-021] shortens a long workspace's name before the header's buttons, and a long change's name at the panel's edge, each on one line", async () => {
+test("[FitGu8DeOryrK96jLQlNpC] [ZNYFrTn3SaC3oxqJqyqCPc] shortens a long workspace's name before the header's buttons, and a long change's name at the panel's edge, each on one line", async () => {
   const long = 'a-name-that-is-much-longer-than-the-room-that-a-panel-has'
   const view = await mountOnWorktree({ changes: [change(long)] })
   await focus(view, long)
@@ -619,7 +619,7 @@ test("[PAGE-009] [PAGE-021] shortens a long workspace's name before the header's
 })
 
 // "A change no longer found", and "A change's badge once it isn't found"
-test("[PAGE-010] [PAGE-015] keeps the workspace's name over the name of a change that is no longer found, and an archived change's badge after it", async () => {
+test("[cZhBDAofcUHR4RVpSvOl7S] [DXnbVeOuh8x1KvM7oxop0x] keeps the workspace's name over the name of a change that is no longer found, and an archived change's badge after it", async () => {
   const lists = { changes: [worker()], archive: sixArchived() }
   const view = await mountOnWorktree(lists)
   await focus(view, 'OSLB-11')
@@ -646,7 +646,7 @@ test("[PAGE-010] [PAGE-015] keeps the workspace's name over the name of a change
 })
 
 // "No workspace known yet"
-test('[PAGE-011] shows the buttons alone on the first line of a page opened before Orca names the workspace, and moves nothing when it does', async () => {
+test('[C3ypQ7pk6xZBmbaCnVcoZm] shows the buttons alone on the first line of a page opened before Orca names the workspace, and moves nothing when it does', async () => {
   const view = await mountOnWorktree({ changes: [worker()] })
   await openPage(view, 'add-data-worker')
   /** The header's rows, what is on the first one, and its buttons, whose 24px keep its height. */

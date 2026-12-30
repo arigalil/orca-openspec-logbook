@@ -105,7 +105,7 @@ test("forgets a change's view with its other choices once a read no longer finds
   })
 })
 
-test("[PAGE-180] forgets a change's chosen artifact with its other choices once a read no longer finds it", () => {
+test("[SvpkyoqcVumnV3eLcVshLa] forgets a change's chosen artifact with its other choices once a read no longer finds it", () => {
   reset()
   rememberChange('add-data-worker', () => ({
     view: 'artifacts',
@@ -131,7 +131,7 @@ test("[PAGE-180] forgets a change's chosen artifact with its other choices once 
   assert.deepEqual(read(shownMemory).changes, {})
 })
 
-test("[PAGE-181] [PAGE-193] reads a change's view and what its rows hold as the strip shows them, views saved by earlier versions included", () => {
+test("[BBvBuVUf44yDBgUJN2M6tL] [lHbQBLhqw5EciFyh635nVH] reads a change's view and what its rows hold as the strip shows them, views saved by earlier versions included", () => {
   const none = { view: undefined, artifact: undefined, log: undefined }
   assert.deepEqual(changeView({}), none, 'nothing chosen')
   // As they are saved now.
@@ -194,7 +194,7 @@ test(`remembers the ${rememberedScopes} scopes written last, and forgets the one
 })
 
 // change-page, "Remembered view": "A change removed and added again", of the Log row's entry
-test("[PAGE-180] remembers the entry chosen in a change's Log row with its other choices, and forgets it with them", () => {
+test("[SvpkyoqcVumnV3eLcVshLa] remembers the entry chosen in a change's Log row with its other choices, and forgets it with them", () => {
   reset()
   rememberChange('add-data-worker', () => ({ view: 'tasks', log: 'events' }))
   assert.deepEqual(read(shownMemory).changes, {
@@ -219,7 +219,7 @@ test("remembers which branches of a change's Spent footer are open, with its oth
   assert.deepEqual(read(shownMemory).changes, {})
 })
 
-test("[PAGE-201] remembers a change's phase choices with its other choices, and forgets them with it", () => {
+test("[3ZtZ9PYxg2g3L2z0hbfoks] remembers a change's phase choices with its other choices, and forgets them with it", () => {
   reset()
   rememberChange('add-data-worker', () => ({
     phases: { explore: true, apply: false },
@@ -234,7 +234,7 @@ test("[PAGE-201] remembers a change's phase choices with its other choices, and 
   assert.deepEqual(read(shownMemory).changes, {})
 })
 
-test("[PAGE-331] remembers a change's section choices with its other choices, and forgets them with it", () => {
+test("[4hsUqeym8XbFwFGbShQQlV] remembers a change's section choices with its other choices, and forgets them with it", () => {
   reset()
   rememberChange('add-data-worker', () => ({
     sections: { 'Impact\n0': false, 'Impact\n1': true },
@@ -253,7 +253,7 @@ test("[PAGE-331] remembers a change's section choices with its other choices, an
   assert.deepEqual(read(shownMemory).changes, {})
 })
 
-test("[PAGE-370] [PAGE-371] remembers a change's design choices apart from its proposal's, and forgets them with it", () => {
+test("[hBUKCPb664NvTbGSAl6DTZ] [6ag1vA3mQwu48kpR8T1TqH] remembers a change's design choices apart from its proposal's, and forgets them with it", () => {
   reset()
   const design = { 'Impact\n0': true, 'Decisions\n0\nOne request\n0': true }
   rememberChange('add-data-worker', () => ({

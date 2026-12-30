@@ -116,7 +116,7 @@ the proposal belongs.
 
 // change-page, "Proposal view"
 
-test("[PAGE-284] [PAGE-291] [PAGE-293] [PAGE-295] [PAGE-313] [PAGE-314] [PAGE-321] shows a proposal's sections as open rows with their text, in the file's order", async () => {
+test("[bSf7tYZpMt4MvLvmlk9wDG] [ovDYJQl9Y82q35lqUdETHp] [0LAZqBdw05Y05pHaa7T06X] [wdSmZBUqc5CaaGQQ9RHpbg] [TrjAUB76VXxebB18fi4VE6] [VY3lsugJwIy7buGmqDp6Dw] [SzBd7RKyxI4mf0uX0i1iQJ] shows a proposal's sections as open rows with their text, in the file's order", async () => {
   await withDocuments(async (beat) => {
     const { view, host } = await mountShown(spec, beat)
     assert.deepEqual(rowsUnder(view, 'first'), [
@@ -167,7 +167,7 @@ test("[PAGE-284] [PAGE-291] [PAGE-293] [PAGE-295] [PAGE-313] [PAGE-314] [PAGE-32
   })
 })
 
-test('[PAGE-285] [PAGE-286] [PAGE-287] [PAGE-288] shows what comes before the sections above them, and a proposal without sections, or a section without text', async () => {
+test('[Ye32HXgvOoFA8v4G60kghw] [lzpzXkEKAtSIS3qO2JkOwr] [XhHIDmd6hMwPrIYP1WMcBc] [uCETG8knI63h7jFg9XIbfZ] shows what comes before the sections above them, and a proposal without sections, or a section without text', async () => {
   await withDocuments(async (beat) => {
     const { view, worktree } = await mountShown(
       '# Proposal\n\nFirst.\n\nSecond.\n',
@@ -203,7 +203,7 @@ test('[PAGE-285] [PAGE-286] [PAGE-287] [PAGE-288] shows what comes before the se
   })
 })
 
-test('[PAGE-289] [PAGE-329] starts the sections at the left edge of the page, and keeps those collapsed when it closes and opens again', async () => {
+test('[8Mfd8o5GquAiMyE0rw0yqU] [xhXCBqUSywcNH1L4dvvSBi] starts the sections at the left edge of the page, and keeps those collapsed when it closes and opens again', async () => {
   await withDocuments(async (beat) => {
     const { view } = await mountShown(spec, beat)
     assert.equal(startOf(view, 'change-page-section-chevron-first:1'), 0)
@@ -221,7 +221,7 @@ test('[PAGE-289] [PAGE-329] starts the sections at the left edge of the page, an
 
 // change-page, "Item count of a proposal's section"
 
-test("[PAGE-290] counts the items of a section's lists, also in a list that Orca draws, and mutes the count", async () => {
+test("[MdcryUJV8jr8LPGgRks47y] counts the items of a section's lists, also in a list that Orca draws, and mutes the count", async () => {
   await withDocuments(async (beat) => {
     const { view } = await mountShown(
       '## Why\n\nText.\n\n## What Changes\n\n- a\n  - b\n  - c\n- d\n\nThen:\n\n1. e\n2. f\n\n## Impact\n\n| a |\n| - |\n| b |\n',
@@ -237,7 +237,7 @@ test("[PAGE-290] counts the items of a section's lists, also in a list that Orca
 
 // change-page, "Capabilities in a proposal" and "Kinds of capability a proposal has none of"
 
-test('[PAGE-313] [PAGE-314] [PAGE-315] shows a row for each capability, its kind in a badge that keeps its width, and what is said of it in normal text', async () => {
+test('[TrjAUB76VXxebB18fi4VE6] [VY3lsugJwIy7buGmqDp6Dw] [os536nlv2nAHygRKiKWDcV] shows a row for each capability, its kind in a badge that keeps its width, and what is said of it in normal text', async () => {
   await withDocuments(async (beat) => {
     const { view } = await mountShown(spec, beat)
     const badges = view
@@ -281,7 +281,7 @@ test('[PAGE-313] [PAGE-314] [PAGE-315] shows a row for each capability, its kind
   })
 })
 
-test('[PAGE-318] [PAGE-319] [PAGE-320] shows a reason for having no capability as text, and "None." once with neither', async () => {
+test('[mGc3Y6PoN0HoE6Dzi7RG2l] [SjbZwvKCHr6ZkaQvd3tKmB] [7ieiMRBAPCFRgPp2PzwZr1] shows a reason for having no capability as text, and "None." once with neither', async () => {
   await withDocuments(async (beat) => {
     const capabilities = (added: string, modified: string) =>
       `## Capabilities\n\n### New Capabilities\n\n${added}\n\n### Modified Capabilities\n\n${modified}\n`
@@ -304,7 +304,7 @@ test('[PAGE-318] [PAGE-319] [PAGE-320] shows a reason for having no capability a
 
 // change-page, "Opening and closing a proposal's sections" and "Remembered section choices"
 
-test('[PAGE-322] [PAGE-323] [PAGE-330] [PAGE-331] keeps the sections the person collapsed over an edit, a hidden panel and a restart, for that change alone', async () => {
+test('[UiQREu1PjLYFji3JDS0pEI] [Xy55dmoOBVL1Z7Ccs9oXIc] [oiyz0FkRrdbMxIn5q1GTXf] [4hsUqeym8XbFwFGbShQQlV] keeps the sections the person collapsed over an edit, a hidden panel and a restart, for that change alone', async () => {
   await withDocuments(async (beat) => {
     const worktree: DocumentsWorktree = {
       changes: [change('first'), change('second')],
@@ -393,7 +393,7 @@ test('[PAGE-322] [PAGE-323] [PAGE-330] [PAGE-331] keeps the sections the person 
 })
 
 // change-page, "Sections button"
-test('[PAGE-324] [PAGE-325] [PAGE-326] [PAGE-327] [PAGE-328] [PAGE-329] collapses every section from the button that starts the Artifacts row, then opens them all', async () => {
+test('[BTgWsWT1XmQ9Vt0DMywua3] [5jH5Qw4Lku4yc5Qru69reT] [uE00Cstx2NYeDKv2scGqpk] [hB4vhUd25iEO4jLvIqurbV] [ZLk5vbsq7TLk7RDH8OAYpo] [xhXCBqUSywcNH1L4dvvSBi] collapses every section from the button that starts the Artifacts row, then opens them all', async () => {
   await withDocuments(async (beat) => {
     const worktree = oneChange(`${spec}\n## Later\n`)
     const { view } = await mountDocuments(worktree)
@@ -465,7 +465,7 @@ test('[PAGE-324] [PAGE-325] [PAGE-326] [PAGE-327] [PAGE-328] [PAGE-329] collapse
   })
 })
 
-test('[PAGE-327] shows no sections button where no section can be opened', async () => {
+test('[hB4vhUd25iEO4jLvIqurbV] shows no sections button where no section can be opened', async () => {
   const items = Array.from({ length: 2000 }, (_, n) => `- Item ${n + 1}`).join(
     '\n'
   )
@@ -501,7 +501,7 @@ test('tells sections of the same name apart', async () => {
 
 // change-page, "Reading a change's proposal"
 
-test('[PAGE-332] reads a proposal once its view shows, with "Reading the proposal…" until it lands', async () => {
+test('[Mpl6LH2WsC4opp8bS5VMZ6] reads a proposal once its view shows, with "Reading the proposal…" until it lands', async () => {
   await withDocuments(async (beat) => {
     const later = deferred<string>()
     const { view, host } = await mountDocuments(oneChange(() => later.promise))
@@ -534,7 +534,7 @@ test('[PAGE-332] reads a proposal once its view shows, with "Reading the proposa
   })
 })
 
-test('[PAGE-333] [PAGE-334] [PAGE-335] [PAGE-374] reads a proposal again when its change was modified, drawing nothing for the same text, and not while hidden', async () => {
+test('[x5dwzWVm26Tmbr5739taAc] [b4tjNezIm3Xt8rHA6ukzzJ] [Fnnz4IcC78ENOit9AlewKO] [SOMHv3bAfhAtruPnkkYxrx] reads a proposal again when its change was modified, drawing nothing for the same text, and not while hidden', async () => {
   await withDocuments(async (beat) => {
     const { view, host, draws, worktree } = await mountShown(spec, beat)
     const modify = (at: string) => {
@@ -588,7 +588,7 @@ test('[PAGE-333] [PAGE-334] [PAGE-335] [PAGE-374] reads a proposal again when it
   })
 })
 
-test('[PAGE-336] [PAGE-337] says why a read failed, or keeps what an earlier read found, and reads again on Refresh', async () => {
+test('[odWWgaKyXFaQxUKXtenSOW] [F7glQmFEY3p5548PSAglZB] says why a read failed, or keeps what an earlier read found, and reads again on Refresh', async () => {
   await withDocuments(async (beat) => {
     const denied =
       "EACCES: permission denied, open '/repo/openspec/changes/first/proposal.md'"
@@ -627,7 +627,7 @@ test('[PAGE-336] [PAGE-337] says why a read failed, or keeps what an earlier rea
   })
 })
 
-test('[PAGE-334] [PAGE-337] [PAGE-338] reads a proposal again by itself after a read that failed, once in each reload, drawing nothing for the same reason', async () => {
+test('[b4tjNezIm3Xt8rHA6ukzzJ] [F7glQmFEY3p5548PSAglZB] [3dgj5WKBdFFOZDtMiSOMN1] reads a proposal again by itself after a read that failed, once in each reload, drawing nothing for the same reason', async () => {
   await withDocuments(async (beat) => {
     const { view, host, worktree, draws } = await mountShown(spec, beat)
     // "Working again": the one read made for an agent's edit fails, as while the worker restarts.
@@ -678,7 +678,7 @@ test('[PAGE-334] [PAGE-337] [PAGE-338] reads a proposal again by itself after a 
 
 // change-page, "A change without a proposal", and panel-data, "Length of a proposal"
 
-test('[PAGE-339] [PAGE-340] [PAGE-341] [DATA-154] says that a change has no proposal yet, until one is written, or that it is too long', async () => {
+test('[zirGMIhzBbYFZLK50qzvic] [esSC5zAHYJ5QEhauZy3Qoa] [brxVO3yKjrRaHywyN2IUvr] [VXfIKs702YkqyKTKr5xLnl] says that a change has no proposal yet, until one is written, or that it is too long', async () => {
   await withDocuments(async (beat) => {
     const worktree = oneChange()
     const states = artifacts({
@@ -723,7 +723,7 @@ test('[PAGE-339] [PAGE-340] [PAGE-341] [DATA-154] says that a change has no prop
 
 // panel-data, "Reading one change's proposal": "Another worktree focused", and "Answers for another worktree"
 
-test("[DATA-153] shows another worktree's own proposal once Orca focuses it, and drops an answer for a worktree not focused", async () => {
+test("[hLVmbjXJ8ua3XCQIMoKqEw] shows another worktree's own proposal once Orca focuses it, and drops an answer for a worktree not focused", async () => {
   await withDocuments(async (beat) => {
     const { view, host, worktree } = await mountShown(spec, beat)
     // The worker answers for "other" before the panel learns of the focus: nothing changes, and it is read again.
@@ -747,7 +747,7 @@ test("[DATA-153] shows another worktree's own proposal once Orca focuses it, and
 
 // change-page, "Opening a proposal's file"
 
-test("[PAGE-342] [PAGE-343] [PAGE-344] [PAGE-345] ends the Artifacts row with a button that opens the change's proposal, and keeps its place empty elsewhere", async () => {
+test("[XcYqNTjCwDQIN7D3Q76h0C] [ben8DiWGYZfd3HZ0jpMarn] [2eAMdnjEXI4GOIbEGuaWow] [HISh58NXaU3r25FJTX22S5] ends the Artifacts row with a button that opens the change's proposal, and keeps its place empty elsewhere", async () => {
   await withDocuments(async (beat) => {
     const folder = '2026-12-20-add-change-views'
     const worktree = { ...oneChange(spec), archive: [archived(folder)] }
@@ -810,7 +810,7 @@ test("[PAGE-342] [PAGE-343] [PAGE-344] [PAGE-345] ends the Artifacts row with a 
   })
 })
 
-test("[PAGE-346] [DATA-156] shows a sample change's own proposal at once, its button disabled, asking the worker for nothing", async () => {
+test("[D9gz8Pbf5FCJk21MAl3Xok] [4NCw6aFf440xt0pTZ6dXv8] shows a sample change's own proposal at once, its button disabled, asking the worker for nothing", async () => {
   await withDocuments(async (beat) => {
     const { view, host } = await mountDocuments(oneChange(), {})
     await onPages(
@@ -839,7 +839,7 @@ test("[PAGE-346] [DATA-156] shows a sample change's own proposal at once, its bu
 
 // change-page, "A proposal's file that can't be opened"
 
-test("[PAGE-347] [PAGE-348] says under the Artifacts row why a file couldn't be opened, until the next press or until the view is left", async () => {
+test("[X7PtLPQra7udZk05hjhyMq] [OKF31WNLyOkQBI0JmF8fX2] says under the Artifacts row why a file couldn't be opened, until the next press or until the view is left", async () => {
   await withDocuments(async (beat) => {
     const { view, worktree } = await mountShown(spec, beat)
     const reason = 'the change has no proposal.md'
@@ -866,7 +866,7 @@ test("[PAGE-347] [PAGE-348] says under the Artifacts row why a file couldn't be 
   })
 })
 
-test('[PAGE-344] shows no failure of a press made in another worktree', async () => {
+test('[2eAMdnjEXI4GOIbEGuaWow] shows no failure of a press made in another worktree', async () => {
   await withDocuments(async (beat) => {
     const { view, worktree } = await mountShown(spec, beat)
     // Both worktrees have a change "first" on its Proposal view.
@@ -905,7 +905,7 @@ test('[PAGE-344] shows no failure of a press made in another worktree', async ()
   })
 })
 
-test('[DATA-155] draws a proposal whole whose links would each take a long address, as it is written', async () => {
+test('[X319hBf4MEKIFQOfeBYMPm] draws a proposal whole whose links would each take a long address, as it is written', async () => {
   await withDocuments(async (beat) => {
     // Few enough items to be drawn in parts, were it not for the addresses: 80,000 characters.
     const items = Array.from(
@@ -921,7 +921,7 @@ test('[DATA-155] draws a proposal whole whose links would each take a long addre
 
 // change-page, "A proposal of many parts"
 
-test("[PAGE-349] draws a proposal of too many parts whole, as Orca's Markdown", async () => {
+test("[thgvMH93SjFiA9P5rAqZlT] draws a proposal of too many parts whole, as Orca's Markdown", async () => {
   await withDocuments(async (beat) => {
     const items = Array.from(
       { length: 2000 },

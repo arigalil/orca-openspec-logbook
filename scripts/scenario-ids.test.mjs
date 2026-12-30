@@ -1,15 +1,15 @@
-// Tests for the scenario IDs that openspec/config.yaml asks for, as in `#### Scenario: [PAGE-003] …`. To
-// OpenSpec an ID is only a part of the title, so it accepts the same one from two branches, and none at all.
+// Tests for the scenario IDs that openspec/config.yaml asks for, 22 random letters and digits each, as in
+// `#### Scenario: [<id>] …`. To OpenSpec an ID is only a part of the title, so it accepts the same one twice, and none
+// at all.
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
-import { basename, dirname } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const specs = 'openspec/specs/*/spec.md'
 const archived = 'openspec/changes/archive/*/specs/*/spec.md'
-const scenario = /^#### Scenario: *\[([A-Z][A-Z0-9]*-\d+)\].*$/gm
+const scenario = /^#### Scenario: *\[([0-9A-Za-z]{22})\].*$/gm
 
 /** Each match of `pattern` in the files of `glob`: its text, the ID in it and its file. */
 const find = (glob, pattern) =>
@@ -27,17 +27,10 @@ test('finds the main specs and the archived ones', () => {
   assert.notEqual(globSync(archived, { cwd: root }).length, 0)
 })
 
-test('has an ID with the prefix of its capability on each scenario of the main specs and the archive', () => {
-  const prefixes = new Map(
-    find('openspec/ids.yaml', /^([a-z-]+): *[A-Z][A-Z0-9]*$/gm).map(
-      ({ text, id }) => [id, text.split(/: */)[1]]
-    )
-  )
-  const hasId = ({ text, file }) =>
-    new RegExp(
-      `^#### Scenario: \\[${prefixes.get(basename(dirname(file)))}-\\d{3,}\\] \\S`
-    ).test(text)
+test('has an ID on each scenario of the main specs and the archive', () => {
   const all = find(`{${specs},${archived}}`, /^#### Scenario:(.*)$/gm)
+  const hasId = ({ text }) =>
+    /^#### Scenario: \[[0-9A-Za-z]{22}\] \S/.test(text)
   assert.deepEqual(lines(all.filter((found) => !hasId(found))), [])
 })
 
@@ -67,7 +60,7 @@ test('has a test that names each scenario ID of the main specs', () => {
   // A `test.todo` is enough here: it stands for a scenario that only a person can check by eye.
   const named = find(
     '{src,scripts,claude-plugin}/**/*.test.{ts,tsx,mjs}',
-    /\[([A-Z][A-Z0-9]*-\d+)\]/g
+    /\[([0-9A-Za-z]{22})\]/g
   )
   const tested = new Set(named.map(({ id }) => id))
   assert.deepEqual(lines(current.filter(({ id }) => !tested.has(id))), [])

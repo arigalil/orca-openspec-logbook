@@ -3,7 +3,7 @@
 ## 1. Baseline and the bug in a test
 
 - [x] 1.1 Run `pnpm run typecheck`, `pnpm run lint`, `pnpm test`, `pnpm run check` and `pnpm run validate`. If `.orca/types` is missing, run `pnpm run types` first. Verify that each exits 0, and write the number of tests `pnpm test` reports at the end of this line, as the baseline count. Baseline: 390 tests.
-- [x] 1.2 In `src/app/panel.test.tsx`, add the test of the spec's scenario "A read answered for the newly focused worktree" (DATA-049). The mock worker answers with `workspaceId` set to the id of `workspace('main')` and the changes of "main" while the panel still follows "show-actual-changes", where the person collapsed the current group of "add-data-worker". Verify that it fails on today's code at the assertion that the list of "show-actual-changes" still shows, or at the one that the group is still collapsed after focusing back. This proves it reproduces the review's bug. Leave it failing for group 2. It failed at the first: the list of "main" showed. Without that assertion, it failed at the second: the group came back open.
+- [x] 1.2 In `src/app/panel.test.tsx`, add the test of the spec's scenario "A read answered for the newly focused worktree" ([w60BcAkoOY6mj3BbNNkI4k]). The mock worker answers with `workspaceId` set to the id of `workspace('main')` and the changes of "main" while the panel still follows "show-actual-changes", where the person collapsed the current group of "add-data-worker". Verify that it fails on today's code at the assertion that the list of "show-actual-changes" still shows, or at the one that the group is still collapsed after focusing back. This proves it reproduces the review's bug. Leave it failing for group 2. It failed at the first: the list of "main" showed. Without that assertion, it failed at the second: the group came back open.
 
 ## 2. The worker names the workspace and the panel drops another's answers
 
@@ -13,7 +13,7 @@
   - `pnpm run typecheck`, `pnpm run lint` and `pnpm test` pass, but for task 1.2's test.
 - [x] 2.2 In `src/entities/change/data.ts`, add `isForAnotherWorktree()`, and have `readWorktree()`, `readArchived()` and `readChangeTime()` drop such an answer before `forgetGone()` and any `set()`, counting the read as finished (design: "The panel drops an answer for another workspace"). Verify:
   - task 1.2's test passes;
-  - new tests in `src/app/panel.test.tsx` cover the scenarios "The archive answered for the newly focused worktree" (DATA-050) and "No worktree focused any more" (DATA-051; `workspaceId: null`);
+  - new tests in `src/app/panel.test.tsx` cover the scenarios "The archive answered for the newly focused worktree" ([oLIJ6F3fmwqzI4UBAOlq7c]) and "No worktree focused any more" ([ygb8xFjCCvZsX4vuSKWP5D]; `workspaceId: null`);
   - a change's time answered for another workspace leaves its Spent view as it was, and is read again on the next heartbeat;
   - a warning that shows stays over a dropped answer;
   - the heartbeat's next read comes 5 beats after a dropped one;

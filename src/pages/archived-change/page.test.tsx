@@ -92,7 +92,7 @@ const daysInMiddle = (days: string, end: string) => [
   [end, true, 0, 'end'],
 ]
 
-test("[LIST-050] [PAGE-019] [PAGE-090] [PAGE-092] [PAGE-415] [DATA-056] [PANEL-052] opens an archived change's page from its row, with its name and its badge in the title row and its groups collapsed", async () => {
+test("[sVT0ZuG52AwImC4hcCcS7S] [CX8Dgg5c8sqebmdaI2t9eD] [k5cFNOxq8XZSiDJlLLEOxc] [eMrdT0EhyVMWRRSHC6tcXv] [4Gy9QHeNxTwipBpeoysx3x] [2zQHSL6lSxGxrF8Jr44qxY] [0ppXb5njQAZnKsjt22ID9Q] opens an archived change's page from its row, with its name and its badge in the title row and its groups collapsed", async () => {
   const name = '2026-12-17-show-actual-changes'
   const view = await mountWith(
     [worker(3)],
@@ -160,7 +160,7 @@ test("[LIST-050] [PAGE-019] [PAGE-090] [PAGE-092] [PAGE-415] [DATA-056] [PANEL-0
   await done(view)
 })
 
-test("[PAGE-037] [PAGE-043] [PAGE-044] [PAGE-048] [PAGE-049] [PAGE-050] [PAGE-090] [PAGE-098] [PAGE-414] shows an archived change's time spent, archive date, number of tasks and progress in its dashboard", async () => {
+test("[l3CCSSKEwiOkA1hFixV6tf] [9d1A3IrNY7dNHrqtxrHeAw] [7YLcRnEL04htM3c054mjO6] [EKJWme81kuU9Bmg1cTuVgR] [4vOR5y8lxA1FhE8FG25ewn] [Cmsgt3bCqZ6tAsHhIjbvSx] [k5cFNOxq8XZSiDJlLLEOxc] [1JIY33ImKnMxGylxlroIzv] [cBKKkefW7mRlAC279X07Zg] shows an archived change's time spent, archive date, number of tasks and progress in its dashboard", async () => {
   const year = new Date().getFullYear()
   const view = await mountWith(
     [],
@@ -249,7 +249,7 @@ test("[PAGE-037] [PAGE-043] [PAGE-044] [PAGE-048] [PAGE-049] [PAGE-050] [PAGE-09
 })
 
 // change-page, "Widths of a progress line's parts": the work on an archived change is over, whatever it left.
-test("[PAGE-429] draws the parts of an archived change's progress in one width, also with tasks left or without any", async () => {
+test("[HNHeQtzE1jqJbmx7SZfVkt] draws the parts of an archived change's progress in one width, also with tasks left or without any", async () => {
   const left = '2026-12-17-tidy-up'
   const planning = '2026-12-16-try-out'
   const blocked = artifacts({
@@ -330,7 +330,7 @@ test('lists no sessions between its cells and its progress line, while the foote
 })
 
 // change-page, "Session's status in the progress row": "An archived change"
-test('[PAGE-405] starts the progress row with the time, and shows no status, though an open chat just archived the change', async () => {
+test('[Uz1wXvSL0Y9l19ncut4uuc] starts the progress row with the time, and shows no status, though an open chat just archived the change', async () => {
   const name = '2026-12-24-tidy-up'
   const { view } = await mountChats(
     () =>
@@ -355,7 +355,7 @@ test('[PAGE-405] starts the progress row with the time, and shows no status, tho
   await done(view)
 })
 
-test("[PAGE-094] [PAGE-095] [PAGE-096] [PAGE-097] [PAGE-099] puts when an archived change was archived in the middle of its page's progress row, keeping the date alone in its cell", async () => {
+test("[eleiJR1Q85tJVk0h6EIUxQ] [moor4xE6Uy05rWiEt1KmrP] [V1iUPccrAqVzQm9jZIZIeL] [a5DNFBT3xOnxlnaFDuVn5B] [723Z2eGfkH1XW4egz5KzvI] puts when an archived change was archived in the middle of its page's progress row, keeping the date alone in its cell", async () => {
   const year = new Date().getFullYear()
   const logged = (name: string, local: string, busyMs?: number): Change => ({
     ...archived(name, [group('1. Tidy', task('1.1', true))]),
@@ -427,7 +427,7 @@ test("[PAGE-094] [PAGE-095] [PAGE-096] [PAGE-097] [PAGE-099] puts when an archiv
 
 // change-page, "Facts under a change's name": "An archived change", and panel-data, "Time of the last sync": "Each list
 // its own time".
-test("[PAGE-032] [DATA-040] ends the facts under an archived change's name with when the archive was last synced, not the active changes", async () => {
+test("[rRTJX0pKGT5Ht9CDE5ecLx] [kQoqsF8CvLe4nvX2mGXdHG] ends the facts under an archived change's name with when the archive was last synced, not the active changes", async () => {
   const year = new Date().getFullYear()
   const name = `${year}-12-17-tidy-up`
   const item = {
@@ -470,7 +470,7 @@ test("[PAGE-032] [DATA-040] ends the facts under an archived change's name with 
   })
 })
 
-test('[PAGE-093] opens the archived change, not the active one in a folder of the same name', async () => {
+test('[k6ufLRKDDJMP9NL1q3BZ5Z] opens the archived change, not the active one in a folder of the same name', async () => {
   const name = '2026-12-17-tidy-up'
   const view = await mountWith(
     [change(name, [group('1. Still to do', task('1.1', false))])],
@@ -497,7 +497,7 @@ test('[PAGE-093] opens the archived change, not the active one in a folder of th
   await done(view)
 })
 
-test('[PAGE-035] [PAGE-103] [PAGE-104] keeps the page with a "No longer in the archive" warning when a reload no longer finds the archived change', async () => {
+test('[ECR708QsChbXwALXQNu3Lh] [OhIJ3oE0Malp91G85mEnrr] [yC0tUBFKeEh2BpffW4XuCh] keeps the page with a "No longer in the archive" warning when a reload no longer finds the archived change', async () => {
   const name = '2026-12-17-show-actual-changes'
   const shown = () => archived(name, [group('1. Scan', task('1.1', true))])
   // An active change in a folder of the same name doesn't stand in for it.

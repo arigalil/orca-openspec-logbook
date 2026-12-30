@@ -2,24 +2,23 @@ schema: spec-driven
 
 context: |
   Requirements describe observable behavior, not implementation.
-  Each scenario has an ID, such as [PAGE-003], which its tests name too.
+  Each scenario has an ID, 22 random letters and digits in brackets, which its tests name too.
 
 rules:
   specs:
-    - "Start the title of every new scenario with an ID in brackets, also in a MODIFIED requirement: `#### Scenario: [PAGE-003] Repeated click opens one page`"
-    - "Take the capability's prefix from openspec/ids.yaml. For a new capability, add a short uppercase prefix there"
-    - "The number is one above the prefix's highest in openspec/specs/ and openspec/changes/, the archive included, in three digits. Never reuse or renumber an ID that is on main"
+    - "Start the title of every new scenario with an ID in brackets, also in a MODIFIED requirement: `#### Scenario: [<id>] Repeated click opens one page`"
+    - 'Take new IDs from this command, which prints five, and never make them up: `node -p "Array.from({ length: 5 }, () => crypto.randomBytes(30).toString(''base64'').replace(/[^A-Za-z0-9]/g, '''').slice(0, 22)).join()"`. Never change an ID that is on main'
     - "In a MODIFIED requirement, keep the whole title of each existing scenario as it is, its ID included"
   tasks:
-    - "Name the scenario IDs that a task covers in its line, and write or update their tests in that task. Don't add a task for each ID"
+    - "Name the scenario IDs that a task covers in its line, in brackets, and write or update their tests in that task. Don't add a task for each ID"
 
 operations:
   apply:
     guidance:
-      - "Start the title of each test that covers a scenario with its exact ID: `[PAGE-003] opens one page on a repeated click`"
+      - "Start the title of each test that covers a scenario with its exact ID: `[<id>] opens one page on a repeated click`"
       - "Prove that each new test can fail: break the behavior it covers, see its assertion fail, undo only that edit by hand (never with git checkout, restore or stash), and see it pass. A syntax or setup error does not count"
-      - "If only a person can check a scenario by eye, such as the icon's colors in a light theme, write `test.todo('[PANEL-006] keeps its colors in a light theme')` in place of a test. Use it for nothing that a test can check"
-      - "To run one scenario's tests, use --test-name-pattern='PAGE-003', without the brackets, as the pattern is a regular expression"
+      - "If only a person can check a scenario by eye, such as the icon's colors in a light theme, write `test.todo('[<id>] keeps its colors in a light theme')` in place of a test. Use it for nothing that a test can check"
+      - "To run one scenario's tests, use --test-name-pattern with its ID, without the brackets, as the pattern is a regular expression"
       - "Do not weaken, skip or delete a test to make it pass. Only a test of a scenario that this change removes may go. If a scenario must change, stop and ask"
 
 lifecycle:
@@ -28,7 +27,7 @@ lifecycle:
       title: Check evidence
       instructions: |
         Compare this change's delta specs with the main specs. Leave out REMOVED requirements and scenarios copied unchanged.
-        1. Every new scenario has an ID, and no ID is on two scenarios. If main has taken one meanwhile, renumber this change's, in its tests too.
+        1. Every new scenario has an ID, and no ID is on two scenarios. If one is, give this change's scenario a new one, in its tests too.
         2. Run the whole test suite with its output saved to a file. No test fails.
         3. Each new ID, except those of step 5, is in the title of a test that passed. Skipped tests and todos do not count: the output marks a todo with ✔ too, but with `# TODO` at the end.
         4. For each older scenario whose steps changed, name the test that checks the new steps. This change must have added or updated it.

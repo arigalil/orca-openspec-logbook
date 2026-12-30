@@ -5,7 +5,7 @@
 ### Requirement: Press on the selected tab
 A press on the tab that is already selected SHALL change nothing: the tab SHALL keep its name, its content and how far that is scrolled.
 
-#### Scenario: [PANEL-055] The Active tab
+#### Scenario: [spikcNwZhV4MOPSDMOjaE3] The Active tab
 - **GIVEN** the Active tab is selected, its list scrolled down
 - **WHEN** the person presses "Active"
 - **THEN** the tab still reads "Active", and lists the same changes, as far scrolled
@@ -13,30 +13,30 @@ A press on the tab that is already selected SHALL change nothing: the tab SHALL 
 ### Requirement: Empty tabs
 A tab with nothing to show SHALL show, below the tabs, an empty state that says so and names what the tab will list. Without changes of their kind, the Active tab and the Archived tab SHALL each show a button under that text that selects the other of the two.
 
-#### Scenario: [PANEL-038] An empty list on first show
+#### Scenario: [0LF6dD8XTdN5KigGhhyhBD] An empty list on first show
 - **GIVEN** the person chose the worktree's changes, and the Active tab is selected
 - **AND** the focused worktree's `openspec/changes` folder holds no active change
 - **WHEN** the panel is shown for the first time after Orca starts, and its first read finishes
 - **THEN** an empty state titled "No active changes" appears below the tabs, with the description "New changes will show up here."
 
-#### Scenario: [PANEL-039] Each tab's empty state
+#### Scenario: [6rasmVGIzuzUwZ7ypPooK3] Each tab's empty state
 - **GIVEN** there is somewhere to read changes from, but no active or archived change
 - **WHEN** each tab is selected in turn
 - **THEN** the Active tab's empty state reads "No active changes" and "New changes will show up here.", over a button reading "Archived changes"
 - **AND** the Archived tab's reads "No archived changes" and "Changes you archive will show up here.", over a button reading "Active changes"
 - **AND** the Specs tab's reads "Nothing to show yet" and "Specs will show up here.", with no button
 
-#### Scenario: [PANEL-040] To the other list
+#### Scenario: [VxPRldFESvJO5Iszpd9mgH] To the other list
 - **GIVEN** the Active tab shows "No active changes"
 - **WHEN** the person presses "Archived changes" in it
 - **THEN** the Archived tab is selected, as it is when the person presses the tab itself
 
-#### Scenario: [PANEL-041] After a reload
+#### Scenario: [DiazZ1Qc2TlJkgHpFyeKFb] After a reload
 - **GIVEN** the selected tab has nothing to show
 - **WHEN** a reload finishes and the tab still has nothing to show
 - **THEN** the panel shows the same empty state
 
-#### Scenario: [PANEL-042] A tab with content
+#### Scenario: [rFC8DwCsr5TTJynvn4YaIw] A tab with content
 - **WHEN** the selected tab has something to show
 - **THEN** no empty state appears
 
@@ -45,29 +45,29 @@ A tab with nothing to show SHALL show, below the tabs, an empty state that says 
 ### Requirement: Views
 The panel SHALL show three tabs, Active, Archived and Specs, in that order, as a row right under the header, and SHALL show the selected tab's content below that row, from its top. Active lists every active change and Archived the archived ones, never both; the two together are the Changes view. While a change's page shows, the tabs and the selected tab's content SHALL be hidden, and closing the page SHALL show them again with the same tab selected.
 
-#### Scenario: [PANEL-050] Views on first show
+#### Scenario: [l0eb92nKTIJP7fpOTbTjIO] Views on first show
 - **WHEN** the panel is shown for the first time
 - **THEN** a row under the header shows the tabs "Active", "Archived" and "Specs", and no other tab
 - **AND** the Active tab is selected and its content shows below the row
 
-#### Scenario: [PANEL-051] Switching views
+#### Scenario: [XSqhntwAc2dO9iGPoJUI7J] Switching views
 - **GIVEN** the Active tab is selected, its list scrolled down
 - **WHEN** the person presses "Archived"
 - **THEN** the Archived tab is selected, and the archived changes show in place of the active ones
 - **AND** their list shows from its top
 
-#### Scenario: [PANEL-052] A change's page
+#### Scenario: [0ppXb5njQAZnKsjt22ID9Q] A change's page
 - **GIVEN** the Archived tab is selected
 - **WHEN** the person opens a change's page
 - **THEN** the tabs and the Archived tab's content no longer show
 - **AND** closing the page shows them again, with the Archived tab selected
 
-#### Scenario: [PANEL-053] Under a title row
+#### Scenario: [EktuiWe6bNdy3qNEjFkoR3] Under a title row
 - **GIVEN** the header shows a title row, such as "open-change-view", with its facts under the name
 - **WHEN** the panel is shown
 - **THEN** the tabs come directly under those facts
 
-#### Scenario: [PANEL-054] Every active change
+#### Scenario: [PuitGPqbk3TaqvXtrSMhay] Every active change
 - **GIVEN** three active changes: one with an unchecked task, one with every task checked and one without tasks
 - **WHEN** the Active tab is shown
 - **THEN** it lists all three, in their order

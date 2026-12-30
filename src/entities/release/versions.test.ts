@@ -44,12 +44,12 @@ test("names the plugin as its manifest does, which the panel can't read", () => 
 // sidebar-panel, "Panel in the right sidebar", "Icon of the panel's tab" and "Requested access": Orca draws the tab, and
 // words the approval, by what the manifest says.
 
-test("[PANEL-002] [PANEL-003] [PANEL-004] names the panel's tab after the plugin, and gives it Orca's own book, not its layers", () => {
+test("[k4O9ZqSKQxCsx6np55mU9k] [nF3IIy8x2heP8ED5S5ApLV] [A38HecxpcbgIYXMCrJQyoE] names the panel's tab after the plugin, and gives it Orca's own book, not its layers", () => {
   const [panel] = manifest.contributes.panels
   assert.deepEqual([panel.title, panel.icon], ['OpenSpec Logbook', 'book'])
 })
 
-test("[PANEL-046] [PANEL-049] runs the plugin's code in a process of its own, and asks for these four capabilities alone, none for a note", () => {
+test("[4NoHQ8FGlOezBsgE6vcMAS] [zXcYcU6O7hQYjo3nCci7JS] runs the plugin's code in a process of its own, and asks for these four capabilities alone, none for a note", () => {
   assert.equal(manifest.execution, 'trusted-worker')
   assert.deepEqual(manifest.capabilities, [
     { kind: 'workspace:read' },
@@ -96,7 +96,7 @@ function known(own: string, { latest, ...installed }: VersionsAnswer) {
 
 // about-page, "Warning of an outdated version"
 
-test('[ABOUT-048] [ABOUT-049] warns of an outdated plugin from its Git URL, and of an outdated hook, by the latest release', () => {
+test('[PpZgIrGLlfIthgsZjCUKYL] [6jy7i8Ws3ysG0NnpB23IA9] warns of an outdated plugin from its Git URL, and of an outdated hook, by the latest release', () => {
   assert.deepEqual(
     known('0.5.0', versions('0.5.1', { hook: hookAt('0.5.1') })),
     ['0.5.1', 'outdated', 'latest']
@@ -112,7 +112,7 @@ test('[ABOUT-048] [ABOUT-049] warns of an outdated plugin from its Git URL, and 
   )
 })
 
-test("[ABOUT-036] warns of no plugin that isn't updated from here, but of its hook", () => {
+test("[meQH9yXPYd5KwKAsQSVqmT] warns of no plugin that isn't updated from here, but of its hook", () => {
   for (const origin of [
     'catalog',
     'folder',
@@ -129,7 +129,7 @@ test("[ABOUT-036] warns of no plugin that isn't updated from here, but of its ho
   }
 })
 
-test("[ABOUT-051] warns of no hook that isn't installed, is turned off, or can't be read", () => {
+test("[IAt1hNLczoSZiv0CP1CAOk] warns of no hook that isn't installed, is turned off, or can't be read", () => {
   for (const hook of [
     { kind: 'missing' },
     { kind: 'off', version: '0.4.0' },
@@ -154,7 +154,7 @@ test('warns of nothing before a check found a release or the worker said the ver
   ])
 })
 
-test('[ABOUT-042] finds the check due a day after the last, and after a clock that was set back', () => {
+test('[qih0xDhvgBd7JMHZgH3hIw] finds the check due a day after the last, and after a clock that was set back', () => {
   const day = 24 * 60 * 60 * 1000
   const due = (ago: number) => {
     set(knownVersions, { ...read(knownVersions), askedAt: Date.now() - ago })
@@ -176,7 +176,7 @@ async function mountOver(requests: MockRequests) {
   return mountPanel({ host })
 }
 
-test('[ABOUT-046] keeps what a check found, and through one that fails', async () => {
+test('[4MNTJjPiHuiwX3Frqm0VS8] keeps what a check found, and through one that fails', async () => {
   const answers: (() => VersionsAnswer)[] = [
     () => versions('0.5.1'),
     // GitHub can't be reached: the installed versions are read all the same.
@@ -238,7 +238,7 @@ test("lands only the newest check's answer", async () => {
   await view.unmount()
 })
 
-test('[ABOUT-040] installs one of the two at a time, and then reads what is installed', async () => {
+test('[cWlfyU7r1m7arjVLtE9Bry] installs one of the two at a time, and then reads what is installed', async () => {
   const gate = deferred<InstallAnswer>()
   const answers = [
     versions('0.5.1'),

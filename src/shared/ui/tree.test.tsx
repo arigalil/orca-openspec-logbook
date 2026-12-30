@@ -71,7 +71,7 @@ async function imageMark(
   return boxes(box?.children)[0]
 }
 
-test("[PAGE-145] [PAGE-150] [PAGE-263] draws a task's mark as text: a dot in the success tone when done, a muted circle when not", async () => {
+test("[xgHx6medC7fyQXZuuH3188] [7z3Hk8NiGmVg6smGbwxLMc] [1GVIEo9wJszPjQX1KGcrlf] draws a task's mark as text: a dot in the success tone when done, a muted circle when not", async () => {
   assert.deepEqual(await markOf({ done: true }), [
     { text: '●', muted: undefined, tone: 'success' },
   ])
@@ -90,7 +90,7 @@ test("[PAGE-145] [PAGE-150] [PAGE-263] draws a task's mark as text: a dot in the
   await view.unmount()
 })
 
-test('[LIST-153] [SESSION-020] draws the dot that pulses, full or small, as one image around the same middle, in the yellow of the theme', async () => {
+test('[pNBUQhBvaWkzOSGHctaAc2] [SvYlRBxfp3ZBy1hMyvkkep] draws the dot that pulses, full or small, as one image around the same middle, in the yellow of the theme', async () => {
   // One file for both sizes: Orca would load a second one at every other beat.
   const file = (theme: 'dark' | 'light') =>
     `src/shared/ui/yellow-dot-${theme}.png`
@@ -211,7 +211,7 @@ test("draws a branch's text a little bolder than a leaf's, open, closed or empty
   }
 })
 
-test('[LIST-167] puts a tail right after the text, which is shortened before it, in a box that keeps its width', async () => {
+test('[su62VakhoUNyh7vDJ4Iv0u] puts a tail right after the text, which is shortened before it, in a box that keeps its width', async () => {
   /** What the row's label draws, with `tail` for its mark or without one. */
   const labelOf = async (tail?: LeafMark, prefix?: string) => {
     const row = treeNode({
@@ -308,7 +308,7 @@ test("draws a leaf's text in medium weight only where that is asked for", async 
   ])
 })
 
-test('[PAGE-264] ends a line at its prefix where it has no text, or at what comes after it', async () => {
+test('[mEZTOUzyTM4zQyPkB7do6i] ends a line at its prefix where it has no text, or at what comes after it', async () => {
   const words = async (after?: string) => {
     const view = await mount(() => (
       <Box>

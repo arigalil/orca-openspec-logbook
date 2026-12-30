@@ -5,19 +5,19 @@
 ### Requirement: Marking the sample changes
 While the sample changes show and no change's page is open, the header SHALL read "OpenSpec · Sample", with " · Sample" muted, and a title row under the header SHALL read "Sample changes" in place of the focused worktree's name. Neither SHALL show while the worktree's changes show.
 
-#### Scenario: [DATA-018] Sample changes showing
+#### Scenario: [EcJyBNAN7BAQowwcI9Qty0] Sample changes showing
 - **GIVEN** the sample changes show
 - **WHEN** the person looks at the top of the panel
 - **THEN** the header reads "OpenSpec · Sample", with " · Sample" muted
 - **AND** the row under the header reads "Sample changes", above the tabs
 
-#### Scenario: [DATA-019] A worktree focused
+#### Scenario: [7KL1aBM0mYmj8aCbEsuo4Q] A worktree focused
 - **GIVEN** Orca focuses the worktree "show-actual-changes"
 - **AND** the sample changes show
 - **WHEN** the panel is shown
 - **THEN** the title row reads "Sample changes", not "show-actual-changes"
 
-#### Scenario: [DATA-020] The worktree's changes showing
+#### Scenario: [wcb8Nel32FKMN98EUMTYNo] The worktree's changes showing
 - **GIVEN** the sample changes show
 - **WHEN** the person switches to the worktree's changes
 - **THEN** neither " · Sample" nor "Sample changes" shows
@@ -25,35 +25,35 @@ While the sample changes show and no change's page is open, the header SHALL rea
 ### Requirement: Reading the worktree's changes
 While the worktree's changes show, the Active tab SHALL list one change per folder in the focused worktree's `openspec/changes` folder, leaving out `archive`, each named after its folder. A change's task counts, groups and tasks SHALL come from its `tasks.md`, and its artifacts' states from which of its files exist, matching what `openspec list` and `openspec status` report for the spec-driven schema.
 
-#### Scenario: [DATA-021] Active changes only
+#### Scenario: [17a4ZmopwYHIMSpkspsWji] Active changes only
 - **GIVEN** the focused worktree's `openspec/changes` folder holds the folders `add-data-worker`, `update-readme` and `archive`
 - **WHEN** the worktree's changes show
 - **THEN** the Active tab lists "add-data-worker" and "update-readme"
 - **AND** it lists nothing from `archive`
 
-#### Scenario: [DATA-022] Task counts
+#### Scenario: [3DbHMfglhfM97nAA00VW5P] Task counts
 - **GIVEN** a change whose `tasks.md` holds the tasks `- [x] 1.1`, `- [X] 1.2`, `- [ ] 2.1` and `- [~] 2.2`
 - **WHEN** its row is shown
 - **THEN** its count reads "2/4", as `openspec list` counts them
 
-#### Scenario: [DATA-023] Groups from headings
+#### Scenario: [WQCaPWuL9zveJwl3C5LT6g] Groups from headings
 - **GIVEN** a change whose `tasks.md` has the headings "## 1. Worker entry" and "## 2. Load changes", each followed by its tasks
 - **WHEN** the person shows the change's details
 - **THEN** its groups are "1. Worker entry" and "2. Load changes", each with the tasks under its heading
 
-#### Scenario: [DATA-024] Artifacts still to write
+#### Scenario: [w7EQeZ1aYkgX1YWXb8HRh1] Artifacts still to write
 - **GIVEN** a change folder with `proposal.md` and `design.md`, but no spec files and no `tasks.md`
 - **WHEN** the person shows the change's details
 - **THEN** the Specs entry is enabled, as a ready artifact's is
 - **AND** the Tasks entry is disabled, as a blocked artifact's is
 
-#### Scenario: [DATA-025] Specs skipped
+#### Scenario: [5KlTvFmyrHXDILSVAp8jjb] Specs skipped
 - **GIVEN** a change whose `.openspec.yaml` sets `skip_specs: true`, with `proposal.md` and `design.md` and no spec files
 - **WHEN** the person shows the change's details
 - **THEN** the Specs entry is disabled, as a skipped artifact's is
 - **AND** the Tasks entry is enabled, since a skipped artifact blocks nothing
 
-#### Scenario: [DATA-026] A change without a task list
+#### Scenario: [7YTp3UEDcbd332s0EnGQpM] A change without a task list
 - **GIVEN** a change folder that holds only `proposal.md`
 - **WHEN** its row is shown
 - **THEN** the row shows no count, as for any change without tasks
@@ -61,19 +61,19 @@ While the worktree's changes show, the Active tab SHALL list one change per fold
 ### Requirement: First read
 When the person switches to the worktree's changes, or the panel opens on them, the panel SHALL read the active ones at once, whichever tab is selected. Until that read finishes, the Active tab SHALL show a busy indicator labeled "Reading changes" in place of its content.
 
-#### Scenario: [DATA-030] Switching to the worktree's changes
+#### Scenario: [o3x0ty5DAxb4jdKBLoBDme] Switching to the worktree's changes
 - **GIVEN** the sample changes show, with the Active tab selected
 - **WHEN** the person presses the data switch
 - **THEN** the panel reads the focused worktree's changes at once
 - **AND** the Active tab shows a busy indicator labeled "Reading changes" until the read finishes
 - **AND** no empty state shows while it reads
 
-#### Scenario: [DATA-031] Opening on the worktree's changes
+#### Scenario: [Wu4kSO651FSUonBhYbPDSn] Opening on the worktree's changes
 - **GIVEN** the person chose the worktree's changes, with the Active tab selected
 - **WHEN** the panel opens
 - **THEN** the Active tab shows a busy indicator labeled "Reading changes" until the first read finishes
 
-#### Scenario: [DATA-032] Opening on another tab
+#### Scenario: [pzBYKPaB4IOV2JXjRGqyjO] Opening on another tab
 - **GIVEN** the person chose the worktree's changes and left the Specs tab selected
 - **WHEN** the panel opens, its first read finishes and the person presses "Active"
 - **THEN** the worktree's active changes show at once, with no busy indicator
@@ -81,23 +81,23 @@ When the person switches to the worktree's changes, or the panel opens on them, 
 ### Requirement: Following the focused worktree
 While the worktree's changes show, when Orca focuses another worktree the panel SHALL close an open change's page and read the newly focused worktree's changes at once, showing the busy indicator of the first read until that read finishes. A read that started before the focus moved SHALL not replace the newly focused worktree's changes.
 
-#### Scenario: [DATA-044] Another worktree focused
+#### Scenario: [jwGENP03qQuHZtOvu3B9bi] Another worktree focused
 - **GIVEN** the Active tab lists the changes of the worktree "show-actual-changes"
 - **WHEN** Orca focuses the worktree "main"
 - **THEN** the Active tab shows a busy indicator labeled "Reading changes"
 - **AND** once the read finishes, it lists the changes of "main" only
 
-#### Scenario: [DATA-045] A late read
+#### Scenario: [R0NuFPZ7uxXL1IthIQuhWA] A late read
 - **GIVEN** a read of the changes of "show-actual-changes" is still running
 - **WHEN** Orca focuses "main", and the read of "show-actual-changes" finishes after that
 - **THEN** the Changes view doesn't show the changes of "show-actual-changes"
 
-#### Scenario: [DATA-046] An open page
+#### Scenario: [64JdDAfrRauociYY9uVB5z] An open page
 - **GIVEN** the page of a change in "show-actual-changes" shows
 - **WHEN** Orca focuses "main"
 - **THEN** the page closes and the Changes view shows
 
-#### Scenario: [DATA-048] Sample changes showing
+#### Scenario: [9beL9XwHeFyXDR8slG29q3] Sample changes showing
 - **GIVEN** the sample changes show, with a sample change's page open
 - **WHEN** Orca focuses another worktree
 - **THEN** the page stays open and the sample changes stay as they are
@@ -105,13 +105,13 @@ While the worktree's changes show, when Orca focuses another worktree the panel 
 ### Requirement: Read failures
 When a read of the worktree's active changes fails, the Active tab SHALL show a warning titled "Couldn't read changes" that gives the reason, above the changes from the last read that worked, if any. The warning SHALL go once a read works again.
 
-#### Scenario: [DATA-052] A failed read
+#### Scenario: [0dPa2SqYqLFREXj7IXJnnE] A failed read
 - **GIVEN** the Active tab shows the worktree's changes, listing "add-data-worker"
 - **WHEN** a read of them fails
 - **THEN** a warning titled "Couldn't read changes" shows above the list, with the reason
 - **AND** "add-data-worker" still shows
 
-#### Scenario: [DATA-053] A read that works again
+#### Scenario: [axkQecCv4CaoRgwjB22hBg] A read that works again
 - **GIVEN** the "Couldn't read changes" warning shows
 - **WHEN** the next read works
 - **THEN** the warning goes
@@ -119,18 +119,18 @@ When a read of the worktree's active changes fails, the Active tab SHALL show a 
 ### Requirement: Reading the archived changes
 While the worktree's changes show, the Archived tab SHALL list one archived change per folder in the focused worktree's `openspec/changes/archive` folder, leaving out folders whose names start with a dot, as `openspec list --archived` does. An archived change's task counts, groups, tasks and artifacts SHALL come from its files, as an active change's do.
 
-#### Scenario: [DATA-055] One per folder
+#### Scenario: [qRvb1m7hxpAEPcDlKY4mfM] One per folder
 - **GIVEN** the focused worktree's `openspec/changes/archive` folder holds the folders `2026-12-14-add-openspec-panel`, `2026-12-15-add-change-list` and `.drafts`, and the file `.gitkeep`
 - **WHEN** the Archived tab is shown
 - **THEN** it lists two archived changes, "add-openspec-panel" and "add-change-list"
 
-#### Scenario: [DATA-056] Counts and details
+#### Scenario: [2zQHSL6lSxGxrF8Jr44qxY] Counts and details
 - **GIVEN** an archived change whose folder holds `proposal.md`, `design.md`, a spec file and a `tasks.md` with 15 of its 15 tasks checked
 - **WHEN** the person shows its details
 - **THEN** its row shows "15"
 - **AND** its details show its artifacts, its groups and, under an open group, its tasks
 
-#### Scenario: [DATA-057] A linked archive
+#### Scenario: [K2Pz75PLn6KldN2yUgBily] A linked archive
 - **GIVEN** the focused worktree's `openspec/changes/archive` is a symbolic link to a folder elsewhere
 - **WHEN** the Archived tab is shown
 - **THEN** it lists no change from that folder
@@ -138,24 +138,24 @@ While the worktree's changes show, the Archived tab SHALL list one archived chan
 ### Requirement: Archive read failures
 When a read of the archived changes fails, the Archived tab SHALL show a warning titled "Couldn't read archived changes" that gives the reason, above the archived changes from the last read that worked, if any. The warning SHALL go once a read works again. A failed read of the active or of the archived changes SHALL leave the other tab as it is.
 
-#### Scenario: [DATA-082] A failed read
+#### Scenario: [SXhKts3i5tLjgsCyqr37ph] A failed read
 - **GIVEN** the Archived tab lists the worktree's archived changes
 - **WHEN** a read of them fails
 - **THEN** a warning titled "Couldn't read archived changes" shows above the list, with the reason
 - **AND** the archived changes still show, below the warning
 - **AND** the Active tab shows no warning
 
-#### Scenario: [DATA-083] A failed first read
+#### Scenario: [q6gkQtZBN3b2v2lWgXKJPy] A failed first read
 - **GIVEN** the Archived tab shows the busy indicator "Reading archived changes"
 - **WHEN** that read fails
 - **THEN** the warning takes the busy indicator's place
 
-#### Scenario: [DATA-084] A read that works again
+#### Scenario: [CBFPTR3wVPMy0DfzOVuo8Z] A read that works again
 - **GIVEN** the "Couldn't read archived changes" warning shows
 - **WHEN** the next read of the archived changes works
 - **THEN** the warning goes
 
-#### Scenario: [DATA-085] Active changes that can't be read
+#### Scenario: [vbGeeur1mMocCv6JQJzFLC] Active changes that can't be read
 - **GIVEN** the Archived tab lists the worktree's archived changes
 - **WHEN** a read of the active changes fails
 - **THEN** the archived changes still show, with no warning
@@ -164,13 +164,13 @@ When a read of the archived changes fails, the Archived tab SHALL show a warning
 ### Requirement: Archived sample changes
 While the sample changes show, the Archived tab SHALL list archived sample changes, in the same form as a worktree's archived changes. Nothing SHALL be read from the worktree for them.
 
-#### Scenario: [DATA-086] Showing them
+#### Scenario: [qfzvuPM0lwZKDVHpvNEtRi] Showing them
 - **GIVEN** the sample changes show, with the Active tab selected
 - **WHEN** the person presses "Archived"
 - **THEN** archived sample changes show in place of the active ones, each with its archive date
 - **AND** the panel reads nothing from the worktree
 
-#### Scenario: [DATA-087] Switching to the worktree's changes
+#### Scenario: [pBOpaO8xIujQXnNPZUbwHI] Switching to the worktree's changes
 - **GIVEN** the archived sample changes show
 - **WHEN** the person switches to the worktree's changes
 - **THEN** no archived sample change shows
@@ -180,24 +180,24 @@ While the sample changes show, the Archived tab SHALL list archived sample chang
 ### Requirement: First read of the archive
 When the person selects the Archived tab while the worktree's changes show, or the panel opens on that tab with them, the panel SHALL read the archived changes at once. Until the first read for the focused worktree finishes, a busy indicator labeled "Reading archived changes" SHALL show in place of the tab's content. The archived changes SHALL show without waiting for the read of the active ones.
 
-#### Scenario: [DATA-078] Selecting the Archived tab
+#### Scenario: [nY024oBHfvAb5yFIpnOOpm] Selecting the Archived tab
 - **GIVEN** the Active tab shows the worktree's active changes or its empty state, and the archive has not been read yet
 - **WHEN** the person presses "Archived"
 - **THEN** a busy indicator labeled "Reading archived changes" shows in their place until the read finishes
 - **AND** no empty state shows while it reads
 
-#### Scenario: [DATA-079] Opening on the Archived tab
+#### Scenario: [PSYzGFzZZAyyeSQRmjWFgM] Opening on the Archived tab
 - **GIVEN** the person chose the worktree's changes and left the Archived tab selected
 - **WHEN** the panel opens, and the read of the archived changes finishes before the read of the active ones
 - **THEN** the archived changes show
 
-#### Scenario: [DATA-080] Selecting it again
+#### Scenario: [3zXqRaRY6afPrtfQiumcH7] Selecting it again
 - **GIVEN** the person showed the worktree's archived changes and then selected another tab
 - **WHEN** the person presses "Archived"
 - **THEN** the archived changes from the last read show at once
 - **AND** the panel reads them again
 
-#### Scenario: [DATA-081] Nowhere to read from
+#### Scenario: [ZgYvREYgN87SgZ4k9YzB7j] Nowhere to read from
 - **GIVEN** the Active tab's empty state says why there is nothing to read, such as "This worktree has no openspec folder."
 - **WHEN** the person presses "Archived"
 - **THEN** the Archived tab shows the same empty state
@@ -206,24 +206,24 @@ When the person selects the Archived tab while the worktree's changes show, or t
 ### Requirement: Keeping the Archived tab current
 While the Archived tab is selected and the worktree's changes show, the panel SHALL read the archived ones again whenever it reads the active ones again: every 5 seconds and within a second of becoming visible, keeping the rows in place, and on Refresh. When Orca focuses another worktree, it SHALL read that worktree's at once. It SHALL read nothing from the archive while another tab is selected, while the panel is hidden or while the sample changes show.
 
-#### Scenario: [DATA-070] A change archived while the panel shows
+#### Scenario: [dYAFiyts0WfEwoifU0Lq5A] A change archived while the panel shows
 - **GIVEN** the Archived tab lists the worktree's archived changes, and "tidy-up" is among its active ones
 - **WHEN** "tidy-up" is archived into the folder `2026-12-18-tidy-up`, the newest date there, and 5 seconds pass
 - **THEN** "tidy-up" shows first among the archived changes
 - **AND** the Active tab no longer lists it
 
-#### Scenario: [DATA-071] Refresh
+#### Scenario: [JUxvLz4U9ZQJb8wew5QP09] Refresh
 - **GIVEN** the Archived tab lists the worktree's archived changes
 - **WHEN** the person presses Refresh
 - **THEN** the panel reads the active and the archived changes again
 - **AND** the busy indicator stays in the Refresh button's place until both reads finish
 
-#### Scenario: [DATA-072] Another tab selected
+#### Scenario: [x3glN80EyyvHuEOATUtuEA] Another tab selected
 - **GIVEN** the worktree's changes show, with the Active or the Specs tab selected
 - **WHEN** 5 seconds pass
 - **THEN** the panel reads the active changes only
 
-#### Scenario: [DATA-074] Another worktree focused
+#### Scenario: [XWK7YcPFd2jsdvQNB3Q2Wk] Another worktree focused
 - **GIVEN** the archived changes of the worktree "show-actual-changes" show
 - **WHEN** Orca focuses the worktree "main"
 - **THEN** the archived changes of "show-actual-changes" no longer show

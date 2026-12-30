@@ -71,7 +71,7 @@ const lastOf = (view: TestPanel, key: string) =>
 
 // "Rows with times or costs"
 
-test('[LIST-141] ends a row with its muted count, a dot, its busy time and a bar, and no progress line of its tasks', async () => {
+test('[2gZAqnWn3JxbAgwiCbODJu] ends a row with its muted count, a dot, its busy time and a bar, and no progress line of its tasks', async () => {
   const view = await mountAmounts(
     [{ ...change('write-notes', [tasks(2, 11)]), busyMs: 185_000 }],
     'time'
@@ -89,7 +89,7 @@ test('[LIST-141] ends a row with its muted count, a dot, its busy time and a bar
   await done(view)
 })
 
-test("[LIST-093] [LIST-142] ends an archived change's row the same way over costs", async () => {
+test("[5vC4EVW0OFz6bjEp4N4gxl] [CAlbOem69KWi3V6C9j3837] ends an archived change's row the same way over costs", async () => {
   const name = '2026-12-17-show-costs'
   const view = await mountAmounts(
     [{ ...archived(name, [tasks(22, 22)]), busyMs: minute, cost: 12.35 }],
@@ -107,7 +107,7 @@ test("[LIST-093] [LIST-142] ends an archived change's row the same way over cost
 })
 
 // "Costs read with the changes": "Sample changes"
-test('[DATA-137] shows the costs of the sample changes with times, reading nothing from the worktree', async () => {
+test('[SA2kUrhOAIPS8Xpka0x0xa] shows the costs of the sample changes with times, reading nothing from the worktree', async () => {
   const view = await mountPanel()
   await pressHeader(view, 'cost')
   assert.deepEqual(
@@ -135,7 +135,7 @@ test('[DATA-137] shows the costs of the sample changes with times, reading nothi
   await done(view)
 })
 
-test('[LIST-108] [LIST-110] [LIST-143] [LIST-144] ends a row without the time or the cost with its muted count alone, and one without tasks with no count', async () => {
+test('[80xPTe7D6g5w4ScBA3wZmi] [cri9l7QriwGtbsNe5yrEAH] [svNM7xODrAzCFpBcT8evDB] [l0ioOzcRQfpz7YGPxAqfDt] ends a row without the time or the cost with its muted count alone, and one without tasks with no count', async () => {
   const changes = [
     { ...change('logged', [tasks(1, 2)]), busyMs: 60 * minute },
     // Its rough span of days is no busy time.
@@ -167,7 +167,7 @@ test('[LIST-108] [LIST-110] [LIST-143] [LIST-144] ends a row without the time or
   await done(costs)
 })
 
-test("[LIST-145] puts the bars in the progress lines' column, and ends every row's text before it, also without a bar", async () => {
+test("[SPu2N25B3i2hhUNTgZrZR2] puts the bars in the progress lines' column, and ends every row's text before it, also without a bar", async () => {
   const changes = [
     { ...change('long', [tasks(3, 14)]), busyMs: 379 * minute },
     { ...change('short', [tasks(1, 1)]), busyMs: minute },
@@ -203,7 +203,7 @@ test("[LIST-145] puts the bars in the progress lines' column, and ends every row
 })
 
 // "Colors of a count": "Beside a time or a cost"
-test('[LIST-030] writes the counts beside times as it does those of tasks alone, but always muted', async () => {
+test('[sBbO2od9RsBvaJ7vX0cEyA] writes the counts beside times as it does those of tasks alone, but always muted', async () => {
   const changes = [
     change('under-way', [tasks(2, 11)]),
     change('not-started', [tasks(0, 4)]),
@@ -225,7 +225,7 @@ test('[LIST-030] writes the counts beside times as it does those of tasks alone,
 })
 
 // "Colors of a row's time or cost"
-test('[LIST-146] [LIST-147] [LIST-148] shows the amount and its bar green for a finished change, and yellow for any other', async () => {
+test('[4onf6Z2CGlIcDCsAcZxdwH] [rhQwMz109y4vz2e2B6NDek] [sWO5bAAmynZIKSGN8PKMga] shows the amount and its bar green for a finished change, and yellow for any other', async () => {
   const changes = [
     change('finished', [tasks(22, 22)]),
     change('under-way', [tasks(2, 11)]),
@@ -265,7 +265,7 @@ const barsOf = (view: TestPanel, changes: readonly Change[]) =>
       ?.slice(0, 2)
   )
 
-test('[LIST-149] [LIST-150] fills each bar to its share of the longest time or the highest cost, and names it so', async () => {
+test('[Q32wTJJL84hPjmwhGoQ4He] [TCZKqKJTlKx0Sx1uVHzTa5] fills each bar to its share of the longest time or the highest cost, and names it so', async () => {
   const times = await mountAmounts(three, 'time')
   assert.deepEqual(barsOf(times, three), [
     ['100% of the longest time', 100],
@@ -282,7 +282,7 @@ test('[LIST-149] [LIST-150] fills each bar to its share of the longest time or t
   await done(costs)
 })
 
-test("[LIST-151] measures an active change's bar by all the active ones, and never by the archive", async () => {
+test("[YYarKmDnkTLumTeGVNoxcQ] measures an active change's bar by all the active ones, and never by the archive", async () => {
   const active = [
     { ...worker(6), name: 'finished', busyMs: 120 * minute },
     { ...worker(2), name: 'to-do', busyMs: 30 * minute },
@@ -295,7 +295,7 @@ test("[LIST-151] measures an active change's bar by all the active ones, and nev
   await done(view)
 })
 
-test('[LIST-152] leaves a bar just under the largest not full', async () => {
+test('[IUFRim4u4PNkjgW3NvWyKu] leaves a bar just under the largest not full', async () => {
   const two = [100, 99.9].map((cost, n) => ({ ...three[n], cost }) as Change)
   const view = await mountAmounts(two, 'cost')
   assert.deepEqual(
@@ -322,7 +322,7 @@ const paidTasks = [
 
 // "Choosing what rows show": "Straight to the costs", "Back to the tasks" and "Each tab its own"; "Times at the end of
 // rows": "Active changes"
-test("[LIST-091] [LIST-093] [LIST-094] [LIST-095] [LIST-096] [LIST-107] [LIST-109] [LIST-140] ends the rows of each tab with what its own header's entry names, and with their tasks again after Tasks", async () => {
+test("[qfpPLAEQGnrmGXEBGyJl4n] [5vC4EVW0OFz6bjEp4N4gxl] [Pr7j8Y93Z7EaRSVowebXt8] [PT13iDUc2xxLdAbS3KTec6] [5L4TJ3jG9oJOf2XObdQPb9] [tpCv3vvcBovZWq84mPYziQ] [E8PgMEVpxeGGs4J9mTpf7j] [pboB0KdPvPl9JM8aScz4H6] ends the rows of each tab with what its own header's entry names, and with their tasks again after Tasks", async () => {
   const name = '2026-12-17-paid'
   const view = await mountWith(
     [paid('active-paid')],
@@ -365,7 +365,7 @@ test("[LIST-091] [LIST-093] [LIST-094] [LIST-095] [LIST-096] [LIST-107] [LIST-10
 })
 
 // "List dashboard": "Whatever the rows show"; "Spent cell by what rows show": "Over a list that shows costs"
-test('[LIST-073] [LIST-127] keeps the cells of both dashboards as they are, with no button, whatever the rows show', async () => {
+test('[qCF6vTyF5kH2iyg4dlQ94U] [OxPdlgUXptzImQVz1mIbdB] keeps the cells of both dashboards as they are, with no button, whatever the rows show', async () => {
   const view = await mountWith(
     [paid('active-paid')],
     [{ ...paid('2026-12-17-paid'), archived: true }]
@@ -392,7 +392,7 @@ test('[LIST-073] [LIST-127] keeps the cells of both dashboards as they are, with
 })
 
 // "When the list header shows": "No log in a list" and "A log without time yet"
-test('[LIST-100] [LIST-101] shows the tasks of a list without a time, whatever was chosen, and its times once it has one', async () => {
+test('[XHOZU4yJSIBlOGo4eGMEbr] [Wb3xcBFKwQYFQwyZXjy5vh] shows the tasks of a list without a time, whatever was chosen, and its times once it has one', async () => {
   const started = (busyMs?: number): Change => ({
     ...change('started', [tasks(1, 2)]),
     ...(busyMs === undefined ? {} : { busyMs }),
@@ -421,7 +421,7 @@ test('[LIST-100] [LIST-101] shows the tasks of a list without a time, whatever w
 })
 
 // "Lists without the chosen time or cost"
-test('[LIST-103] [LIST-104] [LIST-106] shows the tasks of a list without a cost while the person chose costs, its times on a press, and the costs of the next list', async () => {
+test('[n30gq0M1MEVcJ9rX20WN4T] [8udYCzMNVZtM2QHqkv6Dip] [PYHyTFSpiuXnFsnKRxYL5R] shows the tasks of a list without a cost while the person chose costs, its times on a press, and the costs of the next list', async () => {
   const unpriced = { ...change('unpriced', [tasks(1, 2)]), busyMs: 185_000 }
   const finished = { ...change('finished', [tasks(3, 3)]), busyMs: minute }
   const name = '2026-12-17-paid'
@@ -457,7 +457,7 @@ const shownIn = (view: TestPanel) => [
 ]
 
 // "Hidden and shown again" and "Two worktrees"
-test('[LIST-118] [LIST-119] remembers what rows show, whatever set of changes shows', async () => {
+test('[dmb8EPaSp5TAKJTxgSIZhf] [2cCmhUBz0xyHIyEmR0nST3] remembers what rows show, whatever set of changes shows', async () => {
   let view = await mountWith([paid('one')])
   assert.deepEqual(shownIn(view), ['Tasks', 'one 2/4'])
   await pressHeader(view, 'cost')
@@ -486,7 +486,7 @@ test('[LIST-118] [LIST-119] remembers what rows show, whatever set of changes sh
 })
 
 // "Costs beside the tasks in an earlier version" and "Tasks hidden in an earlier version"
-test('[LIST-120] [LIST-121] shows what an earlier version was left with: its times or costs, and the tasks where it hid them alone', async () => {
+test('[rtBqVkxDe9bd1MkRAYp0nn] [6DaAkqxj8AW74V3cly8q8d] shows what an earlier version was left with: its times or costs, and the tasks where it hid them alone', async () => {
   for (const [plugin, shown] of [
     [{ rowAmount: 'cost', rowTasks: true }, ['Cost', 'one 2/4 · $4']],
     [{ rowAmount: 'time', rowTasks: false }, ['Busy', 'one 2/4 · 3m']],

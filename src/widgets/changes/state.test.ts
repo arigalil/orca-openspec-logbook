@@ -53,7 +53,7 @@ test('shows what the person chose in a list that has it, and its tasks elsewhere
 })
 
 // change-list, "Remembered times"
-test('[LIST-120] keeps a choice for each list, starting from the one that earlier versions kept for both', () => {
+test('[rtBqVkxDe9bd1MkRAYp0nn] keeps a choice for each list, starting from the one that earlier versions kept for both', () => {
   reset()
   const both = () => [rowAmount('active'), rowAmount('archive')]
   set(sharedRowAmount, 'cost')
@@ -66,7 +66,7 @@ test('[LIST-120] keeps a choice for each list, starting from the one that earlie
 })
 
 // change-list, "When the list header shows": "A log without time yet"
-test('[LIST-101] counts a time that rounds to nothing as none', () => {
+test('[Wb3xcBFKwQYFQwyZXjy5vh] counts a time that rounds to nothing as none', () => {
   reset()
   chooseRowAmount('active', 'time')
   const started = (busyMs: number) => [
@@ -102,7 +102,7 @@ const took = (seconds: number[], dollars?: number) =>
   )
 
 // change-page, "Tasks without the chosen time or cost"
-test('[PAGE-448] [PAGE-449] shows what the person chose on a page whose groups have it, and their counts elsewhere, leaving the choice alone', () => {
+test('[Myvii8y3xzMlJSBZd7hj8E] [vjxDeKTOs7TDlksX5mD1SX] shows what the person chose on a page whose groups have it, and their counts elsewhere, leaving the choice alone', () => {
   reset()
   const plain = group('2. Rest', task('2.1', false))
   const pages = {
@@ -131,7 +131,7 @@ test('[PAGE-448] [PAGE-449] shows what the person chose on a page whose groups h
 })
 
 // change-page, "Tasks without the chosen time or cost": "No task ticked in the log"
-test("[PAGE-448] judges a page's groups by their tasks' times added up, so tasks too short to show one by one count together", () => {
+test("[Myvii8y3xzMlJSBZd7hj8E] judges a page's groups by their tasks' times added up, so tasks too short to show one by one count together", () => {
   reset()
   chooseRowAmount('active', 'time')
   const page = (...seconds: number[]) => change('short', [took(seconds)])
@@ -150,7 +150,7 @@ test("[PAGE-448] judges a page's groups by their tasks' times added up, so tasks
 })
 
 // change-page, "Artifacts row": "The last choice comes back"
-test("[PAGE-281] keeps the artifact chosen in a change's Artifacts row while another view shows, so Artifacts shows it again", () => {
+test("[JNWPVSrnnNpODCRtGXarog] keeps the artifact chosen in a change's Artifacts row while another view shows, so Artifacts shows it again", () => {
   reset()
   const state = changeListState()
   chooseArtifact('add-data-worker', 'design')
@@ -182,7 +182,7 @@ test("[PAGE-281] keeps the artifact chosen in a change's Artifacts row while ano
 })
 
 // change-page, "Log row": "The last choice comes back" and "Another change"
-test("[PAGE-189] [PAGE-190] [PAGE-191] keeps the entry chosen in a change's Log row while another view shows, so Log shows it again", () => {
+test("[liyYZdF8K214tVqWma4zCx] [8f6EqpMdtbpngP4OzeFBZc] [Zp8lWnRTozQJaaHU3RZQmQ] keeps the entry chosen in a change's Log row while another view shows, so Log shows it again", () => {
   reset()
   const state = changeListState()
   chooseArtifact('add-data-worker', 'design')
@@ -203,7 +203,7 @@ test("[PAGE-189] [PAGE-190] [PAGE-191] keeps the entry chosen in a change's Log 
 })
 
 // change-page, "Remembered view": "A view saved before the Artifacts entry", and "A Spent view saved before the Log entry"
-test('[PAGE-181] [PAGE-193] reads views saved by an earlier strip as this one shows them, and keeps them through a press', () => {
+test('[BBvBuVUf44yDBgUJN2M6tL] [lHbQBLhqw5EciFyh635nVH] reads views saved by an earlier strip as this one shows them, and keeps them through a press', () => {
   reset()
   rememberChange('add-data-worker', () => ({ view: 'design' }))
   rememberChange('update-readme', () => ({ view: 'time' }))

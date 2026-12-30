@@ -54,7 +54,7 @@ const plain = (text: string) => ({ spans: [{ text }], under: [] })
 
 // change-page, "A proposal's text"
 
-test('[PAGE-292] [PAGE-301] [PAGE-303] [PAGE-304] [PAGE-356] draws paragraphs and headings as rows of 12px text, with bold text and code', async () => {
+test('[Ge3e3yTznkpGbjSBlD9MPs] [hVdLnpZoh2oDuDTfbT9Ji4] [hokcTi2i1jWaZH5KxH36iv] [pK47VIrX6EK6L4yx30JYNc] [3e7HKy1hG8ROg9cBKBm4gq] draws paragraphs and headings as rows of 12px text, with bold text and code', async () => {
   const { view, rows } = await draw([
     {
       kind: 'text',
@@ -93,7 +93,7 @@ test('[PAGE-292] [PAGE-301] [PAGE-303] [PAGE-304] [PAGE-356] draws paragraphs an
   await view.unmount()
 })
 
-test("[PAGE-292] [PAGE-293] [PAGE-294] starts an item with a gray bullet, and what is under it where the item's text starts", async () => {
+test("[Ge3e3yTznkpGbjSBlD9MPs] [0LAZqBdw05Y05pHaa7T06X] [DC6CFq3uKw3uYt6SJviUbF] starts an item with a gray bullet, and what is under it where the item's text starts", async () => {
   const { view, rows } = await draw([
     {
       kind: 'list',
@@ -152,7 +152,7 @@ test("[PAGE-292] [PAGE-293] [PAGE-294] starts an item with a gray bullet, and wh
   await view.unmount()
 })
 
-test('[PAGE-296] draws a long item whole, its lines in the room that its bullet leaves', async () => {
+test('[Z6ykzMh7oBI8aDHEK9du9m] draws a long item whole, its lines in the room that its bullet leaves', async () => {
   // 300 characters, with a path longer than a line of a panel 280px wide.
   const path = `openspec/changes/${'a-folder-with-a-long-name/'.repeat(4)}design.md`
   const rest = `${' and so on'.repeat(16)}.`
@@ -180,7 +180,7 @@ test('[PAGE-296] draws a long item whole, its lines in the room that its bullet 
 
 // change-page, "Italics in a proposal or a design"
 
-test('[PAGE-304] [PAGE-305] draws italics in medium weight, and bold text as bold with italics in it too', async () => {
+test('[pK47VIrX6EK6L4yx30JYNc] [qwRyGA8VZjVEXcqvQ6RAmS] draws italics in medium weight, and bold text as bold with italics in it too', async () => {
   const { view, rows } = await draw([
     {
       kind: 'text',
@@ -216,7 +216,7 @@ test('[PAGE-304] [PAGE-305] draws italics in medium weight, and bold text as bol
 
 // change-page, "Numbered lists in a proposal or a design"
 
-test("[PAGE-306] [PAGE-307] [PAGE-308] starts a numbered list's items with their numbers, muted, in one width, as its last number needs", async () => {
+test("[S1vVgKLARfRw4IVYmT8xWk] [Rtp521KDEDkWkglLg2TZhu] [JVpXKngdU8uLQdAGOAGOUm] starts a numbered list's items with their numbers, muted, in one width, as its last number needs", async () => {
   const items = (count: number) =>
     Array.from({ length: count }, (_, n) => plain(`Item ${n}`))
   const { view, rows } = await draw([
@@ -270,7 +270,7 @@ test("[PAGE-306] [PAGE-307] [PAGE-308] starts a numbered list's items with their
 
 // change-page, "Code blocks in a proposal or a design"
 
-test("[PAGE-309] [PAGE-310] [PAGE-311] [PAGE-312] draws a code block with its lines and indents, from where its item's text starts", async () => {
+test("[itEMjYBAtx58lDUTbqYCDp] [w57EUo2Q2vxXvIemVfaNKo] [zzwswbchMB7iNCN1aeBEdx] [7VJY97VhxOWIRqjOwatBoV] draws a code block with its lines and indents, from where its item's text starts", async () => {
   const code = "type Block =\n  | { kind: 'text' }\n\n  | { kind: 'list' }"
   const { view, rows } = await draw([
     { kind: 'code', content: code, language: 'ts' },
@@ -330,7 +330,7 @@ test("[PAGE-309] [PAGE-310] [PAGE-311] [PAGE-312] draws a code block with its li
 
 // change-page, "Breaking changes in a proposal"
 
-test('[PAGE-300] draws a bold BREAKING in the danger tone, with the words bold with it', async () => {
+test('[RgWHRe9WkfSZyaUF66rdiL] draws a bold BREAKING in the danger tone, with the words bold with it', async () => {
   const breaking = async (...spans: ProseSpan[]) => {
     const { view, rows } = await draw([{ kind: 'text', spans }])
     const [row] = [...rows.values()].map(rowShort)
@@ -378,7 +378,7 @@ test('[PAGE-300] draws a bold BREAKING in the danger tone, with the words bold w
 
 // change-page, "Other Markdown in a proposal"
 
-test("[PAGE-301] [PAGE-302] hands Markdown to Orca's component, between the rows around it", async () => {
+test("[hVdLnpZoh2oDuDTfbT9Ji4] [tmaPfCHFKA8MPIDD8jPOJp] hands Markdown to Orca's component, between the rows around it", async () => {
   const table = '| a | b |\n| - | - |\n| 1 | 2 |'
   const { view, rows } = await draw([
     { kind: 'text', spans: [{ text: 'Before' }] },

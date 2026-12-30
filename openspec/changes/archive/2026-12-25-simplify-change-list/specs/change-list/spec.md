@@ -5,33 +5,33 @@
 ### Requirement: What a change's details hold
 A change's details in a list SHALL hold its goal and its days: the day it was created and, for an archived change, how many days it stayed open, in the words of its page's header (see change-page's "Facts under a change's name"). A change with tasks and none of these SHALL show "No goal recorded.", muted. Nothing else SHALL show but "No tasks yet." for a change without tasks: all the rest is on the change's page alone.
 
-#### Scenario: [LIST-169] A change under way
+#### Scenario: [X8bntfq2KpCdM7JYV2tq8D] A change under way
 - **GIVEN** an active change with the goal "Read changes in the worker", created on Dec 14, with a timing log, 4 artifacts and 2 of its 11 tasks checked
 - **WHEN** the person shows its details
 - **THEN** "Read changes in the worker · created Dec 14" shows under its row, and nothing more
 - **AND** no progress row, time, count of artifacts, artifact strip or task group shows
 
-#### Scenario: [LIST-170] A change without a goal
+#### Scenario: [nfQReCflK0DFmZInvHkzfl] A change without a goal
 - **GIVEN** a change without a goal, created on Dec 14
 - **WHEN** the person shows its details
 - **THEN** "Created Dec 14" shows under its row, and nothing more
 
-#### Scenario: [LIST-171] An archived change
+#### Scenario: [DLAfs47Zu7OMD3ebPRh8YY] An archived change
 - **GIVEN** the archived change "2026-12-17-tidy-up" with the goal "Tidy up", created on Dec 14, with every task checked
 - **WHEN** the person shows its details
 - **THEN** "Tidy up · created Dec 14 · archived after 3 days" shows under its row, and nothing more
 
-#### Scenario: [LIST-172] Not when it was synced
+#### Scenario: [FcirWBMj94cN9YvjEY1yXP] Not when it was synced
 - **GIVEN** an active change whose page's header ends with "4/4 artifacts · synced 14:32"
 - **WHEN** the person shows its details in the list
 - **THEN** they show neither
 
-#### Scenario: [LIST-173] A view chosen on the page
+#### Scenario: [oRovrIP9mBoKhyc4JQyxNw] A view chosen on the page
 - **GIVEN** the person chose the Spent view on the page of "add-data-worker" and opened its groups before
 - **WHEN** the person goes back and shows the details of "add-data-worker"
 - **THEN** they hold its goal and its days, as before
 
-#### Scenario: [LIST-174] Nothing to say
+#### Scenario: [a1KjFcpna15iqzVbxm9AWI] Nothing to say
 - **GIVEN** a change with tasks, but no goal and no creation date
 - **WHEN** the person shows its details
 - **THEN** "No goal recorded." shows under its row, muted
@@ -39,33 +39,33 @@ A change's details in a list SHALL hold its goal and its days: the day it was cr
 ### Requirement: Guide under an open change
 While a change's details show, in the Active or the Archived list, a guide SHALL run under the change's details button: a vertical line, 1px wide and in the color of the panel's dividers, under the middle of the button. It SHALL run from right under the change's row to the end of the last row of its details.
 
-#### Scenario: [LIST-175] An open change
+#### Scenario: [Wbk29t8JFdDkxbnXSoPvEI] An open change
 - **GIVEN** an active change with a goal, whose details show
 - **WHEN** the list is shown
 - **THEN** a line runs under the middle of its details button, from right under its row to the end of its goal and its days
 - **AND** the line ends before the divider that ends the change's details
 
-#### Scenario: [LIST-176] Nothing open
+#### Scenario: [5UNR22XeGHOk8QfvEJJtUd] Nothing open
 - **GIVEN** a change whose details are hidden
 - **WHEN** the list is shown
 - **THEN** no line runs under its details button
 
-#### Scenario: [LIST-177] Several changes open
+#### Scenario: [pbasVWEP01NGMghYbsupBv] Several changes open
 - **GIVEN** two changes whose details show
 - **WHEN** the list is shown
 - **THEN** each change's line runs along its own details and ends before the divider after them
 
-#### Scenario: [LIST-178] A change without tasks
+#### Scenario: [D0jIN90kzhs1mjmRk3krmE] A change without tasks
 - **GIVEN** a change without tasks whose details show
 - **WHEN** the list is shown
 - **THEN** its line runs to the end of "No tasks yet."
 
-#### Scenario: [LIST-179] An archived change
+#### Scenario: [47PKggNu1tcRXBiq3GA2ml] An archived change
 - **GIVEN** an archived change whose details show
 - **WHEN** the Archived tab is shown
 - **THEN** a line runs under its details button along its details, as under an active change's
 
-#### Scenario: [LIST-180] Under the dashboard's first line
+#### Scenario: [cZGWOxedkrYEBrThmLwdr2] Under the dashboard's first line
 - **GIVEN** the Active tab lists a change whose details show
 - **WHEN** it is shown
 - **THEN** the change's line is in the column of the dashboard's first line
@@ -75,7 +75,7 @@ While a change's details show, in the Active or the Archived list, a guide SHALL
 ### Requirement: Changes without tasks
 When a change has no tasks, its details SHALL show the line "No tasks yet.", muted, after its goal and its days if it has any.
 
-#### Scenario: [LIST-017] A change with only a proposal
+#### Scenario: [vhWqtPHC6Ssz8lv16Qa4FV] A change with only a proposal
 - **GIVEN** a change that has a proposal but no task list, no goal and no creation date
 - **WHEN** the person shows its details
 - **THEN** the details show "No tasks yet." alone
@@ -83,29 +83,29 @@ When a change has no tasks, its details SHALL show the line "No tasks yet.", mut
 ### Requirement: Count progress line
 Each count, a change's in the lists and a group's on the change's page alike, SHALL be followed by a progress line filled to the share of its tasks that are checked. The line SHALL be empty while no task is checked and full once every task is checked. While some but not all tasks are checked, it SHALL be neither empty nor full. The line's accessible name SHALL read "<checked> of <total> tasks done".
 
-#### Scenario: [LIST-018] Work under way
+#### Scenario: [GMMsY7ms09lnwP0G6UvZLS] Work under way
 - **GIVEN** a change with 2 of its 11 tasks checked
 - **WHEN** its row is shown
 - **THEN** its count "2/11" is followed by a line filled to 18%
 - **AND** the line's accessible name reads "2 of 11 tasks done"
 
-#### Scenario: [LIST-019] Nothing checked
+#### Scenario: [VEmBzx2ZyWKPS3mxn8SrnC] Nothing checked
 - **GIVEN** a group with 0 of its 4 tasks checked
 - **WHEN** its row is shown
 - **THEN** its count "4" is followed by an empty line
 - **AND** the line's accessible name reads "0 of 4 tasks done"
 
-#### Scenario: [LIST-020] Every task checked
+#### Scenario: [oFTE8EIxAfyksmDH2i5f8X] Every task checked
 - **GIVEN** a change with 16 of its 16 tasks checked
 - **WHEN** its row is shown
 - **THEN** its count "16" is followed by a full line
 
-#### Scenario: [LIST-021] One task of many checked
+#### Scenario: [r253PcYxz5cCg2owYfTrps] One task of many checked
 - **GIVEN** a change with 1 of its 300 tasks checked
 - **WHEN** its row is shown
 - **THEN** its line is not empty
 
-#### Scenario: [LIST-022] One task of many left
+#### Scenario: [MqT2YKy5xA47weGI9arKPv] One task of many left
 - **GIVEN** a change with 299 of its 300 tasks checked
 - **WHEN** its row is shown
 - **THEN** its line is not full
@@ -113,13 +113,13 @@ Each count, a change's in the lists and a group's on the change's page alike, SH
 ### Requirement: Progress line colors
 A progress line of a change or a group, active or archived, SHALL be filled in the warning color while some of its tasks are unchecked, and in the theme's accent color once every task is checked.
 
-#### Scenario: [LIST-024] Tasks left
+#### Scenario: [RdbQibHBmJ38wp1xjgkgyK] Tasks left
 - **GIVEN** an active change and an archived one, each with 3 of its 5 tasks checked: 2 of 2 in its first group, and 1 of 3 in its second
 - **WHEN** their rows and their pages are shown
 - **THEN** each change's own line, its progress row's and its second group's are partly filled, in the warning color
 - **AND** its first group's line is full, in the accent color
 
-#### Scenario: [LIST-025] Every task checked
+#### Scenario: [pNQHIobSYAPLLjtPQS0g8p] Every task checked
 - **GIVEN** an active change and an archived one, each with every task checked
 - **WHEN** their rows and their pages are shown
 - **THEN** their lines, their groups' and their progress rows' are full, in the accent color
@@ -127,13 +127,13 @@ A progress line of a change or a group, active or archived, SHALL be filled in t
 ### Requirement: Progress lines in one column
 The progress lines of the changes' counts in a list SHALL sit in one column, right before the open buttons at the list's right edge, so counts of different lengths end at the same place. On a change's page, whose groups have no open buttons, the groups' progress lines SHALL sit at the right edge, in the column of the tasks' details expanders.
 
-#### Scenario: [LIST-031] Progress lines lined up
+#### Scenario: [mhZ7kaBqSxXXzwQbItBpkm] Progress lines lined up
 - **GIVEN** three changes showing "2/11", "16" and "4", one of them with its details shown
 - **WHEN** the list is shown
 - **THEN** the three counts' progress lines line up in one column
 - **AND** the changes' open buttons line up in the next one, at the right edge
 
-#### Scenario: [LIST-032] On a change's page
+#### Scenario: [7BliotXx2QUZa3cS30sz6V] On a change's page
 - **GIVEN** a change with an open group
 - **WHEN** its page shows
 - **THEN** its groups' progress lines line up at the right edge
@@ -142,32 +142,32 @@ The progress lines of the changes' counts in a list SHALL sit in one column, rig
 ### Requirement: A change's goal under its row
 While a change's details show in a list, they SHALL start with the change's goal, muted, where its name starts, with its days right after it in the same paragraph, apart by " · ", as in its page's header. The goal SHALL show in full, on lines that go as far as the middle of the open button that ends the change's row. A change's row SHALL not show the goal while its details are hidden.
 
-#### Scenario: [LIST-033] Showing a change's details
+#### Scenario: [uMQSiRAr3pgkW7p20qJQIt] Showing a change's details
 - **GIVEN** the change "add-data-worker", whose goal is "Read changes in the worker" and whose details are hidden
 - **WHEN** the person presses its details button
 - **THEN** a text that starts with "Read changes in the worker" shows right under its row
 
-#### Scenario: [LIST-034] Details hidden
+#### Scenario: [tYKzi4XhKIHLXn2PgFv5Yw] Details hidden
 - **GIVEN** a change with a goal, whose details show
 - **WHEN** the person presses its details button
 - **THEN** the goal goes with the details, and the row alone is left, as for a change without a goal
 
-#### Scenario: [LIST-035] A goal longer than a line
+#### Scenario: [jcHSwFlTQUMgAKlNHezjfI] A goal longer than a line
 - **GIVEN** a panel 280px wide and a change whose goal has 80 characters
 - **WHEN** its details show
 - **THEN** the whole goal shows on several lines, each starting where the first does and ending before the middle of the row's open button, and nothing of it is cut
 
-#### Scenario: [LIST-036] A change without a goal
+#### Scenario: [c6pPs5B3LYuyg7IZ8VYfSI] A change without a goal
 - **GIVEN** a change with tasks and no goal
 - **WHEN** its details show
 - **THEN** its days show where the goal would, starting with a capital
 
-#### Scenario: [LIST-037] An archived change
+#### Scenario: [QYzFzxxeFdzVaTpMruAMbH] An archived change
 - **GIVEN** an archived change with a goal, on the Archived tab
 - **WHEN** the person shows its details
 - **THEN** they start with its goal
 
-#### Scenario: [LIST-038] Whichever view shows
+#### Scenario: [2BYDTYl1DCYEcn87zXTMlV] Whichever view shows
 - **GIVEN** a change with a goal, whose page is on its Spent view
 - **WHEN** the person goes back and shows its details
 - **THEN** they start with its goal
@@ -175,19 +175,19 @@ While a change's details show in a list, they SHALL start with the change's goal
 ### Requirement: Expander tooltips
 Every button that shows or hides part of a list or of a change's page, a change's details button, a group's chevron and a task's details expander alike, SHALL show the tooltip "Expand" while what it shows is hidden and "Collapse" while it shows. Each button's accessible name SHALL stay as its own requirement gives it.
 
-#### Scenario: [LIST-039] A collapsed group
+#### Scenario: [sykOtj9Aj4iFSEu4pS5Q55] A collapsed group
 - **GIVEN** a collapsed group titled "1. Worker entry"
 - **WHEN** the person points at its chevron
 - **THEN** the tooltip reads "Expand"
 - **AND** the chevron's accessible name reads "Expand 1. Worker entry"
 
-#### Scenario: [LIST-040] A change showing its details
+#### Scenario: [UVwd2DAqMzmEiYhyL6XwaO] A change showing its details
 - **GIVEN** a change named "add-data-worker" whose details show
 - **WHEN** the person points at its details button
 - **THEN** the tooltip reads "Collapse"
 - **AND** the button's accessible name reads "Hide details for add-data-worker"
 
-#### Scenario: [LIST-041] A task's details expander
+#### Scenario: [UvhrBUeVlD3nWTm1s04Nn1] A task's details expander
 - **GIVEN** a task whose details are hidden
 - **WHEN** the person shows its details and points at its expander
 - **THEN** the tooltip reads "Collapse"
@@ -195,37 +195,37 @@ Every button that shows or hides part of a list or of a change's page, a change'
 ### Requirement: Archived change rows
 The Archived tab SHALL show one row per archived change, in the same form as an active change's row: a details button, the name, the task count with its progress line, and an open button. The name SHALL leave out the archive date that starts the change's folder name, which the change's page shows (see change-page's "Archive date in the progress row"). The accessible names of the two buttons SHALL use the whole folder name.
 
-#### Scenario: [LIST-045] An archived change's row
+#### Scenario: [vtQxGKDPxzBZOThSaHLOL5] An archived change's row
 - **GIVEN** an archived change in the folder `2026-12-17-show-actual-changes`, with 15 of its 15 tasks checked
 - **WHEN** the Archived tab is shown
 - **THEN** its row shows "show-actual-changes", with no date, then "15", a full progress line and an open button
 
-#### Scenario: [LIST-046] The details button's name
+#### Scenario: [8BWSRocyWP784b5nInThh2] The details button's name
 - **GIVEN** the archived change in the folder `2026-12-17-show-actual-changes`, whose details are hidden
 - **WHEN** the person points at or focuses its details button
 - **THEN** the button's accessible name reads "Show details for 2026-12-17-show-actual-changes"
 
-#### Scenario: [LIST-047] A folder without a date
+#### Scenario: [zPlka1Tthwxfr0vmbri0Vz] A folder without a date
 - **GIVEN** an archived change in the folder `old-experiment`
 - **WHEN** the Archived tab is shown
 - **THEN** its row shows the name "old-experiment"
 
-#### Scenario: [LIST-048] A long name
+#### Scenario: [WYzkGAKCOeHzw93UQI2wSg] A long name
 - **GIVEN** an archived change whose name is longer than the row has room for
 - **WHEN** its row is shown
 - **THEN** the name ends in an ellipsis, on a single line
 - **AND** the task count and the open button keep their full width
 
-#### Scenario: [LIST-049] Showing its details
+#### Scenario: [gBu0NFmKFw2RqMDBh9uvHF] Showing its details
 - **GIVEN** an archived change whose details are hidden
 - **WHEN** the person presses its details button
 - **THEN** its goal shows under its row, as an active change's does
 
-#### Scenario: [LIST-050] Opening its page
+#### Scenario: [sVT0ZuG52AwImC4hcCcS7S] Opening its page
 - **WHEN** the person presses an archived change's open button
 - **THEN** the change's page opens
 
-#### Scenario: [LIST-051] An active change in a folder of the same name
+#### Scenario: [OSCpqh0Wh7WNObDdnwTR4C] An active change in a folder of the same name
 - **GIVEN** an active change and an archived one, both in a folder named `2026-12-17-tidy-up`, and both with their details hidden
 - **WHEN** the person shows the archived change's details
 - **THEN** they show on the Archived tab
@@ -234,36 +234,36 @@ The Archived tab SHALL show one row per archived change, in the same form as an 
 ### Requirement: Changes button
 While the Active or the Archived tab lists a change, the row of tabs SHALL end with the changes button, after a divider. While the details of any change listed there are hidden, a press SHALL show every one's, and while every one's show, it SHALL hide them all, however they were last shown or hidden. It SHALL leave the changes on the other tab as they are.
 
-#### Scenario: [LIST-061] Stepping through the changes
+#### Scenario: [k303wZ5Y1bVIeBdgXktBGr] Stepping through the changes
 - **GIVEN** three active changes, the second of which has the first unchecked task, with only that change's details shown
 - **WHEN** the person presses the changes button three times
 - **THEN** the first press shows every active change's details
 - **AND** the second press hides them all
 - **AND** the third press shows every active change's details again
 
-#### Scenario: [LIST-062] Every task checked
+#### Scenario: [7bufdeajBENiuP2CcqVE8A] Every task checked
 - **GIVEN** two active changes with every task checked, whose details are hidden
 - **WHEN** the person presses the changes button
 - **THEN** both changes' details show
 
-#### Scenario: [LIST-063] Stepping through the archived changes
+#### Scenario: [MpkfvXAHvwE6xIQvZMWZGX] Stepping through the archived changes
 - **GIVEN** three archived changes, one of them with an unchecked task, whose details are all hidden
 - **WHEN** the person presses the changes button on the Archived tab twice
 - **THEN** the first press shows every archived change's details
 - **AND** the second press hides them all
 
-#### Scenario: [LIST-064] Only archived changes
+#### Scenario: [hlPgZYWQxlFFnN7Cb8OJXO] Only archived changes
 - **GIVEN** a worktree with no active change and six archived ones
 - **WHEN** the person looks at the Active tab and then at the Archived one
 - **THEN** the row of tabs ends with the changes button on the Archived tab
 - **AND** it shows neither the button nor a divider on the Active tab
 
-#### Scenario: [LIST-065] Following the changes' own buttons
+#### Scenario: [FxzQgPjiZ0J86VIuYY6rwQ] Following the changes' own buttons
 - **GIVEN** three active changes, whose details the person showed one by one with their own buttons
 - **WHEN** the person presses the changes button
 - **THEN** every change's details are hidden
 
-#### Scenario: [LIST-066] The other tab's changes
+#### Scenario: [Tw8L65PnaCyTVFRdjFhO94] The other tab's changes
 - **GIVEN** every active change's details show
 - **WHEN** the person shows every archived change's details on the Archived tab and then hides them again
 - **THEN** the active changes' details still show on the Active tab
@@ -271,13 +271,13 @@ While the Active or the Archived tab lists a change, the row of tabs SHALL end w
 ### Requirement: Changes button's tooltip and name
 The changes button's tooltip SHALL name what a press does next, "Expand all" or "Collapse all", and its accessible name SHALL read "Expand all changes" or "Collapse all changes".
 
-#### Scenario: [LIST-067] Tooltip and name
+#### Scenario: [kNH6h6ZiQ3LcOLHgwmSs5t] Tooltip and name
 - **GIVEN** three active changes, with only the first incomplete one's details shown
 - **WHEN** the person points at or focuses the changes button
 - **THEN** its tooltip reads "Expand all"
 - **AND** its accessible name reads "Expand all changes"
 
-#### Scenario: [LIST-068] A single change
+#### Scenario: [wCR07jUiJbxNliUdDnmtPr] A single change
 - **GIVEN** one active change, with unchecked tasks and its details shown
 - **WHEN** the person points at the changes button
 - **THEN** its tooltip reads "Collapse all"
@@ -285,7 +285,7 @@ The changes button's tooltip SHALL name what a press does next, "Expand all" or 
 ### Requirement: Times at the end of rows
 While rows show busy times, a change's row with a busy time SHALL show it before its count, muted, then a dot, or alone without a count. On a change's page, a group's row SHALL show its tasks' busy times added up (see "A task's busy time") before its count in the same way, and a task's row its own busy time, muted, before its details expander. A row without one, or with one that rounds to 0 seconds, SHALL show none. Every list and change page SHALL share the choice.
 
-#### Scenario: [LIST-107] A change, a group and a task
+#### Scenario: [tpCv3vvcBovZWq84mPYziQ] A change, a group and a task
 - **GIVEN** the times show, and an archived change with 3 minutes 5 seconds of busy time and 2 of its 4 tasks checked, whose page shows a group "1. Work" with 2 of 3 tasks checked, of which task 1.1 has 1 minute and task 1.2 2 minutes 5 seconds of busy time
 - **WHEN** the Archived tab shows, and then its page with that group open
 - **THEN** the change's row ends with "3m · 2/4"
@@ -293,12 +293,12 @@ While rows show busy times, a change's row with a busy time SHALL show it before
 - **AND** task 1.1's row ends with "1m", task 1.2's with "2m", and task 1.3's with no time
 - **AND** every time is muted
 
-#### Scenario: [LIST-108] A change without a log
+#### Scenario: [80xPTe7D6g5w4ScBA3wZmi] A change without a log
 - **GIVEN** the times show, and an active change with no timing log and a rough span of 3 days
 - **WHEN** its row is shown
 - **THEN** its row ends with its count alone, with no rough span
 
-#### Scenario: [LIST-109] Active changes
+#### Scenario: [E8PgMEVpxeGGs4J9mTpf7j] Active changes
 - **GIVEN** the person showed the times on the Archived tab, and an active change has a busy time of 1 hour 13 minutes and 16 tasks, all checked
 - **WHEN** the person shows the Active tab
 - **THEN** the active change's row ends with "1h 13m · 16"
@@ -306,7 +306,7 @@ While rows show busy times, a change's row with a busy time SHALL show it before
 ### Requirement: Guides take no room
 A guide SHALL take no room of its own: every row it runs beside SHALL keep its place, and the line SHALL run through the space before what each row shows, crossing no text, mark or button.
 
-#### Scenario: [LIST-111] Beside the rows
+#### Scenario: [tveRnC6F2z0hCS8b5LVf8S] Beside the rows
 - **GIVEN** an active change with a goal, whose details show
 - **WHEN** the list is shown
 - **THEN** its goal and its days start to the right of the change's line, where the change's name starts
@@ -314,13 +314,13 @@ A guide SHALL take no room of its own: every row it runs beside SHALL keep its p
 ### Requirement: Choices for each worktree
 The choices the panel remembers about changes, their details, groups and tasks' details, SHALL be kept separately for the sample changes and for each worktree. A change SHALL show the choices made for it among the changes that show, never those made for a change of the same name elsewhere.
 
-#### Scenario: [LIST-116] Two worktrees
+#### Scenario: [gUAeraY4Bd19rZJ5FINLfb] Two worktrees
 - **GIVEN** worktrees "main" and "show-actual-changes" both have a change "add-data-worker", and the person collapsed its current group in "main"
 - **WHEN** Orca focuses "show-actual-changes" and the person opens the page of "add-data-worker" there
 - **THEN** that group is open, following the current-group rule
 - **AND** when Orca focuses "main" again, the group is collapsed
 
-#### Scenario: [LIST-117] Sample and worktree changes
+#### Scenario: [S4iwg6IvExKEbUxYLkMy4T] Sample and worktree changes
 - **GIVEN** the person hid the details of the sample change "add-data-worker"
 - **WHEN** the person switches to a worktree with a current change "add-data-worker"
 - **THEN** its details show
@@ -328,7 +328,7 @@ The choices the panel remembers about changes, their details, groups and tasks' 
 ### Requirement: Costs at the end of rows
 While rows show costs, each change, group and task row SHALL show its cost where it would show its busy time: a change's own, a group's its tasks' added up and a task's its own (see panel-data's "Costs read with the changes"), written as "Costs in words" says, muted. A row without a cost SHALL show none.
 
-#### Scenario: [LIST-140] Costs at the end of rows
+#### Scenario: [pboB0KdPvPl9JM8aScz4H6] Costs at the end of rows
 - **GIVEN** the costs show, and a change costing $4.20 with 2 of its 4 tasks checked, whose open group "1. Work" has 2 of its 3 tasks checked: task 1.1, costing $0.40, and task 1.2, costing $1.10
 - **WHEN** its list shows, and then its page
 - **THEN** the change's row ends with "$4 · 2/4"
@@ -337,28 +337,28 @@ While rows show costs, each change, group and task row SHALL show its cost where
 ### Requirement: List dashboard's values
 "Spent" SHALL add up the busy times of the listed changes that have one, written as "Times in words" says, or read "–" when none has one, and their costs, as "Spent cell by what rows show" says. "Changes" SHALL count the listed changes with every task checked, of the changes the tab lists; on the Archived tab, the older ones left out of the list SHALL not count. "Tasks" SHALL count the listed changes' checked tasks, of all their tasks. Both SHALL count as "Dashboard counts" says.
 
-#### Scenario: [LIST-077] Every task checked
+#### Scenario: [GSAmDOpipxtgNDE4CwT3MH] Every task checked
 - **GIVEN** archived changes with 92 of their 92 tasks checked
 - **WHEN** the Archived tab is shown
 - **THEN** its dashboard shows "92" under "Tasks", not in the warning color, with no number left
 
-#### Scenario: [LIST-078] A change without tasks
+#### Scenario: [ddqnd27vwbaKL82IziIMML] A change without tasks
 - **GIVEN** two active changes, one with every task checked and one without tasks
 - **WHEN** the Active tab is shown
 - **THEN** its dashboard shows "1/2" and "+1" under "Changes"
 
-#### Scenario: [LIST-079] Older changes left out
+#### Scenario: [H2i6XckTluoat6REWeOTcT] Older changes left out
 - **GIVEN** a worktree with 112 archived changes, of which the list shows 100, all with every task checked
 - **WHEN** the Archived tab is shown
 - **THEN** its dashboard shows "100" under "Changes"
 - **AND** "Spent" and "Tasks" count the 100 listed ones
 
-#### Scenario: [LIST-080] No archive date
+#### Scenario: [tFvPzCAQQvJcmg5IYA3AuY] No archive date
 - **GIVEN** a worktree whose only archived change is in the folder `old-experiment`, with no timing log and every task checked
 - **WHEN** the Archived tab is shown
 - **THEN** its dashboard shows "–" under "Spent" and "1" under "Changes"
 
-#### Scenario: [LIST-081] Rough spans left out
+#### Scenario: [8YFLdatUzFppPT6xCtKw4f] Rough spans left out
 - **GIVEN** two active changes, one with a timing log of 13 minutes and one with no log and a rough span of 3 days
 - **WHEN** the Active tab is shown on "Active"
 - **THEN** its dashboard shows "13m" under "Spent"
@@ -366,12 +366,12 @@ While rows show costs, each change, group and task row SHALL show its cost where
 ### Requirement: Tasks left in a list dashboard
 A list dashboard's "Tasks" SHALL show in the warning color, with the number of unchecked tasks after "+" at the cell's right end in the same color, while any listed task is unchecked, and in the default color, alone, once every one is checked. Its "Changes" SHALL show so too, with the number of changes not done, while any listed change isn't done.
 
-#### Scenario: [LIST-082] Tasks left
+#### Scenario: [NOqjA1Z2725X4jzdANF8xn] Tasks left
 - **GIVEN** archived changes with 6 of their 8 tasks checked
 - **WHEN** the Archived tab is shown
 - **THEN** its dashboard shows "6/8" under "Tasks" in the warning color, and "+2" in the same color
 
-#### Scenario: [LIST-256] On the Todo state
+#### Scenario: [u8o5tkGIu34bpfKHpnGcAa] On the Todo state
 - **GIVEN** active changes listed on "Todo" with 2 of their 6 tasks checked
 - **WHEN** the Active tab is on "Todo"
 - **THEN** its dashboard shows "2/6" under "Tasks" in the warning color, and "+4" in the same color
@@ -379,13 +379,13 @@ A list dashboard's "Tasks" SHALL show in the warning color, with the number of u
 ### Requirement: Dashboard counts
 A list dashboard's "Changes" and "Tasks", and a change dashboard's "Tasks", SHALL count as a change's row counts its tasks: the number alone, in the default color, once every one is done, else `<done>/<total>` in the warning color, with "+" and the number left at the cell's right end, small and in the same color. A count of nothing SHALL read "0".
 
-#### Scenario: [LIST-136] Some left
+#### Scenario: [QQiR0emfLRuBdlKWCRA7g8] Some left
 - **GIVEN** the Active tab lists 3 changes, 1 of them with every task checked, and 5 of their 9 tasks checked
 - **WHEN** it is shown on "Active"
 - **THEN** its dashboard shows "1/3" under "Changes" and "5/9" under "Tasks", both in the warning color
 - **AND** "+2" and "+4" at the right ends of those cells, small and in the warning color too
 
-#### Scenario: [LIST-137] All done
+#### Scenario: [7gb2c5p5bd6mwxveOPAlJX] All done
 - **GIVEN** the Active tab on "Done" lists 2 changes with 4 tasks, all checked
 - **WHEN** it is shown
 - **THEN** its dashboard shows "2" under "Changes" and "4" under "Tasks", with no number left

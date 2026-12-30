@@ -5,32 +5,32 @@
 ### Requirement: Artifact strip
 A change's page SHALL show three pressable entries on one row: "Tasks", "Spent" and "Artifacts". Each entry SHALL be as wide as its name needs, plus an equal share of the room left; when the names don't all fit, the longer ones SHALL be shortened first, with an ellipsis. The view's entry SHALL show as the current one, its name in full color and bold and the others' muted. Tasks SHALL be disabled while its artifact is blocked or skipped, and Artifacts while every artifact under it is.
 
-#### Scenario: [PAGE-120] Artifacts in progress
+#### Scenario: [qnQHlrHKtAEHHdi6uecQYb] Artifacts in progress
 - **GIVEN** a change with a timing log, whose proposal, specs and design are done and whose tasks artifact is ready, and whose view nobody chose
 - **WHEN** its page shows
 - **THEN** its artifact strip shows "Tasks", "Spent" and "Artifacts" in that order, on one row
 - **AND** the Tasks entry shows as the current one, its name bold
 - **AND** no entry is disabled
 
-#### Scenario: [PAGE-121] Blocked and skipped artifacts
+#### Scenario: [ZkrnHO3CnrzxnXHBkBWXod] Blocked and skipped artifacts
 - **GIVEN** a change that skips specs and whose tasks artifact is blocked
 - **WHEN** its page shows
 - **THEN** the Tasks entry is disabled
 - **AND** the Artifacts entry is not, as its proposal is done
 - **AND** the Tasks entry still shows as the current one
 
-#### Scenario: [PAGE-122] A narrow panel
+#### Scenario: [t2dC9PgduXSIWlbIKXITWy] A narrow panel
 - **GIVEN** a panel too narrow for every entry's full name
 - **WHEN** a change's page shows
 - **THEN** the three entries stay on one row
 - **AND** "Artifacts", the longest name, ends in an ellipsis before the others are shortened
 
-#### Scenario: [PAGE-123] Every planning artifact blocked
+#### Scenario: [KTuuSV9YKuutKsKKCBgovJ] Every planning artifact blocked
 - **GIVEN** a change on another schema, whose artifacts other than tasks are all blocked
 - **WHEN** its page shows
 - **THEN** its Artifacts entry is disabled
 
-#### Scenario: [PAGE-124] Tasks as the only artifact
+#### Scenario: [D41S9H52GAX6nmXH98cMlw] Tasks as the only artifact
 - **GIVEN** a change with a timing log, whose only artifact is tasks
 - **WHEN** its page shows
 - **THEN** its strip shows "Tasks" and "Spent", and no Artifacts entry
@@ -38,30 +38,30 @@ A change's page SHALL show three pressable entries on one row: "Tasks", "Spent" 
 ### Requirement: Change views
 Pressing an enabled entry of a change's artifact strip SHALL show that entry's view under the strip, in place of the one that showed, and mark the entry as the current one. Tasks SHALL show the change's task groups and tasks, or "No tasks yet."; Artifacts SHALL show its row (see "Artifacts row") and the current artifact's view; Spent SHALL show the change's time tree (see "Spent view"). Specs and Design SHALL each show one muted line, such as "Design will show here."
 
-#### Scenario: [PAGE-125] Choosing Design
+#### Scenario: [O04oVkUttEe2mk2UvDbAda] Choosing Design
 - **GIVEN** a change whose page shows its task groups
 - **WHEN** the person presses "Artifacts", then "Design" in its Artifacts row
 - **THEN** the groups disappear and "Design will show here." shows under the row, muted
 - **AND** Artifacts is the strip's current entry and Design the row's, and the Tasks entry's name is muted
 
-#### Scenario: [PAGE-126] Choosing Proposal
+#### Scenario: [Tp8WLik5MC9bXwwXsr8P2o] Choosing Proposal
 - **GIVEN** a change with a proposal, whose page shows its task groups, and whose artifact nobody chose
 - **WHEN** the person presses "Artifacts"
 - **THEN** its Artifacts row and its proposal (see "Proposal view") show under the strip, in place of the groups
 
-#### Scenario: [PAGE-127] Back to Tasks
+#### Scenario: [0dwPJQ1OvolBLxsSjQGauf] Back to Tasks
 - **GIVEN** a change whose page shows its Design view, with its second group open
 - **WHEN** the person presses "Tasks"
 - **THEN** its task groups show again, with the second group still open
 - **AND** its Artifacts row no longer shows
 
-#### Scenario: [PAGE-128] One change's view
+#### Scenario: [la6qVjnpPaExlKTZcgNwK9] One change's view
 - **GIVEN** two changes whose views nobody chose
 - **WHEN** the person opens the first one's page and presses "Artifacts" in its strip, then "Specs" in its row
 - **THEN** "Specs will show here." shows
 - **AND** the second change's page still shows its task groups, and no Artifacts row
 
-#### Scenario: [PAGE-129] A disabled entry
+#### Scenario: [S4fXMMzoAkLrsDDkOB3A5G] A disabled entry
 - **GIVEN** a change without a timing log, showing its task groups
 - **WHEN** the person presses its disabled "Spent" entry
 - **THEN** its task groups still show, and Tasks stays the current entry
@@ -69,13 +69,13 @@ Pressing an enabled entry of a change's artifact strip SHALL show that entry's v
 ### Requirement: Changes without artifacts
 A change without artifacts to show, such as one on a schema other than spec-driven, SHALL show no artifact strip on its page: its task groups, or "No tasks yet.", SHALL come right under its dashboard.
 
-#### Scenario: [PAGE-130] A change on another schema
+#### Scenario: [JCDRk0JSP5C510AKTDA4ub] A change on another schema
 - **GIVEN** a change on a schema other than spec-driven, with 1 of its 3 tasks checked
 - **WHEN** its page shows
 - **THEN** no artifact strip shows under its dashboard
 - **AND** its task groups come right under the dashboard
 
-#### Scenario: [PAGE-131] Without tasks either
+#### Scenario: [9ICMSCCTtQY4XL9usideTg] Without tasks either
 - **GIVEN** a change on a schema other than spec-driven, without tasks
 - **WHEN** its page shows
 - **THEN** "No tasks yet." alone shows under its dashboard
@@ -83,25 +83,25 @@ A change without artifacts to show, such as one on a schema other than spec-driv
 ### Requirement: Task groups
 Below the artifact strip, a change's Tasks view SHALL list the change's task groups in their order in the change's task list. Each group row shows the group's title, its leading number muted, and at the row's end its count of checked tasks and the count's progress line, in the same form as a change row's. A group without any tasks SHALL not be shown.
 
-#### Scenario: [PAGE-132] Group rows
+#### Scenario: [x4Tzmp9GBlWAFsszZz53F3] Group rows
 - **GIVEN** a change whose task list has the groups "1. Worker entry" with 2 of 2 tasks checked, "2. Load changes" with 2 of 4 tasks checked and "3. Order" with 0 of 3 tasks checked
 - **WHEN** its page shows
 - **THEN** a row for "1. Worker entry" showing "2" in the success color and a full progress line comes first
 - **AND** a row for "2. Load changes" showing "2/4" in the warning color and a half-filled progress line comes next
 - **AND** a row for "3. Order" showing a muted "3" and an empty progress line comes last
 
-#### Scenario: [PAGE-133] A group's number
+#### Scenario: [NTEpzNm4YIIEFfNK9eek5n] A group's number
 - **GIVEN** a group titled "1. Worker entry"
 - **WHEN** its row is shown
 - **THEN** "1." is muted
 - **AND** "Worker entry" shows in the same color as a change's name
 
-#### Scenario: [PAGE-134] A title without a number
+#### Scenario: [hUIHHaam8oWAhvLYMZrqrs] A title without a number
 - **GIVEN** a group titled "2024 roadmap"
 - **WHEN** its row is shown
 - **THEN** the whole title shows in the same color as a change's name
 
-#### Scenario: [PAGE-135] A group without tasks
+#### Scenario: [gWNnwg2YnKhP4FNz1tqiZs] A group without tasks
 - **GIVEN** a change whose task list ends with a group that has notes but no tasks
 - **WHEN** its page shows
 - **THEN** that group is not shown
@@ -109,13 +109,13 @@ Below the artifact strip, a change's Tasks view SHALL list the change's task gro
 ### Requirement: Current group open
 When a change's page first shows, the group holding the change's first unchecked task SHALL be open and every other group SHALL be collapsed. When every task is checked, every group SHALL be collapsed.
 
-#### Scenario: [PAGE-136] Work in the second group
+#### Scenario: [nHxhJJClfXLI1GvNU2Kaer] Work in the second group
 - **GIVEN** a change whose first group's tasks are all checked and whose second group has unchecked tasks
 - **WHEN** its page shows
 - **THEN** the second group is open and lists its tasks
 - **AND** every other group is collapsed
 
-#### Scenario: [PAGE-137] Every task checked
+#### Scenario: [kKnmzvCjQcVA7MjmFVn8yz] Every task checked
 - **GIVEN** a change with every task checked
 - **WHEN** its page shows
 - **THEN** every group is collapsed
@@ -123,13 +123,13 @@ When a change's page first shows, the group holding the change's first unchecked
 ### Requirement: Opening and closing groups
 Each group row SHALL start with a button that opens a collapsed group and collapses an open one. Its accessible name SHALL read "Expand <title>" while the group is collapsed and "Collapse <title>" while it is open.
 
-#### Scenario: [PAGE-138] Opening a collapsed group
+#### Scenario: [a1eSPWdB1PzWmTsBGLgSS2] Opening a collapsed group
 - **GIVEN** a collapsed group titled "1. Worker entry"
 - **WHEN** the person presses the button labeled "Expand 1. Worker entry"
 - **THEN** the group opens and lists its tasks
 - **AND** the button's accessible name reads "Collapse 1. Worker entry"
 
-#### Scenario: [PAGE-139] Collapsing an open group
+#### Scenario: [iSod4xOfqAIU4voAyUBLM2] Collapsing an open group
 - **GIVEN** an open group
 - **WHEN** the person presses its button
 - **THEN** the group's tasks disappear
@@ -137,27 +137,27 @@ Each group row SHALL start with a button that opens a collapsed group and collap
 ### Requirement: Remembered group choices
 A group the person has opened or collapsed SHALL keep that state across reloads, while its change's page is closed and opened again, when the panel is hidden and shown again, and after Orca restarts. Groups the person has not opened or collapsed SHALL follow the current-group rule each time the changes are reloaded.
 
-#### Scenario: [PAGE-140] The current group moves after a reload
+#### Scenario: [Sy9Lmr7CdjUZlMCSLAqMO8] The current group moves after a reload
 - **GIVEN** the page of a change whose current group is group 2, and whose groups the person has not opened or collapsed
 - **WHEN** a reload brings in the change with every task in group 2 checked and unchecked tasks in group 3
 - **THEN** group 2 is collapsed and group 3 is open
 
-#### Scenario: [PAGE-141] A group the person opened
+#### Scenario: [NkyJe7fPkg1o4eYmaPEfJZ] A group the person opened
 - **GIVEN** the person opened group 1 of a change, which is not the current group
 - **WHEN** the changes are reloaded
 - **THEN** group 1 is still open
 
-#### Scenario: [PAGE-142] A group the person collapsed
+#### Scenario: [wQWBC7e2rDc0kp0mZb5Unn] A group the person collapsed
 - **GIVEN** the person collapsed the current group of a change
 - **WHEN** the person goes back and opens the change's page again
 - **THEN** that group is still collapsed
 
-#### Scenario: [PAGE-143] After the panel was hidden
+#### Scenario: [BjDjkGTGGChbxfLjc8rUep] After the panel was hidden
 - **GIVEN** the person opened group 1 of a change and collapsed its current group, group 2
 - **WHEN** the panel is hidden and shown again
 - **THEN** group 1 is open and group 2 is collapsed
 
-#### Scenario: [PAGE-144] After a restart
+#### Scenario: [wN1QhhKIhLOleq7R14S7oM] After a restart
 - **GIVEN** the person opened group 1 of a change, which is not the current group
 - **WHEN** Orca restarts and the panel is shown again
 - **THEN** group 1 is open
@@ -165,18 +165,18 @@ A group the person has opened or collapsed SHALL keep that state across reloads,
 ### Requirement: Task rows
 An open group SHALL list its tasks under its row, each with a mark, its number, muted, its text and, at the row's end, a details expander. A checked task's mark is a filled dot in the success color and an unchecked task's mark is a muted hollow circle. Each task's mark SHALL start where its group's title starts. While the task's details are hidden, the text SHALL be the first line of the task, without Markdown code marks, on one line shortened with an ellipsis when it does not fit.
 
-#### Scenario: [PAGE-145] Checked and unchecked tasks
+#### Scenario: [xgHx6medC7fyQXZuuH3188] Checked and unchecked tasks
 - **GIVEN** an open group whose task 2.1 is checked and whose task 2.2 is not
 - **WHEN** the group's tasks are shown
 - **THEN** task 2.1 shows "2.1" and a filled dot in the success color
 - **AND** task 2.2 shows "2.2" and a muted hollow circle
 
-#### Scenario: [PAGE-146] Marks under the group's title
+#### Scenario: [pQDTUXzUDM2dChkh0AmWSk] Marks under the group's title
 - **GIVEN** an open group titled "2. Load changes"
 - **WHEN** its tasks are shown
 - **THEN** each task's mark starts where the group title's "2." starts
 
-#### Scenario: [PAGE-147] Long task text
+#### Scenario: [0MUZf8hcxt4VFlOp7depVz] Long task text
 - **GIVEN** a task whose details are hidden, and whose text runs over several lines and contains `` `inline code` ``
 - **WHEN** its row is shown
 - **THEN** the row shows only the task's first line, on one line, ending in an ellipsis where it is cut
@@ -186,20 +186,20 @@ An open group SHALL list its tasks under its row, each with a mark, its number, 
 ### Requirement: Task details
 Pressing a task's details expander SHALL show the task's full text in its row, in place of its shortened first line (see "Full task text"), and pressing it again SHALL show the first line alone again. The expander's accessible name SHALL read "Show details for task <number>" while the details are hidden and "Hide details for task <number>" while they show. Several tasks can show their details at once.
 
-#### Scenario: [PAGE-152] Showing a task's details
+#### Scenario: [MvKdPbIeEd9qMS49cphmUs] Showing a task's details
 - **GIVEN** task 2.1, whose details are hidden and whose first line is too long for its row
 - **WHEN** the person presses the button labeled "Show details for task 2.1"
 - **THEN** task 2.1's row shows its number and its full text as one block, with no ellipsis
 - **AND** no line reading "Details will show up here." appears
 - **AND** the button's accessible name reads "Hide details for task 2.1"
 
-#### Scenario: [PAGE-153] Hiding a task's details
+#### Scenario: [ufc5Vrvm7vnAzwdHjzzBai] Hiding a task's details
 - **GIVEN** task 2.1, whose details show
 - **WHEN** the person presses its details expander
 - **THEN** the row shows only the task's first line again, on one line, ending in an ellipsis where it is cut
 - **AND** the task stays checked or unchecked as it was
 
-#### Scenario: [PAGE-154] Several tasks' details
+#### Scenario: [eAVoa4VlGL8s7Rfh5WfE3h] Several tasks' details
 - **GIVEN** task 2.1's details show
 - **WHEN** the person shows task 2.2's details
 - **THEN** both tasks' details show
@@ -207,14 +207,14 @@ Pressing a task's details expander SHALL show the task's full text in its row, i
 ### Requirement: Full task text
 A task's full text, as its row shows it while its details show, SHALL form one block with the task's number: the number, muted, SHALL start the first line, and every line after it SHALL start under the number. Each of the task's lines SHALL start on a line of its own, a line that does not fit SHALL wrap onto the next, and the text SHALL show no Markdown code marks. The task's mark and its details expander SHALL stay level with the first line.
 
-#### Scenario: [PAGE-156] A long line
+#### Scenario: [MrCpJ3vyTR7pqYOTiO68k6] A long line
 - **GIVEN** task 2.1, whose details show and whose first line is too long for its row
 - **WHEN** its row is shown
 - **THEN** the row shows "2.1", muted, then the line, wrapped over as many lines as it needs, with no ellipsis
 - **AND** the wrapped lines start under "2.1"
 - **AND** the task's mark and its expander stay level with the first line
 
-#### Scenario: [PAGE-157] A task of several lines
+#### Scenario: [5yprubRqHgEZYXE3MCUB5N] A task of several lines
 - **GIVEN** task 2.1, whose details show and whose text has a second line that contains `` `inline code` ``
 - **WHEN** its row is shown
 - **THEN** the second line starts on a line of its own, under "2.1"
@@ -223,13 +223,13 @@ A task's full text, as its row shows it while its details show, SHALL form one b
 ### Requirement: An open task's time
 While rows show times or costs, a task whose details show SHALL end its full text with a dot and its amount, muted, instead of showing the amount before its details expander. The dot and the amount SHALL wrap together with the text's last word.
 
-#### Scenario: [PAGE-158] A task's details
+#### Scenario: [UEaLFfbQ1v9LNvyVuNeKfv] A task's details
 - **GIVEN** the times show, and task 1.1 has 1 minute 25 seconds of busy time and the text "Draw the change list. Verify that it shows in Orca."
 - **WHEN** the person shows task 1.1's details
 - **THEN** its full text ends with "Verify that it shows in Orca. · 1m", " · 1m" muted
 - **AND** no time shows before its details expander
 
-#### Scenario: [PAGE-159] Wrapping
+#### Scenario: [YeoKiuIUy3w9ZKmXDl9x3A] Wrapping
 - **GIVEN** a task whose details show, whose full text ends at the edge of its row while the times show
 - **WHEN** its row is shown
 - **THEN** the text's last word, the dot and the time move to the next line together
@@ -237,40 +237,40 @@ While rows show times or costs, a task whose details show SHALL end its full tex
 ### Requirement: Read-only checklist
 The task checklist SHALL show tasks without letting the person check or uncheck them.
 
-#### Scenario: [PAGE-160] Pressing a task
+#### Scenario: [3YBjuuowSU52FUmOdBu0xK] Pressing a task
 - **WHEN** the person presses a task's row or its mark
 - **THEN** the task's checked state does not change
 
 ### Requirement: Remembered view
 The view the person chose for a change, and the artifact chosen in its Artifacts row, SHALL show again when its page opens again, when the panel is hidden and shown again, and after Orca restarts. They SHALL be kept separately for the sample changes and each worktree, and forgotten with the change's other choices. A change with no chosen view, or whose chosen entry is now disabled, SHALL show Tasks. A view saved as Proposal, Specs or Design SHALL show as Artifacts with that artifact chosen.
 
-#### Scenario: [PAGE-176] Hidden and shown again
+#### Scenario: [AzCViMAcvMflKoup8VyYu1] Hidden and shown again
 - **GIVEN** the person chose Design in a change's Artifacts row
 - **WHEN** the panel is hidden and shown again
 - **THEN** that change's page shows its Artifacts row, Design current, and "Design will show here."
 
-#### Scenario: [PAGE-177] Page closed and opened
+#### Scenario: [xOo75DtIyHajpJaUAc8xeA] Page closed and opened
 - **GIVEN** the person chose Specs in a change's Artifacts row, then went back
 - **WHEN** the person opens its page again
 - **THEN** it shows "Specs will show here."
 
-#### Scenario: [PAGE-178] Two worktrees
+#### Scenario: [QnazA2Hj7Oh1x6ocXntuLu] Two worktrees
 - **GIVEN** worktrees "main" and "show-actual-changes" both have a change "add-data-worker", and the person chose Design for it in "main"
 - **WHEN** Orca focuses "show-actual-changes"
 - **THEN** the page of "add-data-worker" shows Tasks there
 - **AND** when Orca focuses "main" again, it shows Design
 
-#### Scenario: [PAGE-179] An entry disabled since
+#### Scenario: [tYAbcK6TpbsE6sBaUHnMMS] An entry disabled since
 - **GIVEN** the person showed a change's Spent view, and its timing log is then removed
 - **WHEN** the change is read again
 - **THEN** its page shows Tasks, and Tasks is the current entry
 
-#### Scenario: [PAGE-180] A change removed and added again
+#### Scenario: [SvpkyoqcVumnV3eLcVshLa] A change removed and added again
 - **GIVEN** the person chose Design for "add-data-worker"
 - **WHEN** a read finishes without "add-data-worker", and a later read finds it again
 - **THEN** its page shows Tasks
 
-#### Scenario: [PAGE-181] A view saved before the Artifacts entry
+#### Scenario: [BBvBuVUf44yDBgUJN2M6tL] A view saved before the Artifacts entry
 - **GIVEN** the panel saved Design as a change's view, from a strip that showed Design as an entry of its own
 - **WHEN** that change's page shows
 - **THEN** Artifacts is the current entry, and its row shows Design current and "Design will show here."
@@ -278,28 +278,28 @@ The view the person chose for a change, and the artifact chosen in its Artifacts
 ### Requirement: Spent entry
 A change's "Spent" entry SHALL show the change's Spent view (see "Spent view") under its strip. It SHALL be enabled only for a change with a timing log, and disabled for one whose time is only a rough span, or that has no time at all.
 
-#### Scenario: [PAGE-183] A change with a timing log
+#### Scenario: [turmf34BVUF6SbnE5fkuQp] A change with a timing log
 - **GIVEN** a change with 13 minutes of busy time from its timing log
 - **WHEN** its page shows
 - **THEN** its strip shows an enabled "Spent" entry after "Tasks"
 
-#### Scenario: [PAGE-184] Showing the time
+#### Scenario: [SjUrO5Uqn6TpQSEp5QOY88] Showing the time
 - **GIVEN** a change with a timing log, whose page shows its task groups
 - **WHEN** the person presses "Spent"
 - **THEN** its time tree shows under the strip, starting with its first phase, in place of the groups
 - **AND** Spent is the current entry, and the names of Tasks and Artifacts are muted
 
-#### Scenario: [PAGE-185] Back to Tasks from the time
+#### Scenario: [aRfN132O7Pm8SjyY6Gsb7T] Back to Tasks from the time
 - **GIVEN** a change whose page shows its Spent view
 - **WHEN** the person presses "Tasks"
 - **THEN** its task groups show again, and Tasks is the current entry
 
-#### Scenario: [PAGE-186] A rough span only
+#### Scenario: [U9gxvmZ8ARJjHV2vfYOga1] A rough span only
 - **GIVEN** a change without a timing log, created 3 days ago
 - **WHEN** its page shows
 - **THEN** its "Spent" entry is disabled
 
-#### Scenario: [PAGE-187] No time at all
+#### Scenario: [T7m9HWmNuQhDtIjHMHgIFF] No time at all
 - **GIVEN** a change with neither a timing log nor a creation date
 - **WHEN** its page shows
 - **THEN** its "Spent" entry is disabled
@@ -307,19 +307,19 @@ A change's "Spent" entry SHALL show the change's Spent view (see "Spent view") u
 ### Requirement: Spent view
 A change's Spent view SHALL show, under its artifact strip, a row for each phase of the change's time breakdown (see panel-data's "A change's time breakdown"), in its order, then its footer (see "Footer of the Spent view"). An open phase SHALL list its items under its row. The rows SHALL be drawn as the task groups and tasks are: a phase like a group, with a chevron and a guide while open, and an item like a task, its mark where its phase's name starts.
 
-#### Scenario: [PAGE-194] Phases in order
+#### Scenario: [WhN2CFIl6Eoup1ymq12EWB] Phases in order
 - **GIVEN** a change whose log started explore, then apply, then verify
 - **WHEN** the person shows its Spent view
 - **THEN** rows for "Explore", "Apply" and "Verify" show first, in that order, then the footer
 
-#### Scenario: [PAGE-195] An open phase
+#### Scenario: [T5oiZGiLeZGDA4GKrdJyZS] An open phase
 - **GIVEN** a change whose apply phase holds tasks 1.1 and 1.2, and whose apply phase is open
 - **WHEN** its Spent view shows
 - **THEN** rows for tasks 1.1 and 1.2 show under the "Apply" row
 - **AND** a guide runs under the phase's chevron to the end of task 1.2's row
 - **AND** each task's mark starts where "Apply" starts
 
-#### Scenario: [PAGE-196] Lines before the first phase
+#### Scenario: [Mfrb3ruxX5lfWgchDYEP75] Lines before the first phase
 - **GIVEN** a change whose log holds lines before its first phase started
 - **WHEN** its Spent view shows
 - **THEN** a phase row "Before a phase" shows first
@@ -327,17 +327,17 @@ A change's Spent view SHALL show, under its artifact strip, a row for each phase
 ### Requirement: Opening and closing phases
 Each phase row SHALL start with a button that opens a collapsed phase and collapses an open one, named "Expand <phase>" or "Collapse <phase>". When a change's Spent view first shows, its latest phase SHALL be open and the others collapsed. A phase the person opened or collapsed, by its chevron or the phases button, SHALL stay so across reads, when the panel is hidden and shown again and after Orca restarts; the others SHALL follow the latest phase.
 
-#### Scenario: [PAGE-197] The latest phase
+#### Scenario: [JWzrhkhxinCIQCSOl6lv5R] The latest phase
 - **GIVEN** a change in its apply phase, after explore
 - **WHEN** the person shows its Spent view for the first time
 - **THEN** "Apply" is open and "Explore" collapsed
 
-#### Scenario: [PAGE-198] A new phase starts
+#### Scenario: [nA1Nuh0urREWn9rdqiqLcq] A new phase starts
 - **GIVEN** a change whose Spent view shows apply open, a phase the person never pressed
 - **WHEN** a read finds the verify phase started, with an item
 - **THEN** "Verify" is open and "Apply" collapsed
 
-#### Scenario: [PAGE-199] A phase the person opened
+#### Scenario: [5TPhGgF7WupHPncGyasJce] A phase the person opened
 - **GIVEN** the person opened a change's explore phase
 - **WHEN** the panel is hidden and shown again
 - **THEN** "Explore" is still open
@@ -345,12 +345,12 @@ Each phase row SHALL start with a button that opens a collapsed phase and collap
 ### Requirement: Remembered phase choices
 The phases the person opened or collapsed SHALL be kept separately for the sample changes and each worktree, and forgotten with the change's other choices when a read no longer finds it (see change-list's "Forgetting the choices about changes gone").
 
-#### Scenario: [PAGE-200] Page closed and opened
+#### Scenario: [05vu5EzYzqjboxztCJXRaB] Page closed and opened
 - **GIVEN** the person collapsed the apply phase on the page of "add-data-worker"
 - **WHEN** the person goes back and opens the page again
 - **THEN** "Apply" is still collapsed
 
-#### Scenario: [PAGE-201] A change removed and added again
+#### Scenario: [3ZtZ9PYxg2g3L2z0hbfoks] A change removed and added again
 - **GIVEN** the person opened the explore phase of "add-data-worker", which is not its latest
 - **WHEN** a read finishes without "add-data-worker", and a later read finds it again
 - **THEN** its latest phase is open and "Explore" collapsed
@@ -358,23 +358,23 @@ The phases the person opened or collapsed SHALL be kept separately for the sampl
 ### Requirement: Phases button
 While a change's Spent view shows, its artifact strip SHALL end with a button, after a divider, that opens every phase with items while any of them is collapsed, and collapses them all once every one is open. It SHALL be named "Expand all phases" or "Collapse all phases", with the tooltip "Expand all" or "Collapse all". Without a phase with items, or until the change's time is read, the strip SHALL show no such button.
 
-#### Scenario: [PAGE-202] Expanding every phase
+#### Scenario: [dWOAQNqjnpYWpfhFRkKm0q] Expanding every phase
 - **GIVEN** a change's Spent view shows explore, apply and verify, each with items, and only verify open
 - **WHEN** the person presses "Expand all phases"
 - **THEN** all three phases are open
 - **AND** the button is named "Collapse all phases"
 
-#### Scenario: [PAGE-203] Collapsing them all
+#### Scenario: [1JKJMcveSQnqMZNKCgQbW9] Collapsing them all
 - **GIVEN** every phase with items is open
 - **WHEN** the person presses "Collapse all phases"
 - **THEN** every phase is collapsed
 
-#### Scenario: [PAGE-204] Remembered as the chevrons' choices
+#### Scenario: [ztTM2gxoEYL9U9JTnLuOY0] Remembered as the chevrons' choices
 - **GIVEN** the person expanded every phase of "add-data-worker" with the button
 - **WHEN** the person goes back and opens its page again
 - **THEN** every phase with items is still open
 
-#### Scenario: [PAGE-205] Another view
+#### Scenario: [tHf1gHBgb9mKCjun0m5w5l] Another view
 - **GIVEN** a change's page on its Tasks view
 - **WHEN** it shows
 - **THEN** its strip ends with the groups button, and no phases button
@@ -382,18 +382,18 @@ While a change's Spent view shows, its artifact strip SHALL end with a button, a
 ### Requirement: Nothing to open
 A branch of a tree on a change's page, such as a phase, with nothing under it SHALL show its chevron disabled and pointing right, open or not, and SHALL show no guide and no divider. A choice made for it before SHALL be kept, so it opens as chosen once it has something under it.
 
-#### Scenario: [PAGE-206] A phase without items
+#### Scenario: [n3BTBch2f8GonzsGZQShMy] A phase without items
 - **GIVEN** a change's Spent view whose archive phase holds no items
 - **WHEN** it shows
 - **THEN** the "Archive" row's chevron is disabled and points right
 - **AND** nothing shows under it
 
-#### Scenario: [PAGE-207] The latest phase without items
+#### Scenario: [be7VPhj3X1J98Pen2NjnZo] The latest phase without items
 - **GIVEN** a change whose latest phase, verify, holds no items yet, and which the person never opened or collapsed
 - **WHEN** its Spent view shows
 - **THEN** "Verify" shows collapsed, its chevron disabled
 
-#### Scenario: [PAGE-208] Items come later
+#### Scenario: [YjdZoQhut8EELtTtGaAhJ0] Items come later
 - **GIVEN** a change whose latest phase, verify, holds no items, its chevron disabled, and which the person never opened or collapsed
 - **WHEN** a read finds an item in it
 - **THEN** "Verify" is open, showing the item
@@ -401,22 +401,22 @@ A branch of a tree on a change's page, such as a phase, with nothing under it SH
 ### Requirement: Dividers under open groups and phases
 An open group, and an open phase or footer branch of a Spent view, SHALL end with a divider, as a change's details do in the lists (see change-list's "Details divider"), with the same space around it, also where nothing follows it on the page. An open phase that is the last SHALL draw none, as the footer's divider follows it, so two dividers never stand together.
 
-#### Scenario: [PAGE-209] An open group
+#### Scenario: [OOk6FxPoxQdXeg1WVB2sOg] An open group
 - **GIVEN** a change with two groups, the first one open
 - **WHEN** its page shows
 - **THEN** a divider follows the first group's last task, before the second group's row
 
-#### Scenario: [PAGE-210] The last group
+#### Scenario: [zbNypbZxJmhbhY3cKRTkCm] The last group
 - **GIVEN** a change with two groups, the second one open
 - **WHEN** its page shows
 - **THEN** one divider follows the second group's last task
 
-#### Scenario: [PAGE-211] An open phase
+#### Scenario: [vJ6v3JYVGTHwGcPEqOVu6G] An open phase
 - **GIVEN** a change's Spent view, its apply phase open and followed by verify
 - **WHEN** it shows
 - **THEN** a divider follows apply's last item
 
-#### Scenario: [PAGE-212] The last phase
+#### Scenario: [rSgSz3zMaCKrY9mtGXojOP] The last phase
 - **GIVEN** a change's Spent view, its last phase open
 - **WHEN** it shows
 - **THEN** one divider follows that phase's last item: the footer's
@@ -424,12 +424,12 @@ An open group, and an open phase or footer branch of a Spent view, SHALL end wit
 ### Requirement: Spent view's measure
 A change's Spent view SHALL show costs while rows show costs at their end (see change-list's "Times button in a list's Spent cell"), and busy times while they show busy times. Every change's Spent view SHALL follow that one choice.
 
-#### Scenario: [PAGE-213] Costs
+#### Scenario: [GLj3vVg73GhroX01XLaAGB] Costs
 - **GIVEN** a change's Spent view shows busy times, and rows show busy times
 - **WHEN** the person presses the Spent cell's "Show costs" button
 - **THEN** its rows show costs
 
-#### Scenario: [PAGE-214] Two Spent views
+#### Scenario: [kIrwnnaIoSi9ahTFsFPnrY] Two Spent views
 - **GIVEN** two changes whose pages are on their Spent views, and rows show busy times
 - **WHEN** the person steps rows to costs on the first one's page, then opens the second one's
 - **THEN** its Spent view shows costs too
@@ -437,23 +437,23 @@ A change's Spent view SHALL show costs while rows show costs at their end (see c
 ### Requirement: Spent amounts
 While rows show times or costs at their end, each phase and item row SHALL end with its amount in the Spent view's measure (see "Spent view's measure"), muted, then a line in the task counts' column, filled to the row's share of the change's total in that measure; a share above 0 SHALL fill some of it and one under the whole SHALL not fill it all. Its accessible name SHALL read "<share>% of the busy time" or "<share>% of the cost".
 
-#### Scenario: [PAGE-217] Busy times
+#### Scenario: [dbn00ilGpAtxt7BaTIlYjy] Busy times
 - **GIVEN** a change with 32 minutes of busy time, whose apply phase took 24 minutes and whose task 1.1 took 1 minute 54 seconds
 - **WHEN** its Spent view shows busy times, with apply open
 - **THEN** the "Apply" row ends with "24m" and a line filled to 75%
 - **AND** task 1.1's row ends with "2m" and a line filled to 6%
 
-#### Scenario: [PAGE-218] Costs
+#### Scenario: [fxf05mCWkfmSC1SjfOhCL5] Costs
 - **GIVEN** a change costing $17.27, whose apply phase cost $13.36
 - **WHEN** its Spent view shows costs
 - **THEN** the "Apply" row ends with "$13" and a line filled to 77%, named "77% of the cost"
 
-#### Scenario: [PAGE-219] A tiny share
+#### Scenario: [8NSkcTXqVLQt4GSkeU8e14] A tiny share
 - **GIVEN** a change of 2 hours whose archive phase took 4 seconds
 - **WHEN** its Spent view shows busy times
 - **THEN** the "Archive" row's line is filled, if only a little
 
-#### Scenario: [PAGE-220] Lines in one column
+#### Scenario: [NE8CZVBXnHmpuQKcfcNJIK] Lines in one column
 - **GIVEN** a change's Spent view, with a phase open
 - **WHEN** it shows
 - **THEN** every row's line ends at the right edge, in the column where the task groups' count lines end
@@ -461,17 +461,17 @@ While rows show times or costs at their end, each phase and item row SHALL end w
 ### Requirement: What a Spent row's requests ran on
 While rows show nothing at their end, each phase and item row of a Spent view SHALL end, in place of its amount, with what its requests ran on, the model family and effort with the most output tokens, then the most requests, and "+<n>" for the n others, then a dot and its share of the change's busy time in whole percent, muted, then its line. A row without recorded requests SHALL show its share alone.
 
-#### Scenario: [PAGE-469] One model
+#### Scenario: [mJtOTyoGpuyqUXvhH9Pqqy] One model
 - **GIVEN** rows show nothing, and a change whose apply phase took 46% of its busy time, all its requests on Opus at high effort
 - **WHEN** its Spent view shows
 - **THEN** the "Apply" row ends with "Opus high · 46%" and a line filled to 46%
 
-#### Scenario: [PAGE-470] Several models
+#### Scenario: [cQq57IjYSUgY0PL94g2DZw] Several models
 - **GIVEN** rows show nothing, and a phase whose requests ran mostly on Opus at max effort and some on another model
 - **WHEN** its Spent view shows
 - **THEN** its row ends with "Opus max +1 · " and its share
 
-#### Scenario: [PAGE-471] No requests recorded
+#### Scenario: [wb2ngYFucdKDKLNEBnd7h9] No requests recorded
 - **GIVEN** rows show nothing, and a phase whose lines record no requests, with 12% of the busy time
 - **WHEN** its Spent view shows
 - **THEN** its row ends with "12%"
@@ -479,23 +479,23 @@ While rows show nothing at their end, each phase and item row of a Spent view SH
 ### Requirement: Spent items
 An item that ticks a task SHALL show the done mark, the task's number, muted, and its text's first line, as a task row does. An item that writes an artifact SHALL show a muted bullet, its file and, muted after a dot, how it was written. A phase with time left after its last item SHALL end with "After the last of these", muted, without a mark. A task ticked in the same edit as the one before it SHALL show "with <number>", muted, in place of its amount and line.
 
-#### Scenario: [PAGE-221] A task item
+#### Scenario: [XjeNnbn7Kl8VuKCKOvxWTg] A task item
 - **GIVEN** an apply phase whose item ticks task 2.1, "Add the Spent view's rows", done
 - **WHEN** the phase is open
 - **THEN** its row shows a filled dot in the success color, "2.1", muted, and "Add the Spent view's rows"
 
-#### Scenario: [PAGE-222] An artifact item
+#### Scenario: [84On5duQNgJOsDei7vuM8k] An artifact item
 - **GIVEN** an explore phase whose first item created `proposal.md` and whose second edited `design.md`
 - **WHEN** the phase is open
 - **THEN** its first row shows a muted bullet, "proposal.md" and "created", muted
 - **AND** its second row shows a muted bullet, "design.md" and "edited", muted
 
-#### Scenario: [PAGE-223] Time after the last item
+#### Scenario: [OwciHzAhtBYk5OBFdPdffb] Time after the last item
 - **GIVEN** an apply phase with 1 minute 11 seconds of busy time after its last task was ticked, and rows showing busy times
 - **WHEN** the phase is open
 - **THEN** its last row reads "After the last of these", muted, and ends with "1m"
 
-#### Scenario: [PAGE-224] Ticked in the same edit
+#### Scenario: [vAMPHo2t4z1JDS5Ls2mrHX] Ticked in the same edit
 - **GIVEN** an apply phase whose tasks 1.2 and 1.3 were ticked in one edit, and rows showing busy times
 - **WHEN** the phase is open
 - **THEN** task 1.2's row ends with its amount and line
@@ -504,12 +504,12 @@ An item that ticks a task SHALL show the done mark, the task's number, muted, an
 ### Requirement: Unpriced time
 A row whose requests can't all be priced SHALL show no amount and no line while its Spent view shows costs. A change none of whose requests can be priced SHALL show busy times in its Spent view while rows show costs, without changing the choice.
 
-#### Scenario: [PAGE-225] A fast-mode request
+#### Scenario: [zOCGv7gYVwy1sbvY6eHMQp] A fast-mode request
 - **GIVEN** rows show costs, and a change whose verify phase holds a request in fast mode, and whose other phases can be priced
 - **WHEN** its Spent view shows
 - **THEN** the "Verify" row ends with nothing, and the other phases' rows with their costs
 
-#### Scenario: [PAGE-226] Nothing priced
+#### Scenario: [pBQ1jjzkUNyMe7G6yyGi36] Nothing priced
 - **GIVEN** rows show costs, and a change whose every request was made on a model the rates don't list
 - **WHEN** its Spent view shows
 - **THEN** its rows show busy times
@@ -518,27 +518,27 @@ A row whose requests can't all be priced SHALL show no amount and no line while 
 ### Requirement: Reading a change's time
 A change's time breakdown SHALL be read only while its Spent view shows: when it first shows, and again when a read finds the change's busy time changed. Until the first answer, the view SHALL show "Reading the time…", muted, under its strip. A read that fails SHALL show "Couldn't read the time: <reason>", muted, in its place, or keep the rows of an earlier answer.
 
-#### Scenario: [PAGE-227] Showing the view
+#### Scenario: [3pLeDkkWGzpfbQgxp5RSUn] Showing the view
 - **GIVEN** a change with a timing log, whose Spent view never showed
 - **WHEN** the person presses its "Spent" entry
 - **THEN** "Reading the time…" shows under its strip until its time tree replaces it
 
-#### Scenario: [PAGE-228] Work goes on
+#### Scenario: [zGgduFryZaDM9GXq53eQyY] Work goes on
 - **GIVEN** a change's Spent view shows, and an agent finishes a turn on the change
 - **WHEN** the next read of the changes finds its busy time grown
 - **THEN** its time tree is read again and shows the new amounts
 
-#### Scenario: [PAGE-229] Nothing new
+#### Scenario: [HkIIp80Jx76kEZDVeiZqbQ] Nothing new
 - **GIVEN** a change's Spent view shows, and nothing is written to its log
 - **WHEN** further reads of the changes finish
 - **THEN** its time breakdown isn't read again
 
-#### Scenario: [PAGE-230] A failed read
+#### Scenario: [6zumStWINjXktcQgiGIf9s] A failed read
 - **GIVEN** a change's Spent view, whose log the person's account may not read
 - **WHEN** its time is read
 - **THEN** the view shows "Couldn't read the time:" and the reason, muted
 
-#### Scenario: [PAGE-231] A hidden view
+#### Scenario: [ci9QoeKRxHaLDa2TgeCHdk] A hidden view
 - **GIVEN** a change's Spent view showed, then the person chose Tasks
 - **WHEN** its busy time grows
 - **THEN** its time breakdown isn't read
@@ -546,18 +546,18 @@ A change's time breakdown SHALL be read only while its Spent view shows: when it
 ### Requirement: Footer of the Spent view
 A change's Spent view SHALL end, under its phases, with a footer: a divider across the view, then the branches "Models", "Tokens" and "Wall time", in that order. Each SHALL be drawn as a phase is, its chevron in the phases' chevrons' column, named "Expand <branch>" or "Collapse <branch>", and its rows as items, each starting with a muted bullet. A branch SHALL be collapsed until the person opens it. Models and Tokens SHALL not show for a change whose log records no requests.
 
-#### Scenario: [PAGE-232] Shown for the first time
+#### Scenario: [VJFVugDtF1Oy1lkHznOngS] Shown for the first time
 - **GIVEN** a change whose log records requests, and whose Spent view never showed
 - **WHEN** the person shows its Spent view
 - **THEN** a divider across the view follows its last phase
 - **AND** "Models", "Tokens" and "Wall time" follow the divider, in that order, all collapsed
 
-#### Scenario: [PAGE-233] No requests recorded
+#### Scenario: [wo3qjERSoVjAmYubUL8AwE] No requests recorded
 - **GIVEN** a change whose log records no requests
 - **WHEN** its Spent view shows
 - **THEN** its footer holds "Wall time" alone
 
-#### Scenario: [PAGE-234] Expanding every phase
+#### Scenario: [3QyOh02YgLVLVDv9Rvj98t] Expanding every phase
 - **GIVEN** a change's Spent view, its footer's branches collapsed
 - **WHEN** the person presses "Expand all phases"
 - **THEN** every phase with items is open, and the footer's branches are still collapsed
@@ -565,12 +565,12 @@ A change's Spent view SHALL end, under its phases, with a footer: a divider acro
 ### Requirement: Remembered footer choices
 The branches of a Spent view's footer that the person opened or collapsed SHALL be remembered for each change as its phases are (see "Remembered phase choices"): when the panel is hidden and shown again and after Orca restarts, separately for the sample changes and each worktree, and forgotten with the change's other choices.
 
-#### Scenario: [PAGE-235] Hidden and shown again
+#### Scenario: [RHlEqaqOvtx7NSGeP6k1Jt] Hidden and shown again
 - **GIVEN** the person opened "Models" in a change's Spent view
 - **WHEN** the panel is hidden and shown again
 - **THEN** "Models" is still open, and "Tokens" and "Wall time" collapsed
 
-#### Scenario: [PAGE-236] Page closed and opened
+#### Scenario: [kjpSm6sBD9JXmheVMaP7s4] Page closed and opened
 - **GIVEN** the person opened "Tokens" on the page of "add-data-worker"
 - **WHEN** the person goes back and opens the page again
 - **THEN** "Tokens" is still open
@@ -578,17 +578,17 @@ The branches of a Spent view's footer that the person opened or collapsed SHALL 
 ### Requirement: Models in the Spent view
 "Models" SHALL hold a row for each model, effort and speed the change's requests ran on, the most output tokens first, then the most requests. A row SHALL show the model's family and version, its effort and, for fast mode, "fast", then, muted after a dot, how many requests.
 
-#### Scenario: [PAGE-237] Two models
+#### Scenario: [BTPkaHjmhG81GAhm7M8IJI] Two models
 - **GIVEN** a change whose log records 40 requests on `claude-opus-5-5` at high effort, with 100,000 output tokens, and 223 on `claude-fable-5-2` at max effort, with 300,000
 - **WHEN** the person opens "Models"
 - **THEN** the first row under it reads "Fable 5.2 max · 223 requests" and the second "Opus 5.5 high · 40 requests"
 
-#### Scenario: [PAGE-238] Fast mode
+#### Scenario: [28A9R8fLED6mTicRANf6Lp] Fast mode
 - **GIVEN** a change whose log records one request on `claude-opus-5-5` at high effort in fast mode
 - **WHEN** the person opens "Models"
 - **THEN** a row reads "Opus 5.5 high fast · 1 request"
 
-#### Scenario: [PAGE-239] A model of another form
+#### Scenario: [XVIn8pRXTSTFJrdXrwu2Vy] A model of another form
 - **GIVEN** a change whose log records requests on a model named `local-model`, at no effort
 - **WHEN** the person opens "Models"
 - **THEN** its row starts with "local-model"
@@ -596,7 +596,7 @@ The branches of a Spent view's footer that the person opened or collapsed SHALL 
 ### Requirement: Models by output tokens
 While a Spent view shows busy times (see "Spent view's measure"), which the log doesn't record by model, "Models" SHALL show output tokens in their place: "output tokens" after its name, muted after a dot, and the change's at its end, and each of its rows ending with its own, muted, and a line filled to its share of them, named "<share>% of the output tokens".
 
-#### Scenario: [PAGE-240] Two models
+#### Scenario: [KAZUtzt6AopDipBuviYemz] Two models
 - **GIVEN** rows show busy times, and a change with 300,000 output tokens on Fable at max effort and 100,000 on Opus at high effort
 - **WHEN** "Models" is open
 - **THEN** its row reads "Models · output tokens" and ends with "400k"
@@ -605,7 +605,7 @@ While a Spent view shows busy times (see "Spent view's measure"), which the log 
 ### Requirement: Models by cost
 While a Spent view shows costs (see "Spent view's measure"), "Models" SHALL read alone, with nothing after it, and end with the cost of the change's requests that can be priced. Each of its rows SHALL end with its cost and a line filled to its share of that, named "<share>% of the cost", or with nothing when its requests can't be priced.
 
-#### Scenario: [PAGE-241] One that can't be priced
+#### Scenario: [7zXeLDdeQqzOnhDYx09l6r] One that can't be priced
 - **GIVEN** rows show costs, and a change whose requests cost $12 on Fable at max effort and $2 on Opus at high effort, and ran on Opus in fast mode too
 - **WHEN** "Models" is open
 - **THEN** its row reads "Models" and ends with "$14"
@@ -615,14 +615,14 @@ While a Spent view shows costs (see "Spent view's measure"), "Models" SHALL read
 ### Requirement: Tokens in the Spent view
 "Tokens" SHALL split the cost of the change's requests that can be priced by kind of token: cache reads, cache writes, thinking, answers, which are the output but for the thinking, and input. It SHALL end with that cost, and hold a row for each kind, the most costly first: its name, its token count, muted after a dot, its cost, and a line filled to its share, named "<share>% of the cost". It SHALL show costs while rows show busy times too. A kind under 0.5% of the whole SHALL not show.
 
-#### Scenario: [PAGE-242] Kinds by cost
+#### Scenario: [qjAhRosB8JcYpLFyyTptkW] Kinds by cost
 - **GIVEN** rows show busy times, and a change whose requests, all on a model priced per million tokens at $20 for output, $0.20 for cache reads, $8 for cache writes and $4 for input, record 30,000 output tokens, 20,000 of them thinking, 1,000,000 read from the cache, 50,000 written to it and 400 of input
 - **WHEN** the person opens "Tokens"
 - **THEN** its row ends with "$1"
 - **AND** its rows read "Cache writes · 50k", "Thinking · 20k", "Cache reads · 1M" and "Answers · 10k", and end with "$0.40", "$0.40", "$0.20" and "$0.20"
 - **AND** no row shows for the input
 
-#### Scenario: [PAGE-243] Nothing priced
+#### Scenario: [k8uKLTDpVWKzuYFFfKFJ1C] Nothing priced
 - **GIVEN** a change none of whose requests can be priced, which record 60,000 tokens read from the cache, 10,000 written to it and 30,000 of output, 20,000 of them thinking
 - **WHEN** the person opens "Tokens"
 - **THEN** its row ends with "100k"
@@ -631,7 +631,7 @@ While a Spent view shows costs (see "Spent view's measure"), "Models" SHALL read
 ### Requirement: Footer shares alone
 While rows show nothing at their end, each row under the footer's branches SHALL end with its share in whole percent in place of its amount, then its line. "Models" SHALL then end with the model family and effort that ran most and "+<n>" for the n others, as "What a Spent row's requests ran on" says, "Tokens" with nothing, and "Wall time" with its time, as always.
 
-#### Scenario: [PAGE-472] Shares
+#### Scenario: [nCukD1Fz0fcatthv6OnTSP] Shares
 - **GIVEN** rows show nothing, and a change with 71% of its output tokens on Opus at high effort and the rest on two other models, each at max effort
 - **WHEN** its Spent view shows, with "Models" open
 - **THEN** the "Models" row ends with "Opus high +2"
@@ -640,17 +640,17 @@ While rows show nothing at their end, each row under the footer's branches SHALL
 ### Requirement: Wall time in the Spent view
 A change's Spent view SHALL end with a row for its wall time (see panel-data's "A change's wall time"), a branch of its footer (see "Footer of the Spent view"): "Wall time", then, muted after a dot, its busy time's share of it in whole percent and "busy", and at its end the time, muted, with no line, whatever rows show at their end. The share SHALL pass 100% when sessions that worked at once add up to more. A wall time of nothing SHALL show no share.
 
-#### Scenario: [PAGE-244] The last row
+#### Scenario: [E0acPw2yrK1P31mTktqqxM] The last row
 - **GIVEN** a change whose log's first and last lines are 59 minutes apart, with 32 minutes of busy time, its phases and its footer's branches all collapsed
 - **WHEN** its Spent view shows
 - **THEN** its last row reads "Wall time · 54% busy" and ends with "59m"
 
-#### Scenario: [PAGE-245] Sessions at once
+#### Scenario: [uqE6Ik4BG6K4UurpRwdtXj] Sessions at once
 - **GIVEN** a change with a wall time of 60 minutes and 90 minutes of busy time
 - **WHEN** its Spent view shows
 - **THEN** its wall time's row reads "Wall time · 150% busy" and ends with "1h 00m"
 
-#### Scenario: [PAGE-246] A log of one moment
+#### Scenario: [OkPxoq3Aq0i0rv89Y7vz8R] A log of one moment
 - **GIVEN** a change whose log's lines all have the same time
 - **WHEN** its Spent view shows
 - **THEN** its wall time's row reads "Wall time" and ends with "0m"
@@ -658,7 +658,7 @@ A change's Spent view SHALL end with a row for its wall time (see panel-data's "
 ### Requirement: Wall time by phase
 "Wall time" SHALL hold a row for each phase of the change's time breakdown, in its order: the phase's name, its busy time and "busy", muted after a dot, then its wall time (see panel-data's "A phase's wall time"), muted, and a line filled to its share of the change's wall time, named "<share>% of the wall time".
 
-#### Scenario: [PAGE-247] Three phases
+#### Scenario: [1Fsj8rm28GzJDKtfJ68JnC] Three phases
 - **GIVEN** rows show busy times, and a change with a wall time of 59 minutes, whose explore phase has 5 minutes of busy time and 26 of wall time, apply 24 and 28, and verify 3 and 5
 - **WHEN** the person opens "Wall time"
 - **THEN** its rows read "Explore · 5m busy", "Apply · 24m busy" and "Verify · 3m busy"
@@ -667,7 +667,7 @@ A change's Spent view SHALL end with a row for its wall time (see panel-data's "
 ### Requirement: Token counts in words
 A count of tokens SHALL read in at most three digits: whole under a thousand, in whole thousands with "k" under a million, and from a million on in millions with "M", with one decimal under ten million unless it is 0.
 
-#### Scenario: [PAGE-248] Counts
+#### Scenario: [ppofNxNtpCgLgOG7XYJmj9] Counts
 - **GIVEN** counts of 940, 34,259, 999,600, 1,492,100, 2,000,000 and 12,345,678 tokens
 - **WHEN** the panel shows them
 - **THEN** they read "940", "34k", "1M", "1.5M", "2M" and "12M"
@@ -675,28 +675,28 @@ A count of tokens SHALL read in at most three digits: whole under a thousand, in
 ### Requirement: Artifacts row
 While a change shows its Artifacts view, a row of entries SHALL show right under its strip, drawn as the strip's entries are: one for each of the change's artifacts other than tasks, in their order, named after it. The entries of blocked and skipped artifacts SHALL be disabled. The current entry SHALL be the artifact last chosen in the row for that change while it is enabled, otherwise the first enabled one, and its view SHALL show under the row.
 
-#### Scenario: [PAGE-279] The row on a spec-driven change
+#### Scenario: [3wbdCzXtsmEl5LUDEDidl6] The row on a spec-driven change
 - **GIVEN** a change whose proposal, specs and design are done, and whose artifact nobody chose
 - **WHEN** the person presses "Artifacts"
 - **THEN** a row shows "Proposal", "Specs" and "Design" in that order, under the strip
 - **AND** Proposal is its current entry, and the change's proposal shows under the row
 
-#### Scenario: [PAGE-280] Blocked and skipped artifacts in the row
+#### Scenario: [r1jFiXzVdaF9d62evDaDoE] Blocked and skipped artifacts in the row
 - **GIVEN** a change that skips specs and whose design is blocked, showing its Artifacts row
 - **WHEN** the person presses its "Specs" or "Design" entry
 - **THEN** both entries are disabled, and the Proposal view still shows, with Proposal current
 
-#### Scenario: [PAGE-281] The last choice comes back
+#### Scenario: [JNWPVSrnnNpODCRtGXarog] The last choice comes back
 - **GIVEN** the person chose Design in a change's Artifacts row, then pressed "Tasks"
 - **WHEN** the person presses "Artifacts" again
 - **THEN** Design is the row's current entry and "Design will show here." shows under it
 
-#### Scenario: [PAGE-282] A choice disabled since
+#### Scenario: [UgPYdraS1dT02zmon4xr8r] A choice disabled since
 - **GIVEN** the person chose Specs in a change's Artifacts row, and the change is then marked to skip specs
 - **WHEN** the change is read again
 - **THEN** its Artifacts row shows Proposal as the current entry, and its Proposal view under it
 
-#### Scenario: [PAGE-283] A narrow row
+#### Scenario: [X2t63Y3imC6eoZmCWDnrAK] A narrow row
 - **GIVEN** a panel too narrow for every entry's full name
 - **WHEN** a change shows its Artifacts row
 - **THEN** its three entries stay on one row
@@ -705,33 +705,33 @@ While a change shows its Artifacts view, a row of entries SHALL show right under
 ### Requirement: Proposal view
 A change's Proposal view SHALL show, under its Artifacts row, a row for each `##` section of the change's proposal, named as the file names it, in the file's order. An open section SHALL show its text under its row. The rows SHALL be drawn as the task groups are: a chevron, a guide while open, the divider that ends an open group, and what is under the row starting where its name starts. Text before the first section, other than the file's title, SHALL show above the rows.
 
-#### Scenario: [PAGE-284] A spec-driven proposal
+#### Scenario: [bSf7tYZpMt4MvLvmlk9wDG] A spec-driven proposal
 - **GIVEN** a change whose `proposal.md` has the title "# Proposal" and the sections "## Why", "## What Changes", "## Capabilities" and "## Impact"
 - **WHEN** its Proposal view shows for the first time
 - **THEN** rows for "Why", "What Changes", "Capabilities" and "Impact" show in that order, each open, with its text under it
 - **AND** "Proposal", the file's title, shows nowhere under the Artifacts row
 
-#### Scenario: [PAGE-285] A section the schema doesn't name
+#### Scenario: [Ye32HXgvOoFA8v4G60kghw] A section the schema doesn't name
 - **GIVEN** a proposal with a section "## Rollout" after its "## Impact"
 - **WHEN** its Proposal view shows
 - **THEN** a row "Rollout" shows after "Impact", with its text under it
 
-#### Scenario: [PAGE-286] A proposal without sections
+#### Scenario: [lzpzXkEKAtSIS3qO2JkOwr] A proposal without sections
 - **GIVEN** a `proposal.md` that holds two paragraphs and no `##` heading
 - **WHEN** its Proposal view shows
 - **THEN** both paragraphs show under the Artifacts row, and no section's row
 
-#### Scenario: [PAGE-287] A heading inside a code block
+#### Scenario: [XhHIDmd6hMwPrIYP1WMcBc] A heading inside a code block
 - **GIVEN** a proposal whose "## Impact" section holds a code block with the line `## Not a section`
 - **WHEN** its Proposal view shows
 - **THEN** that line shows in the code block under "Impact", and no row is named after it
 
-#### Scenario: [PAGE-288] A section with nothing in it
+#### Scenario: [uCETG8knI63h7jFg9XIbfZ] A section with nothing in it
 - **GIVEN** a proposal whose "## Impact" section holds only an HTML comment, as OpenSpec's template has it
 - **WHEN** its Proposal view shows
 - **THEN** the "Impact" row's chevron is disabled, and no text of the comment shows
 
-#### Scenario: [PAGE-289] From the left edge
+#### Scenario: [8Mfd8o5GquAiMyE0rw0yqU] From the left edge
 - **GIVEN** a change with a proposal
 - **WHEN** its Proposal view shows
 - **THEN** its sections' chevrons start at the page's left edge
@@ -739,13 +739,13 @@ A change's Proposal view SHALL show, under its Artifacts row, a row for each `##
 ### Requirement: Item count of a proposal's section
 The row of a section whose text has a list SHALL end with the number of the list's items, muted, those nested in another left out. The "Capabilities" section's row SHALL end with the number of its capabilities instead. A section without either SHALL show no number.
 
-#### Scenario: [PAGE-290] Changes counted
+#### Scenario: [MdcryUJV8jr8LPGgRks47y] Changes counted
 - **GIVEN** a proposal whose "What Changes" section lists six changes, one of them with three items under it, and whose "Why" section is one paragraph
 - **WHEN** its Proposal view shows
 - **THEN** the "What Changes" row ends with "6", muted
 - **AND** the "Why" row ends with no number
 
-#### Scenario: [PAGE-291] Capabilities counted
+#### Scenario: [ovDYJQl9Y82q35lqUdETHp] Capabilities counted
 - **GIVEN** a proposal that names one new capability and two modified ones
 - **WHEN** its Proposal view shows
 - **THEN** the "Capabilities" row ends with "3"
@@ -753,28 +753,28 @@ The row of a section whose text has a list SHALL end with the number of the list
 ### Requirement: A proposal's text
 A proposal's paragraphs and bulleted lists, nested ones too, SHALL show whole, in the size of the panel's other rows, going on to further lines where they don't fit on one. Each item SHALL start with a muted bullet, and a nested one further in. Bold text SHALL show bold and inline code as code, without their Markdown marks. A heading inside a section SHALL show as a bold line of its own. HTML comments SHALL not show.
 
-#### Scenario: [PAGE-292] Bold text and code
+#### Scenario: [Ge3e3yTznkpGbjSBlD9MPs] Bold text and code
 - **GIVEN** a proposal with the item "- **Reading.** The worker reads `proposal.md` on its own."
 - **WHEN** its section shows
 - **THEN** the item shows a muted bullet, "Reading." in bold, and "proposal.md" as code
 - **AND** no `**` and no backtick shows
 
-#### Scenario: [PAGE-293] Items under an item
+#### Scenario: [0LAZqBdw05Y05pHaa7T06X] Items under an item
 - **GIVEN** a proposal whose last item is "- **Not covered:**", with two items indented under it
 - **WHEN** its section shows
 - **THEN** both show under "Not covered:", each with a bullet of its own that starts further in
 
-#### Scenario: [PAGE-294] A second paragraph in an item
+#### Scenario: [DC6CFq3uKw3uYt6SJviUbF] A second paragraph in an item
 - **GIVEN** a list whose first item has two items indented under it, then a paragraph indented as they are
 - **WHEN** its section shows
 - **THEN** the paragraph shows after the two items, under the first item's text and without a bullet, and the list goes on with its second item
 
-#### Scenario: [PAGE-295] Lines joined
+#### Scenario: [wdSmZBUqc5CaaGQQ9RHpbg] Lines joined
 - **GIVEN** a paragraph that `proposal.md` breaks over three lines
 - **WHEN** its section shows
 - **THEN** it shows as one paragraph, with a space where each line ended
 
-#### Scenario: [PAGE-296] A narrow panel
+#### Scenario: [Z6ykzMh7oBI8aDHEK9du9m] A narrow panel
 - **GIVEN** a panel 280px wide and an item of 300 characters that names a file by a path longer than a line
 - **WHEN** its section shows
 - **THEN** all of the item shows, on several lines that start under its first word, and nothing is cut or reaches past the panel's edge
@@ -782,17 +782,17 @@ A proposal's paragraphs and bulleted lists, nested ones too, SHALL show whole, i
 ### Requirement: Signs in a proposal that look like Markdown's
 A proposal's words SHALL show even where a line of it looks like something that Markdown hides. An HTML comment that starts inside a paragraph SHALL end in that paragraph, or else show as text; only one that starts a block MAY go on over blank lines. A line such as `[label]: text` SHALL be taken for a link's address, and left out, only where it is an address that a link of the proposal names.
 
-#### Scenario: [PAGE-297] A label in brackets
+#### Scenario: [mqBQblQByJNfNjxqRqigkX] A label in brackets
 - **GIVEN** a "Why" section with the paragraph "[BREAKING]: The old API goes away in this release."
 - **WHEN** its section shows
 - **THEN** the whole paragraph shows, "[BREAKING]:" too
 
-#### Scenario: [PAGE-298] A comment's sign in a sentence
+#### Scenario: [aAnu5HTmFi29BV7l65jR10] A comment's sign in a sentence
 - **GIVEN** a paragraph that says "Each <!-- marker", and an arrow, "A --> B", in a later section
 - **WHEN** the Proposal view shows
 - **THEN** both show as they are written, and so do the sections between them
 
-#### Scenario: [PAGE-299] A comment over several paragraphs
+#### Scenario: [KncTb2mS1A3S93361qBzCK] A comment over several paragraphs
 - **GIVEN** a line that starts with `<!--`, two paragraphs after it, and a line that ends with `-->`
 - **WHEN** the section shows
 - **THEN** nothing of the comment shows
@@ -800,7 +800,7 @@ A proposal's words SHALL show even where a line of it looks like something that 
 ### Requirement: Breaking changes in a proposal
 A bold "BREAKING" in a proposal's text, alone or with more words in the same bold text, SHALL show in the danger color.
 
-#### Scenario: [PAGE-300] A breaking change
+#### Scenario: [RgWHRe9WkfSZyaUF66rdiL] A breaking change
 - **GIVEN** a proposal with the item "- **BREAKING** (for the spec): the button is gone."
 - **WHEN** its section shows
 - **THEN** "BREAKING" shows bold and in the danger color, and the rest of the item as other text
@@ -808,18 +808,18 @@ A bold "BREAKING" in a proposal's text, alone or with more words in the same bol
 ### Requirement: Other Markdown in a proposal
 A paragraph or list that holds anything besides text, bold text, inline code and bullets, such as a link, italics or a numbered item, and any other part of a proposal, such as a table, a code block or a quote, SHALL show whole in its place, as Orca draws Markdown, in Orca's larger text. The parts around it SHALL show as before.
 
-#### Scenario: [PAGE-301] A table between paragraphs
+#### Scenario: [hVdLnpZoh2oDuDTfbT9Ji4] A table between paragraphs
 - **GIVEN** a section with a paragraph, a table of two columns and another paragraph
 - **WHEN** the section shows
 - **THEN** the table shows as a table between the two paragraphs
 - **AND** both paragraphs show in the size of the panel's other rows
 
-#### Scenario: [PAGE-302] A link in a list
+#### Scenario: [tmaPfCHFKA8MPIDD8jPOJp] A link in a list
 - **GIVEN** a list one of whose items holds `[the issue](https://example.com/issues/12)`
 - **WHEN** its section shows
 - **THEN** the whole list shows as Orca draws Markdown, with "the issue" as a link
 
-#### Scenario: [PAGE-303] Signs that aren't Markdown
+#### Scenario: [hokcTi2i1jWaZH5KxH36iv] Signs that aren't Markdown
 - **GIVEN** a paragraph that holds "2 * 3", "snake_case_name" and "archive/<name>" as plain text
 - **WHEN** its section shows
 - **THEN** it shows in the size of the panel's other rows, with those signs as they are written
@@ -827,18 +827,18 @@ A paragraph or list that holds anything besides text, bold text, inline code and
 ### Requirement: Capabilities in a proposal
 The "Capabilities" section SHALL show a row for each capability that the proposal lists under "New Capabilities" or "Modified Capabilities", in the file's order: a bullet as a list's items have, its name, shortened with an ellipsis where it doesn't fit, and at the row's end a badge, "New" or "Modified". What the proposal says of the capability, its nested items too, SHALL show whole under the name, as the proposal's other text does. The two headings SHALL not show over the rows.
 
-#### Scenario: [PAGE-313] New and modified
+#### Scenario: [TrjAUB76VXxebB18fi4VE6] New and modified
 - **GIVEN** a proposal that lists `sessions` under "New Capabilities" as "the footer that lists the sessions", and `change-list` under "Modified Capabilities" as "a new requirement for the goal"
 - **WHEN** its "Capabilities" section shows
 - **THEN** a row "sessions" with a bullet before it and the badge "New" shows, and "the footer that lists the sessions" under it, not muted
 - **AND** then a row "change-list" with the badge "Modified", and "a new requirement for the goal" under it, not muted
 
-#### Scenario: [PAGE-314] Requirements listed under a capability
+#### Scenario: [VY3lsugJwIy7buGmqDp6Dw] Requirements listed under a capability
 - **GIVEN** a proposal that lists `panel-data` under "Modified Capabilities" with two items indented under it
 - **WHEN** its "Capabilities" section shows
 - **THEN** both items show under "panel-data", each with a bullet of its own that starts further in
 
-#### Scenario: [PAGE-315] A long name
+#### Scenario: [os536nlv2nAHygRKiKWDcV] A long name
 - **GIVEN** a capability whose name is wider than a 280px panel
 - **WHEN** its row shows
 - **THEN** the name ends in an ellipsis, and the badge keeps its full width
@@ -846,12 +846,12 @@ The "Capabilities" section SHALL show a row for each capability that the proposa
 ### Requirement: Capabilities written another way
 An item under "New Capabilities" or "Modified Capabilities" SHALL show as a capability's row where it starts with a name, as code, in bold or without marks, then a colon, a dash, a bracket or nothing. Without code, the name has to be in lower-case words joined by hyphens or slashes, such as "user-auth". Whatever else is under one of the two headings SHALL show after the rows, as other text does, with that heading over it.
 
-#### Scenario: [PAGE-316] Names without marks
+#### Scenario: [aBqcTHkyiqUNqgWYp8EyKh] Names without marks
 - **GIVEN** a proposal that lists "user-auth: people sign in" under "New Capabilities", and "billing: invoices need a signed-in person" under "Modified Capabilities"
 - **WHEN** its "Capabilities" section shows
 - **THEN** a row "user-auth" with the badge "New" and a row "billing" with the badge "Modified" show
 
-#### Scenario: [PAGE-317] Two capabilities in one item
+#### Scenario: [ZJbEWDLOiTAqGjeLkVOtu2] Two capabilities in one item
 - **GIVEN** a proposal that lists "`sessions` and `change-list`: a new mark" under "Modified Capabilities"
 - **WHEN** its "Capabilities" section shows
 - **THEN** the item shows as a list's item does, under the heading "Modified Capabilities"
@@ -859,17 +859,17 @@ An item under "New Capabilities" or "Modified Capabilities" SHALL show as a capa
 ### Requirement: Kinds of capability a proposal has none of
 A "New Capabilities" or "Modified Capabilities" heading with "None" alone under it, or nothing, SHALL show nothing while the other lists a capability. A reason after "None." SHALL show as the proposal's other text does, without the heading. With no capability and no other text, the section SHALL show "None.", muted.
 
-#### Scenario: [PAGE-318] No new capability
+#### Scenario: [mGc3Y6PoN0HoE6Dzi7RG2l] No new capability
 - **GIVEN** a proposal with "None." under "New Capabilities" and one capability under "Modified Capabilities"
 - **WHEN** its "Capabilities" section shows
 - **THEN** only the row of that capability shows
 
-#### Scenario: [PAGE-319] A reason
+#### Scenario: [SjbZwvKCHr6ZkaQvd3tKmB] A reason
 - **GIVEN** a proposal with "None." under "New Capabilities", and "None. No requirement changes, so the change sets `skip_specs`." under "Modified Capabilities"
 - **WHEN** its "Capabilities" section shows
 - **THEN** "None. No requirement changes, so the change sets skip_specs." shows, with "skip_specs" as code, and nothing else
 
-#### Scenario: [PAGE-320] None at all
+#### Scenario: [7ieiMRBAPCFRgPp2PzwZr1] None at all
 - **GIVEN** a proposal with "None." under both headings
 - **WHEN** its "Capabilities" section shows
 - **THEN** it shows "None.", once, muted, and its row ends with no number
@@ -877,17 +877,17 @@ A "New Capabilities" or "Modified Capabilities" heading with "None" alone under 
 ### Requirement: Opening and closing a proposal's sections
 Each section's row SHALL start with a button that collapses an open section and opens a collapsed one, named "Collapse <section>" or "Expand <section>". Every section SHALL be open until the person collapses it. A section the person collapsed or opened SHALL stay so across reads, when the panel is hidden and shown again and after Orca restarts.
 
-#### Scenario: [PAGE-321] Shown for the first time
+#### Scenario: [SzBd7RKyxI4mf0uX0i1iQJ] Shown for the first time
 - **GIVEN** a change whose Proposal view never showed
 - **WHEN** the person shows it
 - **THEN** every section with text is open, "Impact" too
 
-#### Scenario: [PAGE-322] A section the person collapsed
+#### Scenario: [UiQREu1PjLYFji3JDS0pEI] A section the person collapsed
 - **GIVEN** the person collapsed "Impact" in a change's Proposal view
 - **WHEN** the panel is hidden and shown again
 - **THEN** "Impact" is still collapsed, and the other sections are open
 
-#### Scenario: [PAGE-323] The proposal changes
+#### Scenario: [Xy55dmoOBVL1Z7Ccs9oXIc] The proposal changes
 - **GIVEN** the person collapsed "Why" in a change's Proposal view
 - **WHEN** an agent adds an item to the proposal's "What Changes" section, and the proposal is read again
 - **THEN** the new item shows, and "Why" is still collapsed
@@ -895,28 +895,28 @@ Each section's row SHALL start with a button that collapses an open section and 
 ### Requirement: Sections button
 While a change's Proposal view shows, its artifact strip SHALL end with a button, after a divider, that opens every section with something in it while any of them is collapsed, and collapses them all once every one is open. It SHALL be named "Expand all sections" or "Collapse all sections", with the tooltip "Expand all" or "Collapse all". While no such section's row shows, the strip SHALL show no such button.
 
-#### Scenario: [PAGE-324] Collapsing every section
+#### Scenario: [BTgWsWT1XmQ9Vt0DMywua3] Collapsing every section
 - **GIVEN** a change's Proposal view shows for the first time, every section open
 - **WHEN** the person presses "Collapse all sections"
 - **THEN** every section is collapsed
 - **AND** the button is named "Expand all sections"
 
-#### Scenario: [PAGE-325] One section collapsed
+#### Scenario: [5jH5Qw4Lku4yc5Qru69reT] One section collapsed
 - **GIVEN** the person collapsed "Why" alone
 - **WHEN** the person presses "Expand all sections"
 - **THEN** every section with something in it is open
 
-#### Scenario: [PAGE-326] Remembered as the chevrons' choices
+#### Scenario: [uE00Cstx2NYeDKv2scGqpk] Remembered as the chevrons' choices
 - **GIVEN** the person collapsed every section of "add-data-worker" with the button
 - **WHEN** the person goes back and opens its page again
 - **THEN** every section is still collapsed
 
-#### Scenario: [PAGE-327] Nothing to collapse
+#### Scenario: [hB4vhUd25iEO4jLvIqurbV] Nothing to collapse
 - **GIVEN** a change whose proposal isn't read yet, has no sections, or shows whole as Orca draws Markdown
 - **WHEN** its Proposal view shows
 - **THEN** its strip shows no sections button, and its entries keep their places
 
-#### Scenario: [PAGE-328] Another artifact
+#### Scenario: [ZLk5vbsq7TLk7RDH8OAYpo] Another artifact
 - **GIVEN** a change's Proposal view shows
 - **WHEN** the person presses "Design" in its Artifacts row
 - **THEN** its strip shows no sections button
@@ -924,17 +924,17 @@ While a change's Proposal view shows, its artifact strip SHALL end with a button
 ### Requirement: Remembered section choices
 The sections of a proposal that the person collapsed or opened SHALL be remembered for each change on its own, as the phases of its Spent view are (see "Remembered phase choices"): separately for the sample changes and each worktree, and forgotten with the change's other choices.
 
-#### Scenario: [PAGE-329] Page closed and opened
+#### Scenario: [xhXCBqUSywcNH1L4dvvSBi] Page closed and opened
 - **GIVEN** the person collapsed "Impact" on the page of "add-data-worker"
 - **WHEN** the person goes back and opens the page again
 - **THEN** "Impact" is still collapsed
 
-#### Scenario: [PAGE-330] Another change
+#### Scenario: [oiyz0FkRrdbMxIn5q1GTXf] Another change
 - **GIVEN** the person collapsed "Impact" for "add-data-worker"
 - **WHEN** the person shows the Proposal view of "update-readme"
 - **THEN** its "Impact" is open
 
-#### Scenario: [PAGE-331] A change removed and added again
+#### Scenario: [4hsUqeym8XbFwFGbShQQlV] A change removed and added again
 - **GIVEN** the person collapsed "Impact" for "add-data-worker"
 - **WHEN** a read finishes without "add-data-worker", and a later read finds it again
 - **THEN** its "Impact" is open
@@ -942,22 +942,22 @@ The sections of a proposal that the person collapsed or opened SHALL be remember
 ### Requirement: Reading a change's proposal
 A change's proposal SHALL be read only while its Proposal view shows: when it first shows, on Refresh, and again when a read finds that the change's last-modified time, or whether it has a proposal, changed. Until the first answer, the view SHALL show "Reading the proposal…", muted, under the Artifacts row.
 
-#### Scenario: [PAGE-332] Showing the view
+#### Scenario: [Mpl6LH2WsC4opp8bS5VMZ6] Showing the view
 - **GIVEN** a change with a proposal, whose Proposal view never showed
 - **WHEN** the person presses "Artifacts", with Proposal the row's current entry
 - **THEN** "Reading the proposal…" shows under the row until the proposal replaces it
 
-#### Scenario: [PAGE-333] An edit while it shows
+#### Scenario: [x5dwzWVm26Tmbr5739taAc] An edit while it shows
 - **GIVEN** a change's Proposal view shows
 - **WHEN** an agent rewrites the first paragraph of the change's `proposal.md`
 - **THEN** within a few seconds the new paragraph shows, without a press on Refresh, and "Reading the proposal…" doesn't show meanwhile
 
-#### Scenario: [PAGE-334] Nothing new
+#### Scenario: [b4tjNezIm3Xt8rHA6ukzzJ] Nothing new
 - **GIVEN** a change's Proposal view shows, and no file of the change changes
 - **WHEN** further reads of the changes finish
 - **THEN** its proposal isn't read again
 
-#### Scenario: [PAGE-335] A hidden view
+#### Scenario: [Fnnz4IcC78ENOit9AlewKO] A hidden view
 - **GIVEN** a change's Proposal view showed, then the person chose Design
 - **WHEN** the change's `proposal.md` changes
 - **THEN** its proposal isn't read
@@ -965,17 +965,17 @@ A change's proposal SHALL be read only while its Proposal view shows: when it fi
 ### Requirement: A proposal that can't be read
 A read of a proposal that fails SHALL show "Couldn't read the proposal: <reason>", muted, in its place, or, while the proposal of an earlier answer shows, "Couldn't read the proposal again: <reason>", muted, over it. While the view shows, the proposal SHALL be read again after each further read of the changes until a read works, which takes the line away.
 
-#### Scenario: [PAGE-336] A failed read
+#### Scenario: [odWWgaKyXFaQxUKXtenSOW] A failed read
 - **GIVEN** a change whose `proposal.md` the person's account may not read
 - **WHEN** its Proposal view shows
 - **THEN** it shows "Couldn't read the proposal:" and the reason, muted
 
-#### Scenario: [PAGE-337] An edit whose read fails
+#### Scenario: [F7glQmFEY3p5548PSAglZB] An edit whose read fails
 - **GIVEN** a change's Proposal view shows
 - **WHEN** an agent edits the proposal, and the read for that edit fails
 - **THEN** the proposal of the earlier answer still shows, under "Couldn't read the proposal again:" and the reason
 
-#### Scenario: [PAGE-338] Working again
+#### Scenario: [3dgj5WKBdFFOZDtMiSOMN1] Working again
 - **GIVEN** "Couldn't read the proposal again:" shows over a proposal
 - **WHEN** the proposal can be read again
 - **THEN** within a few seconds the edited proposal shows, and the line goes, without a press on Refresh
@@ -983,17 +983,17 @@ A read of a proposal that fails SHALL show "Couldn't read the proposal: <reason>
 ### Requirement: A change without a proposal
 The Proposal view of a change that has no `proposal.md` yet SHALL show "No proposal yet.", muted, under the Artifacts row.
 
-#### Scenario: [PAGE-339] Not written yet
+#### Scenario: [zirGMIhzBbYFZLK50qzvic] Not written yet
 - **GIVEN** a change folder that holds only `.openspec.yaml`
 - **WHEN** the person presses "Artifacts" in its strip
 - **THEN** Proposal is the current entry of its Artifacts row, and "No proposal yet." shows under it
 
-#### Scenario: [PAGE-340] Written while it shows
+#### Scenario: [esSC5zAHYJ5QEhauZy3Qoa] Written while it shows
 - **GIVEN** a change's Proposal view shows "No proposal yet."
 - **WHEN** an agent writes the change's `proposal.md`
 - **THEN** within a few seconds the proposal shows in its place
 
-#### Scenario: [PAGE-341] Removed while it shows
+#### Scenario: [brxVO3yKjrRaHywyN2IUvr] Removed while it shows
 - **GIVEN** a change's Proposal view shows its proposal, and another file of the change is newer than its `proposal.md`
 - **WHEN** the `proposal.md` is removed
 - **THEN** within a few seconds "No proposal yet." shows in its place
@@ -1001,28 +1001,28 @@ The Proposal view of a change that has no `proposal.md` yet SHALL show "No propo
 ### Requirement: Opening a proposal's file
 While a change's Proposal view shows a proposal, or a line that says why it can't, its Artifacts row SHALL end with a button, after a divider, that opens the change's `proposal.md` in an editor tab of Orca. Its tooltip SHALL read "Open file" and its accessible name "Open proposal.md". For another artifact, or without a proposal, the row SHALL show no such button, its entries keeping their places. Among the sample changes, which have no files, the button SHALL be disabled.
 
-#### Scenario: [PAGE-342] Opening the file
+#### Scenario: [XcYqNTjCwDQIN7D3Q76h0C] Opening the file
 - **GIVEN** the Proposal view of the active change "add-data-worker" shows
 - **WHEN** the person presses "Open proposal.md"
 - **THEN** Orca shows `openspec/changes/add-data-worker/proposal.md` of the focused worktree in an editor tab
 - **AND** the panel stays as it is
 
-#### Scenario: [PAGE-343] An archived change
+#### Scenario: [ben8DiWGYZfd3HZ0jpMarn] An archived change
 - **GIVEN** the Proposal view of the archived change in the folder `2026-12-20-add-change-views` shows
 - **WHEN** the person presses "Open proposal.md"
 - **THEN** Orca shows `openspec/changes/archive/2026-12-20-add-change-views/proposal.md`
 
-#### Scenario: [PAGE-344] Another worktree focused meanwhile
+#### Scenario: [2eAMdnjEXI4GOIbEGuaWow] Another worktree focused meanwhile
 - **GIVEN** two worktrees that both have a change "add-data-worker", the first one's Proposal view showing
 - **WHEN** the person presses "Open proposal.md", and Orca focuses the second worktree before the file opens
 - **THEN** the second worktree's file isn't opened, and its Proposal view shows nothing about the press
 
-#### Scenario: [PAGE-345] Another artifact
+#### Scenario: [HISh58NXaU3r25FJTX22S5] Another artifact
 - **GIVEN** a change's Proposal view shows, its Artifacts row ending with the button
 - **WHEN** the person presses "Design" in the row
 - **THEN** the button and its divider go, and the row's entries keep their places
 
-#### Scenario: [PAGE-346] A sample change
+#### Scenario: [D9gz8Pbf5FCJk21MAl3Xok] A sample change
 - **GIVEN** the sample changes show, one with its Proposal view
 - **WHEN** the person points at its "Open proposal.md" button
 - **THEN** the button is disabled
@@ -1030,12 +1030,12 @@ While a change's Proposal view shows a proposal, or a line that says why it can'
 ### Requirement: A proposal's file that can't be opened
 When Orca can't open a change's `proposal.md`, "Couldn't open the proposal: <reason>" SHALL show, muted, right under the change's Artifacts row, over its sections, until the person presses the button again or leaves the view.
 
-#### Scenario: [PAGE-347] The file is gone
+#### Scenario: [X7PtLPQra7udZk05hjhyMq] The file is gone
 - **GIVEN** a change's Proposal view shows, and its `proposal.md` was removed since it was read
 - **WHEN** the person presses "Open proposal.md"
 - **THEN** "Couldn't open the proposal:" and the reason show under the Artifacts row, and no editor tab opens
 
-#### Scenario: [PAGE-348] Pressed again
+#### Scenario: [OKF31WNLyOkQBI0JmF8fX2] Pressed again
 - **GIVEN** "Couldn't open the proposal:" shows for a change
 - **WHEN** the person presses the button again and Orca opens the file
 - **THEN** the line goes
@@ -1043,7 +1043,7 @@ When Orca can't open a change's `proposal.md`, "Couldn't open the proposal: <rea
 ### Requirement: A proposal of many parts
 Orca draws a panel only up to a certain size. A proposal with more parts than the panel can set aside for one SHALL show whole as Orca draws Markdown, without its sections' rows. A proposal of any length SHALL not keep the panel from updating.
 
-#### Scenario: [PAGE-349] Hundreds of items
+#### Scenario: [thgvMH93SjFiA9P5rAqZlT] Hundreds of items
 - **GIVEN** a proposal whose "What Changes" section lists 2,000 items
 - **WHEN** its Proposal view shows
 - **THEN** all of its text shows as Orca draws Markdown, and no section's row
@@ -1052,24 +1052,24 @@ Orca draws a panel only up to a certain size. A proposal with more parts than th
 ### Requirement: Change progress row
 The dashboard of a change with tasks SHALL end with a progress row: a progress line filled as a count's line is (see change-list's "Count progress line") and as wide as the artifact strip, with "<count> · <percent>%" under its right end, the change's count as `<checked>/<total>`, or `<total>` once all are checked, and the line's share in whole percent. These SHALL stay muted. A change without tasks SHALL show no progress row.
 
-#### Scenario: [PAGE-386] Work under way
+#### Scenario: [HyGu70piZH4v1zN6qGUkHX] Work under way
 - **GIVEN** a change with 2 of its 11 tasks checked
 - **WHEN** its page shows
 - **THEN** its dashboard ends with a progress row, its line followed by "2/11 · 18%" under the line's right end
 - **AND** "2/11 · 18%" is muted
 
-#### Scenario: [PAGE-387] Every task checked
+#### Scenario: [OXt1lqO1rU2tOmp13LRMe8] Every task checked
 - **GIVEN** a change with 16 of its 16 tasks checked
 - **WHEN** its page shows
 - **THEN** the progress row shows a full line and reads "16 · 100%"
 - **AND** "16 · 100%" is muted
 
-#### Scenario: [PAGE-388] A share that rounds to an end
+#### Scenario: [lJvILkT5ubOgkz2F5W2ZOH] A share that rounds to an end
 - **GIVEN** a change with 1 of its 300 tasks checked, and another with 299 of its 300 tasks checked
 - **WHEN** their pages show
 - **THEN** their progress rows read "1/300 · 1%" and "299/300 · 99%"
 
-#### Scenario: [PAGE-389] A change without tasks
+#### Scenario: [fdVJbR2Vn7sjNEKVb0JM32] A change without tasks
 - **GIVEN** a change with no tasks
 - **WHEN** its page shows
 - **THEN** its dashboard has no progress row
@@ -1077,33 +1077,33 @@ The dashboard of a change with tasks SHALL end with a progress row: a progress l
 ### Requirement: Change time
 A change's progress row SHALL start, under its line, with the change's time, muted, written as change-list's "Times in words" says, then, when it has a cost (see panel-data's "Costs read with the changes"), a dot and the cost, written as change-list's "Costs in words" says. A change with no time SHALL show neither, its count still at the end.
 
-#### Scenario: [PAGE-392] Logged work
+#### Scenario: [iqFa1q8abqBROeI5uCwTlh] Logged work
 - **GIVEN** a change with 2 of its 11 tasks checked and 1 hour 13 minutes of busy time, costing $12.35
 - **WHEN** its page shows
 - **THEN** its progress row reads "1h 13m · $12" at the start and "2/11 · 18%" at the end
 - **AND** "1h 13m · $12" is muted
 
-#### Scenario: [PAGE-393] Short spans of work
+#### Scenario: [dA4lqZmqdZJDJ0WYsN1739] Short spans of work
 - **GIVEN** changes with 37 seconds, 125 seconds and 13 minutes of busy time, whose requests can't be priced
 - **WHEN** their pages show
 - **THEN** their progress rows start with "1m", "2m" and "13m"
 
-#### Scenario: [PAGE-394] No log
+#### Scenario: [F6n4LiGj15IvBsAAWerrla] No log
 - **GIVEN** a change with no busy time and a rough span of 3 days
 - **WHEN** its page shows
 - **THEN** its progress row starts with "~3d"
 
-#### Scenario: [PAGE-395] Less than a day
+#### Scenario: [BaMeyj4Z5DhHH7NOuYGi9a] Less than a day
 - **GIVEN** a change with no busy time, created and archived on the same day
 - **WHEN** its page shows
 - **THEN** its progress row starts with "<1d", its archive date in the middle (see "Archive date in the progress row")
 
-#### Scenario: [PAGE-396] Every task checked
+#### Scenario: [hD3SHLv1i4FG29LhCfKqUJ] Every task checked
 - **GIVEN** a change with 16 of its 16 tasks checked and 2 minutes 5 seconds of busy time, costing $0.36
 - **WHEN** its page shows
 - **THEN** "16 · 100%" and "2m · $0.36" are both muted
 
-#### Scenario: [PAGE-397] No time at all
+#### Scenario: [Z7087zxFcTtZlaRhuO1HL4] No time at all
 - **GIVEN** a change with 2 of its 11 tasks checked, no timing log and no creation date
 - **WHEN** its page shows
 - **THEN** its progress row shows nothing at the start and "2/11 · 18%" at the end
@@ -1111,17 +1111,17 @@ A change's progress row SHALL start, under its line, with the change's time, mut
 ### Requirement: Archive date in the progress row
 An archived change's progress row SHALL show its archive date, written as "Archive dates in words" says, in the middle of the row, between its time at the start (see "Change time") and its count at the end, whatever their lengths. Where its archive time (see the `panel-data` spec) falls on another day in local time, an arrow and that day SHALL follow the date. Without a date in the folder's name and without an archive time, the row SHALL show nothing in the middle.
 
-#### Scenario: [PAGE-414] Date and time
+#### Scenario: [cBKKkefW7mRlAC279X07Zg] Date and time
 - **GIVEN** the year is 2026, and an archived change in the folder `2026-12-11-show-change-time` with 4 minutes 50 seconds of busy time, costing $1.35
 - **WHEN** its page shows
 - **THEN** its progress row reads "5m · $1" at the start and "Dec 11" in the middle
 
-#### Scenario: [PAGE-415] No time
+#### Scenario: [4Gy9QHeNxTwipBpeoysx3x] No time
 - **GIVEN** the year is 2026, and an archived change in the folder `2026-12-11-tidy-up` with no timing log and no creation date
 - **WHEN** its page shows
 - **THEN** its progress row shows nothing at the start and "Dec 11" in the middle
 
-#### Scenario: [PAGE-416] No date
+#### Scenario: [nOaPF05KD8mqrd3u8BIsob] No date
 - **GIVEN** an archived change in the folder `old-experiment` with 13 minutes of busy time, whose requests can't be priced
 - **WHEN** its page shows
 - **THEN** its progress row starts with "13m" and shows nothing in the middle
@@ -1129,7 +1129,7 @@ An archived change's progress row SHALL show its archive date, written as "Archi
 ### Requirement: Narrow progress row
 When an archived change's progress row can't hold its time, its archive date and its count, the time and the count SHALL be shortened with an ellipsis, the date kept whole in the middle.
 
-#### Scenario: [PAGE-417] A narrow panel
+#### Scenario: [aE16dEkOsY5U73aFkSIHha] A narrow panel
 - **GIVEN** a panel too narrow for an archived change's progress row
 - **WHEN** its page shows
 - **THEN** its archive date shows whole in the middle, and the time and the count end in an ellipsis
@@ -1139,23 +1139,23 @@ When an archived change's progress row can't hold its time, its archive date and
 ### Requirement: Times button in a change's Spent cell
 While a change has a busy time, even with no task ticked in its log, an info button SHALL follow the "Spent" heading of its page's dashboard, and work as the one in a list's "Spent" cell does (see change-list's "Times button in a list's Spent cell"): both SHALL step the same choice of what rows show at their end, everywhere. While rows show times or costs, the page's group and task rows SHALL show them (see change-list's "Times at the end of rows" and "Costs at the end of rows").
 
-#### Scenario: [PAGE-466] Showing the times on a page
+#### Scenario: [MNmZSQcgCT2D8EWJeyoXCF] Showing the times on a page
 - **GIVEN** the page of an active change whose group "1. Work" has tasks with 3 minutes 5 seconds of busy time added up, with 2 of its 3 tasks checked, and rows show nothing at their end
 - **WHEN** the person presses the button labeled "Show times" after "Spent"
 - **THEN** the group's row ends with "3m · 2/3"
 - **AND** the button's accessible name reads "Show costs"
 
-#### Scenario: [PAGE-442] The same choice as the list's
+#### Scenario: [GIs2ifwFM2ZDR0PPUlG5IS] The same choice as the list's
 - **GIVEN** the person showed the times on a change's page
 - **WHEN** the person goes back to the Archived tab
 - **THEN** its first cell reads "Busy", its button reads "Show costs", and the times show at the end of its rows
 
-#### Scenario: [PAGE-467] No task times
+#### Scenario: [TEJxouMQ2lZuaIqmVsuCpc] No task times
 - **GIVEN** a change with a busy time but no task ticked in its timing log, and rows show nothing at their end
 - **WHEN** the person presses the button labeled "Show times" after "Spent" on its page
 - **THEN** its first cell reads "Busy" over the change's busy time, and its Spent view shows busy times
 
-#### Scenario: [PAGE-473] No log
+#### Scenario: [kNj1rQfuuEFab68w0LDUio] No log
 - **GIVEN** a change with no timing log
 - **WHEN** its page shows
 - **THEN** no button follows "Spent"
@@ -1163,29 +1163,29 @@ While a change has a busy time, even with no task ticked in its log, an info but
 ### Requirement: Change page content
 Below its dashboard, which ends with its progress row, a change's page SHALL show all of the change's content, of which the lists show only a summary (see change-list's "What a change's details hold"): its artifact strip, which stays in place (see "Fixed title row and artifacts"), then the view chosen in it, which scrolls, the Artifacts row included. It SHALL start at the page's left edge.
 
-#### Scenario: [PAGE-065] Details on the page
+#### Scenario: [HuDblWQcRhlLC6sXsIZcke] Details on the page
 - **GIVEN** a change with tasks, whose second group holds its first unchecked task, and whose view nobody chose
 - **WHEN** its page shows
 - **THEN** the page shows its dashboard, which ends with its progress row, then its artifact strip, then its task groups
 - **AND** the second group is open and the others are collapsed
 
-#### Scenario: [PAGE-066] Details from the left edge
+#### Scenario: [5NgpXXpoYnKjm4PN5oCkEi] Details from the left edge
 - **GIVEN** the page for a change with tasks
 - **WHEN** the page shows
 - **THEN** its progress row, its artifact strip and its groups' buttons start at the page's left edge
 
-#### Scenario: [PAGE-067] A change without tasks
+#### Scenario: [4UMNnnfOOBDiSbhMU4BkBS] A change without tasks
 - **GIVEN** a change without tasks, showing its Tasks view
 - **WHEN** its page shows
 - **THEN** the page shows its artifact strip followed by "No tasks yet."
 
-#### Scenario: [PAGE-068] Another view on the page
+#### Scenario: [4gjy0s8SvsuyP06pFk4FJN] Another view on the page
 - **GIVEN** the page for a change with tasks and a timing log
 - **WHEN** the person presses its "Spent" entry
 - **THEN** its time tree shows under the strip, starting with its first phase, in place of the task groups
 - **AND** the dashboard and its progress row stay as they were
 
-#### Scenario: [PAGE-069] Artifacts on the page
+#### Scenario: [E7nZ9COnb7ydcW2CgDc7bZ] Artifacts on the page
 - **GIVEN** the page for a change with tasks and a proposal, whose artifact nobody chose
 - **WHEN** the person presses "Artifacts"
 - **THEN** its Artifacts row shows under the strip, starting at the page's left edge, then its proposal's sections
@@ -1194,25 +1194,25 @@ Below its dashboard, which ends with its progress row, a change's page SHALL sho
 ### Requirement: Guides on a change's page
 While a group's tasks show on a change's page, a guide SHALL run under the group's chevron, as under an open change's details button in the lists: a vertical line, 1px wide and in the color of the panel's dividers, under the middle of the chevron, from right under the group's row to the end of its last task. As nothing on the page opens the groups themselves, no line SHALL run beside the groups' own rows.
 
-#### Scenario: [PAGE-105] An open group
+#### Scenario: [dL8997avfFc94p7JpB1LK6] An open group
 - **GIVEN** the page of a change whose second group is open
 - **WHEN** it shows
 - **THEN** a line runs under the middle of the second group's chevron, from right under its row to the end of its last task
 - **AND** the line is in the column of the dashboard's first line
 - **AND** the group's tasks' marks start to the right of the line, where the group's title starts
 
-#### Scenario: [PAGE-106] Beside the groups
+#### Scenario: [rqSZBs6deNPiWfjuce0sqL] Beside the groups
 - **GIVEN** the page of a change with three groups, only the second one open
 - **WHEN** it shows
 - **THEN** no line runs beside the three groups' rows
 - **AND** the second group's line runs along its tasks alone
 
-#### Scenario: [PAGE-107] Every group collapsed
+#### Scenario: [5huhHxDYTZzmnwOiHlciC1] Every group collapsed
 - **GIVEN** the page of a change whose groups are all collapsed
 - **WHEN** it shows
 - **THEN** no line shows under any group's chevron
 
-#### Scenario: [PAGE-108] A task's details
+#### Scenario: [sFETWNXmbOxt7EWPRIRoqc] A task's details
 - **GIVEN** the page of a change with an open group whose first task shows its details
 - **WHEN** it shows
 - **THEN** the group's line runs past the first task's full text to the end of the group's last task
@@ -1221,18 +1221,18 @@ While a group's tasks show on a change's page, a guide SHALL run under the group
 ### Requirement: Spent view on a change's page
 A change's Spent view SHALL start at the page's left edge: its phase chevrons and their guides start there. While it shows, the page's strip SHALL end with the phases button (see "Phases button").
 
-#### Scenario: [PAGE-117] From the left edge
+#### Scenario: [4Cgq1TRaSnKsFeTxgM9wOx] From the left edge
 - **GIVEN** the page for a change with a timing log, showing its Spent view
 - **WHEN** the page shows
 - **THEN** its phases' chevrons start at the page's left edge
 - **AND** the divider over its footer runs from the page's left edge to its right edge
 
-#### Scenario: [PAGE-118] The measure carries over
+#### Scenario: [mBG5v0QKYPVxwMKP6sK4sa] The measure carries over
 - **GIVEN** the person stepped the Spent cell's button to costs on the page of "add-data-worker"
 - **WHEN** the person goes back and opens the page of another change, on its Spent view
 - **THEN** it shows costs
 
-#### Scenario: [PAGE-119] The wall time open on the page
+#### Scenario: [djDnjJZbideSmrdZpdZXEp] The wall time open on the page
 - **GIVEN** a change's page showing its Spent view, "Wall time" open in its footer
 - **WHEN** the page shows
 - **THEN** a divider follows the last phase's row under "Wall time"
@@ -1240,25 +1240,25 @@ A change's Spent view SHALL start at the page's left edge: its phase chevrons an
 ### Requirement: Change dashboard
 Between its title row and its artifact strip, a change's page SHALL show a dashboard: a row of cells, each a muted heading over a larger value, then the change's progress row. An active change's cells are "Spent", "Tasks" and, while it has an unchecked task, "Next"; an archived one's are "Spent", "Archived" and "Tasks". Its cells SHALL be equally wide, and a text too long for its cell SHALL end in an ellipsis. Once a reload no longer finds the change, no dashboard SHALL show.
 
-#### Scenario: [PAGE-036] A change under way
+#### Scenario: [HdgZCWks3t85XnANVcnfU4] A change under way
 - **GIVEN** an active change with 2 of its 11 tasks checked, the first unchecked one being 2.1, and 1 hour 13 minutes of busy time costing $12.35, and rows show nothing at their end
 - **WHEN** its page shows
 - **THEN** its dashboard shows "1h 13m" and "$12" under "Spent", "2/11" and "+9" under "Tasks" and "2.1" under "Next"
 - **AND** the progress row under them reads "1h 13m · $12" at the start and "2/11 · 18%" at the end
 
-#### Scenario: [PAGE-037] An archived change
+#### Scenario: [l3CCSSKEwiOkA1hFixV6tf] An archived change
 - **GIVEN** the year is 2026, and an archived change in the folder `2026-12-17-show-actual-changes` has 15 of its 15 tasks checked, no timing log and the creation date 2026-12-16
 - **WHEN** its page shows
 - **THEN** its dashboard shows "~1d" under "Spent", "Dec 17" under "Archived" and "15" under "Tasks", and nothing more but its progress row
 - **AND** the progress row reads "~1d" at the start, "Dec 17" in the middle and "15 · 100%" at the end
 
-#### Scenario: [PAGE-038] A narrow panel
+#### Scenario: [CjN9u5lLVhve57cM5F2Y7E] A narrow panel
 - **GIVEN** a panel too narrow for every cell's text
 - **WHEN** a change's page shows
 - **THEN** every cell keeps as much of the row as the others
 - **AND** each heading or value that doesn't fit its cell ends in an ellipsis
 
-#### Scenario: [PAGE-039] A change no longer found
+#### Scenario: [W421q6HJS4DRdHRlIUMShR] A change no longer found
 - **GIVEN** the page for "add-data-worker" shows
 - **WHEN** a reload finishes without "add-data-worker" among the active changes
 - **THEN** its dashboard no longer shows
@@ -1266,27 +1266,27 @@ Between its title row and its artifact strip, a change's page SHALL show a dashb
 ### Requirement: Change dashboard's values
 "Spent" SHALL show the change's time, written as in "Change time", or "–" without one, and its cost, as change-list's "Spent cell by what rows show" says. "Archived" SHALL show the change's archive date (see "Archive dates in words"), or "Unknown" without one. "Tasks" SHALL count the change's checked tasks of all of them, as change-list's "Dashboard counts" says, or show "0" without tasks. "Next" SHALL show the number of the change's first unchecked task.
 
-#### Scenario: [PAGE-041] Every task checked
+#### Scenario: [bLKnbmF0uYSMkxZxF69tRu] Every task checked
 - **GIVEN** an active change with 16 of its 16 tasks checked
 - **WHEN** its page shows
 - **THEN** its dashboard shows "16" under "Tasks", with no "Next"
 
-#### Scenario: [PAGE-042] A change without tasks
+#### Scenario: [GrrVOD0Wq6TYrn4HeYqsCC] A change without tasks
 - **GIVEN** an active change without tasks
 - **WHEN** its page shows
 - **THEN** its dashboard shows "0" under "Tasks", with no "Next" and no progress row
 
-#### Scenario: [PAGE-043] Archived with tasks left
+#### Scenario: [9d1A3IrNY7dNHrqtxrHeAw] Archived with tasks left
 - **GIVEN** an archived change with 2 of its 3 tasks checked
 - **WHEN** its page shows
 - **THEN** its dashboard shows "2/3" under "Tasks" in the warning color and "+1" in the same color, with no "Next"
 
-#### Scenario: [PAGE-044] A folder without a date
+#### Scenario: [7YLcRnEL04htM3c054mjO6] A folder without a date
 - **GIVEN** an archived change in the folder `old-experiment`
 - **WHEN** its page shows
 - **THEN** its dashboard shows "Unknown" under "Archived"
 
-#### Scenario: [PAGE-045] No time
+#### Scenario: [ltcCiGlc9DA2iKNB4bS01a] No time
 - **GIVEN** an active change with no timing log and no creation date
 - **WHEN** its page shows
 - **THEN** its dashboard shows "–" under "Spent"
@@ -1294,17 +1294,17 @@ Between its title row and its artifact strip, a change's page SHALL show a dashb
 ### Requirement: Tasks on a change's page
 A change dashboard's "Tasks" SHALL show `<checked>/<total>` in the warning color, with "+" and the number of unchecked tasks at the cell's right end in the same color, while any of the change's tasks is unchecked, even before one is checked, and only the total, in the default color, once every one is.
 
-#### Scenario: [PAGE-046] An active change under way
+#### Scenario: [y4AyHrgSY2Uv6Pqm3emsNt] An active change under way
 - **GIVEN** an active change with 4 of its 11 tasks checked
 - **WHEN** its page shows
 - **THEN** its dashboard shows "4/11" under "Tasks" in the warning color, and "+7" in the same color
 
-#### Scenario: [PAGE-047] An active change not started
+#### Scenario: [JlkQg0ArIfBt5ApnyNNRsc] An active change not started
 - **GIVEN** an active change with 0 of its 11 tasks checked
 - **WHEN** its page shows
 - **THEN** its dashboard shows "0/11" under "Tasks" in the warning color, and "+11" in the same color
 
-#### Scenario: [PAGE-048] An archived change not started
+#### Scenario: [EKJWme81kuU9Bmg1cTuVgR] An archived change not started
 - **GIVEN** an archived change with 0 of its 3 tasks checked
 - **WHEN** its page shows
 - **THEN** its dashboard shows "0/3" under "Tasks" in the warning color, and "+3" in the same color
@@ -1312,38 +1312,38 @@ A change dashboard's "Tasks" SHALL show `<checked>/<total>` in the warning color
 ### Requirement: Goal under a change's name
 A change's page SHALL show the change's goal in the header, under its name and badge, muted and in smaller text than the name, and its facts right after the goal in the same paragraph, apart by " · ". The goal SHALL show in full, going on to further lines where it doesn't fit on one. A change without a goal SHALL show its facts right under its name.
 
-#### Scenario: [PAGE-024] A change with a goal
+#### Scenario: [Ozoim2eELutHjRnexSJ1LY] A change with a goal
 - **GIVEN** the active change "add-data-worker", whose goal is "Read changes in the worker"
 - **WHEN** its page shows
 - **THEN** the header shows its name and an "Active" badge, under them "Read changes in the worker", muted, and on the same line " · " and its facts
 
-#### Scenario: [PAGE-025] An archived change
+#### Scenario: [2XGJmGXuzJYGD9f6CAZmk7] An archived change
 - **GIVEN** an archived change with a goal
 - **WHEN** its page shows
 - **THEN** its goal shows under its name, with its facts after it, as an active change's does
 
-#### Scenario: [PAGE-026] A goal longer than a line
+#### Scenario: [mRAbYFM9KLXhZZEwcfScWU] A goal longer than a line
 - **GIVEN** a panel 280px wide and a change whose goal has 80 characters
 - **WHEN** its page shows
 - **THEN** the whole goal shows on several lines, each from where the name starts to under the middle of the header's last button
 - **AND** the back button, the name and the header's buttons stay on the first line
 
-#### Scenario: [PAGE-027] A change without a goal
+#### Scenario: [aHQwOHOfOmoXwDQq4CjjIb] A change without a goal
 - **GIVEN** a change without a goal
 - **WHEN** its page shows
 - **THEN** its facts show right under its name, with no empty line between them
 
-#### Scenario: [PAGE-028] Scrolling the page
+#### Scenario: [tkqOrMFY5WG2wLjCg8BInu] Scrolling the page
 - **GIVEN** the page of a change with a goal, longer than the panel is tall
 - **WHEN** the person scrolls it
 - **THEN** the goal stays in place with the header
 
-#### Scenario: [PAGE-029] Once on the page
+#### Scenario: [n79vWSXYEtMEg2xHtvSNgX] Once on the page
 - **GIVEN** the page of a change with a goal
 - **WHEN** the page shows
 - **THEN** the goal shows in the header alone, and not again above the artifact strip
 
-#### Scenario: [PAGE-030] A change no longer found
+#### Scenario: [RVsvI5Zf3lIgFLmzqDhkQ2] A change no longer found
 - **GIVEN** the page of a change with a goal shows
 - **WHEN** a reload finds the change neither among the active ones nor in the archive
 - **THEN** the title row keeps its name and badge, with no goal under them

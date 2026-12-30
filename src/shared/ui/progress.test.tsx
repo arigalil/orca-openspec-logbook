@@ -9,7 +9,7 @@ import {
   shareBadge,
 } from './progress'
 
-test('[LIST-021] [LIST-022] [PAGE-388] fills a progress line to the rounded share, but only an empty count shows none and only a full one all', () => {
+test('[r253PcYxz5cCg2owYfTrps] [MqT2YKy5xA47weGI9arKPv] [lJvILkT5ubOgkz2F5W2ZOH] fills a progress line to the rounded share, but only an empty count shows none and only a full one all', () => {
   assert.deepEqual(
     [progressPercent(2, 6), progressPercent(4, 6), progressPercent(2, 11)],
     [33, 67, 18]
@@ -52,7 +52,7 @@ test('draws an amount with a line filled to its share and named for screen reade
   )
 })
 
-test("[PAGE-219] fills a tiny share's line a little, a nearly whole one not all, and none for nothing", async () => {
+test("[8NSkcTXqVLQt4GSkeU8e14] fills a tiny share's line a little, a nearly whole one not all, and none for nothing", async () => {
   assert.deepEqual(
     (await badge({ key: 'b', text: '4s', share: 0.0005, label: 'x' })).line,
     { value: 1, label: 'x' }
@@ -67,7 +67,7 @@ test("[PAGE-219] fills a tiny share's line a little, a nearly whole one not all,
   )
 })
 
-test("[PAGE-224] draws the text alone without a share, keeping the line's place empty", async () => {
+test("[vAMPHo2t4z1JDS5Ls2mrHX] draws the text alone without a share, keeping the line's place empty", async () => {
   assert.deepEqual(await badge({ key: 'b', text: 'with 1.2' }), {
     text: 'with 1.2',
     line: undefined,
@@ -111,7 +111,7 @@ test("names a count's line by its tasks, as before", async () => {
   )
 })
 
-test('[LIST-019] [LIST-024] [LIST-025] draws a line 6px tall, filled by strips as wide as its share, yellow until it is full', async () => {
+test('[VEmBzx2ZyWKPS3mxn8SrnC] [RdbQibHBmJ38wp1xjgkgyK] [pNQHIobSYAPLLjtPQS0g8p] draws a line 6px tall, filled by strips as wide as its share, yellow until it is full', async () => {
   /** The box of a count's line and, when it holds a Progress, the name that gives the line and the strips after it. */
   const line = async (checked: number) => {
     const view = await mount(() => (
@@ -153,7 +153,7 @@ test('[LIST-019] [LIST-024] [LIST-025] draws a line 6px tall, filled by strips a
   })
 })
 
-test("[LIST-026] fills a count's line as told, and draws the line alone, yellow, without tasks", async () => {
+test("[7Y1cSyV6FuxZdhgARLSfbw] fills a count's line as told, and draws the line alone, yellow, without tasks", async () => {
   /** A badge's text, its line's Progress or `empty`, and the tones that fill the line. */
   const shown = async (
     props: Omit<Parameters<typeof countBadge>[0], 'key'>
@@ -237,7 +237,7 @@ async function row(props: Omit<Parameters<typeof progressRow>[0], 'key'>) {
 }
 
 // change-page, "Progress line in parts" and "Names of a progress line's parts"
-test("[LIST-024] [LIST-025] [PAGE-389] [PAGE-418] [PAGE-419] [PAGE-430] [PAGE-434] [PAGE-435] [PAGE-436] draws a row's line in parts of one width, each under its title, the tasks' last", async () => {
+test("[RdbQibHBmJ38wp1xjgkgyK] [pNQHIobSYAPLLjtPQS0g8p] [fdVJbR2Vn7sjNEKVb0JM32] [jhHcPolTP1SDfQUnaezkJQ] [Kc8dxnEs5BgpDZfgipx5Fv] [EbMSlGG0cFpBbWpjydPZyV] [Osfm6dYUoLMIfHwuLBgpdt] [GXo6GBROpTXwp4UUltKFaG] [mbJnlFVg6CtltGiOVIGFu7] draws a row's line in parts of one width, each under its title, the tasks' last", async () => {
   // Each takes an equal share of the row, whatever its title.
   const width = [0, 0, true]
   const part = (key: string, full: boolean) => ({
@@ -298,7 +298,7 @@ test("[LIST-024] [LIST-025] [PAGE-389] [PAGE-418] [PAGE-419] [PAGE-430] [PAGE-43
 })
 
 // change-page, "Widths of a progress line's parts"
-test("[PAGE-423] [PAGE-432] gives half of the line to the tasks' part while it is wide, and equal shares of the rest to the others", async () => {
+test("[tzWtn1EoxLo2NVhfuHRRZk] [bDeJe6eyeTt9iS6bOpi1b2] gives half of the line to the tasks' part while it is wide, and equal shares of the rest to the others", async () => {
   const parts = ['a', 'b', 'c'].map((key) => ({
     key,
     title: key,
@@ -316,7 +316,7 @@ test("[PAGE-423] [PAGE-432] gives half of the line to the tasks' part while it i
 })
 
 // change-page, "Headers of a progress line's parts": Orca cuts a text with `truncate` that is wider than its box.
-test("[PAGE-431] cuts the title over each part where the part is too narrow for it, and keeps the part's width", async () => {
+test("[5xbsN9o3PYciyO3hLKLR83] cuts the title over each part where the part is too narrow for it, and keeps the part's width", async () => {
   const part = { key: 'a', title: 'A', full: true, label: 'A done' }
   const view = await mount(() => (
     <Box>{progressRow({ key: 'p', checked: 1, total: 2, parts: [part] })}</Box>
@@ -332,7 +332,7 @@ test("[PAGE-431] cuts the title over each part where the part is too narrow for 
   await view.unmount()
 })
 
-test("[PAGE-421] [PAGE-433] draws a row's line whole without parts", async () => {
+test("[J3FsMniXpn8feZtFq8jNKz] [qahIHYvBsKYhTntCXC80gn] draws a row's line whole without parts", async () => {
   const whole = {
     gap: undefined,
     lines: [['100%', ['1 of 3 tasks done', 33], 'warning']],
@@ -362,7 +362,7 @@ async function start(props: Partial<Parameters<typeof progressRow>[0]>) {
 }
 
 // change-page, "Session's status in the progress row" and "Room for a session's status"
-test("[PAGE-412] [PAGE-413] starts a row with a mark before its text, in a box that keeps its width as the mark's size changes", async () => {
+test("[3U9yGYUqKgK3wS7DHyPHLp] [Xiu9tEileKAD7TpXlts3h8] starts a row with a mark before its text, in a box that keeps its width as the mark's size changes", async () => {
   const words = { size: 'xs', muted: true }
   for (const mark of [
     { dot: 'muted' },

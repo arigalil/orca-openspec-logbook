@@ -46,7 +46,7 @@ test('shows the empty state in place of the list without changes', async () => {
   await done(view)
 })
 
-test('[LIST-071] [LIST-072] [LIST-077] [LIST-078] [LIST-080] [LIST-081] [LIST-082] [LIST-083] [LIST-136] [LIST-137] sums up the listed changes under the tabs, active or archived, without a progress line', async () => {
+test('[jRtEe8D0mOMeDhnAo3c2hp] [2HAvbknd7IuVU62kg5WfYL] [GSAmDOpipxtgNDE4CwT3MH] [ddqnd27vwbaKL82IziIMML] [tFvPzCAQQvJcmg5IYA3AuY] [8YFLdatUzFppPT6xCtKw4f] [NOqjA1Z2725X4jzdANF8xn] [YQLyFaAfNWePEgzWeGhTHL] [QQiR0emfLRuBdlKWCRA7g8] [7gb2c5p5bd6mwxveOPAlJX] sums up the listed changes under the tabs, active or archived, without a progress line', async () => {
   const daysAgo = (days: number) =>
     new Date(Date.now() - days * 24 * 60 * 60_000).toISOString()
   const work = (done: number, left: number) =>
@@ -162,7 +162,7 @@ test('[LIST-071] [LIST-072] [LIST-077] [LIST-078] [LIST-080] [LIST-081] [LIST-08
   await done(view)
 })
 
-test("[LIST-071] [LIST-126] [LIST-136] adds the listed changes' costs after their time spent, small and green, active or archived", async () => {
+test("[jRtEe8D0mOMeDhnAo3c2hp] [LGJpR6QfJlCThnKLaRmx3m] [QQiR0emfLRuBdlKWCRA7g8] adds the listed changes' costs after their time spent, small and green, active or archived", async () => {
   const work = (done: number, left: number) =>
     group(
       '1. Work',
@@ -210,7 +210,7 @@ test("[LIST-071] [LIST-126] [LIST-136] adds the listed changes' costs after thei
   await done(view)
 })
 
-test('[LIST-074] [LIST-084] [LIST-087] shows zeros under the tabs for an empty list, and no dashboard on Specs', async () => {
+test('[PryNkJBYDEeojIq9rI5Uiw] [zpNNJ577OHJmC6STlERYwW] [T1NUMlFv5KkmLz4r0TjeMP] shows zeros under the tabs for an empty list, and no dashboard on Specs', async () => {
   const view = await mountWith([])
   const rows = () => rootKeys(view)
   for (const [tab, shown] of [
@@ -235,7 +235,7 @@ test('[LIST-074] [LIST-084] [LIST-087] shows zeros under the tabs for an empty l
   await done(view)
 })
 
-test("[LIST-071] [LIST-072] [LIST-075] [LIST-076] [PAGE-040] draws the list's dashboard as a change's page draws the change's", async () => {
+test("[jRtEe8D0mOMeDhnAo3c2hp] [2HAvbknd7IuVU62kg5WfYL] [MOm9q2eTbVvVOVgbAw0toW] [Ixkam5UnI40WQEVL2rAt59] [AmCpRGNC6f7L45htRo6vKh] draws the list's dashboard as a change's page draws the change's", async () => {
   // One change, so that both give the same time, tasks and progress.
   const view = await mountWith([worker()], sixArchived())
   const node = (key: string) =>
@@ -377,7 +377,7 @@ test("[LIST-071] [LIST-072] [LIST-075] [LIST-076] [PAGE-040] draws the list's da
   await done(view)
 })
 
-test('[PANEL-040] shows an empty state without active changes, whose button puts the archived ones in its place', async () => {
+test('[VxPRldFESvJO5Iszpd9mgH] shows an empty state without active changes, whose button puts the archived ones in its place', async () => {
   const view = await mountWith([], sixArchived())
   assert.deepEqual([emptyState(view), tabs(view)], [noActive, tabsOn('active')])
   const button = view.find({ testId: 'changes-empty-switch' })
@@ -398,7 +398,7 @@ test('[PANEL-040] shows an empty state without active changes, whose button puts
   await done(view)
 })
 
-test('[PANEL-039] shows one empty state at a time without any change, each tab its own', async () => {
+test('[6rasmVGIzuzUwZ7ypPooK3] shows one empty state at a time without any change, each tab its own', async () => {
   const view = await mountWith([], [])
   for (const [shown, tab] of [
     [noActive, 'active'],
@@ -417,7 +417,7 @@ test('[PANEL-039] shows one empty state at a time without any change, each tab i
   await done(view)
 })
 
-test('[LIST-001] [PANEL-054] lists every active change, done, under way or without tasks, also once a reload finds the last task checked', async () => {
+test('[i6AGcecAdfO8UVtRmkWezu] [PuitGPqbk3TaqvXtrSMhay] lists every active change, done, under way or without tasks, also once a reload finds the last task checked', async () => {
   const tidyUp = change('tidy-up', [
     group('1. Work', task('1.1', true), task('1.2', true)),
   ])

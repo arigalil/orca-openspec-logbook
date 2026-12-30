@@ -3,29 +3,29 @@
 ### Requirement: Expanding the change's groups
 While a change with task groups shows its Tasks view on its page, its artifact strip SHALL end with the groups button, after a divider. The button steps the groups through three states: only the group holding the first unchecked task open, then every group open, then every group collapsed, and round again. A change without artifacts has no strip, so its title row SHALL end with the button instead. A change without task groups, or one the last reload no longer found, SHALL show no groups button.
 
-#### Scenario: [PAGE-051] Stepping through the groups
+#### Scenario: [OggSIEydSGiKv8VAfeqjG4] Stepping through the groups
 - **GIVEN** the page for a change with three groups, whose second group holds its first unchecked task, with only that group open
 - **WHEN** the person presses the groups button three times
 - **THEN** the first press opens every group
 - **AND** the second press collapses every group
 - **AND** the third press opens only the second group
 
-#### Scenario: [PAGE-052] At the end of the artifacts
+#### Scenario: [H4xg7TrHBeOv07qL6uATeB] At the end of the artifacts
 - **GIVEN** a change with the four artifacts and task groups, showing its Tasks view
 - **WHEN** its page shows
 - **THEN** a divider, the zap button and then the groups button come after "Design" in its artifact strip
 
-#### Scenario: [PAGE-053] No artifacts
+#### Scenario: [1S2JH4KPYl9vVpTCjCf3vS] No artifacts
 - **GIVEN** a change on a schema other than spec-driven, with task groups
 - **WHEN** its page shows
 - **THEN** its title row ends with the groups button
 
-#### Scenario: [PAGE-054] No groups
+#### Scenario: [vNWejLcBJOgCoXk5FVt3lv] No groups
 - **GIVEN** a change without task groups
 - **WHEN** its page shows
 - **THEN** neither its artifact strip nor its title row shows a groups button
 
-#### Scenario: [PAGE-055] Another view
+#### Scenario: [LJqM8rZa7LPEVWwkEya33H] Another view
 - **GIVEN** the page for a change with task groups
 - **WHEN** the person presses "Design" in its artifact strip
 - **THEN** its strip shows no groups button
@@ -34,23 +34,23 @@ While a change with task groups shows its Tasks view on its page, its artifact s
 ### Requirement: Change page content
 Below its dashboard, which ends with its progress row, a change's page SHALL show the change's details as the Changes view shows them under the change's row: its artifact strip, which stays in place (see "Fixed title row and artifacts"), then the view chosen in it: for Tasks, its task groups and their tasks. The details SHALL start at the page's left edge, without the indent they have under a change's name in the list, and SHALL not end with the divider that ends them in the list.
 
-#### Scenario: [PAGE-065] Details on the page
+#### Scenario: [HuDblWQcRhlLC6sXsIZcke] Details on the page
 - **GIVEN** a change with tasks, whose second group holds its first unchecked task, and whose view nobody chose
 - **WHEN** its page shows
 - **THEN** the page shows its dashboard, which ends with its progress row, then its artifact strip, then its task groups
 - **AND** the second group is open and the others are collapsed
 
-#### Scenario: [PAGE-066] Details from the left edge
+#### Scenario: [5NgpXXpoYnKjm4PN5oCkEi] Details from the left edge
 - **GIVEN** the page for a change with tasks
 - **WHEN** the page shows
 - **THEN** its progress row, its artifact strip and its groups' buttons start at the page's left edge
 
-#### Scenario: [PAGE-067] A change without tasks
+#### Scenario: [4UMNnnfOOBDiSbhMU4BkBS] A change without tasks
 - **GIVEN** a change without tasks, showing its Tasks view
 - **WHEN** its page shows
 - **THEN** the page shows its artifact strip followed by "No tasks yet."
 
-#### Scenario: [PAGE-068] Another view on the page
+#### Scenario: [4gjy0s8SvsuyP06pFk4FJN] Another view on the page
 - **GIVEN** the page for a change with tasks and a timing log
 - **WHEN** the person presses its zap button
 - **THEN** "Time will show here." shows under the strip, muted, in place of the task groups
@@ -59,17 +59,17 @@ Below its dashboard, which ends with its progress row, a change's page SHALL sho
 ### Requirement: Choices shared with the Changes view
 A change's page SHALL share the Changes view's choices: a group opened or collapsed, with its own button or with the groups button, a task's details shown or hidden, or the view chosen in its artifact strip, on one SHALL show the same way on the other.
 
-#### Scenario: [PAGE-464] Choices carry over
+#### Scenario: [bKvGbQH4q81jT2P9Hqbmki] Choices carry over
 - **GIVEN** the person collapsed a group on a change's page
 - **WHEN** the person goes back and shows the change's details in the Changes view
 - **THEN** that group is collapsed there too
 
-#### Scenario: [PAGE-465] Choices from the groups button
+#### Scenario: [2BZfW5BAZQKiqhMiPBmzB4] Choices from the groups button
 - **GIVEN** the person collapsed every group of "add-data-worker" with the groups button on its page
 - **WHEN** the person goes back and the change's details show in the Changes view
 - **THEN** every group is collapsed there too
 
-#### Scenario: [PAGE-468] The chosen view carries over
+#### Scenario: [LQABdx8Is0c5x9DZ1xVUyC] The chosen view carries over
 - **GIVEN** the person chose Design on the page of "add-data-worker"
 - **WHEN** the person goes back and the change's details show in the Changes view
 - **THEN** they show "Design will show here.", with Design as the current entry

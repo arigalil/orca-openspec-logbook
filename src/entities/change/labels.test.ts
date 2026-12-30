@@ -7,7 +7,7 @@ pinTimeZone()
 /** A year that is never the current one, so the dates read the same whatever year the tests run in. */
 const year = 2020
 
-test('[PAGE-034] [DATA-039] says when the changes were synced or loaded: its time on the same day, the day too on another', () => {
+test('[7TESAG1BHG4VpHX0Smusxx] [hquehNO0Sm7FCMZ6cY9cxj] says when the changes were synced or loaded: its time on the same day, the day too on another', () => {
   const at = Date.parse(localTime(`${year}-12-18T14:32`))
   assert.equal(
     timeFact('synced', at, new Date(localTime(`${year}-12-18T23:59`))),
@@ -33,7 +33,7 @@ test('[PAGE-034] [DATA-039] says when the changes were synced or loaded: its tim
   )
 })
 
-test('[PAGE-031] [PAGE-032] [PAGE-034] joins the facts that are there into a line, the first with a capital', () => {
+test('[VMkQcI4n7Sptq4pEUG0kw9] [rRTJX0pKGT5Ht9CDE5ecLx] [7TESAG1BHG4VpHX0Smusxx] joins the facts that are there into a line, the first with a capital', () => {
   assert.equal(
     factsLine(['created Dec 14', undefined, '', '3/4 artifacts']),
     'Created Dec 14 · 3/4 artifacts'
@@ -46,7 +46,7 @@ test('[PAGE-031] [PAGE-032] [PAGE-034] joins the facts that are there into a lin
   assert.equal(factsLine([]), '')
 })
 
-test('[PAGE-031] [PAGE-034] says when an active change was created and how many of its artifacts are done', () => {
+test('[VMkQcI4n7Sptq4pEUG0kw9] [7TESAG1BHG4VpHX0Smusxx] says when an active change was created and how many of its artifacts are done', () => {
   const item = { ...change('add-scan'), created: `${year}-12-14` }
   assert.deepEqual(changeFacts(item), [
     `created Dec 14, ${year}`,
@@ -69,7 +69,7 @@ test('[PAGE-031] [PAGE-034] says when an active change was created and how many 
   )
 })
 
-test('[PAGE-032] [PAGE-033] says how many days an archived change stayed open, to the date its folder starts with', () => {
+test('[rRTJX0pKGT5Ht9CDE5ecLx] [t9wr8ZscULTmG1lEkaIra5] says how many days an archived change stayed open, to the date its folder starts with', () => {
   const item = {
     ...archived(`${year}-12-17-tidy-up`),
     created: `${year}-12-14`,

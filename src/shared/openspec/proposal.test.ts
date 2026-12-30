@@ -20,7 +20,7 @@ function capabilitiesOf(text: string): {
   }
 }
 
-test("[PAGE-313] [PAGE-314] reads the capabilities under the two headings, in the file's order", () => {
+test("[TrjAUB76VXxebB18fi4VE6] [VY3lsugJwIy7buGmqDp6Dw] reads the capabilities under the two headings, in the file's order", () => {
   const text =
     '### New Capabilities\n- `sessions`: the footer that lists\n  the sessions\n\n### Modified Capabilities\n- `change-list`: a new requirement for the goal\n- `panel-data`:\n  - **"Reading".**\n  - `one` more\n- `ui/about`'
   assert.deepEqual(capabilitiesOf(text), {
@@ -43,7 +43,7 @@ test("[PAGE-313] [PAGE-314] reads the capabilities under the two headings, in th
   )
 })
 
-test('[PAGE-317] reads a name in bold, or before a dash or a bracket, and leaves other items where they are', () => {
+test('[ZJbEWDLOiTAqGjeLkVOtu2] reads a name in bold, or before a dash or a bracket, and leaves other items where they are', () => {
   const text =
     '### New Capabilities\n* **`a`**: one\n* **`b`:** two\n* `c` - three\n* `d` — four\n* `e` (five)\n* `f` and `g`: not one\n  - under it\n* Plain: neither'
   assert.deepEqual(capabilitiesOf(text), {
@@ -66,7 +66,7 @@ test('[PAGE-317] reads a name in bold, or before a dash or a bracket, and leaves
   })
 })
 
-test('[PAGE-316] reads a name without marks, or in bold, where it is written as names are', () => {
+test('[aBqcTHkyiqUNqgWYp8EyKh] reads a name without marks, or in bold, where it is written as names are', () => {
   const text =
     '### New Capabilities\n- user-auth: people sign in\n- **billing**: invoices\n- **ui/about:** a page\n- sessions\n- chats - open ones\n\n### Modified Capabilities\n- api2 (all of it)'
   assert.deepEqual(capabilitiesOf(text), {
@@ -95,7 +95,7 @@ test('[PAGE-316] reads a name without marks, or in bold, where it is written as 
     )
 })
 
-test('[PAGE-317] keeps the heading over what is left under it, so its kind shows', () => {
+test('[ZJbEWDLOiTAqGjeLkVOtu2] keeps the heading over what is left under it, so its kind shows', () => {
   const text =
     '### New Capabilities\n1. `a`: one\n\n### Modified Capabilities\n- [b](specs/b/spec.md): two\n- `c`: three\n\nBoth change.'
   assert.deepEqual(capabilitiesOf(text), {
@@ -136,7 +136,7 @@ test('keeps what else the section says, under other headings too', () => {
 
 // change-page, "Kinds of capability a proposal has none of"
 
-test('[PAGE-318] [PAGE-319] leaves out "None" alone, and keeps a reason', () => {
+test('[mGc3Y6PoN0HoE6Dzi7RG2l] [SjbZwvKCHr6ZkaQvd3tKmB] leaves out "None" alone, and keeps a reason', () => {
   const none = (first: string, second: string) =>
     capabilitiesOf(
       `### New Capabilities\n${first}\n\n### Modified Capabilities\n${second}`

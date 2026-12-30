@@ -10,7 +10,7 @@ const eventsOf = (...lines: string[]) =>
   changeEvents(readTimingLog(lines.join('\n')))
 
 // panel-data, "A change's events"
-test("[DATA-123] gives each line of a change's log as an event, the latest first, repeats too", () => {
+test("[bGjI6xDzUeDCI0YKTUf2Ae] gives each line of a change's log as an event, the latest first, repeats too", () => {
   assert.deepEqual(
     eventsOf(
       line('09:00', 'prompt', { ms: 5 }),
@@ -39,7 +39,7 @@ test("[DATA-123] gives each line of a change's log as an event, the latest first
   assert.deepEqual(eventsOf(''), [])
 })
 
-test('[DATA-126] says what started a turn where the line of its prompt does', () => {
+test('[qTwxt7eWokTfdQn9b6mnyh] says what started a turn where the line of its prompt does', () => {
   // "What started a turn"
   assert.deepEqual(
     eventsOf(
@@ -69,7 +69,7 @@ test('takes a prompt for a plain one where its line names nothing that it knows'
     ])
 })
 
-test('[DATA-124] places lines added later, from a transcript, among the others by their times', () => {
+test('[joHBD3DQsIeZJ1T106Dnyk] places lines added later, from a transcript, among the others by their times', () => {
   // "Lines rebuilt from a transcript"
   assert.deepEqual(
     eventsOf(
@@ -82,7 +82,7 @@ test('[DATA-124] places lines added later, from a transcript, among the others b
   )
 })
 
-test('[PAGE-257] gives the events of two sessions that worked at once in one list, by their times', () => {
+test('[u2mXyZZvPviBhlualyYYHO] gives the events of two sessions that worked at once in one list, by their times', () => {
   const other = { s: 'session-b' }
   assert.deepEqual(
     eventsOf(
@@ -104,7 +104,7 @@ test('[PAGE-257] gives the events of two sessions that worked at once in one lis
   )
 })
 
-test('[DATA-125] passes over a line that it has no event for, and keeps the others', () => {
+test('[NssRxeDkI10WM7gQEuTj3A] passes over a line that it has no event for, and keeps the others', () => {
   // "A line the panel can't use"
   assert.deepEqual(
     eventsOf(

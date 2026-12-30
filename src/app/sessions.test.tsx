@@ -129,7 +129,7 @@ const twoOpen = chatsAnswer([
   openChat('b', { status: 'working' }),
 ])
 
-test('[SESSION-005] [SESSION-006] [SESSION-007] [SESSION-055] shows the footer under the tabs and a change page, below what scrolls, and not on About or the gallery', async () => {
+test('[ZfvG5Unb7LHpncgSJLkHpZ] [ymiTNKtY2qBnCnTI158KTU] [4g3l8thPS23a6uUdmXsZql] [eqPxi2wO5rphpbrw152qxD] shows the footer under the tabs and a change page, below what scrolls, and not on About or the gallery', async () => {
   const view = await mountFooter(twoOpen, { changes: [worker()] })
   const last = () => parts(view).at(-1)
   for (const tab of ['archived', 'specs', 'active'] as const) {
@@ -183,7 +183,7 @@ test('[SESSION-005] [SESSION-006] [SESSION-007] [SESSION-055] shows the footer u
   await done(view)
 })
 
-test('[SESSION-008] [SESSION-009] shows no footer without a chat to list, before the first read, and where there are no changes to read', async () => {
+test('[QPk51ZaJrI70yAm6kEZz4a] [jFyWVKQGwZ7tFvYcQ73lxi] shows no footer without a chat to list, before the first read, and where there are no changes to read', async () => {
   for (const [what, chats] of [
     ['no chat', chatsAnswer([])],
     ['no worktree', { kind: 'no-worktree' }],
@@ -233,7 +233,7 @@ test('[SESSION-008] [SESSION-009] shows no footer without a chat to list, before
   await done(view)
 })
 
-test('[PAGE-151] [SESSION-010] [SESSION-011] [SESSION-013] [SESSION-019] [SESSION-023] [SESSION-024] [SESSION-026] [SESSION-047] ends the heading with the marks of the open chats: a yellow dot for those that need the person, the dot that pulses for those working, gray for the idle ones', async () => {
+test('[vXG04UiH7JMOfivKESF5Lr] [hXIRVJWKgUMi16cbYjtbrq] [DDnkO5RVYHdkc82AfeJs0I] [f7aFy2DNkqhSGdEZlNKNNI] [pX2GpBWlcn4dd6HyPU32Jj] [6TveKT3mU2XSlDasHrSPld] [pAkz9DEVZUJENTPimy3nYp] [oKargnyjkG9usCOdrRHGTE] [6LNiyBqjPD9vFWjTqcU6Fo] ends the heading with the marks of the open chats: a yellow dot for those that need the person, the dot that pulses for those working, gray for the idle ones', async () => {
   const view = await mountFooter(twoOpen)
   assert.deepEqual(tones(view, 'sessions-heading'), [
     ['Sessions', 'plain'],
@@ -298,7 +298,7 @@ test('[PAGE-151] [SESSION-010] [SESSION-011] [SESSION-013] [SESSION-019] [SESSIO
   await done(closed)
 })
 
-test("[SESSION-012] puts the heading's last mark over the buttons of the rows under it, and a count of more at the edge", async () => {
+test("[4gD4uZxSPRUbrZEEV42WM5] puts the heading's last mark over the buttons of the rows under it, and a count of more at the edge", async () => {
   /** The widths of the boxes after the heading's marks and count. */
   const after = async (
     count: number,
@@ -332,7 +332,7 @@ test("[SESSION-012] puts the heading's last mark over the buttons of the rows un
   )
 })
 
-test('[SESSION-048] [SESSION-052] [SESSION-055] draws two branches from the left edge, the open chats under the heading and the earlier ones under Earlier', async () => {
+test('[tv3CgTNSKy9YGNb0aKxKW5] [XieSNTzd7dBGh7nMi2yKgX] [eqPxi2wO5rphpbrw152qxD] draws two branches from the left edge, the open chats under the heading and the earlier ones under Earlier', async () => {
   const answer = chatsAnswer(
     [openChat('a', { changes: ['add-data-worker'] })],
     [earlierChat('b', 3, 'gone')]
@@ -392,7 +392,7 @@ test('[SESSION-048] [SESSION-052] [SESSION-055] draws two branches from the left
   await done(view)
 })
 
-test('[SESSION-014] [SESSION-017] [SESSION-031] lists each open chat with its mark, its title, shortened to fit, and its status in words', async () => {
+test('[jqZGGDnMMCc7IHidSV6s9q] [F585hpKrzQg2IDRAPYJqh4] [fhOuGshv9wLV2EcHrDIVt6] lists each open chat with its mark, its title, shortened to fit, and its status in words', async () => {
   const chats = [
     openChat('a', { status: 'needs-you' }),
     openChat('b', { status: 'working' }),
@@ -415,7 +415,7 @@ test('[SESSION-014] [SESSION-017] [SESSION-031] lists each open chat with its ma
   await done(view)
 })
 
-test("[SESSION-020] takes the theme's yellow for the dot that pulses, as that of the chat that needs the person has it by its tone", async () => {
+test("[SvYlRBxfp3ZBy1hMyvkkep] takes the theme's yellow for the dot that pulses, as that of the chat that needs the person has it by its tone", async () => {
   const view = await mountFooter(twoOpen)
   const lightDot = ['src/shared/ui/yellow-dot-light.png', 'image']
   for (const [colorScheme, dot] of [
@@ -437,7 +437,7 @@ test("[SESSION-020] takes the theme's yellow for the dot that pulses, as that of
 })
 
 // "Rows show neither" and "Rows show costs"
-test("[SESSION-032] [SESSION-033] shows a change's busy time or cost after its count, as its row in the list does, while rows show one", async () => {
+test("[dmv5LYzI3v3XyIXe7HhLf3] [IqEUcwmp9ejKr33n8En0Om] shows a change's busy time or cost after its count, as its row in the list does, while rows show one", async () => {
   const timed = { ...worker(4), busyMs: 46 * 60_000, cost: 19 }
   const alone = { ...change('no-tasks'), busyMs: 5 * 60_000, cost: 2 }
   const keys = [
@@ -529,7 +529,7 @@ const tasksOf = (checked: number, total: number) =>
   )
 
 // "Rows show costs", "Rows show busy times" and "Under another view"
-test("[SESSION-032] [SESSION-033] [SESSION-034] [SESSION-035] ends a chat's change as its row on the Active tab while rows show costs or busy times, under any view", async () => {
+test("[dmv5LYzI3v3XyIXe7HhLf3] [IqEUcwmp9ejKr33n8En0Om] [SnLWfROjM5KeTYy2T4JT6Q] [oGAvfjlhxtDfwhfRxSm4gI] ends a chat's change as its row on the Active tab while rows show costs or busy times, under any view", async () => {
   const footer = {
     ...change('add-session-footer', [tasksOf(11, 15)]),
     busyMs: 31 * 60_000,
@@ -590,7 +590,7 @@ test("[SESSION-032] [SESSION-033] [SESSION-034] [SESSION-035] ends a chat's chan
 })
 
 // "No times on the Active tab"
-test("[SESSION-036] keeps the count and the progress line of a chat's change while rows show busy times and no active change has one", async () => {
+test("[EVaXurNe1y5RSHESE4SUlK] keeps the count and the progress line of a chat's change while rows show busy times and no active change has one", async () => {
   const view = await mountFooter(
     chatsAnswer([openChat('a', { changes: ['no-log'] })]),
     {
@@ -606,7 +606,7 @@ test("[SESSION-036] keeps the count and the progress line of a chat's change whi
 })
 
 // "No costs on the Active tab"
-test("[SESSION-037] keeps the count and the progress line of a chat's change while rows show costs and no active change has one", async () => {
+test("[jSvecii4QjYVM4mvT022Mm] keeps the count and the progress line of a chat's change while rows show costs and no active change has one", async () => {
   const view = await mountFooter(
     chatsAnswer([openChat('a', { changes: ['unpriced'] })]),
     {
@@ -623,7 +623,7 @@ test("[SESSION-037] keeps the count and the progress line of a chat's change whi
   await done(view)
 })
 
-test('[SESSION-034] ends a change in one way in the footer and in the list, over busy times', async () => {
+test('[SnLWfROjM5KeTYy2T4JT6Q] ends a change in one way in the footer and in the list, over busy times', async () => {
   // One change with a busy time is enough for all to mute their counts, those without one too.
   const changes = [
     change('to-do', [tasksOf(1, 4)]),
@@ -673,7 +673,7 @@ test("marks a chat's changes with a muted bullet, whatever the chat's own mark s
   await done(view)
 })
 
-test("[PAGE-422] [SESSION-028] [SESSION-029] lists a chat's changes under it, with the counts the list shows, or archived", async () => {
+test("[rU8BVHoNQbAa82QBmdlPql] [PeH8dN0b2aDQL4XB336ZrB] [qBDAlpsAlHAHnUqNuLgQgh] lists a chat's changes under it, with the counts the list shows, or archived", async () => {
   const [half, whole] = [
     worker(4),
     change('update-readme', [group('1. Write', task('1.1', true))]),
@@ -738,7 +738,7 @@ test("[PAGE-422] [SESSION-028] [SESSION-029] lists a chat's changes under it, wi
   await done(view)
 })
 
-test('[PAGE-463] [SESSION-038] opens an active change from the footer, over the tab that shows, and disables its button there', async () => {
+test('[5Nq6iqOAnbQnhdlGtR6Qnk] [mZ1Q1ieTeYizxy1goR3YOu] opens an active change from the footer, over the tab that shows, and disables its button there', async () => {
   const view = await mountFooter(
     chatsAnswer([
       openChat('a', { changes: ['add-data-worker', 'update-readme'] }),
@@ -770,7 +770,7 @@ test('[PAGE-463] [SESSION-038] opens an active change from the footer, over the 
   await done(view)
 })
 
-test('[SESSION-039] opens an archived change from the footer over the Archived tab, whose changes it reads', async () => {
+test('[Ce99v1h7cjySDgjyluwEho] opens an archived change from the footer over the Archived tab, whose changes it reads', async () => {
   const old = archived('2026-12-24-add-about-page', [
     group('1. Page', task('1.1', true)),
   ])
@@ -806,7 +806,7 @@ test('[SESSION-039] opens an archived change from the footer over the Archived t
   await done(view)
 })
 
-test('[SESSION-013] [SESSION-053] [SESSION-054] lists the earlier chats under a branch that starts collapsed, with how long ago each was active', async () => {
+test('[f7aFy2DNkqhSGdEZlNKNNI] [gDGP6BFL87pW3ryY7JU7JY] [74eOuGUDabVSdqWNWmHLM3] lists the earlier chats under a branch that starts collapsed, with how long ago each was active', async () => {
   const answer = chatsAnswer(
     [openChat('a')],
     [earlierChat('b', 3, 'add-data-worker'), earlierChat('c', 50, 'gone')]
@@ -880,7 +880,7 @@ test('[SESSION-013] [SESSION-053] [SESSION-054] lists the earlier chats under a 
   await done(alone)
 })
 
-test('[SESSION-011] [SESSION-046] counts the chats left out in a muted line in their place', async () => {
+test('[DDnkO5RVYHdkc82AfeJs0I] [mpA7HEuP4yTAYqrqxVNp1o] counts the chats left out in a muted line in their place', async () => {
   const ten = Array.from({ length: 10 }, (_, n) => n)
   const answer = chatsAnswer(
     ten.map((n) => openChat(`open-${n}`)),
@@ -901,7 +901,7 @@ test('[SESSION-011] [SESSION-046] counts the chats left out in a muted line in t
   await done(view)
 })
 
-test("[SESSION-050] [SESSION-051] [SESSION-052] hides a chat's changes and shows them again, one chat at a time, also once it is closed", async () => {
+test("[xP8viUQSSqhzVcy5xkXqBX] [B5saVBbpAY6qMNomhpOjHs] [XieSNTzd7dBGh7nMi2yKgX] hides a chat's changes and shows them again, one chat at a time, also once it is closed", async () => {
   const [a, b] = [
     openChat('a', { changes: ['one', 'two'], moreChanges: 1 }),
     openChat('b', { changes: ['three'] }),
@@ -975,7 +975,7 @@ test("[SESSION-050] [SESSION-051] [SESSION-052] hides a chat's changes and shows
   await done(again)
 })
 
-test("[SESSION-040] [SESSION-041] goes to an open chat's terminal with the button at the end of its row, and says why where Orca can't", async () => {
+test("[65imeiaAh455Z8QemlqGXv] [CqCyVUMkjTeFSoSSvev4ww] goes to an open chat's terminal with the button at the end of its row, and says why where Orca can't", async () => {
   const chats = chatsAnswer(
     [openChat('a', { terminalId: 'terminal-a' }), openChat('b')],
     [earlierChat('c', 1, 'add-data-worker')]
@@ -1034,7 +1034,7 @@ test("[SESSION-040] [SESSION-041] goes to an open chat's terminal with the butto
   await done(view)
 })
 
-test('[SESSION-047] [SESSION-048] [SESSION-049] hides the open chats and Earlier with the heading, and keeps what was chosen for each for the next run', async () => {
+test('[6LNiyBqjPD9vFWjTqcU6Fo] [tv3CgTNSKy9YGNb0aKxKW5] [rXF7QHD5TdW38AUZEj0WCz] hides the open chats and Earlier with the heading, and keeps what was chosen for each for the next run', async () => {
   const answer = chatsAnswer(twoOpen.open, [earlierChat('c', 2, 'gone')])
   const view = await mountFooter(answer)
   const toggle = () => view.find({ testId: 'sessions-toggle' })?.props
@@ -1145,7 +1145,7 @@ test('counts for more with long titles and names, and for as much at least as th
   }
 })
 
-test('[SESSION-061] [SESSION-062] keeps the chats when a read fails, under a line that says why, and the changes without a warning', async () => {
+test('[AWAlRTrvfOHqpMQt7bNrQU] [0BSNmodkx3bDqEtFe42FLX] keeps the chats when a read fails, under a line that says why, and the changes without a warning', async () => {
   let fails = false
   const view = await mountFooter(
     () => {
@@ -1181,7 +1181,7 @@ test('[SESSION-061] [SESSION-062] keeps the chats when a read fails, under a lin
   await done(first)
 })
 
-test('[SESSION-063] lists the sample chats with the sample changes, of which each names one, and reads none', async () => {
+test('[vPamgHjPqO798EiMTxCMkM] lists the sample chats with the sample changes, of which each names one, and reads none', async () => {
   const view = await mountFooter(chatsAnswer([openChat('mine')]))
   assert.deepEqual(footerRows(view), ['● Chat mine idle'])
   const asked = chatRequests(view.host)

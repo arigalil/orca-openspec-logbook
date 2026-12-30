@@ -112,8 +112,8 @@ const writtenParts = (text: string) =>
   )
 
 for (const [document, long, thousands] of [
-  ['proposal', '', '[PAGE-349] '],
-  ['design', '[PAGE-384] ', '[PAGE-385] '],
+  ['proposal', '', '[thgvMH93SjFiA9P5rAqZlT] '],
+  ['design', '[c562Uu1qB508YQJBCFtAhw] ', '[ZhCaVNCbJRYM6kX7no5za7] '],
 ] as const) {
   test(`${long}counts at least the nodes that each ${document} of this repository draws with all of it open, and draws it in rows`, async () => {
     await withDocuments(async (beat) => {

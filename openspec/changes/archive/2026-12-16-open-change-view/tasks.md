@@ -12,8 +12,8 @@
   - the title row shows no count, and the page shows no divider;
   - a long name truncates.
 
-  Verify with `orca plugin test .`. Covers PAGE-002, PAGE-018, PAGE-021, PAGE-065, PANEL-052.
-- [x] 2.2 Make every change's name a `Link` that calls `onOpen`, the name of a change without tasks included, and stop the name from toggling `state.details`. In `src/change-list.test.tsx`, replace the tests for pressing the name and for the muted name: pressing a name opens the page and leaves the inline details as they were, and a change without tasks shows a link `changes-link-<name>` and still no count. In `src/panel.test.tsx` (around line 248), show the details with the details button instead of the name. Test that a change without tasks opens a page showing its artifact strip and "No tasks yet.". Verify with `orca plugin test .`. Covers LIST-006, LIST-011, LIST-012, PAGE-003, PAGE-067.
+  Verify with `orca plugin test .`. Covers [qnCseqInnOn9GFgurqBjxy], [FCHk4ZjR7WMlqEcgYRQVOU], [ZNYFrTn3SaC3oxqJqyqCPc], [HuDblWQcRhlLC6sXsIZcke], [0ppXb5njQAZnKsjt22ID9Q].
+- [x] 2.2 Make every change's name a `Link` that calls `onOpen`, the name of a change without tasks included, and stop the name from toggling `state.details`. In `src/change-list.test.tsx`, replace the tests for pressing the name and for the muted name: pressing a name opens the page and leaves the inline details as they were, and a change without tasks shows a link `changes-link-<name>` and still no count. In `src/panel.test.tsx` (around line 248), show the details with the details button instead of the name. Test that a change without tasks opens a page showing its artifact strip and "No tasks yet.". Verify with `orca plugin test .`. Covers [btQ12mffWTw2omPgToYVPl], [cdCEkhBgxvcVlwRHGbasz3], [8OEia13Vkwg7HF4wz4xRWn], [li8cVLhkdtTYIkHX417FYZ], [4UMNnnfOOBDiSbhMU4BkBS].
 - [x] 2.3 Make the back button a 24px ghost `IconButton` with `icon="close"`, `label="Back to Changes"` and `tooltip="Back"`, with the name starting 24px in (design: "The page is its own module, split into title and content"). Pressing it clears `openChange`. Test:
   - the button's props;
   - the name's 24px start, matching a list row's;
@@ -22,8 +22,8 @@
   - a group collapsed on the page is collapsed inline, and the other way round;
   - the title row stays outside the scrolling body.
 
-  Verify with `orca plugin test .`. Covers PAGE-020, PAGE-023, PAGE-059, PAGE-062, PAGE-464, PANEL-052.
-- [x] 2.4 While the page shows, make the header's title one `xs` semibold `Text` "OpenSpec" with a nested muted `Text` " · Changes" (design: "The header adds a muted ' · Changes'"). In `src/panel.test.tsx` or `src/change-page.test.tsx`, test that the header reads "OpenSpec · Changes" with " · Changes" muted on the page, and only "OpenSpec" on the list, and that Refresh and the gallery switch stay in place. Verify with `orca plugin test .`. Covers PAGE-016, PAGE-017.
+  Verify with `orca plugin test .`. Covers [VttcxpKcLuk350mgHkt9lt], [Lt6iItdB7jrUEPqVdFw97N], [0pTvxpkSpIhHYwEI82lZPP], [m5Stkm78F6BkdVeNLLTzMc], [bKvGbQH4q81jT2P9Hqbmki], [0ppXb5njQAZnKsjt22ID9Q].
+- [x] 2.4 While the page shows, make the header's title one `xs` semibold `Text` "OpenSpec" with a nested muted `Text` " · Changes" (design: "The header adds a muted ' · Changes'"). In `src/panel.test.tsx` or `src/change-page.test.tsx`, test that the header reads "OpenSpec · Changes" with " · Changes" muted on the page, and only "OpenSpec" on the list, and that Refresh and the gallery switch stay in place. Verify with `orca plugin test .`. Covers [mCSANlmUgJEMOJXlHTuWZu], [7yfz4vyZjLo7smPLVNa0B9].
 
 ## 3. A change no longer active
 
@@ -32,7 +32,7 @@
   - a later reload with the change brings its details back;
   - going back from the warning shows the list without the change's row.
 
-  Verify with `orca plugin test .`. Covers PAGE-086, PAGE-088, PAGE-089.
+  Verify with `orca plugin test .`. Covers [rBwWISTsoa2V4vMLB1Mglb], [YQtcuSlP4N7DK7khY7uQie], [nBYXUt799xCudGCLRanfWi].
 
 ## 4. Gallery over the page
 
@@ -46,11 +46,11 @@
 
 Made after the first pass, while reviewing the page in use.
 
-- [x] 6.1 In the title row, put the back button first, then the name in `md` (16px) text, then, at the row's end, `groupsToggle` from `src/change-list.tsx`: an `xs` ghost button that steps the groups through three states and records its choices in `state.groupChoices`, so the list shows the same groups (design: "The groups button steps through three states"). Test its three steps, its tooltips and names, that it follows the chevrons, the all-checked and one-group cases, that the list shows its choices, and that a change without groups, or one that is gone, shows none. Verify with `orca plugin test .`. Covers PAGE-018, PAGE-051, PAGE-054, PAGE-056, PAGE-057, PAGE-058, PAGE-465.
-- [x] 6.2 Pin the artifact strip under the title row with `changePageArtifacts`, and draw the details in the body with `changeDetails({ inset: 0, strip: false })`, so they start at the page's left edge (design: "The artifacts are pinned under the title row"). Test the root's rows (header, title row, strip, body), that the strip is outside the body and the progress row first in it, and the details' indents. Verify with `orca plugin test .`. Covers PAGE-059, PAGE-065, PAGE-066.
-- [x] 6.3 In the header, draw "·" and "Changes" as `Text`s of their own, `xs`, muted and in the regular weight, 4px apart (design: "The header names the page in muted text"). Test their size, weight and muting, the gap, and that both go when the page closes. Verify with `orca plugin test .`. Covers PAGE-016, PAGE-017.
+- [x] 6.1 In the title row, put the back button first, then the name in `md` (16px) text, then, at the row's end, `groupsToggle` from `src/change-list.tsx`: an `xs` ghost button that steps the groups through three states and records its choices in `state.groupChoices`, so the list shows the same groups (design: "The groups button steps through three states"). Test its three steps, its tooltips and names, that it follows the chevrons, the all-checked and one-group cases, that the list shows its choices, and that a change without groups, or one that is gone, shows none. Verify with `orca plugin test .`. Covers [FCHk4ZjR7WMlqEcgYRQVOU], [OggSIEydSGiKv8VAfeqjG4], [vNWejLcBJOgCoXk5FVt3lv], [av8RBYN7fbwXUqQHXl3cIg], [X5e5tUgXFNV2kIzH5GZaM1], [iX96bPMvQEnc7eAMGboMNv], [2BZfW5BAZQKiqhMiPBmzB4].
+- [x] 6.2 Pin the artifact strip under the title row with `changePageArtifacts`, and draw the details in the body with `changeDetails({ inset: 0, strip: false })`, so they start at the page's left edge (design: "The artifacts are pinned under the title row"). Test the root's rows (header, title row, strip, body), that the strip is outside the body and the progress row first in it, and the details' indents. Verify with `orca plugin test .`. Covers [0pTvxpkSpIhHYwEI82lZPP], [HuDblWQcRhlLC6sXsIZcke], [5NgpXXpoYnKjm4PN5oCkEi].
+- [x] 6.3 In the header, draw "·" and "Changes" as `Text`s of their own, `xs`, muted and in the regular weight, 4px apart (design: "The header names the page in muted text"). Test their size, weight and muting, the gap, and that both go when the page closes. Verify with `orca plugin test .`. Covers [mCSANlmUgJEMOJXlHTuWZu], [7yfz4vyZjLo7smPLVNa0B9].
 - [x] 6.4 Give the page's progress row no padding, 4px under the strip (the panel's gap) and 4px over the first group (a 4px box) (design: "The top progress row's spacing"). Test the gap, the padding and the box. Verify with `orca plugin test .`.
-- [x] 6.5 Put the back button and the name in a box with no gap, keeping the 4px before the groups button, so the name starts 24px in, where the list's names start (spec: "Change page title row" (PAGE-020)). Test that the name's box follows the back button with no gap, and that the groups button stays 4px from the name. Verify with `orca plugin test .`.
+- [x] 6.5 Put the back button and the name in a box with no gap, keeping the 4px before the groups button, so the name starts 24px in, where the list's names start (spec: "Change page title row" ([VttcxpKcLuk350mgHkt9lt])). Test that the name's box follows the back button with no gap, and that the groups button stays 4px from the name. Verify with `orca plugin test .`.
 
 ## Workflow follow-up
 

@@ -215,7 +215,7 @@ const said = (view: TestPanel, key: string) =>
   )
 
 // change-page, "Time of an event"
-test("[PAGE-270] [PAGE-271] counts whole minutes since the log's first line, and days from the first one on", () => {
+test("[NEJAaQt0nhpGZiOcf05612] [BOO7QmP3cQ1dX5obHtPBtv] counts whole minutes since the log's first line, and days from the first one on", () => {
   const spaced = (ms: number) => sinceStart(ms).replaceAll('\u00a0', ' ')
   assert.deepEqual(
     [0, 40_000, 57 * minute, 65 * minute, 607 * minute].map(spaced),
@@ -228,7 +228,7 @@ test("[PAGE-270] [PAGE-271] counts whole minutes since the log's first line, and
 })
 
 // change-page, "Events view", "What an event's row says" and "Prompts and ends of turns"
-test("[PAGE-148] [PAGE-189] [PAGE-254] [PAGE-260] [PAGE-261] [PAGE-262] [PAGE-266] [PAGE-269] [PAGE-453] [PAGE-461] shows each line of a change's log as a row, the latest first, with its time, its mark and what happened", async () => {
+test("[YGcZIglkdalBtLwTfSxYsS] [liyYZdF8K214tVqWma4zCx] [HgOwYxAJhMQlwOjOjoBsoU] [zQPqAWIN6YTo5l0dDc9esx] [ie8WgWdloLwFgTXIKb2jKH] [v0ZtG17smC7wq9aRH6WUzn] [ZhRwnCiywMH5BxIAEwcL2W] [yCfLVIgKEyivQ7cEPiKLlt] [ChzGFa0v1LBJ4T3dGMH0YN] [Q1PjcYA4TGWPkolSEAcInj] shows each line of a change's log as a row, the latest first, with its time, its mark and what happened", async () => {
   await withEvents(async (beat) => {
     const { view } = await mountEvents({
       changes: [logged()],
@@ -321,7 +321,7 @@ test("[PAGE-148] [PAGE-189] [PAGE-254] [PAGE-260] [PAGE-261] [PAGE-262] [PAGE-26
 })
 
 // change-page, "Prompts and ends of turns"
-test('[PAGE-265] [PAGE-266] [PAGE-267] [PAGE-268] names the command or the background job that started a turn, as muted as a plain prompt and the end of a turn', async () => {
+test('[L5FqppRNSTtKSlmIcyagAl] [ZhRwnCiywMH5BxIAEwcL2W] [84nU073i4ZYn035I1aCVKb] [V9iDtw6fJPQozQYrAlcLnC] names the command or the background job that started a turn, as muted as a plain prompt and the end of a turn', async () => {
   await withEvents(async (beat) => {
     const { view } = await mountEvents({
       changes: [logged()],
@@ -378,7 +378,7 @@ test('[PAGE-265] [PAGE-266] [PAGE-267] [PAGE-268] names the command or the backg
   })
 })
 
-test('[PAGE-259] keeps the longest command that the worker sends on one line, shortened to fit before its time', async () => {
+test('[H9y6ssCKSRStJAHM21QCJQ] keeps the longest command that the worker sends on one line, shortened to fit before its time', async () => {
   await withEvents(async (beat) => {
     const { view } = await mountEvents({
       changes: [logged()],
@@ -396,7 +396,7 @@ test('[PAGE-259] keeps the longest command that the worker sends on one line, sh
   })
 })
 
-test('[PAGE-255] [PAGE-263] [PAGE-264] shows a task unticked with its hollow circle, one gone from the list by its number, every repeat, and the archive', async () => {
+test('[AAXcZx1fX2sxXFAmS537YT] [1GVIEo9wJszPjQX1KGcrlf] [mEZTOUzyTM4zQyPkB7do6i] shows a task unticked with its hollow circle, one gone from the list by its number, every repeat, and the archive', async () => {
   await withEvents(async (beat) => {
     const { view } = await mountEvents({
       changes: [logged()],
@@ -435,7 +435,7 @@ test('[PAGE-255] [PAGE-263] [PAGE-264] shows a task unticked with its hollow cir
 })
 
 // change-page, "An event's row"
-test('[PAGE-258] [PAGE-259] starts the marks where a group starts its title, and ends each row with its time, whole at the right edge', async () => {
+test('[NZwpCSvjeq0DnfgB3Dqsbu] [H9y6ssCKSRStJAHM21QCJQ] starts the marks where a group starts its title, and ends each row with its time, whole at the right edge', async () => {
   await withEvents(async (beat) => {
     // "Short and long times"
     const { view } = await mountEvents({
@@ -487,7 +487,7 @@ test('[PAGE-258] [PAGE-259] starts the marks where a group starts its title, and
   })
 })
 
-test('[PAGE-256] shows no amount at the end of an event, whatever rows show elsewhere', async () => {
+test('[kguvtoQKKbtsPSewhVBJSG] shows no amount at the end of an event, whatever rows show elsewhere', async () => {
   await withEvents(async (beat) => {
     // "Rows that show costs"
     const events = {
@@ -511,7 +511,7 @@ test('[PAGE-256] shows no amount at the end of an event, whatever rows show else
 })
 
 // change-page, "Log row" and "Remembered view"
-test('[PAGE-182] [PAGE-190] [PAGE-191] keeps the view chosen in the Log row for its change alone, through Tasks and a restart', async () => {
+test('[P2dezW33l1qS91YvYPfkPp] [8f6EqpMdtbpngP4OzeFBZc] [Zp8lWnRTozQJaaHU3RZQmQ] keeps the view chosen in the Log row for its change alone, through Tasks and a restart', async () => {
   await withEvents(async (beat) => {
     const worktree = {
       changes: [logged('first'), logged('second')],
@@ -552,7 +552,7 @@ test('[PAGE-182] [PAGE-190] [PAGE-191] keeps the view chosen in the Log row for 
 })
 
 // change-page, "Reading a change's events"
-test('[PAGE-272] [PAGE-273] [PAGE-274] [PAGE-276] reads the events only while their view shows, and again once the change was modified', async () => {
+test('[QJdgDREijRB7JcEFXbEQE3] [R72xd2HGN3aDBxZJsxFS2D] [uBpSRRl1sdfZHve3VFwLkt] [o0pj6oZ2z7Qv8OS2MqIbxq] reads the events only while their view shows, and again once the change was modified', async () => {
   await withEvents(async (beat) => {
     const later = deferred<EventsAnswer>()
     const worktree: Worktree = {
@@ -632,7 +632,7 @@ test('[PAGE-272] [PAGE-273] [PAGE-274] [PAGE-276] reads the events only while th
   })
 })
 
-test("[PAGE-273] follows a log that grows under a file of the change dated ahead of the clock, which keeps the change's last-modified time", async () => {
+test("[R72xd2HGN3aDBxZJsxFS2D] follows a log that grows under a file of the change dated ahead of the clock, which keeps the change's last-modified time", async () => {
   await withEvents(async (beat) => {
     /** The change after its log's last line, `minutes` in. */
     const grown = (minutes: number): Change => ({
@@ -660,7 +660,7 @@ test("[PAGE-273] follows a log that grows under a file of the change dated ahead
   })
 })
 
-test("[PAGE-275] says why the events couldn't be read, keeps those of an earlier answer, and reads them again", async () => {
+test("[XCsMbX8l92bk4zGGDA7htj] says why the events couldn't be read, keeps those of an earlier answer, and reads them again", async () => {
   await withEvents(async (beat) => {
     const refuse = () => {
       throw new Error('EACCES: permission denied')
@@ -702,7 +702,7 @@ test("[PAGE-275] says why the events couldn't be read, keeps those of an earlier
   })
 })
 
-test('[DATA-129] keeps the events that show over an answer for another worktree, and none of one worktree in the next', async () => {
+test('[TGK278biWUl2qzMuOdSdab] keeps the events that show over an answer for another worktree, and none of one worktree in the next', async () => {
   await withEvents(async (beat) => {
     // panel-data, "Another worktree's answer"
     const worktree: Worktree = {
@@ -753,7 +753,7 @@ test('[DATA-129] keeps the events that show over an answer for another worktree,
 })
 
 // change-page, "Choices that follow a change": "The Events view"
-test('[PAGE-075] follows its change to the archive with its Events view and what was read of it', async () => {
+test('[kAnfyncgLh6YGUL46D4QCB] follows its change to the archive with its Events view and what was read of it', async () => {
   await withEvents(async (beat) => {
     const worktree: Worktree = {
       changes: [logged('add-scan'), logged('other')],
@@ -790,7 +790,7 @@ test('[PAGE-075] follows its change to the archive with its Events view and what
 })
 
 // panel-data, "Sample changes' events": "A sample change's events"
-test("[DATA-131] shows a sample change's events at once, and asks the worker for none", async () => {
+test("[mfpk4X3z4HscvBnSeFMhgp] shows a sample change's events at once, and asks the worker for none", async () => {
   await withEvents(async (beat) => {
     const { view, host } = await mountEvents(
       { changes: [], events: {} },
@@ -820,7 +820,7 @@ const leftOutOf = (view: TestPanel) => {
   return Number(count)
 }
 
-test('[PAGE-277] [PAGE-278] [DATA-130] shows the latest events that fit, a line that counts the others, and makes room for the Sessions footer', async () => {
+test('[D2TXTgr1UvHDpnC2AyF2WM] [76JyfC8ynYBnpUpon2QiKf] [mctgCFUAcruRE8QEb7RYGr] shows the latest events that fit, a line that counts the others, and makes room for the Sessions footer', async () => {
   await withEvents(async (beat) => {
     // "A very long log": the worker sends the 500 latest.
     const lines = Array.from(

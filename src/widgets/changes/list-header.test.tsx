@@ -47,7 +47,7 @@ const entries = (current: 'Tasks' | 'Busy' | 'Cost') =>
   )
 
 // "List header": "Before any choice", and sidebar-panel's "Fixed views": "Scrolling a long view"
-test('[LIST-090] [LIST-091] [PANEL-064] stands over both lists, right under the dashboard and outside of the body that scrolls, on "Tasks" at first', async () => {
+test('[Cc09kSybNWI411rn6o2Sgm] [qfpPLAEQGnrmGXEBGyJl4n] [2f68pYwc1b0WsEQm32kThd] stands over both lists, right under the dashboard and outside of the body that scrolls, on "Tasks" at first', async () => {
   const view = await mountWith(
     [paid('one')],
     [inArchive(paid('2026-12-17-two'))]
@@ -82,7 +82,7 @@ test('[LIST-090] [LIST-091] [PANEL-064] stands over both lists, right under the 
 })
 
 // "Current entry of a list header": "After a choice on a change's page"
-test("[LIST-092] names what the header on a change's page has rows show", async () => {
+test("[MlqYjXzfq48N3yyS7uFHas] names what the header on a change's page has rows show", async () => {
   // Its header has entries only for what a task has.
   const done11 = { ...task('1.1', true), busyMs: 185_000, cost: 4.2 }
   const view = await mountWith([
@@ -100,7 +100,7 @@ test("[LIST-092] names what the header on a change's page has rows show", async 
 })
 
 // "Choosing what rows show": "Straight to the costs", "Back to the tasks", "The current entry" and "Each tab its own"
-test('[LIST-093] [LIST-094] [LIST-095] [LIST-096] makes the pressed entry the current one, on its own tab alone, and changes nothing on a press on the current one', async () => {
+test('[5vC4EVW0OFz6bjEp4N4gxl] [Pr7j8Y93Z7EaRSVowebXt8] [PT13iDUc2xxLdAbS3KTec6] [5L4TJ3jG9oJOf2XObdQPb9] makes the pressed entry the current one, on its own tab alone, and changes nothing on a press on the current one', async () => {
   const view = await mountWith(
     [paid('one')],
     [inArchive(paid('2026-12-17-two'))]
@@ -129,7 +129,7 @@ test('[LIST-093] [LIST-094] [LIST-095] [LIST-096] makes the pressed entry the cu
 })
 
 // "When the list header shows": "No log in a list" and "A log without time yet"
-test('[LIST-100] [LIST-101] has entries only over a list with a time or a cost, whatever the person chose', async () => {
+test('[XHOZU4yJSIBlOGo4eGMEbr] [Wb3xcBFKwQYFQwyZXjy5vh] has entries only over a list with a time or a cost, whatever the person chose', async () => {
   const started = (busyMs: number): Change => ({
     ...change('started', work),
     busyMs,
@@ -162,7 +162,7 @@ test('[LIST-100] [LIST-101] has entries only over a list with a time or a cost, 
 })
 
 // "When the list header shows": "No list"
-test('[LIST-064] [LIST-102] shows neither over an empty list, nor before a first read, nor on Specs', async () => {
+test('[hlPgZYWQxlFFnN7Cb8OJXO] [E3XpDd6KXyrPY69svFhanV] shows neither over an empty list, nor before a first read, nor on Specs', async () => {
   const empty = await mountWith([], [inArchive(paid('2026-12-17-two'))])
   assert.equal(headerEntries(empty), null)
   await showTab(empty, 'archived')
@@ -190,7 +190,7 @@ test('[LIST-064] [LIST-102] shows neither over an empty list, nor before a first
 })
 
 // "What a full bar stands for"
-test('[LIST-097] [LIST-098] [LIST-099] says what a full bar stands for: the largest time or cost of its own list, as a row writes it, or every task done', async () => {
+test('[rJ6GE8lYlQCQwCpLzH92bN] [lXd6dSTpWSujr4PsFC38xs] [BhNImEWlWMXmYykWhWqdTu] says what a full bar stands for: the largest time or cost of its own list, as a row writes it, or every task done', async () => {
   const took = (name: string, minutes: number, cost: number): Change => ({
     ...change(name, work),
     busyMs: minutes * 60_000,
@@ -224,7 +224,7 @@ test('[LIST-097] [LIST-098] [LIST-099] says what a full bar stands for: the larg
 })
 
 // "Lists without the chosen time or cost": "Tasks chosen in place of costs"
-test('[LIST-105] [LIST-106] takes a press on "Tasks" that stands in for a missing cost as a choice, so costs stay away once there are some', async () => {
+test('[rX45cilsBcbX0IHPHhhYYB] [PYHyTFSpiuXnFsnKRxYL5R] takes a press on "Tasks" that stands in for a missing cost as a choice, so costs stay away once there are some', async () => {
   const view = await mountWith([timed('one')], [], chosen('cost'))
   assert.deepEqual(headerEntries(view), [
     ['Tasks', 'current'],
@@ -249,7 +249,7 @@ test('[LIST-105] [LIST-106] takes a press on "Tasks" that stands in for a missin
 })
 
 // "Lists without the chosen time or cost"
-test('[LIST-103] [LIST-104] disables what no change of a list has, shows the tasks in its place, and keeps the choice for the next list', async () => {
+test('[n30gq0M1MEVcJ9rX20WN4T] [8udYCzMNVZtM2QHqkv6Dip] disables what no change of a list has, shows the tasks in its place, and keeps the choice for the next list', async () => {
   const view = await mountWith(
     [timed('one')],
     [inArchive(paid('2026-12-17-two'))],

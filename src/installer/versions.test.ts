@@ -56,7 +56,7 @@ async function hookWith(rows: unknown[]) {
   return found
 }
 
-test('[ABOUT-025] reads the hook installed for the person, and how to update it', async () => {
+test('[iej6fLw2oomO6sJmfuf2hY] reads the hook installed for the person, and how to update it', async () => {
   assert.deepEqual(await hookWith([other, forUser]), [
     { kind: 'installed', version: '0.4.4' },
     update('user'),
@@ -76,7 +76,7 @@ test('reads the hook installed for the focused project alone, and updates it the
   ])
 })
 
-test('[ABOUT-027] [ABOUT-038] [ABOUT-045] takes a hook that only another project has, or only a session loads, for not installed', async () => {
+test('[s5IbXY90gRyqFegTe3jLlq] [aPsxwkV7q5RSuF4coffVYS] [S9T9rjhX1pIR5sub2zLStv] takes a hook that only another project has, or only a session loads, for not installed', async () => {
   // Claude Code lists another project's copy as off.
   for (const rows of [
     [],
@@ -92,7 +92,7 @@ test('[ABOUT-027] [ABOUT-038] [ABOUT-045] takes a hook that only another project
   }
 })
 
-test('[ABOUT-028] reads a hook that is turned off, with nothing to run', async () => {
+test('[tT9OBBnoxIByLUCdrMBYBw] reads a hook that is turned off, with nothing to run', async () => {
   assert.deepEqual(await hookWith([{ ...forUser, enabled: false }]), [
     { kind: 'off', version: '0.4.4' },
     [],
@@ -106,7 +106,7 @@ test('runs nothing in a scope it does not know', async () => {
   ])
 })
 
-test('[ABOUT-029] says that Claude Code was not found, with the command to run by hand', async () => {
+test('[7vt0k9iuKHrZjqFCIDbDkF] says that Claude Code was not found, with the command to run by hand', async () => {
   await onMachine({ programs: ['orca'] }, async (machine, runs) => {
     const { state, commands } = await readHook(machine, '/work/app')
     assert.deepEqual([state, lines(commands)], [{ kind: 'no-claude' }, install])
@@ -143,7 +143,7 @@ test('keeps a reason short, and says when there is none', () => {
   assert.equal(reasonOf(ended('', 1)), 'It gave no reason.')
 })
 
-test('[ABOUT-036] tells where an installed copy comes from, and updates only one from its Git URL', async () => {
+test('[meQH9yXPYd5KwKAsQSVqmT] tells where an installed copy comes from, and updates only one from its Git URL', async () => {
   const cases: [Ended, string, string[]][] = [
     [
       orcaList({ kind: 'git' }),
@@ -210,7 +210,7 @@ test("asks Orca by the name its command has on Linux, where orca is GNOME's scre
   })
 })
 
-test('[ABOUT-035] takes a copy that runs from any other folder for a development copy, without asking Orca', async () => {
+test('[Y5DQw9dGxLVSq0oxDoKEw4] takes a copy that runs from any other folder for a development copy, without asking Orca', async () => {
   for (const root of [
     '/repo/',
     '/repo/.orca/dev/',
@@ -236,7 +236,7 @@ test('knows an installed copy by its folder on Windows too', async () => {
   )
 })
 
-test('[ABOUT-047] asks GitHub for the latest release, and says nothing of the person or the project', async () => {
+test('[GA44qoYpOnpCeINLtwtQvV] asks GitHub for the latest release, and says nothing of the person or the project', async () => {
   const requests: unknown[] = []
   const latest = await readLatest({
     fetch: (url, { headers, signal, ...rest }) => {
