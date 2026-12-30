@@ -31,7 +31,7 @@ test("reads a change's key back: whether it is archived, and the name to show, i
   })
 })
 
-test('knows the folder a change is archived in by its name, after an archive date or alone', () => {
+test('[9HLKaiAO7JFNIwTkpTNluC] knows the folder a change is archived in by its name, after an archive date or alone', () => {
   assert.equal(isArchiveOf('2026-12-24-tidy-up', 'tidy-up'), true)
   assert.equal(
     isArchiveOf('tidy-up', 'tidy-up'),

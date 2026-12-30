@@ -85,7 +85,7 @@ test('the sample changes cover each case of the change list, newest first', () =
   )
 })
 
-test('some sample changes on each tab have a goal, of 80 characters at most, and some have none', () => {
+test('[GFfGLalvkqdAZpBTwOwM6Y] some sample changes on each tab have a goal, of 80 characters at most, and some have none', () => {
   const without = (changes: readonly Change[]) =>
     changes
       .filter((change) => change.goal === undefined)
@@ -109,7 +109,7 @@ test('some sample changes on each tab have a goal, of 80 characters at most, and
     assert.ok(goal.length <= 80, `${name}: ${goal.length} characters`)
 })
 
-test('every sample change whose proposal is done has one, and among them they show each way its parts draw', () => {
+test('[4NCw6aFf440xt0pTZ6dXv8] [umKyt4ysTQMU7hZdLuTdRR] every sample change whose proposal is done has one, and among them they show each way its parts draw', () => {
   const all = [...sampleChanges, ...sampleArchivedChanges]
   const written = all.filter(({ artifacts }) =>
     artifacts.some(({ id, status }) => id === 'proposal' && status === 'done')
@@ -182,7 +182,7 @@ test('every sample change whose proposal is done has one, and among them they sh
 
 // panel-data, "Sample changes' designs"
 
-test('every sample change whose design is done has one, and among them they show each way its parts draw', () => {
+test('[CMleGSCcUuxH3jMgsxfvVN] [lCtHLOmG4Ha5C8vBCyjKMz] every sample change whose design is done has one, and among them they show each way its parts draw', () => {
   const all = [...sampleChanges, ...sampleArchivedChanges]
   const written = all.filter(({ artifacts }) =>
     artifacts.some(({ id, status }) => id === 'design' && status === 'done')
@@ -328,7 +328,7 @@ test("one archived sample change was archived on the day after its folder's date
   )
 })
 
-test("every sample change's time breakdown adds up to its busy time and its tasks' times", () => {
+test("[SA2kUrhOAIPS8Xpka0x0xa] every sample change's time breakdown adds up to its busy time and its tasks' times", () => {
   const all = [...sampleChanges, ...sampleArchivedChanges]
   const timed = all
     .filter((change) => change.busyMs !== undefined)
@@ -414,7 +414,7 @@ test("every sample change's time breakdown adds up to its busy time and its task
 })
 
 // panel-data, "Sample changes' events"
-test("every sample change's events start its phases, write its documents and tick its tasks, as its time breakdown has them", () => {
+test("[5RvSySuMqyNiPSHxP5QmNl] every sample change's events start its phases, write its documents and tick its tasks, as its time breakdown has them", () => {
   assert.deepEqual(
     Object.keys(sampleEvents).sort(),
     Object.keys(sampleTimings).sort(),

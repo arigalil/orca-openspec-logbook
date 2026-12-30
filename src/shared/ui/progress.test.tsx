@@ -9,7 +9,7 @@ import {
   shareBadge,
 } from './progress'
 
-test('fills a progress line to the rounded share, but only an empty count shows none and only a full one all', () => {
+test('[r253PcYxz5cCg2owYfTrps] [MqT2YKy5xA47weGI9arKPv] [lJvILkT5ubOgkz2F5W2ZOH] fills a progress line to the rounded share, but only an empty count shows none and only a full one all', () => {
   assert.deepEqual(
     [progressPercent(2, 6), progressPercent(4, 6), progressPercent(2, 11)],
     [33, 67, 18]
@@ -52,7 +52,7 @@ test('draws an amount with a line filled to its share and named for screen reade
   )
 })
 
-test("fills a tiny share's line a little, a nearly whole one not all, and none for nothing", async () => {
+test("[8NSkcTXqVLQt4GSkeU8e14] fills a tiny share's line a little, a nearly whole one not all, and none for nothing", async () => {
   assert.deepEqual(
     (await badge({ key: 'b', text: '4s', share: 0.0005, label: 'x' })).line,
     { value: 1, label: 'x' }
@@ -67,7 +67,7 @@ test("fills a tiny share's line a little, a nearly whole one not all, and none f
   )
 })
 
-test("draws the text alone without a share, keeping the line's place empty", async () => {
+test("[vAMPHo2t4z1JDS5Ls2mrHX] draws the text alone without a share, keeping the line's place empty", async () => {
   assert.deepEqual(await badge({ key: 'b', text: 'with 1.2' }), {
     text: 'with 1.2',
     line: undefined,
@@ -111,8 +111,8 @@ test("names a count's line by its tasks, as before", async () => {
   )
 })
 
-test('draws a line 6px tall, filled by strips as wide as its share, yellow until it is full', async () => {
-  /** The box of a count's line and, when it holds a Progress, the strips after it. */
+test('[VEmBzx2ZyWKPS3mxn8SrnC] [RdbQibHBmJ38wp1xjgkgyK] [pNQHIobSYAPLLjtPQS0g8p] draws a line 6px tall, filled by strips as wide as its share, yellow until it is full', async () => {
+  /** The box of a count's line and, when it holds a Progress, the name that gives the line and the strips after it. */
   const line = async (checked: number) => {
     const view = await mount(() => (
       <Box>{countBadge({ key: 'c', checked, total: 4 })}</Box>
@@ -124,6 +124,7 @@ test('draws a line 6px tall, filled by strips as wide as its share, yellow until
       track: [width, height, radius, background],
       // What Progress takes past the line's 6px has to go past its top, where nothing scrolls to it.
       clips: [justify, scroll],
+      name: view.find({ type: 'Progress' })?.props.label,
       strips: boxes(box?.children)
         .slice(1)
         .map(({ props }) => [props?.width, props?.height, props?.border]),
@@ -135,21 +136,24 @@ test('draws a line 6px tall, filled by strips as wide as its share, yellow until
   assert.deepEqual(await line(0), {
     track,
     clips: [undefined, undefined],
+    name: undefined,
     strips: [],
   })
   assert.deepEqual(await line(1), {
     track,
     clips: ['end', 'x'],
+    name: '1 of 4 tasks done',
     strips: strips('25%', 'warning'),
   })
   assert.deepEqual(await line(4), {
     track,
     clips: ['end', 'x'],
+    name: '4 of 4 tasks done',
     strips: strips('100%', 'accent'),
   })
 })
 
-test("fills a count's line as told, and draws the line alone, yellow, without tasks", async () => {
+test("[7Y1cSyV6FuxZdhgARLSfbw] fills a count's line as told, and draws the line alone, yellow, without tasks", async () => {
   /** A badge's text, its line's Progress or `empty`, and the tones that fill the line. */
   const shown = async (
     props: Omit<Parameters<typeof countBadge>[0], 'key'>
@@ -233,7 +237,7 @@ async function row(props: Omit<Parameters<typeof progressRow>[0], 'key'>) {
 }
 
 // change-page, "Progress line in parts" and "Names of a progress line's parts"
-test("draws a row's line in parts of one width, each under its title, the tasks' last", async () => {
+test("[RdbQibHBmJ38wp1xjgkgyK] [pNQHIobSYAPLLjtPQS0g8p] [fdVJbR2Vn7sjNEKVb0JM32] [jhHcPolTP1SDfQUnaezkJQ] [Kc8dxnEs5BgpDZfgipx5Fv] [EbMSlGG0cFpBbWpjydPZyV] [Osfm6dYUoLMIfHwuLBgpdt] [GXo6GBROpTXwp4UUltKFaG] [mbJnlFVg6CtltGiOVIGFu7] draws a row's line in parts of one width, each under its title, the tasks' last", async () => {
   // Each takes an equal share of the row, whatever its title.
   const width = [0, 0, true]
   const part = (key: string, full: boolean) => ({
@@ -294,7 +298,7 @@ test("draws a row's line in parts of one width, each under its title, the tasks'
 })
 
 // change-page, "Widths of a progress line's parts"
-test("gives half of the line to the tasks' part while it is wide, and equal shares of the rest to the others", async () => {
+test("[tzWtn1EoxLo2NVhfuHRRZk] [bDeJe6eyeTt9iS6bOpi1b2] gives half of the line to the tasks' part while it is wide, and equal shares of the rest to the others", async () => {
   const parts = ['a', 'b', 'c'].map((key) => ({
     key,
     title: key,
@@ -312,7 +316,7 @@ test("gives half of the line to the tasks' part while it is wide, and equal shar
 })
 
 // change-page, "Headers of a progress line's parts": Orca cuts a text with `truncate` that is wider than its box.
-test("cuts the title over each part where the part is too narrow for it, and keeps the part's width", async () => {
+test("[5xbsN9o3PYciyO3hLKLR83] cuts the title over each part where the part is too narrow for it, and keeps the part's width", async () => {
   const part = { key: 'a', title: 'A', full: true, label: 'A done' }
   const view = await mount(() => (
     <Box>{progressRow({ key: 'p', checked: 1, total: 2, parts: [part] })}</Box>
@@ -328,7 +332,7 @@ test("cuts the title over each part where the part is too narrow for it, and kee
   await view.unmount()
 })
 
-test("draws a row's line whole without parts", async () => {
+test("[J3FsMniXpn8feZtFq8jNKz] [qahIHYvBsKYhTntCXC80gn] draws a row's line whole without parts", async () => {
   const whole = {
     gap: undefined,
     lines: [['100%', ['1 of 3 tasks done', 33], 'warning']],
@@ -340,7 +344,7 @@ test("draws a row's line whole without parts", async () => {
   assert.deepEqual(await row({ ...props, wideTasks: true }), whole)
 })
 
-/** What a progress row starts with under its line, with its boxes. */
+/** What a progress row starts with under its line, with its boxes, and what it ends with there. */
 async function start(props: Partial<Parameters<typeof progressRow>[0]>) {
   const view = await mount(() => (
     <Box>
@@ -351,13 +355,14 @@ async function start(props: Partial<Parameters<typeof progressRow>[0]>) {
     boxes(nodes(view).find(({ key }) => key === 'p')?.children)[0]?.children
   )[1]
   const [first] = boxes(row?.children)
+  const last = boxes(row?.children).at(-1)
   const mark = nodes(view).find(({ key }) => key === 'p-mark')
   await view.unmount()
-  return { first, mark }
+  return { first, last, mark }
 }
 
 // change-page, "Session's status in the progress row" and "Room for a session's status"
-test("starts a row with a mark before its text, in a box that keeps its width as the mark's size changes", async () => {
+test("[3U9yGYUqKgK3wS7DHyPHLp] [Xiu9tEileKAD7TpXlts3h8] starts a row with a mark before its text, in a box that keeps its width as the mark's size changes", async () => {
   const words = { size: 'xs', muted: true }
   for (const mark of [
     { dot: 'muted' },
@@ -383,6 +388,20 @@ test("starts a row with a mark before its text, in a box that keeps its width as
       shrink: false,
     })
   }
+  // "A narrow panel": neither the status nor the count at the row's end is shortened.
+  const { first, last } = await start({
+    checked: 12,
+    total: 48,
+    start: 'needs you',
+    mark: { dot: 'warning' },
+  })
+  assert.deepEqual(
+    [boxes(first?.children)[1], last].map((it) => [it?.props, it?.children]),
+    [
+      [words, ['needs you']],
+      [words, ['12/48 · 25%']],
+    ]
+  )
 })
 
 test('cuts the text after a mark, not the mark, in a row with a middle', async () => {

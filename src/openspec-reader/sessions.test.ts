@@ -19,7 +19,7 @@ const line = (s: string, time: string, e = 'prompt') =>
 const sessionsIn = (path: string, memory = sessionsMemory()) =>
   Object.fromEntries(readSessions(`${path}/openspec/changes`, memory))
 
-test('gives each session its changes, active and archived, the one it logged on last first', async () => {
+test('[qBDAlpsAlHAHnUqNuLgQgh] gives each session its changes, active and archived, the one it logged on last first', async () => {
   await withWorktree(
     {
       'openspec/changes/add-scan/timing.jsonl':
@@ -57,7 +57,7 @@ test('gives none without a `changes` folder', async () => {
   )
 })
 
-test('follows no link, to a log, a change, the archive or the changes, and reads no folder as a log', async () => {
+test('[VSG8baAn62mlPmpMvEfiI8] [DPtXGm13lIPjNSHsdmJHB1] follows no link, to a log, a change, the archive or the changes, and reads no folder as a log', async () => {
   const log = line('aaaaaaaa', '10:00')
   await withWorktree(
     {

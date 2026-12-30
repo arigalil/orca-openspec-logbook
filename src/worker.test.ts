@@ -3,12 +3,15 @@
 import {
   chmod,
   mkdir,
+  readdir,
   readFile,
   rm,
+  stat,
   symlink,
   writeFile,
 } from 'node:fs/promises'
 import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { env } from 'node:process'
 import { assert, hostError, mockHost, mountWorker, test } from 'orca/testing'
 import type {
@@ -69,6 +72,18 @@ function unversioned(answer: ListAnswer): ListAnswer {
   if (answer.kind !== 'changes') return answer
   const { version: _, ...rest } = answer
   return rest
+}
+
+/** Every file under `folder`, as [its path, its text, when it last changed], to tell whether a request changed any. */
+async function filesIn(folder: string): Promise<unknown[]> {
+  const entries = await readdir(folder, { withFileTypes: true })
+  const found = entries.map(async (entry) => {
+    const path = `${folder}/${entry.name}`
+    return entry.isDirectory()
+      ? filesIn(path)
+      : [[path, await readFile(path, 'utf8'), (await stat(path)).mtimeMs]]
+  })
+  return (await Promise.all(found)).flat()
 }
 
 test("answers no-worktree when no workspace is focused, or Orca doesn't give its id", async () => {
@@ -150,7 +165,7 @@ test('answers no-openspec when the worktree has no `openspec` folder', async () 
   })
 })
 
-test('answers the changes of a worktree on this machine, and none while `openspec` has no `changes` folder', async () => {
+test('[17a4ZmopwYHIMSpkspsWji] answers the changes of a worktree on this machine, and none while `openspec` has no `changes` folder', async () => {
   await withWorktree(
     {
       'openspec/changes/add-scan/proposal.md': '# Proposal',
@@ -415,9 +430,11 @@ async function hookFolder(
     : answer.hook.kind
 }
 
-test('answers openspec.versions for the focused worktree, or for the home folder without one here', async () => {
+test('[EJKPLXjUwhsFlWpE2EmDJI] answers openspec.versions for the focused worktree, changing no file of it, or for the home folder without one here', async () => {
   await withClaude(async (root) => {
+    const before = await filesIn(`${root}/app`)
     assert.match(await hookFolder([row(wt, `${root}/app`)]), /\/app$/)
+    assert.deepEqual(await filesIn(`${root}/app`), before)
     const home = await hookFolder([], null)
     assert.ok(home.endsWith(homedir()), `${home}, with no worktree focused`)
     assert.equal(
@@ -473,6 +490,7 @@ async function withOrca(use: (root: string) => Promise<void>): Promise<void> {
     {
       'bin/orca': script,
       'bin/orca-ide': script,
+      'app/README.md': '# App',
       runs: '',
       answer: noteAnswer('Payment retries\n\nUse the mock bank.'),
       code: '0',
@@ -499,10 +517,12 @@ async function withOrca(use: (root: string) => Promise<void>): Promise<void> {
 const noteAnswer = (comment: string) =>
   JSON.stringify({ ok: true, result: { worktree: { comment } } })
 
-test("answers openspec.note with the first paragraph of the focused workspace's notes, and logs none of it", async () => {
+test("[zXcYcU6O7hQYjo3nCci7JS] answers openspec.note with the first paragraph of the focused workspace's notes, logs none of it and changes no file", async () => {
   await withOrca(async (root) => {
     // The folder has no `openspec`: a workspace has a note with or without one.
-    const worker = await mountOver(focused(wt), [row(wt, root)])
+    const folder = `${root}/app`
+    const before = await filesIn(folder)
+    const worker = await mountOver(focused(wt), [row(wt, folder)])
     assert.deepEqual(await worker.request('openspec.note'), {
       note: 'Payment retries',
       workspaceId: wt,
@@ -516,11 +536,12 @@ test("answers openspec.note with the first paragraph of the focused workspace's 
     // That command, which only shows a workspace, is all that ran.
     assert.equal(await readFile(`${root}/runs`, 'utf8'), command.repeat(2))
     assert.deepEqual([worker.logs, worker.refusals], [[], []])
+    assert.deepEqual(await filesIn(folder), before)
     await worker.deactivate()
   })
 })
 
-test('asks Orca for no note without a focused workspace on this machine', async () => {
+test('[hjb2B6nwSV6w58ajuQGpAL] asks Orca for no note without a focused workspace on this machine', async () => {
   await withOrca(async (root) => {
     for (const [context, rows, workspaceId] of [
       [null, [], null],
@@ -720,7 +741,7 @@ test('answers the whole list under a new version once a folder of it reads diffe
   })
 })
 
-test('answers the list under a new version once an agent writes a goal, and then with the same change', async () => {
+test('[g0xOF13M7EefD5wHpfewYB] answers the list under a new version once an agent writes a goal, and then with the same change', async () => {
   // "A goal written while the panel shows": the panel's next read, which names the list it holds, gets it.
   await withWorktree(twoLists, async (path) => {
     const worker = await mountOn(path)
@@ -1141,7 +1162,7 @@ function chatsOf(answer: ChatsAnswer): Extract<ChatsAnswer, { kind: 'chats' }> {
   return answer
 }
 
-test('lists the open chats, those that need the person first, then the working ones, then the idle ones', async () => {
+test('[zn3dbktiAYfFxH4YzD9Bvy] lists the open chats, those that need the person first, then the working ones, then the idle ones', async () => {
   await withWorktree(
     { 'openspec/changes/add-scan/timing.jsonl': logOf(10, 'bbbbbbbb') },
     async (path) => {
@@ -1191,7 +1212,7 @@ test('lists the open chats, those that need the person first, then the working o
   )
 })
 
-test("names a chat's changes, the one it logged on last first, and an archived one by its archive key", async () => {
+test("[qBDAlpsAlHAHnUqNuLgQgh] [Rmx3dMVbrC5i5k6FWX5S9i] names a chat's changes, the one it logged on last first, and an archived one by its archive key", async () => {
   const files = {
     'openspec/changes/archive/2026-12-24-add-about-page/timing.jsonl': logOf(
       9,
@@ -1230,7 +1251,7 @@ test("names a chat's changes, the one it logged on last first, and an archived o
   })
 })
 
-test('shows a chat without a title by its agent, and one without a session id without changes', async () => {
+test('[fhOuGshv9wLV2EcHrDIVt6] shows a chat without a title by its agent, and one without a session id without changes', async () => {
   await withWorktree(
     { 'openspec/changes/add-scan/timing.jsonl': logOf(10, 'terminal') },
     async (path) => {
@@ -1262,7 +1283,7 @@ test('shows a chat without a title by its agent, and one without a session id wi
   )
 })
 
-test("shows a chat's terminal in Orca when asked to, and asks Orca for nothing else then", async () => {
+test("[65imeiaAh455Z8QemlqGXv] shows a chat's terminal in Orca when asked to, and asks Orca for nothing else then", async () => {
   await withWorktree(
     { 'openspec/changes/add-scan/timing.jsonl': '' },
     async (path) => {
@@ -1313,7 +1334,7 @@ test("shows a chat's terminal in Orca when asked to, and asks Orca for nothing e
   )
 })
 
-test('lists a closed chat that worked on a change as an earlier one, until it is opened again', async () => {
+test('[cvbRPZaHIkaZtnwI4tCPuk] [5UzZRWAFsfYU4Pt3wrGrSw] [iJrfBj21CcgMKG7gr0OI4m] [DhqitsihE6JeJJ3GoQpoZD] [P0GSOMBZ9Txg237j8UbCtN] lists a closed chat that worked on a change as an earlier one, until it is opened again', async () => {
   const log = logOf(10, 'aaaaaaaa', 'bbbbbbbb', 'cccccccc')
   await withWorktree(
     { 'openspec/changes/add-scan/timing.jsonl': log },
@@ -1385,7 +1406,7 @@ test('lists a chat open in two terminals once, as the one that needs the person'
   })
 })
 
-test('lists 10 open chats, 10 earlier ones and 3 changes of each at most, and counts the rest', async () => {
+test('[mpA7HEuP4yTAYqrqxVNp1o] lists 10 open chats, 10 earlier ones and 3 changes of each at most, and counts the rest', async () => {
   const id = (n: number, kind: string) => `${kind}${`${n}`.padStart(7, '0')}`
   const everyChat = Array.from({ length: 14 }, (_, n) => [
     id(n, 'a'),
@@ -1446,7 +1467,7 @@ test("rejects the chats alone when Orca doesn't list them", async () => {
 })
 
 // sessions, "What is read of a session"
-test("asks Orca for the focused worktree's chats alone, also where a change's log names one that isn't among them", async () => {
+test("[ocLUvdQdA1ZfWbTIKCXNXM] [iJrfBj21CcgMKG7gr0OI4m] [6nV610qh6E2ffVxqYbrp55] asks Orca for the focused worktree's chats alone, also where a change's log names one that isn't among them", async () => {
   await withWorktree(
     {
       'openspec/changes/add-scan/timing.jsonl': logOf(
@@ -1504,7 +1525,7 @@ const withDocuments = {
   'openspec/specs/design.md': '# Secret',
 }
 
-test("reads a change's document, and has Orca open its file, by the change's key", async () => {
+test("[XcYqNTjCwDQIN7D3Q76h0C] [ben8DiWGYZfd3HZ0jpMarn] [2eAMdnjEXI4GOIbEGuaWow] [WYIVwnfw58TJ0qOvcwulvU] [rwSahhOPbT2LlmpGnd87JP] [aCFRUbhcuQF4fud8HPEwOa] [FqeuinjJUag5HrVUUdkmb9] [1fG6OPuYIfQACOxfUT4zKa] [vI1ubJxFZw31wank9cNHvz] reads a change's document, and has Orca open its file, by the change's key", async () => {
   await withWorktree(withDocuments, async (path) => {
     for (const [document, file] of documents) {
       const worker = await mountOn(path)
@@ -1572,7 +1593,7 @@ test("reads a change's document, and has Orca open its file, by the change's key
   })
 })
 
-test('opens no file for a key that names no change with that document', async () => {
+test('[X7PtLPQra7udZk05hjhyMq] [e1dOzb1MLHMzOHFYAVC4Zl] [FfpsHb7AaKAKBabgAXxP4x] [TeDDn3QKhOICv8TE1hJyIz] [PpurprM6JpkFuXEnFKKrzu] [I2EqtrxUddWG4E3kyZXhpI] opens no file for a key that names no change with that document', async () => {
   await withWorktree(withDocuments, async (path) => {
     for (const [document, file] of documents) {
       await symlink(
@@ -1633,7 +1654,7 @@ test('opens no file for a key that names no change with that document', async ()
   })
 })
 
-test('reads and opens no other file of a change', async () => {
+test('[GbzjA8qo6VglxJGIVNSh0A] reads and opens no other file of a change', async () => {
   await withWorktree(withDocuments, async (path) => {
     const worker = await mountOn(path)
     worker.host.respond('editor.open', { opened: true })
@@ -1660,6 +1681,73 @@ test('reads and opens no other file of a change', async () => {
     assert.deepEqual(worker.host.callsOf('editor.open'), [])
     // The request fails before the worker asks Orca which worktree is focused, so nothing on disk is looked at.
     assert.deepEqual(worker.host.callsOf('workspace.readContext'), [])
+    await worker.deactivate()
+  })
+})
+
+/** The path that each of Node's file calls was given while `use` ran, also where it found nothing. */
+async function pathsUsed(use: () => Promise<void>): Promise<string[]> {
+  // `as string`, since src/node.d.ts types no default export of the first, and nothing of the second.
+  const { default: fs } = await import('node:fs' as string)
+  const { syncBuiltinESMExports } = await import('node:module' as string)
+  const paths: string[] = []
+  const undo: (() => void)[] = []
+  for (const calls of [fs, fs.promises])
+    for (const [name, call] of Object.entries(calls)) {
+      // The names with a capital are classes.
+      if (typeof call !== 'function' || !/^[a-z]/.test(name)) continue
+      calls[name] = (...args: unknown[]) => {
+        if (typeof args[0] === 'string') paths.push(join(args[0]))
+        return call(...args)
+      }
+      undo.push(() => {
+        calls[name] = call
+      })
+    }
+  // The worker's own imports of them follow.
+  syncBuiltinESMExports()
+  try {
+    await use()
+  } finally {
+    for (const putBack of undo) putBack()
+    syncBuiltinESMExports()
+  }
+  return paths
+}
+
+// sessions, "A session's messages", and sidebar-panel, "Reading the worktree"
+test("[VSG8baAn62mlPmpMvEfiI8] [DPtXGm13lIPjNSHsdmJHB1] reads nothing outside the worktree's `openspec` folder, such as a chat's saved transcript, and changes no file", async () => {
+  const log = 'openspec/changes/add-scan/timing.jsonl'
+  const files = {
+    ...withDocuments,
+    [log]: logOf(10, 'aaaaaaaa'),
+    'README.md': '# App',
+  }
+  await withWorktree(files, async (path) => {
+    const long = { running: true, messageCount: 4000 }
+    const worker = await mountChats(
+      path,
+      [agent('aaaaaaaa-1')],
+      [past('aaaaaaaa-1', 0, long)]
+    )
+    const before = await filesIn(path)
+    const key = 'add-scan'
+    const used = await pathsUsed(async () => {
+      await worker.request('openspec.changes')
+      await worker.request('openspec.archive')
+      await worker.request('openspec.chats')
+      await worker.request('openspec.timing', { key })
+      await worker.request('openspec.events', { key })
+      for (const [document] of documents)
+        await worker.request('openspec.document', { key, document })
+    })
+    assert.ok(used.includes(join(path, log)), 'the calls are seen')
+    const openspec = join(path, 'openspec/')
+    assert.deepEqual(
+      used.filter((file) => !`${file}/`.startsWith(openspec)),
+      []
+    )
+    assert.deepEqual(await filesIn(path), before)
     await worker.deactivate()
   })
 })

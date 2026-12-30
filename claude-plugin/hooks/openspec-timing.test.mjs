@@ -113,7 +113,7 @@ test("records 0 on a turn's prompt, and the turn's time and usage on its stop", 
   ])
 })
 
-test("counts a task's line up to the request that ticked it, or to the hook's clock when that isn't written yet", () => {
+test("[Uh4xZlmMHQrDbcpqtJmDU6] counts a task's line up to the request that ticked it, or to the hook's clock when that isn't written yet", () => {
   const worktree = scratchWorktree('ticks')
   worktree.file('tasks.md', '- [ ] 1.1 One\n- [ ] 1.2 Two\n')
   worktree.typed(applyEntry)
@@ -368,12 +368,12 @@ test("counts the end of an interrupted turn on the next turn's prompt, and not t
 })
 
 // An API error may end a turn, or the person closes the terminal: neither Stop nor Interrupt runs then.
-for (const [skill, folder, calls] of [
-  ['apply-change other', 'other', true],
-  ['apply-change other', 'other', false],
+for (const [skill, folder, calls, id = ''] of [
+  ['apply-change other', 'other', true, '[TYALX9NrnqH1N9U6l1WNvz] '],
+  ['apply-change other', 'other', false, '[TYALX9NrnqH1N9U6l1WNvz] '],
   ['propose another idea', 'idea', true],
 ])
-  test(`counts the end of a turn without a stop on its change before /openspec-${skill} ${calls ? 'and' : 'without'} calls`, () => {
+  test(`${id}counts the end of a turn without a stop on its change before /openspec-${skill} ${calls ? 'and' : 'without'} calls`, () => {
     const worktree = scratchWorktree(`cut-${folder}-${calls}`)
     worktree.newChange('other')
     worktree.tasks('demo')
@@ -482,7 +482,7 @@ test('counts the end of an exploring turn without a stop on what waits, not on t
   near(worktree.busy('idea'), 610_000)
 })
 
-test("closes an interrupted turn on Interrupt, with a stop that records the turn's time", () => {
+test("[miLtESGU04krmjgxuxeU6u] closes an interrupted turn on Interrupt, with a stop that records the turn's time", () => {
   const worktree = scratchWorktree('interrupt')
   worktree.typed(applyEntry)
   worktree.hook('UserPromptSubmit', { prompt: apply })
@@ -538,7 +538,7 @@ test("waits at an interrupt for the interrupt's mark, and not for an answer", ()
   assert.deepEqual(stop.use, [request])
 })
 
-test('counts a turn cancelled while it waited for the model up to the interrupt, and on no later line', () => {
+test('[miLtESGU04krmjgxuxeU6u] counts a turn cancelled while it waited for the model up to the interrupt, and on no later line', () => {
   const worktree = scratchWorktree('unanswered')
   worktree.typed(applyEntry)
   worktree.hook('UserPromptSubmit', { prompt: apply })
@@ -767,7 +767,7 @@ test("writes none of a run's lines when the run fails, so the next run counts th
   assert.equal(stop.use, undefined)
 })
 
-for (const [what, name, spoil, repair, reason] of [
+for (const [what, name, spoil, repair, reason, id = ''] of [
   [
     'a file',
     'unread-file',
@@ -780,6 +780,7 @@ for (const [what, name, spoil, repair, reason] of [
       worktree.file('design.md', '# Design\n\nEdited.\n')
     },
     /passed over demo\/design\.md: EISDIR/,
+    '[eOdJxMTtlZVO81FUphyjBF] ',
   ],
   [
     'a folder',
@@ -793,7 +794,7 @@ for (const [what, name, spoil, repair, reason] of [
     /passed over demo\/specs: ENOTDIR/,
   ],
 ])
-  test(`logs a turn on a change of which ${what} can't be read, and what is done there once it can`, () => {
+  test(`${id}logs a turn on a change of which ${what} can't be read, and what is done there once it can`, () => {
     const worktree = scratchWorktree(name, { errors: true })
     worktree.tasks('demo')
     worktree.file('design.md', '# Design\n')
@@ -869,7 +870,7 @@ test("keeps a session's events pending while it explores, then moves them into t
   assert.deepEqual(stop.use, [request])
 })
 
-test('keeps apart what two sessions explored, each for the change that it makes', () => {
+test('[qQQEGte22aAJXRgAsRQKps] keeps apart what two sessions explored, each for the change that it makes', () => {
   const worktree = scratchWorktree('waits-two', { change: null })
   const other = worktree.other()
   worktree.prompt('/openspec-explore one idea')
@@ -892,7 +893,7 @@ test('keeps apart what two sessions explored, each for the change that it makes'
   )
 })
 
-test('keeps what a session explored for when it is resumed, after a newer one made a change', () => {
+test('[q5AyY0OUTRB0RO5LYciZaz] keeps what a session explored for when it is resumed, after a newer one made a change', () => {
   const worktree = scratchWorktree('waits-resumed', { change: null })
   worktree.prompt('/openspec-explore')
   worktree.wait(10_000)
@@ -913,15 +914,15 @@ test('keeps what a session explored for when it is resumed, after a newer one ma
   near(worktree.log('earlier')[2].ms, 10_000)
 })
 
-for (const [days, name, events] of [
+for (const [days, name, events, id = ''] of [
   [
     29,
     'waits-29-days',
     'prompt phase:explore stop prompt stop prompt artifact stop',
   ],
-  [31, 'waits-31-days', 'prompt artifact stop'],
+  [31, 'waits-31-days', 'prompt artifact stop', '[X4fVUx29WMEGoAZmmrdMJK] '],
 ])
-  test(`${days > 30 ? 'drops' : 'keeps'} what a session explored when its last line is ${days} days old`, () => {
+  test(`${id}${days > 30 ? 'drops' : 'keeps'} what a session explored when its last line is ${days} days old`, () => {
     const worktree = scratchWorktree(name, { change: null })
     const day = 24 * 60 * 60_000
     worktree.prompt('/openspec-explore')
@@ -973,7 +974,7 @@ test("keeps what a session explored while its change's branch wasn't checked out
   )
 })
 
-test('leaves what a session explored before /clear out of the change that the next one makes', () => {
+test('[3t7TdtsknArDP2u1MSGE4I] leaves what a session explored before /clear out of the change that the next one makes', () => {
   const worktree = scratchWorktree('clear-explored', { change: null })
   worktree.prompt('/openspec-explore')
   worktree.stop()
@@ -987,7 +988,7 @@ test('leaves what a session explored before /clear out of the change that the ne
   )
 })
 
-test('logs a session after /clear to the change of the one before only from the turn that works on it', () => {
+test('[OeFOa1rGqvZEWx9UwzEKsj] logs a session after /clear to the change of the one before only from the turn that works on it', () => {
   const worktree = scratchWorktree('clear-applied')
   worktree.tasks('demo')
   worktree.prompt(apply)
@@ -1064,7 +1065,7 @@ test('counts an interrupted turn that no change logged on no later line either',
   assert.deepEqual(stop.use, [request])
 })
 
-test('logs each of two sessions at work at once to the change that it applies', () => {
+test('[Yy6Wc1LnlrDwnMpz3Pvk19] logs each of two sessions at work at once to the change that it applies', () => {
   const worktree = scratchWorktree('sessions-two')
   const other = worktree.other()
   worktree.newChange('other')
@@ -1080,7 +1081,7 @@ test('logs each of two sessions at work at once to the change that it applies', 
   assert.equal(worktree.bySession('other'), 'B: prompt phase:apply task stop')
 })
 
-test('logs nothing of a session that answers a question while another one applies a change', () => {
+test('[XB3pQWkAVxaLs756WMUQPy] logs nothing of a session that answers a question while another one applies a change', () => {
   const worktree = scratchWorktree('sessions-question')
   const other = worktree.other()
   worktree.prompt(apply)
@@ -1091,7 +1092,7 @@ test('logs nothing of a session that answers a question while another one applie
   assert.equal(worktree.bySession(), 'A: prompt phase:apply stop')
 })
 
-test('goes on with the change that a session applies when it looks at another one', () => {
+test('[6rdeY1eyTyXAomMTa9t18v] goes on with the change that a session applies when it looks at another one', () => {
   const worktree = scratchWorktree('sessions-look')
   worktree.newChange('other')
   worktree.prompt(apply)
@@ -1101,7 +1102,7 @@ test('goes on with the change that a session applies when it looks at another on
   assert.equal(worktree.events('other'), '')
 })
 
-test("logs a command that names no change to the one that the session's openspec calls name next", () => {
+test("[qJHn2H4Vv9nRpu930df2yp] logs a command that names no change to the one that the session's openspec calls name next", () => {
   const worktree = scratchWorktree('sessions-unnamed')
   const other = worktree.other()
   worktree.newChange('other')
@@ -1115,7 +1116,7 @@ test("logs a command that names no change to the one that the session's openspec
   assert.equal(worktree.bySession('demo'), 'A: prompt phase:apply stop')
 })
 
-test('logs a verify that names no change to the one that the CLI, run with npx, is asked about', () => {
+test('[zF18jVS5XpssXDuxMLmnaF] logs a verify that names no change to the one that the CLI, run with npx, is asked about', () => {
   const worktree = scratchWorktree('sessions-npx')
   worktree.prompt('/openspec-verify-change')
   worktree.bash(
@@ -1126,11 +1127,12 @@ test('logs a verify that names no change to the one that the CLI, run with npx, 
   assert.equal(worktree.events(), 'prompt phase:verify stop')
 })
 
-for (const [how, name, command] of [
+for (const [how, name, command, id = ''] of [
   [
     'with an option before its name',
     'sessions-new-option',
     'openspec new change --schema spec-driven idea',
+    '[Gs58kRvqvSGQDsIaQYWPHA] ',
   ],
   [
     'with npx',
@@ -1143,7 +1145,7 @@ for (const [how, name, command] of [
     'for name in idea; do openspec new change $name; done',
   ],
 ])
-  test(`logs a turn to the new change that its command makes ${how}`, () => {
+  test(`${id}logs a turn to the new change that its command makes ${how}`, () => {
     const worktree = scratchWorktree(name)
     worktree.prompt('/openspec-propose dark mode')
     worktree.bash(() => {
@@ -1156,7 +1158,7 @@ for (const [how, name, command] of [
     assert.equal(worktree.events('demo'), '')
   })
 
-test('goes on with the change that a session applies when it searches for a command that makes another one', () => {
+test('[01BPUFvsdxLoGQMJeJ5lVP] goes on with the change that a session applies when it searches for a command that makes another one', () => {
   const worktree = scratchWorktree('sessions-search')
   worktree.newChange('other')
   const search = () =>
@@ -1173,7 +1175,7 @@ test('goes on with the change that a session applies when it searches for a comm
   assert.equal(worktree.events('other'), '')
 })
 
-test('goes on with its change when a session searches for a command that made one which a merge has just brought', () => {
+test('[01BPUFvsdxLoGQMJeJ5lVP] goes on with its change when a session searches for a command that made one which a merge has just brought', () => {
   const worktree = scratchWorktree('sessions-search-merged')
   worktree.branch('add-view')
   worktree.prompt(apply)
@@ -1209,8 +1211,11 @@ test('goes on with a change that a session makes and commits in one command', ()
   assert.equal(worktree.events('idea'), 'prompt phase:propose stop')
 })
 
-for (const phase of ['explore', 'propose'])
-  test(`keeps the ${phase} phase of a new idea off an active change that its session looks at first`, () => {
+for (const [phase, id] of [
+  ['explore', '[IbO0uUBHZJcCwLXQ6U97HW] '],
+  ['propose', ''],
+])
+  test(`${id}keeps the ${phase} phase of a new idea off an active change that its session looks at first`, () => {
     const worktree = scratchWorktree(`sessions-${phase}`)
     worktree.prompt(`/openspec-${phase}`)
     worktree.bash(undefined, 'openspec status --change demo --json')
@@ -1225,7 +1230,7 @@ for (const phase of ['explore', 'propose'])
     assert.equal(worktree.events('demo'), '')
   })
 
-test('logs the turn that proposes a new change to that one, while the change of the turn before is active', () => {
+test('[rtzLiraSGGjosWa5qCWHB9] logs the turn that proposes a new change to that one, while the change of the turn before is active', () => {
   const worktree = scratchWorktree('sessions-on')
   worktree.prompt(apply)
   worktree.stop()
@@ -1311,7 +1316,7 @@ for (const [how, name, command] of [
     'cd openspec/changes && mv demo better',
   ],
 ])
-  test(`goes on with a session's change under the name that a command gives it ${how}`, () => {
+  test(`[3uuy4R9vgil5clEPQG8RJh] goes on with a session's change under the name that a command gives it ${how}`, () => {
     const worktree = scratchWorktree(name)
     worktree.prompt(apply)
     worktree.wait(10_000)
@@ -1373,17 +1378,18 @@ test("goes on with a session's change after a branch without it was checked out 
   assert.equal(worktree.events('demo'), 'prompt phase:apply task stop')
 })
 
-for (const [where, name, theirs, command] of [
-  ['another change', 'edits-two', 'other'],
-  ['the same change', 'edits-same', 'demo'],
+for (const [id, where, name, theirs, command] of [
+  ['[qGfZfOLSblZHsw7UhFId2v]', 'another change', 'edits-two', 'other'],
+  ['[v2T4nv7UFTxKTZu59ZP58r]', 'the same change', 'edits-same', 'demo'],
   [
+    '[ck7DODwRBN4usi3SkgbSdt]',
     'another change, and the command names none',
     'edits-unnamed',
     'other',
     'node tick.mjs 1.1',
   ],
 ])
-  test(`logs a tick once, as its own session's, when the hook first runs for a session on ${where}`, () => {
+  test(`${id} logs a tick once, as its own session's, when the hook first runs for a session on ${where}`, () => {
     const worktree = scratchWorktree(name)
     const other = worktree.other()
     worktree.newChange('other')
@@ -1415,7 +1421,7 @@ for (const [where, name, theirs, command] of [
     near(worktree.log('demo').find(({ e }) => e === 'task').ms, 60_000)
   })
 
-for (const [what, name, first, operation] of [
+for (const [what, name, first, operation, id = ''] of [
   [
     'after a prompt that the running turn took in',
     'sessions-queued-second',
@@ -1427,9 +1433,10 @@ for (const [what, name, first, operation] of [
     'sessions-queued-again',
     '/openspec-apply-change third',
     'popAll',
+    '[35sExyi3BUhxASKMeQkkyj] ',
   ],
 ])
-  test(`logs the turn of a waiting command on the change it names, sent ${what}`, () => {
+  test(`${id}logs the turn of a waiting command on the change it names, sent ${what}`, () => {
     const worktree = scratchWorktree(name)
     for (const change of ['other', 'third']) worktree.newChange(change)
     worktree.tasks('other')
@@ -1451,7 +1458,7 @@ for (const [what, name, first, operation] of [
     assert.equal(worktree.events('third'), '')
   })
 
-test('logs a turn of its own for each of two prompts that wait, on the change that it is for', () => {
+test('[dOvwKsPX1sMfrkhhsSAGYP] logs a turn of its own for each of two prompts that wait, on the change that it is for', () => {
   const worktree = scratchWorktree('sessions-queued-two')
   worktree.newChange('other')
   worktree.tasks('demo')
@@ -1488,7 +1495,7 @@ for (const [when, name, isRun] of [
   ['the hook runs', 'sessions-queued-notice', true],
   ["the hook doesn't run", 'sessions-queued-notice-unseen', false],
 ])
-  test(`logs the turn of a command that waits behind the turn of a task's notice, for which ${when}`, () => {
+  test(`[CcQKInLzRZoNDCjiFBrr2W] logs the turn of a command that waits behind the turn of a task's notice, for which ${when}`, () => {
     const worktree = scratchWorktree(name)
     const notice = '<task-notification>done</task-notification>'
     worktree.newChange('other')
@@ -1521,7 +1528,7 @@ for (const [when, name, isRun] of [
     near(worktree.log('other').at(-1).ms, 30_000)
   })
 
-test('logs the turn of a command that waits, though a notice from the turn before it was sent goes first', () => {
+test('[CcQKInLzRZoNDCjiFBrr2W] logs the turn of a command that waits, though a notice from the turn before it was sent goes first', () => {
   const worktree = scratchWorktree('sessions-queued-leftover')
   worktree.newChange('other')
   const noticed = () => {
@@ -1582,13 +1589,14 @@ test('logs each of the prompts that wait once, as sent, where the transcript sho
   assert.equal(worktree.events(), 'prompt phase:apply prompt prompt stop')
 })
 
-for (const [what, name, before, waiting, events] of [
+for (const [what, name, before, waiting, events, id = ''] of [
   [
     'a command',
     'edits-waiting-command',
     'what is this?',
     apply,
     'A: prompt phase:apply task stop',
+    '[JcjVwGPYxthsY7RFpZaPip] ',
   ],
   [
     'a prompt',
@@ -1598,7 +1606,7 @@ for (const [what, name, before, waiting, events] of [
     'A: prompt phase:apply stop prompt stop prompt task stop',
   ],
 ])
-  test(`logs the first tick of the turn of ${what} that waited, when the hook first runs for another session`, () => {
+  test(`${id}logs the first tick of the turn of ${what} that waited, when the hook first runs for another session`, () => {
     const worktree = scratchWorktree(name)
     const other = worktree.other()
     worktree.newChange('other')
@@ -1670,7 +1678,7 @@ for (const [what, name, prompt, queue] of [
     )
   })
 
-test('leaves a tick by a script on a change that two sessions share until one of them stops', () => {
+test('[qd8BjbOXK9IqkcLSzpEZHS] leaves a tick by a script on a change that two sessions share until one of them stops', () => {
   const worktree = scratchWorktree('edits-shared')
   const other = worktree.other()
   worktree.tasks('demo')
@@ -1687,8 +1695,9 @@ test('leaves a tick by a script on a change that two sessions share until one of
 })
 
 // Where the hook can't tell whose an edit is, it logs it once at most, with the time of the session it logs it for.
-for (const [what, name, mine, theirs, command, look] of [
+for (const [id, what, name, mine, theirs, command, look] of [
   [
+    '[qd8BjbOXK9IqkcLSzpEZHS]',
     'a script in a change that two sessions share',
     'unclear-script',
     apply,
@@ -1696,12 +1705,14 @@ for (const [what, name, mine, theirs, command, look] of [
     'node tick.mjs 1.1',
   ],
   [
+    '[Iw4PvlkLvanfcVUkQM3QbR]',
     "a session's first edit in a change that another one applies",
     'unclear-first',
     'tick 1.1',
     apply,
   ],
   [
+    '[3fnbvcIqa9eruhjAn8uh89]',
     "a file that another session's command names",
     'unclear-named',
     apply,
@@ -1710,7 +1721,7 @@ for (const [what, name, mine, theirs, command, look] of [
     'cat openspec/changes/demo/tasks.md',
   ],
 ])
-  test(`logs a tick once, with the time of the session it is logged for, where it can't tell whose it is: ${what}`, () => {
+  test(`${id} logs a tick once, with the time of the session it is logged for, where it can't tell whose it is: ${what}`, () => {
     const worktree = scratchWorktree(name)
     const other = worktree.other()
     worktree.newChange('other')
@@ -1736,7 +1747,7 @@ for (const [what, name, mine, theirs, command, look] of [
     )
   })
 
-test('logs each edit once at most when a command edits another change next to an edit by hand in the one so far', () => {
+test('[AX3fdFKTt85FlMQ9pHvKR6] logs each edit once at most when a command edits another change next to an edit by hand in the one so far', () => {
   const worktree = scratchWorktree('unclear-by-hand-next-to')
   worktree.newChange('other')
   worktree.tasks('demo')
@@ -1754,7 +1765,7 @@ test('logs each edit once at most when a command edits another change next to an
   near(worktree.busy('demo') + (worktree.busy('other') ?? 0), 30_000)
 })
 
-test("logs a tick by hand once at most when a session's next commands name its file", () => {
+test("[ElACjd3EMWt7YigIJiyuB0] logs a tick by hand once at most when a session's next commands name its file", () => {
   const worktree = scratchWorktree('unclear-by-hand')
   worktree.newChange('other')
   worktree.tasks('other')
@@ -1769,26 +1780,30 @@ test("logs a tick by hand once at most when a session's next commands name its f
   assert.ok(ticks.length <= 1, `${ticks.length} ticks`)
 })
 
-for (const [how, name, prompt, command, sent = prompt] of [
+for (const [id, how, name, prompt, command, sent = prompt] of [
   [
+    '[G1X3ZQfWy4b9tBguN7Px81] ',
     'by their names',
     'archive-loop',
     '/openspec-bulk-archive-change',
     'for c in demo other; do openspec archive $c -y; done',
   ],
   [
+    '[G1X3ZQfWy4b9tBguN7Px81] ',
     'over what it finds',
     'archive-loop-found',
     '/openspec-bulk-archive-change',
     'cd openspec/changes; for c in [a-z]*; do mv "$c" "archive/2026-12-19-$c"; done',
   ],
   [
+    '',
     'by their names, asked to in plain words',
     'archive-loop-asked',
     'archive demo and other',
     'mv "$1" openspec/changes/archive/2026-12-19-demo && mv "$2" openspec/changes/archive/2026-12-19-other',
   ],
   [
+    '[G1X3ZQfWy4b9tBguN7Px81] ',
     'over what it finds, for a command that reached the hook expanded',
     'archive-loop-expanded',
     '/openspec-bulk-archive-change',
@@ -1796,7 +1811,7 @@ for (const [how, name, prompt, command, sent = prompt] of [
     'Archive multiple completed changes in one go.',
   ],
 ])
-  test(`logs the changes that one command archives ${how}, and none that the person does`, () => {
+  test(`${id}logs the changes that one command archives ${how}, and none that the person does`, () => {
     const worktree = scratchWorktree(name)
     for (const change of ['other', 'by-hand']) worktree.newChange(change)
     worktree.typed(prompt)
@@ -1865,7 +1880,7 @@ test("logs an archive once, as its own session's, when the hook first runs for a
   assert.equal(worktree.bySession('other'), 'B: prompt phase:apply stop')
 })
 
-test('logs the archive of a merged change while another session has been at work since the merge', () => {
+test('[TDmntTRisoljJfhb3a2Uuc] logs the archive of a merged change while another session has been at work since the merge', () => {
   const worktree = scratchWorktree('edits-merge-archive')
   const other = worktree.other()
   worktree.branch('add-view')
@@ -1887,7 +1902,7 @@ test('logs the archive of a merged change while another session has been at work
   assert.equal(worktree.bySession('demo'), 'B: prompt phase:apply stop')
 })
 
-test('logs a tick by a script in a change that two sessions share with its archive, once', () => {
+test('[Mb0p8uhV45Dm1Ib8vL97lR] logs a tick by a script in a change that two sessions share with its archive, once', () => {
   const worktree = scratchWorktree('edits-shared-archive')
   const other = worktree.other()
   worktree.tasks('demo')
@@ -1957,7 +1972,7 @@ for (const [where, name, isShared] of [
   ['in a worktree of its own', 'edits-calls', false],
   ['next to another session', 'edits-calls-shared', true],
 ])
-  test(`logs a call's tick when the hook first runs for another call of the session, ${where}`, () => {
+  test(`[qh8sgjUPpCu2xVaUjBE2pM] logs a call's tick when the hook first runs for another call of the session, ${where}`, () => {
     const worktree = scratchWorktree(name)
     if (isShared) worktree.other().prompt(apply)
     worktree.newChange('other')
@@ -2004,7 +2019,7 @@ for (const type of ['subagent', 'workflow'])
     assert.equal(worktree.errors().length, 1)
   })
 
-test('starts the log of a change with a prompt that a turn makes after its stop, sent on by another hook', () => {
+test('[B5TqqpE53PC1tABOmLysMv] starts the log of a change with a prompt that a turn makes after its stop, sent on by another hook', () => {
   const worktree = scratchWorktree('edits-after-stop')
   worktree.prompt(apply)
   worktree.wait(10_000)
@@ -2055,7 +2070,7 @@ test('logs of a merged change only what a later call does there, also when it ru
   assert.equal(worktree.log('add-view')[1].id, '1.1')
 })
 
-test('logs what a command wrote before it failed as its own', () => {
+test('[8ProVw055WUsSpnaap6ljc] logs what a command wrote before it failed as its own', () => {
   const worktree = scratchWorktree('edits-failed')
   worktree.prompt('/openspec-propose dark mode')
   worktree.wait(60_000)
@@ -2108,12 +2123,12 @@ test("logs an edit as a command's own by its path or its change's folder, not by
   assert.deepEqual(logged, ['file', 'folder', 'support-c++', 'from-above'])
 })
 
-for (const [folder, path] of [
-  ['openspec/changes/other', 'tasks.md'],
+for (const [folder, path, id = ''] of [
+  ['openspec/changes/other', 'tasks.md', '[ujKJa8o749rgcTXWoTjFeL] '],
   ['openspec/changes/other/specs', '../tasks.md'],
   ['openspec/changes', 'other/tasks.md'],
 ])
-  test(`logs a tick as a command's own that ran in ${folder}`, () => {
+  test(`${id}logs a tick as a command's own that ran in ${folder}`, () => {
     const worktree = scratchWorktree(`edits-from-${folder.split('/').at(-1)}`)
     worktree.newChange('other')
     worktree.tasks('other')
@@ -2132,7 +2147,7 @@ for (const [folder, path] of [
 
 // The hook looks at the changes in their names' order, but for the session's own.
 for (const other of ['another', 'other'])
-  test(`logs a script's tick on the session's change next to an edit of ${other}, and stays on the first`, () => {
+  test(`[6flYEcjF6x932G3Efdo1QB] logs a script's tick on the session's change next to an edit of ${other}, and stays on the first`, () => {
     const worktree = scratchWorktree(`edits-next-to-${other}`)
     worktree.newChange(other)
     worktree.tasks('demo')
@@ -2225,7 +2240,7 @@ test("logs an edit by hand in a session's own change with the session's next cal
   assert.equal(worktree.events(), 'prompt phase:apply stop prompt task stop')
 })
 
-test('logs nothing of another change that the person edits or archives by hand while a turn runs', () => {
+test('[ZZ4zaXzSwBWRyfK8VUpstK] logs nothing of another change that the person edits or archives by hand while a turn runs', () => {
   const worktree = scratchWorktree('edits-by-hand')
   worktree.newChange('other')
   worktree.tasks('other')
@@ -2242,7 +2257,7 @@ test('logs nothing of another change that the person edits or archives by hand w
   assert.equal(worktree.events('demo'), 'prompt phase:apply stop')
 })
 
-test('logs nothing of an edit by hand in the change that a skill takes the session to next', () => {
+test('[n5kdm5MdtnHpUAQnGOZhU6] logs nothing of an edit by hand in the change that a skill takes the session to next', () => {
   const worktree = scratchWorktree('edits-by-hand-skill')
   worktree.newChange('other')
   worktree.tasks('other')
@@ -2262,8 +2277,11 @@ test('logs nothing of an edit by hand in the change that a skill takes the sessi
   near(worktree.log('other')[2].ms, 10_000)
 })
 
-for (const how of ['command', 'skill'])
-  test(`stays on the change that a ${how} names, when the next call reads the one so far, edited by hand before`, () => {
+for (const [how, id] of [
+  ['command', '[djhA0g7thMva162wGJcMcr] '],
+  ['skill', ''],
+])
+  test(`${id}stays on the change that a ${how} names, when the next call reads the one so far, edited by hand before`, () => {
     const worktree = scratchWorktree(`edits-by-hand-before-${how}`)
     worktree.newChange('other')
     worktree.tasks('demo')
@@ -2305,11 +2323,12 @@ test('goes on to the change that a session edits with a tool, next to an edit by
 })
 
 // `/code-review` works in the background: the hook runs for its prompt, and no Stop follows.
-for (const [what, name, bring] of [
+for (const [what, name, bring, id = ''] of [
   [
     'a merge brought',
     'edits-open-merge',
     (worktree) => worktree.merge('add-view'),
+    '[rOUkbOXzLboBC8xmKx31qF] ',
   ],
   [
     'the person ticked',
@@ -2317,7 +2336,7 @@ for (const [what, name, bring] of [
     (worktree) => worktree.tasks('add-view', '1.2'),
   ],
 ])
-  test(`logs nothing of what ${what} while no stop had ended the turn before, once the session applies it`, () => {
+  test(`${id}logs nothing of what ${what} while no stop had ended the turn before, once the session applies it`, () => {
     const worktree = scratchWorktree(name)
     if (name === 'edits-open-merge') worktree.branch('add-view')
     else {
@@ -2337,7 +2356,7 @@ for (const [what, name, bring] of [
     assert.equal(worktree.log('add-view')[2].id, '1.1')
   })
 
-test("logs nothing of an edit by hand in a change whose folder the session at rest is in, and doesn't go on to it", () => {
+test("[ZZ4zaXzSwBWRyfK8VUpstK] logs nothing of an edit by hand in a change whose folder the session at rest is in, and doesn't go on to it", () => {
   const worktree = scratchWorktree('edits-by-hand-folder')
   const folder = 'openspec/changes/other'
   worktree.newChange('other')
@@ -2374,7 +2393,7 @@ test('logs nothing of an earlier edit by hand to a session whose hook first runs
   )
 })
 
-test('logs nothing of a change that a merge brings, and goes on with the one that the session applies', () => {
+test('[9TlBTR7VE8jgGAEoLb6TQW] logs nothing of a change that a merge brings, and goes on with the one that the session applies', () => {
   const worktree = scratchWorktree('edits-merge')
   worktree.branch('add-view')
   worktree.prompt(apply)
@@ -2388,21 +2407,33 @@ test('logs nothing of a change that a merge brings, and goes on with the one tha
 })
 
 for (const [
+  id,
   how,
   name,
   command,
   bring = (worktree) => worktree.merge('add-view'),
 ] of [
-  ['a merge', 'edits-merge-look', 'git merge add-view'],
-  ['a checkout of a pull request', 'edits-checkout-look', 'gh pr checkout 7'],
   [
+    '[TTKyetuAmi9CmTabEYzggE] ',
+    'a merge',
+    'edits-merge-look',
+    'git merge add-view',
+  ],
+  [
+    '',
+    'a checkout of a pull request',
+    'edits-checkout-look',
+    'gh pr checkout 7',
+  ],
+  [
+    '',
     'a cherry-pick',
     'edits-pick-look',
     'git cherry-pick add-view',
     (worktree) => worktree.git('cherry-pick', '--allow-empty', 'add-view'),
   ],
 ])
-  test(`logs nothing of a change that the command which brings it with ${how} reads too`, () => {
+  test(`${id}logs nothing of a change that the command which brings it with ${how} reads too`, () => {
     const worktree = scratchWorktree(name)
     worktree.branch('add-view')
     worktree.prompt(apply)
@@ -2418,7 +2449,7 @@ for (const [
     )
   })
 
-test('logs only the edit of a command that pulls a change and edits a file of it, then and later', () => {
+test('[GdCWJlcYsbTftBfNGXWT20] logs only the edit of a command that pulls a change and edits a file of it, then and later', () => {
   const worktree = scratchWorktree('edits-pull-edit')
   worktree.branch('add-view')
   worktree.prompt('start on it')
@@ -2432,7 +2463,7 @@ test('logs only the edit of a command that pulls a change and edits a file of it
   assert.equal(worktree.log('add-view')[1].file, 'proposal.md')
 })
 
-test('logs nothing of a change that a command pulls and reads after it committed its own work', () => {
+test('[mxV3i4PKi9dL24DO7FzzTf] logs nothing of a change that a command pulls and reads after it committed its own work', () => {
   const worktree = scratchWorktree('edits-commit-pull')
   worktree.newChange('other')
   worktree.tasks('other')
@@ -2541,7 +2572,7 @@ for (const [who, name, letter] of [
   ['the session that merged it', 'edits-merge-apply'],
   ['a new session', 'edits-merge-apply-new', 'c'],
 ])
-  test(`logs what ${who} does on a merged change, and nothing of what the merge brought`, () => {
+  test(`[di71rnVlQeVm8pmih4vuv9] logs what ${who} does on a merged change, and nothing of what the merge brought`, () => {
     const worktree = scratchWorktree(name)
     const other = worktree.other()
     worktree.branch('add-view')
@@ -2583,7 +2614,7 @@ for (const [when, name] of [
     assert.equal(worktree.events('add-view'), 'prompt task stop')
   })
 
-test("ends a change's log with its archive, so a commit later in the same turn leaves nothing behind", () => {
+test("[oGBVQDOZqUOYZ4lyhQQi2H] ends a change's log with its archive, so a commit later in the same turn leaves nothing behind", () => {
   const worktree = scratchWorktree('closed')
   worktree.typed(applyEntry)
   worktree.hook('UserPromptSubmit', { prompt: apply })
@@ -2601,7 +2632,7 @@ test("ends a change's log with its archive, so a commit later in the same turn l
   assert.deepEqual(last.use, [request])
 })
 
-test('counts the rest of a turn that archives a change on the new one that it makes, though it writes no file of it', () => {
+test('[GLgufraDvF4iTNCX02I4sa] counts the rest of a turn that archives a change on the new one that it makes, though it writes no file of it', () => {
   const worktree = scratchWorktree('closed-next-made')
   worktree.prompt(apply)
   worktree.wait(10_000)
@@ -2620,7 +2651,7 @@ test('counts the rest of a turn that archives a change on the new one that it ma
   near(stop.ms, 50_000)
 })
 
-test("logs nothing of a turn whose prompt was sent during the archive's turn", () => {
+test("[z30OQhtbtTGlUxjuwWxsL8] logs nothing of a turn whose prompt was sent during the archive's turn", () => {
   const worktree = scratchWorktree('closed-queued')
   worktree.typed(applyEntry)
   worktree.hook('UserPromptSubmit', { prompt: apply })
@@ -2636,7 +2667,7 @@ test("logs nothing of a turn whose prompt was sent during the archive's turn", (
   assert.equal(worktree.uncommitted(), '')
 })
 
-test("logs no stop of another session's turn that ends after the archive", () => {
+test("[aa5j00QERkvqT0OIPIViWl] logs no stop of another session's turn that ends after the archive", () => {
   const worktree = scratchWorktree('closed-other')
   const other = worktree.other()
   worktree.prompt(apply)
@@ -2656,7 +2687,7 @@ for (const [how, name] of [
   ['stops', 'closed-stopped'],
   ['is cut off', 'closed-cut-off'],
 ])
-  test(`counts the rest of an archive's turn on no later line when the turn ${how}`, () => {
+  test(`[IgMWVhjDvqgOK3yJdvwsFl] counts the rest of an archive's turn on no later line when the turn ${how}`, () => {
     const worktree = scratchWorktree(name)
     worktree.newChange('other')
     worktree.typed(applyEntry)
@@ -2682,7 +2713,7 @@ for (const [how, name] of [
     assert.deepEqual(stop.use, [request])
   })
 
-test('counts a turn up to the skill that starts a new change on its own one, and from there on the new one', () => {
+test('[8wKNv1erOCqZmWfMHx6N3H] counts a turn up to the skill that starts a new change on its own one, and from there on the new one', () => {
   const worktree = scratchWorktree('sessions-skill')
   worktree.tasks('demo')
   worktree.prompt(apply)
@@ -2700,7 +2731,7 @@ test('counts a turn up to the skill that starts a new change on its own one, and
   near(worktree.busy('idea'), 70_000)
 })
 
-test('counts a turn up to the command that makes a new change on its own one, and from there on the new one', () => {
+test('[v0Vg5Ui0rVnhUMWRbvvv50] counts a turn up to the command that makes a new change on its own one, and from there on the new one', () => {
   const worktree = scratchWorktree('sessions-made')
   worktree.prompt(apply)
   worktree.wait(1_200_000)
@@ -2714,7 +2745,7 @@ test('counts a turn up to the command that makes a new change on its own one, an
   near(worktree.busy('idea'), 60_000)
 })
 
-test('counts a turn on each change that it edits, up to its edit of the next one', () => {
+test('[zbVyVCK8viuL8KEb1EE18H] counts a turn on each change that it edits, up to its edit of the next one', () => {
   const worktree = scratchWorktree('sessions-edits')
   worktree.newChange('other')
   worktree.tasks('demo')
@@ -2736,14 +2767,16 @@ test('counts a turn on each change that it edits, up to its edit of the next one
 })
 
 // Such a turn starts on the change of the one before it, and may be for the other one from its start.
-for (const [how, name, goOn, events] of [
+for (const [id, how, name, goOn, events] of [
   [
+    '[pDQiQm4zuQmzJfsancU8T2] ',
     'that it edits',
     'sessions-rest',
     (worktree) => worktree.bash(() => worktree.newChange('other')),
     'prompt artifact stop',
   ],
   [
+    '',
     'that its skill is for',
     'sessions-rest-skill',
     (worktree) => {
@@ -2753,10 +2786,11 @@ for (const [how, name, goOn, events] of [
     'prompt phase:apply stop',
   ],
 ])
-  test(`counts a turn that did nothing on its session's change from its start on the one ${how}`, () => {
+  test(`${id}counts a turn that did nothing on its session's change from its start on the one ${how}`, () => {
     const worktree = scratchWorktree(name)
     worktree.prompt(apply)
     worktree.stop()
+    const applied = worktree.busy('demo')
     worktree.wait(60_000)
     worktree.prompt('go on')
     worktree.wait(10_000)
@@ -2764,6 +2798,7 @@ for (const [how, name, goOn, events] of [
     worktree.wait(20_000)
     worktree.stop()
     assert.equal(worktree.events('demo'), 'prompt phase:apply stop prompt')
+    assert.equal(worktree.busy('demo'), applied)
     assert.equal(worktree.events('other'), events)
     near(worktree.busy('other'), 30_000)
     near(
@@ -2796,7 +2831,7 @@ test('counts a turn on each change that its skills take it to, also on one that 
   near(worktree.busy('other'), 20_000)
 })
 
-test('goes on counting a turn on the change it applies after it archives another', () => {
+test('[qFCFGYxtU4sL7lvSE4JDQX] goes on counting a turn on the change it applies after it archives another', () => {
   const worktree = scratchWorktree('closed-not-current')
   worktree.newChange('other')
   worktree.typed(applyOtherEntry)
@@ -2811,7 +2846,7 @@ test('goes on counting a turn on the change it applies after it archives another
   near(worktree.log('other').at(-1).ms, 30_000)
 })
 
-test('goes on counting a turn on the change it applies after one command archived the others that its skills were for', () => {
+test('[gu4NIbsUjPz1mAILwZIMi2] goes on counting a turn on the change it applies after one command archived the others that its skills were for', () => {
   const worktree = scratchWorktree('closed-at-once')
   worktree.newChange('other')
   worktree.newChange('third')
@@ -2893,7 +2928,7 @@ test('works on no change once one command has archived both its own and the one 
   )
 })
 
-test('goes on counting a turn on the change it applies after its skills archived others on the way', () => {
+test('[gu4NIbsUjPz1mAILwZIMi2] goes on counting a turn on the change it applies after its skills archived others on the way', () => {
   const worktree = scratchWorktree('closed-on-the-way')
   worktree.newChange('other')
   worktree.newChange('third')
@@ -2924,7 +2959,7 @@ test('goes on counting a turn on the change it applies after its skills archived
 })
 
 for (const isCommitted of [false, true])
-  test(`counts a turn on its own change alone while it archives another one without the skill${isCommitted ? ', and commits it at once' : ''}`, () => {
+  test(`[srTf6yEQUlE9uKY4yyHQan] counts a turn on its own change alone while it archives another one without the skill${isCommitted ? ', and commits it at once' : ''}`, () => {
     const worktree = scratchWorktree(`aside-archive-${isCommitted}`)
     worktree.newChange('other')
     worktree.commit()
@@ -3018,7 +3053,7 @@ test("counts the rest of an archive's turn on no change, when the turn did nothi
   near(worktree.busy('other'), 5000)
 })
 
-test('goes on in the log of an archived change that is moved back, up to its next archive', () => {
+test('[mz8BySBiB09ywZEOqaEylT] goes on in the log of an archived change that is moved back, up to its next archive', () => {
   const worktree = scratchWorktree('closed-again')
   worktree.file('tasks.md', '- [ ] 1.1 One\n')
   worktree.typed(applyEntry)
@@ -3123,7 +3158,7 @@ test('logs nothing more to an archived change that an earlier version left as th
   assert.equal(worktree.events(archived), 'prompt phase:apply archived')
 })
 
-test('logs an archive phase that started before any change was worked on with the change it archives', () => {
+test('[jQNP3oCFw1BjpyVa1lxEN7] logs an archive phase that started before any change was worked on with the change it archives', () => {
   const worktree = scratchWorktree('archive-first')
   worktree.newChange('other')
   worktree.typed('<command-name>/openspec-archive-change</command-name>')
@@ -3139,7 +3174,7 @@ test('logs an archive phase that started before any change was worked on with th
   assert.equal(worktree.events('other'), 'prompt phase:apply stop')
 })
 
-test('logs an archive phase with the change it archives, and not with the one that another session applies', () => {
+test('[dro67FdzWAVpaCiAwaBEve] logs an archive phase with the change it archives, and not with the one that another session applies', () => {
   const worktree = scratchWorktree('archive-other-session')
   const other = worktree.other()
   worktree.newChange('other')
@@ -3152,7 +3187,7 @@ test('logs an archive phase with the change it archives, and not with the one th
   assert.equal(worktree.bySession('demo'), 'A: prompt phase:apply stop')
 })
 
-test('logs an archive phase with the change that its turn names, though the archive waits for the next turn', () => {
+test('[Emdt67tS4PvatyfKDeN7ss] logs an archive phase with the change that its turn names, though the archive waits for the next turn', () => {
   const worktree = scratchWorktree('archive-question')
   worktree.prompt('/openspec-archive-change')
   worktree.bash(undefined, 'openspec status --change demo --json')
@@ -3182,7 +3217,7 @@ test('logs an archive phase with the change that the turn archives, and not with
   assert.ok(prompt.t <= phase.t)
 })
 
-test("logs each of two archives in a turn with its phase, the second started once the first one's log ended", () => {
+test("[KZpGEAwrcwuzbaj7J1VchN] logs each of two archives in a turn with its phase, the second started once the first one's log ended", () => {
   const worktree = scratchWorktree('archive-two')
   worktree.newChange('other')
   worktree.typed(applyEntry)
@@ -3222,7 +3257,7 @@ for (const [how, name, command, look] of [
     'openspec status --change demo',
   ],
 ])
-  test(`keeps an archive that ${how} apart from the explore time that waits for a new one`, () => {
+  test(`[SkvBTenYD2RW7BL7x5QuEZ] keeps an archive that ${how} apart from the explore time that waits for a new one`, () => {
     const worktree = scratchWorktree(name)
     worktree.prompt('/openspec-explore')
     worktree.wait(10_000)
@@ -3244,11 +3279,16 @@ for (const [how, name, command, look] of [
     near(worktree.log('idea')[2].ms, 10_000)
   })
 
-for (const [when, name, look] of [
-  ['asks about it', 'archive-ticked', 'openspec status --change demo --json'],
+for (const [when, name, look, id = ''] of [
+  [
+    'asks about it',
+    'archive-ticked',
+    'openspec status --change demo --json',
+    '[8xeXyJewWEG6HoQrlESSz6] ',
+  ],
   ['archives it', 'archive-ticked-archived'],
 ])
-  test(`logs an archive phase without a name on the change that its session ticks before it ${when}, no explore time`, () => {
+  test(`${id}logs an archive phase without a name on the change that its session ticks before it ${when}, no explore time`, () => {
     const worktree = scratchWorktree(name)
     worktree.tasks('demo', '1.1')
     worktree.prompt('/openspec-explore another idea')
@@ -3301,8 +3341,13 @@ test('moves explore time that waits into the change that its session makes in th
   near(worktree.busy('idea'), 30_000)
 })
 
-for (const [how, name, goOn] of [
-  ['named for an archive that was put off', 'waits-put-off', () => 'demo'],
+for (const [how, name, goOn, id = ''] of [
+  [
+    'named for an archive that was put off',
+    'waits-put-off',
+    () => 'demo',
+    '[N6Pb1y7ySSGL1phcafesFG] ',
+  ],
   [
     "written in an archive's turn",
     'waits-written',
@@ -3312,7 +3357,7 @@ for (const [how, name, goOn] of [
     },
   ],
 ])
-  test(`moves explore time that waits into the change that its session applies after it was ${how}`, () => {
+  test(`${id}moves explore time that waits into the change that its session applies after it was ${how}`, () => {
     const worktree = scratchWorktree(name)
     worktree.newChange('third')
     worktree.prompt('/openspec-explore an idea')
@@ -3334,7 +3379,7 @@ for (const [how, name, goOn] of [
   })
 
 for (const isLater of [false, true])
-  test(`keeps a propose phase for its change when the session ticks one that was there ${isLater ? 'in the next' : 'in its'} turn`, () => {
+  test(`[c3ztRWBzSCKREDdzlXWavG] keeps a propose phase for its change when the session ticks one that was there ${isLater ? 'in the next' : 'in its'} turn`, () => {
     const worktree = scratchWorktree(`waits-proposed-${isLater}`)
     worktree.tasks('demo')
     worktree.prompt(apply)
@@ -3376,7 +3421,7 @@ test('leaves no archive phase waiting when the specs are synced after the archiv
   assert.equal(worktree.has('openspec/.local/timing/pending.jsonl'), false)
 })
 
-test("takes the archive's folder for no change when a command's first word is archive", () => {
+test("[9pBYoZT7h76BsEbR2ijm9d] takes the archive's folder for no change when a command's first word is archive", () => {
   const worktree = scratchWorktree('names-archive')
   worktree.newChange('archive/2026-12-01-earlier')
   worktree.typed(applyEntry)
@@ -3401,7 +3446,7 @@ test("takes the archive's folder for no change when a command's first word is ar
   assert.equal(worktree.has('openspec/changes/archive/timing.jsonl'), false)
 })
 
-test('changes nothing in an archived change whose name only ends the same as that of a dropped one', () => {
+test('[Rr7V2lrxZv7cORZxH4Hx8e] changes nothing in an archived change whose name only ends the same as that of a dropped one', () => {
   const worktree = scratchWorktree('names-dropped', { change: 'view' })
   worktree.newChange('archive/2026-12-01-add-view')
   worktree.typed('drop view')
@@ -3427,7 +3472,7 @@ test('logs the archive of a change whose own name starts with a date, which the 
   assert.equal(worktree.events(archived), 'prompt phase:apply archived')
 })
 
-test('adds nothing to an archive that a pull brings', () => {
+test('[CLGdxEwo8AFdCK6VfE9tKd] adds nothing to an archive that a pull brings', () => {
   const worktree = scratchWorktree('committed-pulled')
   worktree.commit()
   // Someone else archives the change and commits that, on a branch here, while it is active in this checkout.
@@ -3446,7 +3491,7 @@ test('adds nothing to an archive that a pull brings', () => {
   assert.equal(worktree.uncommitted(), '')
 })
 
-test('adds nothing to an archive that the person made and committed by hand', () => {
+test('[Ud5HDa0ighgxkqpdWD16As] adds nothing to an archive that the person made and committed by hand', () => {
   const worktree = scratchWorktree('committed-by-hand')
   worktree.typed(applyEntry)
   worktree.hook('UserPromptSubmit', { prompt: apply })
@@ -3463,7 +3508,7 @@ test('adds nothing to an archive that the person made and committed by hand', ()
   assert.equal(worktree.uncommitted(), '')
 })
 
-test('adds nothing to an archive that is committed by the command that made it', () => {
+test('[OydGYtrInpLAMFHOOWn2Yt] adds nothing to an archive that is committed by the command that made it', () => {
   const worktree = scratchWorktree('committed-at-once')
   worktree.typed(
     '<command-name>/openspec-archive-change</command-name>\n<command-args>demo</command-args>'
@@ -3477,7 +3522,7 @@ test('adds nothing to an archive that is committed by the command that made it',
 })
 
 for (const isNext of [false, true])
-  test(`counts nothing of an archive that is committed at once on the idea explored before, made ${isNext ? 'next' : 'later'}`, () => {
+  test(`[nbG6dmk3ED5UqUPuI0c49w] counts nothing of an archive that is committed at once on the idea explored before, made ${isNext ? 'next' : 'later'}`, () => {
     const worktree = scratchWorktree(`committed-waiting-${isNext}`)
     worktree.commit()
     worktree.prompt('/openspec-explore another idea')
@@ -3496,6 +3541,10 @@ for (const isNext of [false, true])
     }
     worktree.bash(() => worktree.scaffold('idea'), 'openspec new change idea')
     worktree.stop()
+    assert.equal(
+      worktree.events('idea'),
+      `prompt phase:explore stop prompt${isNext ? '' : ' phase:propose'} stop`
+    )
     near(worktree.busy('idea'), isNext ? 40_000 : 15_000)
   })
 
@@ -3503,7 +3552,7 @@ for (const [where, name] of [
   ['outside Git', 'committed-outside'],
   ['whose .gitignore lists openspec/', 'committed-ignored'],
 ])
-  test(`logs an archive in a project ${where}`, () => {
+  test(`[kmBuBLlGr7tG4U3RZQIced] logs an archive in a project ${where}`, () => {
     const worktree = scratchWorktree(name)
     if (where !== 'outside Git') {
       worktree.ignoreChanges()
@@ -3544,7 +3593,7 @@ test('logs an archive, committed or not, where there is no Git to ask', () => {
   assert.equal(worktree.events(archived), 'prompt phase:apply archived')
 })
 
-test("logs each event once in a project whose settings run their own copy of the hook beside the plugin's", () => {
+test("[JKZOX1zcconUdh6WWDRwyM] logs each event once in a project whose settings run their own copy of the hook beside the plugin's", () => {
   for (const file of ['settings.json', 'settings.local.json']) {
     const worktree = scratchWorktree(`own-copy-${file}`)
     worktree.settings(ownHooks, file)
@@ -3563,7 +3612,7 @@ test("logs each event once in a project whose settings run their own copy of the
   }
 })
 
-test("goes on with the plugin in a log that the project's own copy wrote, once its hooks are removed", () => {
+test("[kGPfDJfJyAuRNLFtoY0ODr] goes on with the plugin in a log that the project's own copy wrote, once its hooks are removed", () => {
   const worktree = scratchWorktree('copy-removed')
   const turn = (args) => {
     worktree.typed(applyEntry)
@@ -3581,7 +3630,7 @@ test("goes on with the plugin in a log that the project's own copy wrote, once i
   )
 })
 
-test("logs with the plugin where the project's settings run no copy: a permission names it, or they can't be read", () => {
+test("[hVNFBsBSr11StSPJKYbgxW] [gIfDO7juqwHmqOlJ9lL21R] logs with the plugin where the project's settings run no copy: a permission names it, or they can't be read", () => {
   const settings = {
     permission: {
       permissions: { allow: ['Bash(node .claude/hooks/openspec-timing.mjs)'] },
@@ -3647,7 +3696,7 @@ function sends(worktree, content) {
   worktree.hook('UserPromptSubmit', { prompt: content })
 }
 
-test('names a code review on the prompt that the person typed, and a background job on that of its notice', () => {
+test('[I2binexxypIDrupG6yurY4] names a code review on the prompt that the person typed, and a background job on that of its notice', () => {
   const worktree = scratchWorktree('opener-review')
   worktree.prompt(apply)
   worktree.stop()
@@ -3667,7 +3716,7 @@ test('names a code review on the prompt that the person typed, and a background 
   ])
 })
 
-test('names both also when no stop ended the turn of the review, so its notice waits for the transcript', () => {
+test('[I2binexxypIDrupG6yurY4] names both also when no stop ended the turn of the review, so its notice waits for the transcript', () => {
   const worktree = scratchWorktree('opener-review-open')
   worktree.prompt(apply)
   worktree.stop()
@@ -3686,7 +3735,7 @@ test('names both also when no stop ended the turn of the review, so its notice w
   ])
 })
 
-test('names a background job where a shell command that ran on after its turn has ended', () => {
+test('[yVXYSSlMwp9KYmHPL46WNY] names a background job where a shell command that ran on after its turn has ended', () => {
   const worktree = scratchWorktree('opener-job')
   worktree.prompt(apply)
   worktree.bash(undefined, 'sleep 60')
@@ -3697,7 +3746,7 @@ test('names a background job where a shell command that ran on after its turn ha
   assert.deepEqual(worktree.openers(), [applied, { by: 'job' }])
 })
 
-test("names no background job on a monitor's event, and one once the monitor has ended", () => {
+test("[l29qYGkQqDYvCWqLwC6Wld] names no background job on a monitor's event, and one once the monitor has ended", () => {
   const worktree = scratchWorktree('opener-monitor')
   worktree.prompt(apply)
   worktree.stop()
@@ -3709,7 +3758,7 @@ test("names no background job on a monitor's event, and one once the monitor has
   assert.deepEqual(worktree.openers(), [applied, {}, {}, { by: 'job' }])
 })
 
-test('names a background job however it ended', () => {
+test('[yVXYSSlMwp9KYmHPL46WNY] names a background job however it ended', () => {
   const worktree = scratchWorktree('opener-ends')
   worktree.prompt(apply)
   worktree.stop()
@@ -3724,7 +3773,7 @@ test('names a background job however it ended', () => {
   ])
 })
 
-test('names an OpenSpec command on its prompt, ahead of the phase that it starts', () => {
+test('[qulbUJs4CqRXX6OdUu8nPf] names an OpenSpec command on its prompt, ahead of the phase that it starts', () => {
   const worktree = scratchWorktree('opener-openspec')
   worktree.prompt(apply)
   worktree.stop()
@@ -3732,7 +3781,7 @@ test('names an OpenSpec command on its prompt, ahead of the phase that it starts
   assert.deepEqual(worktree.openers(), [applied])
 })
 
-test("names a plugin's skill with the plugin's name", () => {
+test("[OWtCUdHgVSKEiroBYzOCwo] names a plugin's skill with the plugin's name", () => {
   const worktree = scratchWorktree('opener-plugin')
   worktree.prompt(apply)
   worktree.stop()
@@ -3741,26 +3790,29 @@ test("names a plugin's skill with the plugin's name", () => {
   assert.deepEqual(worktree.openers(), [applied, { skill: 'design:ux-copy' }])
 })
 
-for (const [where, name, folder, env] of [
+for (const [id, where, name, folder, env] of [
   [
+    '[lZeKp8y1FxBiehm5q68hi0] [MQNdgruwvMcry1TViAdSra] ',
     'the project has one of that name',
     'opener-unsure-project',
     'opener-unsure-project/.claude',
   ],
   [
+    '',
     'the person has one of that name',
     'opener-unsure-home',
     'home/.claude',
     { HOME: join(scratch, 'home'), CLAUDE_CONFIG_DIR: '' },
   ],
   [
+    '',
     'the folder that CLAUDE_CONFIG_DIR gives has one of that name',
     'opener-unsure-config',
     'config',
     { CLAUDE_CONFIG_DIR: join(scratch, 'config') },
   ],
 ])
-  test(`names a command that could also be text only where ${where}`, () => {
+  test(`${id}names a command that could also be text only where ${where}`, () => {
     const worktree = scratchWorktree(name, { env })
     const sendsAll = () => {
       for (const [prompt] of unsure) {
@@ -3800,33 +3852,37 @@ test("names Claude Code's own /run and /init, which some machines have at their 
   ])
 })
 
-for (const [what, name, ...prompts] of [
-  ['a question', 'plain', 'what is this?'],
+for (const [id, what, name, ...prompts] of [
+  ['[SfGpQdsnf2yuLlgM5JJXcP] ', 'a question', 'plain', 'what is this?'],
   [
+    '[U3vxKVCe29WxJj9BPdHFtv] ',
     'a prompt that starts with a page of a site, or with a word in other letters',
     'page',
     '/index.html looks wrong',
     '/привет всем',
   ],
   [
+    '[iNfaLuSaRrhqeS6JSK3QGs] ',
     'a prompt that starts with a path',
     'path',
     '/tmp is full',
     '/tmp/shot.png looks wrong',
   ],
   [
+    '[FYG5qSQ5B73AgC6uDja4a6] ',
     'a prompt with a command further on',
     'further-on',
     'fix the typo, then run /code-review',
   ],
   [
+    '',
     'a prompt that quotes a notice or a recorded command',
     'quotes',
     `what does this say? ${notice}`,
     'and this? <command-name>/code-review</command-name>',
   ],
 ])
-  test(`names nothing on ${what}`, () => {
+  test(`${id}names nothing on ${what}`, () => {
     const worktree = scratchWorktree(`opener-${name}`)
     sends(worktree, 'write the design')
     worktree.bash(() => worktree.file('design.md', '# Design\n'))
@@ -3850,7 +3906,7 @@ for (const [how, name, write] of [
     (worktree) => sent(worktree, '/code-review low'),
   ],
 ])
-  test(`names a command that waited on the turn that it got, which the transcript has ${how}`, () => {
+  test(`[Gx3LRwp8EmUusZKxkPMcO6] names a command that waited on the turn that it got, which the transcript has ${how}`, () => {
     const worktree = scratchWorktree(name)
     worktree.prompt(apply)
     // The running turn takes the first one in, so the turn after it is not that one's.
@@ -3867,7 +3923,7 @@ for (const [how, name, write] of [
     assert.deepEqual(worktree.openers(), [applied, { skill: 'code-review' }])
   })
 
-test('names a command that waited as the transcript records it, whatever characters its name has', () => {
+test('[Gx3LRwp8EmUusZKxkPMcO6] names a command that waited as the transcript records it, whatever characters its name has', () => {
   const worktree = scratchWorktree('opener-waits-dot')
   worktree.prompt(apply)
   worktree.hook('UserPromptSubmit', { prompt: '/speckit.plan the list' })
@@ -3882,7 +3938,7 @@ test('names a command that waited as the transcript records it, whatever charact
   assert.deepEqual(worktree.openers(), [applied, { skill: 'speckit.plan' }])
 })
 
-test('names a command that waited by what was sent when there is no transcript', () => {
+test('[Gx3LRwp8EmUusZKxkPMcO6] names a command that waited by what was sent when there is no transcript', () => {
   const worktree = scratchWorktree('opener-waits-untold', {
     transcript: false,
     errors: true,
@@ -3894,7 +3950,7 @@ test('names a command that waited by what was sent when there is no transcript',
   assert.deepEqual(worktree.openers(), [applied, { skill: 'code-review' }])
 })
 
-test('names the command that started a turn in the logs of both changes that the turn works on', () => {
+test('[z3UGm5Jqubp3BUG2RIdO7v] names the command that started a turn in the logs of both changes that the turn works on', () => {
   const worktree = scratchWorktree('opener-two')
   worktree.prompt(apply)
   worktree.stop()
@@ -3935,7 +3991,7 @@ test('names the command that started a turn in the log of a change that the turn
   assert.deepEqual(worktree.openers('other'), [applied, { skill: 'tidy-up' }])
 })
 
-test('keeps the name of the command that started an exploring turn for the change that its idea becomes', () => {
+test('[swYbuuZlG7enEU6quu1TEY] keeps the name of the command that started an exploring turn for the change that its idea becomes', () => {
   const worktree = scratchWorktree('opener-idea', { change: null })
   for (const prompt of ['/openspec-explore an idea', 'tell me more']) {
     worktree.prompt(prompt)
@@ -3955,7 +4011,7 @@ test('keeps the name of the command that started an exploring turn for the chang
   ])
 })
 
-test('keeps nothing of what follows a command, in no log and no file of its own', () => {
+test('[TErrr0IKkuSyREFJDlFSLj] keeps nothing of what follows a command, in no log and no file of its own', () => {
   const worktree = scratchWorktree('opener-private', { change: null })
   const written = () => Object.values(worktree.files('openspec')).join('\n')
   worktree.prompt('/openspec-explore could we sell the list to Acme')
@@ -3992,7 +4048,7 @@ test('names nothing on the further prompts of a turn that an earlier version of 
 const ran = (command) => ({ tool_name: 'Bash', tool_input: { command } })
 const proposing = 'openspec instructions proposal --change demo --json'
 
-test('tells Claude to set the goal once it asked how to write a proposal, and leaves the file to it', () => {
+test('[ghpMYVdAAiVus9rYCFvXa4] [WOZKJdXzzitpBFEPSeaRlk] tells Claude to set the goal once it asked how to write a proposal, and leaves the file to it', () => {
   // "A proposal under way" and "A goal that is there already": the same text for both.
   for (const [name, goal] of [
     ['goal-none', ''],
@@ -4020,7 +4076,7 @@ test('tells Claude to set the goal once it asked how to write a proposal, and le
   }
 })
 
-test('knows the command in each form an agent may write it, and no other for it', () => {
+test('[ghpMYVdAAiVus9rYCFvXa4] [g8nReXWFKXp9VpVkizOQ7f] knows the command in each form an agent may write it, and no other for it', () => {
   const worktree = scratchWorktree('goal-commands')
   const isTold = (command) => worktree.told('PostToolUse', ran(command)) !== ''
   for (const command of [
@@ -4051,7 +4107,7 @@ test('knows the command in each form an agent may write it, and no other for it'
   }
 })
 
-test('tells Claude nothing after a command that failed, on any other event, or for another tool', () => {
+test('[6wXTxrpFFYvk7ftcodtQGV] [g8nReXWFKXp9VpVkizOQ7f] tells Claude nothing after a command that failed, on any other event, or for another tool', () => {
   const worktree = scratchWorktree('goal-events')
   worktree.hook(
     'PostToolUseFailure',
@@ -4068,7 +4124,7 @@ test('tells Claude nothing after a command that failed, on any other event, or f
   worktree.hook('Stop')
 })
 
-test('tells Claude nothing in a project without OpenSpec, nor beside a copy of the hook that the project runs', () => {
+test('[9NLPa3hjalyg6TmcgoDbWo] [2u0lYKQOmfYkkejqasDG0V] [tZ1wBRlXKJ9phh6udxRxeN] tells Claude nothing in a project without OpenSpec, nor beside a copy of the hook that the project runs', () => {
   const root = mkdtempSync(join(scratch, 'no-openspec-goal-'))
   const input = JSON.stringify({
     session_id: session,
@@ -4102,7 +4158,7 @@ test('tells Claude to set the goal also where the run fails to log', () => {
   assert.match(worktree.errors().join('\n'), /SyntaxError/)
 })
 
-test('logs a turn in which it told Claude of the goal as any other, with its times and tokens', () => {
+test('[TaZA9ypIVKM5bLbkpybFgx] logs a turn in which it told Claude of the goal as any other, with its times and tokens', () => {
   // "The log goes on". Claude Code adds what a hook tells Claude to the transcript, right after the call's result.
   const turn = (name, command) => {
     const worktree = scratchWorktree(name)
@@ -4162,7 +4218,7 @@ test('logs a turn in which it told Claude of the goal as any other, with its tim
   }
 })
 
-test("keeps its state out of a Git repository that ignores nothing, and the change's log in it", () => {
+test("[4uA9ZXA2B2cxM8IuUuAkDg] [CuXnhWdHHLtDFUoMfxJFMl] keeps its state out of a Git repository that ignores nothing, and the change's log in it", () => {
   const worktree = scratchWorktree('git')
   worktree.git('init', '--quiet')
   worktree.typed(applyEntry)
@@ -4184,6 +4240,18 @@ test("keeps its state out of a Git repository that ignores nothing, and the chan
   )
 })
 
+test("[rLo6C4hDhWiy636HBhKJTD] leaves only the changes' own folders where `openspec list` looks for changes", () => {
+  const worktree = scratchWorktree('cli-list')
+  worktree.prompt(apply)
+  worktree.stop()
+  assert.equal(worktree.events(), 'prompt phase:apply stop')
+  // The CLI lists each folder in here as a change, a hidden or an empty one too.
+  assert.deepEqual(
+    readdirSync(join(scratch, 'cli-list', 'openspec', 'changes')),
+    ['demo']
+  )
+})
+
 test("gives a state folder made before its .gitignore, and leaves one that's there as it is", () => {
   const worktree = scratchWorktree('ignore')
   worktree.hook('PostToolUse', { tool_name: 'Bash' })
@@ -4196,8 +4264,9 @@ test("gives a state folder made before its .gitignore, and leaves one that's the
   assert.equal(worktree.ignored(), 'state.json\n')
 })
 
-for (const [how, name, propose] of [
+for (const [id, how, name, propose] of [
   [
+    '[c3ztRWBzSCKREDdzlXWavG] ',
     'command',
     'waits-merged-command',
     (worktree, bring) => {
@@ -4207,6 +4276,7 @@ for (const [how, name, propose] of [
     },
   ],
   [
+    '',
     'skill',
     'waits-merged-skill',
     (worktree, bring) => {
@@ -4215,7 +4285,7 @@ for (const [how, name, propose] of [
     },
   ],
 ])
-  test(`keeps the propose phase of a ${how} for its change when the session ticks one that came just before`, () => {
+  test(`${id}keeps the propose phase of a ${how} for its change when the session ticks one that came just before`, () => {
     const worktree = scratchWorktree(name)
     worktree.prompt('what is left to do?')
     worktree.bash()
@@ -4233,7 +4303,7 @@ for (const [how, name, propose] of [
     near(worktree.busy('idea'), 40_000)
   })
 
-test('keeps a propose phase for its change when the session explores on and ticks one that was there', () => {
+test('[c3ztRWBzSCKREDdzlXWavG] keeps a propose phase for its change when the session explores on and ticks one that was there', () => {
   const worktree = scratchWorktree('waits-explored-on')
   worktree.tasks('demo')
   worktree.prompt('/openspec-propose another idea')
@@ -4297,7 +4367,7 @@ test('has what waits go to a change that was there and that the session edits, o
   near(worktree.busy(), 15_000)
 })
 
-test('moves explore time that waited for its change under an earlier version into the log of that change', () => {
+test('[HPH9EvuMXHhoHwqevq0X2A] moves explore time that waited for its change under an earlier version into the log of that change', () => {
   const worktree = scratchWorktree('update-explore', { change: null })
   worktree.typed('<command-name>/openspec-explore</command-name>')
   worktree.hook('UserPromptSubmit', { prompt: '/openspec-explore' })
@@ -4320,7 +4390,7 @@ test('moves explore time that waited for its change under an earlier version int
   assert.deepEqual(stop.use, [request])
 })
 
-test('logs the stop of a turn that started under an earlier version, with what it spent since its last line', () => {
+test('[ZCc2uKLyKHPmBkpgveQaCV] logs the stop of a turn that started under an earlier version, with what it spent since its last line', () => {
   const worktree = scratchWorktree('update-turn')
   worktree.file('tasks.md', '- [ ] 1.1 One\n')
   worktree.typed(applyEntry)
@@ -4359,7 +4429,7 @@ test('gives the one current change that an earlier version kept to the session t
   assert.equal(worktree.bySession('other'), 'B: prompt phase:apply stop')
 })
 
-test("leaves Orca's files in .orca/ as they are when it takes over those of an earlier version", () => {
+test("[1iURqmEgrKXdHAIbnmdzrG] leaves Orca's files in .orca/ as they are when it takes over those of an earlier version", () => {
   const worktree = scratchWorktree('update-orca')
   const others = { 'dev-tools': 'on\n' }
   worktree.hook('PostToolUse', { tool_name: 'Bash' })
@@ -4368,7 +4438,7 @@ test("leaves Orca's files in .orca/ as they are when it takes over those of an e
   assert.deepEqual(worktree.files('.orca'), others)
 })
 
-test('removes .orca/ when it held nothing but the files of an earlier version', () => {
+test('[lZkE7GGM72dW4YysqtbpWD] removes .orca/ when it held nothing but the files of an earlier version', () => {
   const worktree = scratchWorktree('update-alone')
   worktree.hook('PostToolUse', { tool_name: 'Bash' })
   worktree.earlier()
@@ -4379,7 +4449,7 @@ test('removes .orca/ when it held nothing but the files of an earlier version', 
   )
 })
 
-test("logs the work where the files of an earlier version can't be moved, and leaves them as they are", () => {
+test("[Kj3OUoZexIYnr0ZWx99W0T] logs the work where the files of an earlier version can't be moved, and leaves them as they are", () => {
   const worktree = scratchWorktree('update-stuck')
   const turn = () => {
     worktree.typed(applyEntry)
@@ -4431,7 +4501,7 @@ test('keeps the state of an earlier version when several runs find it at once, a
   assert.equal(worktree.has('.orca'), false)
 })
 
-test('writes nothing in a project without OpenSpec', () => {
+test('[9NLPa3hjalyg6TmcgoDbWo] writes nothing in a project without OpenSpec', () => {
   const root = mkdtempSync(join(scratch, 'no-openspec-'))
   const input = JSON.stringify({
     session_id: session,

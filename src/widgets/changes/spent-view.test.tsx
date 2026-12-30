@@ -11,6 +11,7 @@ import {
   boxes,
   change,
   changeRequests,
+  changeRow,
   deferred,
   detailsShown,
   done,
@@ -21,6 +22,7 @@ import {
   guide,
   headerCaption,
   headerEntries,
+  isMuted,
   landed,
   layoutSize,
   layoutWeight,
@@ -37,6 +39,7 @@ import {
   pressHeader,
   pressLog,
   rootKeys,
+  rowParts,
   sizeOf,
   startOf,
   stripParts,
@@ -310,7 +313,7 @@ const leaves = (view: TestPanel, branch: string, count: number) =>
 
 // change-page, "Spent view"
 
-test('draws the phases in order, the latest open with its items beside a guide, then the wall time', async () => {
+test('[WhN2CFIl6Eoup1ymq12EWB] [T5oiZGiLeZGDA4GKrdJyZS] [JWzrhkhxinCIQCSOl6lv5R] [vJ6v3JYVGTHwGcPEqOVu6G] draws the phases in order, the latest open with its items beside a guide, then the wall time', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -341,6 +344,11 @@ test('draws the phases in order, the latest open with its items beside a guide, 
       'change-page-time-item-logged:2:4',
       'change-page-phase-end-logged:2',
     ])
+    assert.equal(
+      guide(view, 'change-page-phase', 'logged:2')?.[0],
+      startOf(view, 'change-page-phase-chevron-logged:2') + 12,
+      "the guide's line under the phase's chevron"
+    )
     const name = startOf(view, 'change-page-phase-chevron-logged:2') + 24
     assert.deepEqual(
       [1, 2, 3, 4].map((i) =>
@@ -356,7 +364,7 @@ test('draws the phases in order, the latest open with its items beside a guide, 
   })
 })
 
-test('starts with the lines before the first phase, as "Before a phase", which has nothing to open', async () => {
+test('[Mfrb3ruxX5lfWgchDYEP75] [n3BTBch2f8GonzsGZQShMy] starts with the lines before the first phase, as "Before a phase", which has nothing to open', async () => {
   await withSpentViews(async (beat) => {
     const early = {
       ...breakdown(),
@@ -391,7 +399,7 @@ test('starts with the lines before the first phase, as "Before a phase", which h
   })
 })
 
-test('keeps the latest phase closed, its chevron disabled, until a read finds an item in it', async () => {
+test('[be7VPhj3X1J98Pen2NjnZo] [YjdZoQhut8EELtTtGaAhJ0] keeps the latest phase closed, its chevron disabled, until a read finds an item in it', async () => {
   await withSpentViews(async (beat) => {
     const [explore, apply, verify] = breakdown().phases
     assert.ok(explore && apply && verify)
@@ -425,7 +433,7 @@ test('keeps the latest phase closed, its chevron disabled, until a read finds an
 
 // change-page, "Spent measure" and "Spent amounts"
 
-test('ends with a footer under a divider across the view, its wall time split by phase', async () => {
+test('[4Cgq1TRaSnKsFeTxgM9wOx] [djDnjJZbideSmrdZpdZXEp] [vJ6v3JYVGTHwGcPEqOVu6G] [rSgSz3zMaCKrY9mtGXojOP] [VJFVugDtF1Oy1lkHznOngS] [E0acPw2yrK1P31mTktqqxM] [1Fsj8rm28GzJDKtfJ68JnC] ends with a footer under a divider across the view, its wall time split by phase', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -445,6 +453,11 @@ test('ends with a footer under a divider across the view, its wall time split by
       'change-page-wall-logged',
     ])
     assert.equal(node('change-page-phase-end-logged:3'), undefined)
+    assert.deepEqual(
+      guide(view, 'change-page-phase', 'logged:3')?.[1],
+      ['change-page-time-item-logged:3:1'],
+      "its guide ends with its last item's row"
+    )
     const divider = node('change-page-footer-divider-logged')
     assert.deepEqual(
       [
@@ -483,6 +496,14 @@ test('ends with a footer under a divider across the view, its wall time split by
       ['• Apply · 24m busy 28m', '47% of the wall time'],
       ['• Verify · 3m busy 5m', '8% of the wall time'],
     ])
+    assert.deepEqual(
+      [1, 2, 3].map(
+        (n) =>
+          amount(view, `change-page-wall-leaf-amount-logged:${n}`)?.[1]?.[1]
+      ),
+      [44, 47, 8],
+      'their lines filled so'
+    )
     // Once a later phase follows it, an open phase ends with its own divider again.
     await view.press({ testId: 'change-page-phase-chevron-logged:2' })
     assert.ok(node('change-page-phase-end-logged:2'))
@@ -510,7 +531,7 @@ test('keeps the wall time while rows show costs, the phases under it ending with
   })
 })
 
-test('says more than 100% busy when sessions worked at once, and nothing for a log of one moment', async () => {
+test('[uqE6Ik4BG6K4UurpRwdtXj] [OkPxoq3Aq0i0rv89Y7vz8R] says more than 100% busy when sessions worked at once, and nothing for a log of one moment', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('moment')],
@@ -529,7 +550,7 @@ test('says more than 100% busy when sessions worked at once, and nothing for a l
   })
 })
 
-test('shows busy times with lines filled to their share, and the wall time last, with no line of its own', async () => {
+test('[dbn00ilGpAtxt7BaTIlYjy] [NE8CZVBXnHmpuQKcfcNJIK] shows busy times with lines filled to their share, and the wall time last, with no line of its own', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -571,7 +592,7 @@ test('shows busy times with lines filled to their share, and the wall time last,
   })
 })
 
-test('shows costs in every Spent view once "Cost" is pressed in the header of one, and the wall time still', async () => {
+test('[mBG5v0QKYPVxwMKP6sK4sa] [GLj3vVg73GhroX01XLaAGB] [kIrwnnaIoSi9ahTFsFPnrY] [fxf05mCWkfmSC1SjfOhCL5] shows costs in every Spent view once "Cost" is pressed in the header of one, and the wall time still', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('second')],
@@ -599,7 +620,7 @@ test('shows costs in every Spent view once "Cost" is pressed in the header of on
 })
 
 // change-page, "Spent amounts", "Models by output tokens" and "Tokens in the Spent view"
-test("shows a change's busy times and its footer's amounts, never shares alone, while its list's rows show their tasks", async () => {
+test("[dbn00ilGpAtxt7BaTIlYjy] [KAZUtzt6AopDipBuviYemz] shows a change's busy times and its footer's amounts, never shares alone, while its list's rows show their tasks", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('second')],
@@ -642,7 +663,7 @@ test("shows a change's busy times and its footer's amounts, never shares alone, 
   })
 })
 
-test("fills a tiny share's line a little", async () => {
+test("[8NSkcTXqVLQt4GSkeU8e14] fills a tiny share's line a little", async () => {
   await withSpentViews(async (beat) => {
     const long = {
       ...breakdown(),
@@ -677,7 +698,7 @@ test("fills a tiny share's line a little", async () => {
 
 // change-page, "Spent items"
 
-test('shows a task item with its mark, number and first line, an artifact with a bullet and how it was written, the rest, and a tick with the one before it', async () => {
+test('[YGcZIglkdalBtLwTfSxYsS] [XjeNnbn7Kl8VuKCKOvxWTg] [84On5duQNgJOsDei7vuM8k] [OwciHzAhtBYk5OBFdPdffb] [vAMPHo2t4z1JDS5Ls2mrHX] shows a task item with its mark, number and first line, an artifact with a bullet and how it was written, the rest, and a tick with the one before it', async () => {
   await withSpentViews(async (beat) => {
     // A third artifact, written in a way the hook doesn't write today.
     const base = breakdown()
@@ -751,6 +772,13 @@ test('shows a task item with its mark, number and first line, an artifact with a
         '• notes.md · moved 0m',
       ]
     )
+    assert.deepEqual(
+      ['1:1', '1:2'].map((at) => texts(`logged:${at}`).at(-1)),
+      [
+        ['· created', 'muted'],
+        ['· edited', 'muted'],
+      ]
+    )
     assert.equal(
       text(view, 'change-page-time-item-logged:2:4'),
       'After the last of these 1m'
@@ -769,12 +797,18 @@ test('shows a task item with its mark, number and first line, an artifact with a
       'with 1.2',
       null,
     ])
+    assert.ok(isMuted(view, 'with 1.2'))
+    // Task 1.2 itself ends as any other: the time of that edit is its own.
+    assert.deepEqual(amount(view, 'change-page-time-amount-logged:2:2'), [
+      '21m',
+      ['65% of the busy time', 65],
+    ])
   })
 })
 
 // change-page, "Unpriced time"
 
-test('shows no cost for a part the rates cannot price', async () => {
+test('[zOCGv7gYVwy1sbvY6eHMQp] shows no cost for a part the rates cannot price', async () => {
   await withSpentViews(async (beat) => {
     const partly: TimingBreakdown = {
       ...unpriced(breakdown()),
@@ -798,7 +832,7 @@ test('shows no cost for a part the rates cannot price', async () => {
   })
 })
 
-test('shows busy times for a change with nothing priced while another shows costs', async () => {
+test('[pBQ1jjzkUNyMe7G6yyGi36] [gE6ELI6uwW1adcEw8XhXV8] [d1XGqpN82S8CxrnHMyI4um] shows busy times for a change with nothing priced while another shows costs', async () => {
   await withSpentViews(async (beat) => {
     const none: TimingBreakdown = {
       ...unpriced(breakdown()),
@@ -847,7 +881,7 @@ test('shows busy times for a change with nothing priced while another shows cost
 
 // change-page, "Opening and closing phases", "Remembered Spent measure" and "Remembered phase choices"
 
-test('keeps the phases the person opened or collapsed, and follows the latest phase for the others', async () => {
+test('[nA1Nuh0urREWn9rdqiqLcq] keeps the phases the person opened or collapsed, and follows the latest phase for the others', async () => {
   await withSpentViews(async (beat) => {
     let current = breakdown()
     const { view } = await mountTimed({
@@ -872,7 +906,7 @@ test('keeps the phases the person opened or collapsed, and follows the latest ph
 const openPhases = (view: TestPanel, key: string) =>
   openBranches(view, `change-page-phase-chevron-${key}`)
 
-test('remembers the measure and the phases opened when the panel shows again', async () => {
+test('[5TPhGgF7WupHPncGyasJce] remembers the measure and the phases opened when the panel shows again', async () => {
   await withSpentViews(async (beat) => {
     const timed = await mountTimed({
       changes: [logged()],
@@ -909,7 +943,7 @@ test('shows the same measure in every worktree, as it is chosen for the whole pa
 })
 
 // change-page, "Phases button"
-test("expands every phase from the button that starts the view's header, then collapses them all", async () => {
+test("[dWOAQNqjnpYWpfhFRkKm0q] [1JKJMcveSQnqMZNKCgQbW9] [ztTM2gxoEYL9U9JTnLuOY0] [tHf1gHBgb9mKCjun0m5w5l] [Dmni1fPupP2kiPOtiSvKcR] expands every phase from the button that starts the view's header, then collapses them all", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -965,7 +999,7 @@ test("expands every phase from the button that starts the view's header, then co
   })
 })
 
-test('names a run by its model, version, effort and speed', () => {
+test('[28A9R8fLED6mTicRANf6Lp] [XVIn8pRXTSTFJrdXrwu2Vy] names a run by its model, version, effort and speed', () => {
   assert.deepEqual(
     [
       { model: 'claude-opus-5-5', effort: 'high' },
@@ -1004,7 +1038,7 @@ const onThreeRuns = (): TimingBreakdown => ({
   ],
 })
 
-test('lists the models under "Models" in the footer, each with its requests, amount and share', async () => {
+test('[VJFVugDtF1Oy1lkHznOngS] [RHlEqaqOvtx7NSGeP6k1Jt] [BTPkaHjmhG81GAhm7M8IJI] [28A9R8fLED6mTicRANf6Lp] [KAZUtzt6AopDipBuviYemz] [7zXeLDdeQqzOnhDYx09l6r] lists the models under "Models" in the footer, each with its requests, amount and share', async () => {
   await withSpentViews(async (beat) => {
     const { view, again } = await mountTimed({
       changes: [logged()],
@@ -1087,6 +1121,15 @@ test('lists the models under "Models" in the footer, each with its requests, amo
       shownAgain.find({ testId: 'change-page-models-chevron-logged' })?.label,
       'Collapse Models'
     )
+    assert.deepEqual(
+      ['tokens', 'wall'].map(
+        (branch) =>
+          shownAgain.find({ testId: `change-page-${branch}-chevron-logged` })
+            ?.label
+      ),
+      ['Expand Tokens', 'Expand Wall time'],
+      'and the others collapsed'
+    )
   })
 })
 
@@ -1106,7 +1149,7 @@ const withTokens = (more: Partial<TimingBreakdown> = {}): TimingBreakdown => ({
   ...more,
 })
 
-test('splits the cost by kind of token under "Tokens", whatever rows show', async () => {
+test('[qjAhRosB8JcYpLFyyTptkW] splits the cost by kind of token under "Tokens", whatever rows show', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1136,7 +1179,7 @@ test('splits the cost by kind of token under "Tokens", whatever rows show', asyn
   })
 })
 
-test('counts the tokens by kind when none of the requests can be priced', async () => {
+test('[k8uKLTDpVWKzuYFFfKFJ1C] counts the tokens by kind when none of the requests can be priced', async () => {
   await withSpentViews(async (beat) => {
     const use = [
       { ...opusTokens, fast: true as const, read: 60_000, w1h: 9_600 },
@@ -1154,10 +1197,14 @@ test('counts the tokens by kind when none of the requests can be priced', async 
       ['• Answers 10k', '10% of the tokens'],
       ['• Cache writes 10k', '10% of the tokens'],
     ])
+    assert.deepEqual(amount(view, 'change-page-tokens-leaf-amount-logged:1'), [
+      '60k',
+      ['60% of the tokens', 60],
+    ])
   })
 })
 
-test('leaves the footer as it is when the phases button opens and collapses every phase', async () => {
+test('[3QyOh02YgLVLVDv9Rvj98t] leaves the footer as it is when the phases button opens and collapses every phase', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1184,7 +1231,7 @@ test('leaves the footer as it is when the phases button opens and collapses ever
   })
 })
 
-test('leaves "Models" and "Tokens" out for a change whose log records no requests', async () => {
+test('[wo3qjERSoVjAmYubUL8AwE] leaves "Models" and "Tokens" out for a change whose log records no requests', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1197,7 +1244,7 @@ test('leaves "Models" and "Tokens" out for a change whose log records no request
   })
 })
 
-test('forgets the phases opened of a change a read no longer finds', async () => {
+test('[3ZtZ9PYxg2g3L2z0hbfoks] forgets the phases opened of a change a read no longer finds', async () => {
   await withSpentViews(async (beat) => {
     let found = true
     const { view } = await mountTimed({
@@ -1223,7 +1270,7 @@ test('forgets the phases opened of a change a read no longer finds', async () =>
 
 // change-page, "Header of the Spent view" and "What a full bar stands for on a page"
 
-test("stands over a page's phases, and says what a full bar of its rows stands for", async () => {
+test("[T6TwC0fERw9X0rTdT2kfEo] [L5Bx0NAhD5hpusWxY3edgk] [4gjy0s8SvsuyP06pFk4FJN] [Dmni1fPupP2kiPOtiSvKcR] [ChzGFa0v1LBJ4T3dGMH0YN] [hnBPYvoLSvSoRR1GNALcrv] [Qq0bftpaRbmwJLzib14Dkr] stands over a page's phases, and says what a full bar of its rows stands for", async () => {
   await withSpentViews(async (beat) => {
     const long = {
       ...breakdown(),
@@ -1285,7 +1332,7 @@ test("stands over a page's phases, and says what a full bar of its rows stands f
 })
 
 // change-page, "Spent view's measure": "A list that shows its tasks" and "Back to busy times"
-test('leaves a list that shows its tasks as it is on a press on the current entry, and has it follow a press on the other', async () => {
+test('[lU26fZHNHRhARnsd3SjasP] [u2FGVE1OvWm0Sl8WMisCDf] leaves a list that shows its tasks as it is on a press on the current entry, and has it follow a press on the other', async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1298,6 +1345,8 @@ test('leaves a list that shows its tasks as it is on a press on the current entr
       await goBack(view)
       return headerEntries(view)?.find(([, state]) => state === 'current')?.[0]
     }
+    /** What the change's row in that list ends with, after its name. */
+    const rowEnd = () => rowParts(changeRow(view, 'logged')).slice(1)
     await showTime(view, 'logged', beat)
     assert.deepEqual(
       [spentHead(view), applyAmount(view, 'logged')],
@@ -1310,18 +1359,27 @@ test('leaves a list that shows its tasks as it is on a press on the current entr
     )
     assert.equal(view.persisted.plugin?.rowAmounts, undefined)
     assert.equal(await listShows(), 'Tasks')
+    assert.deepEqual(rowEnd(), [
+      ['3', 'success'],
+      ['3 of 3 tasks done', 100, 'accent'],
+    ])
     await showTime(view, 'logged', beat)
     await showCosts(view)
     assert.equal(applyAmount(view, 'logged'), '$13')
     await pressHeader(view, 'busy', 'spent')
     assert.equal(applyAmount(view, 'logged'), '24m')
     assert.equal(await listShows(), 'Busy')
+    assert.deepEqual(rowEnd(), [
+      ['3 ·', 'muted'],
+      ['32m', 'success'],
+      ['100% of the longest time', 100, 'accent'],
+    ])
   })
 })
 
 // change-page, "Reading a change's time"
 
-test('reads a change\'s time only once its Spent view shows, with "Reading the time…" until it lands', async () => {
+test('[3pLeDkkWGzpfbQgxp5RSUn] [4fU55JOZiyvj0Nl3vDEc7a] reads a change\'s time only once its Spent view shows, with "Reading the time…" until it lands', async () => {
   await withSpentViews(async (beat) => {
     const later = deferred<TimingBreakdown>()
     const { view, asked } = await mountTimed({
@@ -1364,7 +1422,7 @@ test('reads a change\'s time only once its Spent view shows, with "Reading the t
   })
 })
 
-test('reads the time again only when a read of the changes finds the busy time changed, and not while hidden', async () => {
+test('[zGgduFryZaDM9GXq53eQyY] [HkIIp80Jx76kEZDVeiZqbQ] [ci9QoeKRxHaLDa2TgeCHdk] reads the time again only when a read of the changes finds the busy time changed, and not while hidden', async () => {
   await withSpentViews(async (beat) => {
     let busy = minutes(32)
     const { view, asked } = await mountTimed({
@@ -1408,7 +1466,7 @@ test('reads the time again only when a read of the changes finds the busy time c
   })
 })
 
-test('says why a read of the time failed, or keeps what an earlier read found', async () => {
+test('[6zumStWINjXktcQgiGIf9s] says why a read of the time failed, or keeps what an earlier read found', async () => {
   await withSpentViews(async (beat) => {
     const denied =
       "EACCES: permission denied, open '/repo/openspec/changes/logged/timing.jsonl'"
@@ -1503,7 +1561,7 @@ test('keeps the time that shows over an answer for another worktree, and reads i
 
 // change-page, "Spent view on a change's page"
 
-test("starts a change's Spent view at its page's left edge, and keeps the measure on another change's page", async () => {
+test("[4Cgq1TRaSnKsFeTxgM9wOx] [mBG5v0QKYPVxwMKP6sK4sa] [05vu5EzYzqjboxztCJXRaB] [kIrwnnaIoSi9ahTFsFPnrY] starts a change's Spent view at its page's left edge, and keeps the measure on another change's page", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged(), logged('second')],
@@ -1524,7 +1582,7 @@ test("starts a change's Spent view at its page's left edge, and keeps the measur
   })
 })
 
-test("keeps the footer's open branches when the page closes and opens again", async () => {
+test("[kjpSm6sBD9JXmheVMaP7s4] keeps the footer's open branches when the page closes and opens again", async () => {
   await withSpentViews(async (beat) => {
     const { view } = await mountTimed({
       changes: [logged()],
@@ -1555,7 +1613,7 @@ test("keeps the footer's open branches when the page closes and opens again", as
   })
 })
 
-test("shows a sample change's own breakdown, asking the worker for nothing", async () => {
+test("[IhyGqkjrBd706YAiZ7LtHU] shows a sample change's own breakdown, asking the worker for nothing", async () => {
   await withSpentViews(async (beat) => {
     const host = mockHost({ requests: {} })
     const view = await mountPanel({ host })
@@ -1678,7 +1736,7 @@ function underPhases(view: TestPanel): [number, number, string?][] {
   })
 }
 
-test('shows as many items of a long phase as fit, then a line that counts the others, and the footer', async () => {
+test('[78PSRc3xbwMxc33W3hwF5a] [nhj7CYFLHD98E4EaQKdu2M] shows as many items of a long phase as fit, then a line that counts the others, and the footer', async () => {
   await withSpentViews(async (beat) => {
     // "A long apply phase"
     const view = await showLong(beat, longBreakdown({ explore: 5, apply: 400 }))
@@ -1686,6 +1744,7 @@ test('shows as many items of a long phase as fit, then a line that counts the ot
     assert.deepEqual([n, others], [2, []])
     assert.ok(shown > 190 && shown < 230, `${shown} shown`)
     assert.equal(line, `${400 - shown} items aren't shown.`)
+    assert.ok(isMuted(view, line ?? ''))
     assert.ok(layoutSize(view) > 4800, `${layoutSize(view)} of 5,000`)
     // It starts where the items' text does.
     const left = 'change-page-items-left-long:2'
@@ -1708,7 +1767,7 @@ test('shows as many items of a long phase as fit, then a line that counts the ot
   })
 })
 
-test("shows the latest phase's items before those of the others from the top", async () => {
+test("[pEI8v5mVtYwTHPoTy73rxL] shows the latest phase's items before those of the others from the top", async () => {
   await withSpentViews(async (beat) => {
     // "The latest phase"
     const phases = { explore: true, apply: true, verify: true }
@@ -1739,7 +1798,7 @@ test("shows the latest phase's items before those of the others from the top", a
   })
 })
 
-test("shows every row of the footer's open branches before any item", async () => {
+test("[vtq2mGkOqcVmYwce9LbhCz] shows every row of the footer's open branches before any item", async () => {
   await withSpentViews(async (beat) => {
     // "Opening a branch of the footer"
     const view = await showLong(beat, longBreakdown({ apply: 400 }, 12))
@@ -1775,7 +1834,7 @@ const drawnPhases = (view: TestPanel) =>
     )
     .map(Number)
 
-test('counts the phases, and the rows of the footer, of a log that names more than fit', async () => {
+test('[wCR978X6LoSPmIVwTzGG34] counts the phases, and the rows of the footer, of a log that names more than fit', async () => {
   await withSpentViews(async (beat) => {
     // "More phases than fit", with long names in a script that takes 3 bytes for each letter
     const items = Object.fromEntries(
@@ -1799,6 +1858,7 @@ test('counts the phases, and the rows of the footer, of a log that names more th
       assert.deepEqual(underPhases(view), [[1000, ...latestItems]])
       const left = `${1000 - drawn.length} phases aren't shown. Collapse other phases to make room.`
       assert.equal(text(view, 'change-page-phases-left-long'), left)
+      assert.ok(isMuted(view, left))
       const keys = pageRows(view).map(({ key }) => key ?? '')
       const [latest, line] = [
         'change-page-phase-long:1000',

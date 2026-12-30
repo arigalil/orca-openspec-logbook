@@ -45,3 +45,11 @@ test('lists the plugin in the marketplace under its own name, from its own folde
     [[name, './claude-plugin']]
   )
 })
+
+// What Claude Code itself does on an install, which only a person who runs it can see.
+test.todo(
+  '[3ISSSeBSWLdFYq2o9rhYUg] is listed as installed and enabled after /plugin install in a chat'
+)
+test.todo(
+  "[fJHdd9mPf7OFGlH7ljuiBF] changes no file of the project once it is installed for the person's user"
+)

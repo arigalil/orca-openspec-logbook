@@ -40,7 +40,7 @@ const states = (
 }
 
 // change-list, "Parts of a change's progress"
-test('counts 15% for each planning artifact that is done, and the rest for the tasks', () => {
+test('[GMMsY7ms09lnwP0G6UvZLS] [UN4NiBlvwdOIWpZ4WfTQBr] [FxBcxC9NFGfbGPFwvAxlhA] [J746iV20pVlMYIqzHpRAJp] [BUwX9yMGljH1F4sbnuPN82] counts 15% for each planning artifact that is done, and the rest for the tasks', () => {
   const planned = ['proposal', 'specs', 'design', 'tasks']
   assert.deepEqual(
     {
@@ -62,7 +62,7 @@ test('counts 15% for each planning artifact that is done, and the rest for the t
   )
 })
 
-test('counts a skipped artifact as done, and a missing one once the change has tasks', () => {
+test('[USJ3z4Y793x60uB4hjTPx8] [7FAqZoAy6IozHkJlX0f9DB] counts a skipped artifact as done, and a missing one once the change has tasks', () => {
   const noSpecs = states(['proposal', 'design'], 'skipped')
   assert.equal(changeProgress(withTasks(0, 0, noSpecs)), 45)
   const noDesign = states(['proposal', 'specs', 'tasks'])
@@ -74,13 +74,13 @@ test('counts a skipped artifact as done, and a missing one once the change has t
   assert.equal(changeProgress(withTasks(0, 0, noDesign)), 30)
 })
 
-test('is at 100% only once every task is checked, and moves with the first one', () => {
+test('[MqT2YKy5xA47weGI9arKPv] [rFnBHSgg8toqfmqu6k1dcZ] is at 100% only once every task is checked, and moves with the first one', () => {
   assert.equal(changeProgress(withTasks(299, 300)), 99)
   assert.equal(changeProgress(withTasks(1, 300)), 46)
   assert.equal(changeProgress(withTasks(1, 300, [])), 1)
 })
 
-test('counts the tasks alone where the artifacts are unknown, and nothing without tasks', () => {
+test('[sh1cxfFys0qV7EfiJhJXI3] counts the tasks alone where the artifacts are unknown, and nothing without tasks', () => {
   assert.deepEqual(
     [0, 1, 4].map((checked) => changeProgress(withTasks(checked, 4, []))),
     [0, 25, 100]
@@ -94,7 +94,7 @@ test("gives an archived change's progress as an active one's", () => {
 })
 
 // change-page, "Progress line in parts"
-test("gives the parts in the change's order, each done, skipped or missing", () => {
+test("[Kc8dxnEs5BgpDZfgipx5Fv] [Kpmb3Vx3rIJWdoFSOcCXeP] gives the parts in the change's order, each done, skipped or missing", () => {
   const partsOf = (item: ReturnType<typeof withTasks>) =>
     planningParts(item).map(({ id, state }) => `${id} ${state}`)
   assert.deepEqual(partsOf(withTasks(0, 0, states(['proposal', 'design']))), [
@@ -110,7 +110,7 @@ test("gives the parts in the change's order, each done, skipped or missing", () 
 })
 
 // change-page, "Widths of a progress line's parts"
-test('is on the tasks once no artifact is missing, and until every one is checked', () => {
+test('[tzWtn1EoxLo2NVhfuHRRZk] [5gC5RcJmWpXRhhKc9QgUMM] [mvBbVYL2d57roTdjTDoDPc] [pWiU8kIy1CswzoBCfsycPZ] [FJkqHu4IOlaAT5y9vpqbF5] is on the tasks once no artifact is missing, and until every one is checked', () => {
   const planned = ['proposal', 'specs', 'design']
   const at = (done: readonly string[], specs?: ArtifactStatus) =>
     isOnTasks(withTasks(0, 0, states(done, specs)))
@@ -142,7 +142,7 @@ test('is on the tasks once no artifact is missing, and until every one is checke
   assert.equal(isOnTasks(withTasks(0, 4, noDesign)), true)
 })
 
-test('is not on the tasks of an archived change, also of one with tasks left or without any', () => {
+test('[HNHeQtzE1jqJbmx7SZfVkt] is not on the tasks of an archived change, also of one with tasks left or without any', () => {
   const groups = [group('1. Work', task('1.1', true), task('1.2', false))]
   assert.equal(isOnTasks(archived('2026-12-17-tidy-up', groups)), false)
   assert.equal(isOnTasks(archived('2026-12-17-tidy-up', [])), false)

@@ -46,7 +46,7 @@ test('shows the empty state in place of the list without changes', async () => {
   await done(view)
 })
 
-test('sums up the listed changes under the tabs, active or archived, without a progress line', async () => {
+test('[jRtEe8D0mOMeDhnAo3c2hp] [2HAvbknd7IuVU62kg5WfYL] [GSAmDOpipxtgNDE4CwT3MH] [ddqnd27vwbaKL82IziIMML] [tFvPzCAQQvJcmg5IYA3AuY] [8YFLdatUzFppPT6xCtKw4f] [NOqjA1Z2725X4jzdANF8xn] [YQLyFaAfNWePEgzWeGhTHL] [QQiR0emfLRuBdlKWCRA7g8] [7gb2c5p5bd6mwxveOPAlJX] sums up the listed changes under the tabs, active or archived, without a progress line', async () => {
   const daysAgo = (days: number) =>
     new Date(Date.now() - days * 24 * 60 * 60_000).toISOString()
   const work = (done: number, left: number) =>
@@ -156,10 +156,13 @@ test('sums up the listed changes under the tabs, active or archived, without a p
   await reload(view, active, [undated])
   await showTab(view, 'archived')
   assert.equal(dashboard(), 'Spent – Changes 0/1 +1 Tasks 0/1 +1')
+  // Without a date in its folder's name, a change counts as done all the same.
+  await reload(view, active, [archived('old-experiment', [work(1, 0)])])
+  assert.equal(dashboard(), 'Spent – Changes 1 Tasks 1')
   await done(view)
 })
 
-test("adds the listed changes' costs after their time spent, small and green, active or archived", async () => {
+test("[jRtEe8D0mOMeDhnAo3c2hp] [LGJpR6QfJlCThnKLaRmx3m] [QQiR0emfLRuBdlKWCRA7g8] adds the listed changes' costs after their time spent, small and green, active or archived", async () => {
   const work = (done: number, left: number) =>
     group(
       '1. Work',
@@ -207,7 +210,7 @@ test("adds the listed changes' costs after their time spent, small and green, ac
   await done(view)
 })
 
-test('shows zeros under the tabs for an empty list, and no dashboard on Specs', async () => {
+test('[PryNkJBYDEeojIq9rI5Uiw] [zpNNJ577OHJmC6STlERYwW] [T1NUMlFv5KkmLz4r0TjeMP] shows zeros under the tabs for an empty list, and no dashboard on Specs', async () => {
   const view = await mountWith([])
   const rows = () => rootKeys(view)
   for (const [tab, shown] of [
@@ -232,7 +235,7 @@ test('shows zeros under the tabs for an empty list, and no dashboard on Specs', 
   await done(view)
 })
 
-test("draws the list's dashboard as a change's page draws the change's", async () => {
+test("[jRtEe8D0mOMeDhnAo3c2hp] [2HAvbknd7IuVU62kg5WfYL] [MOm9q2eTbVvVOVgbAw0toW] [Ixkam5UnI40WQEVL2rAt59] [AmCpRGNC6f7L45htRo6vKh] draws the list's dashboard as a change's page draws the change's", async () => {
   // One change, so that both give the same time, tasks and progress.
   const view = await mountWith([worker()], sixArchived())
   const node = (key: string) =>
@@ -325,6 +328,34 @@ test("draws the list's dashboard as a change's page draws the change's", async (
   ])
   assert.deepEqual(rows('changes'), listRows)
   await showTab(view, 'active')
+  // "A narrow panel": no cell takes more than its share. A heading, and a value alone, end in an ellipsis. A value with a
+  // small text beside it keeps its width, and that text, which starts from nothing, ends in one.
+  assert.deepEqual(
+    ['spent', 'changes', 'tasks'].map((cell) => {
+      const { props, children } = node(`changes-dashboard-${cell}`)
+      const [heading, value] = boxes(children)
+      const [kept, beside] =
+        value?.type === 'Text' ? [value] : boxes(value?.children)
+      return {
+        least: props?.minWidth,
+        heading: heading?.props?.truncate,
+        value: [kept?.props?.shrink, kept?.props?.truncate],
+        ...(beside
+          ? {
+              beside: [
+                beside.props?.minWidth,
+                boxes(beside.children)[0]?.props?.truncate,
+              ],
+            }
+          : {}),
+      }
+    }),
+    [
+      { least: 0, heading: true, value: [undefined, true] },
+      { least: 0, heading: true, value: [false, undefined], beside: [0, true] },
+      { least: 0, heading: true, value: [false, undefined], beside: [0, true] },
+    ]
+  )
   await openPage(view, 'add-data-worker')
   assert.deepEqual(rows('change-page'), [
     'none',
@@ -346,7 +377,7 @@ test("draws the list's dashboard as a change's page draws the change's", async (
   await done(view)
 })
 
-test('shows an empty state without active changes, whose button puts the archived ones in its place', async () => {
+test('[VxPRldFESvJO5Iszpd9mgH] shows an empty state without active changes, whose button puts the archived ones in its place', async () => {
   const view = await mountWith([], sixArchived())
   assert.deepEqual([emptyState(view), tabs(view)], [noActive, tabsOn('active')])
   const button = view.find({ testId: 'changes-empty-switch' })
@@ -367,7 +398,7 @@ test('shows an empty state without active changes, whose button puts the archive
   await done(view)
 })
 
-test('shows one empty state at a time without any change, each tab its own', async () => {
+test('[6rasmVGIzuzUwZ7ypPooK3] shows one empty state at a time without any change, each tab its own', async () => {
   const view = await mountWith([], [])
   for (const [shown, tab] of [
     [noActive, 'active'],
@@ -386,7 +417,7 @@ test('shows one empty state at a time without any change, each tab its own', asy
   await done(view)
 })
 
-test('lists every active change, done, under way or without tasks, also once a reload finds the last task checked', async () => {
+test('[i6AGcecAdfO8UVtRmkWezu] [PuitGPqbk3TaqvXtrSMhay] lists every active change, done, under way or without tasks, also once a reload finds the last task checked', async () => {
   const tidyUp = change('tidy-up', [
     group('1. Work', task('1.1', true), task('1.2', true)),
   ])

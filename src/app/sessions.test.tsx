@@ -49,7 +49,10 @@ import { sessionsNodes } from '../widgets/changes/room'
 // The Sessions footer, as the person sees it: what it lists and how, and what its buttons do. When its chats are
 // read is in setup.test.ts, and how in src/entities/chat/data.test.ts.
 
-/** Mounts the panel on a worktree's `changes` and `archive`, with `chats` for the worker's answer or a function giving it. */
+/**
+ * Mounts the panel on a worktree's `changes` and `archive`, with `chats` for the worker's answer or a function giving it.
+ * A promise of the archive's changes holds the answer about them back.
+ */
 async function mountFooter(
   chats: MockRequests['openspec.chats'],
   {
@@ -58,7 +61,7 @@ async function mountFooter(
     plugin = {},
   }: {
     changes?: Change[]
-    archive?: Change[]
+    archive?: Change[] | Promise<Change[]>
     plugin?: Record<string, unknown>
   } = {}
 ): Promise<TestPanel> {
@@ -66,7 +69,11 @@ async function mountFooter(
     requests: {
       'openspec.mode': { dev: true },
       'openspec.changes': { kind: 'changes', changes },
-      'openspec.archive': { kind: 'changes', changes: archive, older: 0 },
+      'openspec.archive': async () => ({
+        kind: 'changes',
+        changes: await archive,
+        older: 0,
+      }),
       'openspec.chats': chats,
     },
   })
@@ -122,7 +129,7 @@ const twoOpen = chatsAnswer([
   openChat('b', { status: 'working' }),
 ])
 
-test('shows the footer under the tabs and a change page, below what scrolls, and not on About or the gallery', async () => {
+test('[ZfvG5Unb7LHpncgSJLkHpZ] [ymiTNKtY2qBnCnTI158KTU] [4g3l8thPS23a6uUdmXsZql] [eqPxi2wO5rphpbrw152qxD] shows the footer under the tabs and a change page, below what scrolls, and not on About or the gallery', async () => {
   const view = await mountFooter(twoOpen, { changes: [worker()] })
   const last = () => parts(view).at(-1)
   for (const tab of ['archived', 'specs', 'active'] as const) {
@@ -176,7 +183,7 @@ test('shows the footer under the tabs and a change page, below what scrolls, and
   await done(view)
 })
 
-test('shows no footer without a chat to list, before the first read, and where there are no changes to read', async () => {
+test('[QPk51ZaJrI70yAm6kEZz4a] [jFyWVKQGwZ7tFvYcQ73lxi] shows no footer without a chat to list, before the first read, and where there are no changes to read', async () => {
   for (const [what, chats] of [
     ['no chat', chatsAnswer([])],
     ['no worktree', { kind: 'no-worktree' }],
@@ -226,7 +233,7 @@ test('shows no footer without a chat to list, before the first read, and where t
   await done(view)
 })
 
-test('ends the heading with the marks of the open chats: a yellow dot for those that need the person, the dot that pulses for those working, gray for the idle ones', async () => {
+test('[vXG04UiH7JMOfivKESF5Lr] [hXIRVJWKgUMi16cbYjtbrq] [DDnkO5RVYHdkc82AfeJs0I] [f7aFy2DNkqhSGdEZlNKNNI] [pX2GpBWlcn4dd6HyPU32Jj] [6TveKT3mU2XSlDasHrSPld] [pAkz9DEVZUJENTPimy3nYp] [oKargnyjkG9usCOdrRHGTE] [6LNiyBqjPD9vFWjTqcU6Fo] ends the heading with the marks of the open chats: a yellow dot for those that need the person, the dot that pulses for those working, gray for the idle ones', async () => {
   const view = await mountFooter(twoOpen)
   assert.deepEqual(tones(view, 'sessions-heading'), [
     ['Sessions', 'plain'],
@@ -291,7 +298,7 @@ test('ends the heading with the marks of the open chats: a yellow dot for those 
   await done(closed)
 })
 
-test("puts the heading's last mark over the buttons of the rows under it, and a count of more at the edge", async () => {
+test("[4gD4uZxSPRUbrZEEV42WM5] puts the heading's last mark over the buttons of the rows under it, and a count of more at the edge", async () => {
   /** The widths of the boxes after the heading's marks and count. */
   const after = async (
     count: number,
@@ -325,7 +332,7 @@ test("puts the heading's last mark over the buttons of the rows under it, and a 
   )
 })
 
-test('draws two branches from the left edge, the open chats under the heading and the earlier ones under Earlier', async () => {
+test('[tv3CgTNSKy9YGNb0aKxKW5] [XieSNTzd7dBGh7nMi2yKgX] [eqPxi2wO5rphpbrw152qxD] draws two branches from the left edge, the open chats under the heading and the earlier ones under Earlier', async () => {
   const answer = chatsAnswer(
     [openChat('a', { changes: ['add-data-worker'] })],
     [earlierChat('b', 3, 'gone')]
@@ -385,7 +392,7 @@ test('draws two branches from the left edge, the open chats under the heading an
   await done(view)
 })
 
-test('lists each open chat with its mark, its title, shortened to fit, and its status in words', async () => {
+test('[jqZGGDnMMCc7IHidSV6s9q] [F585hpKrzQg2IDRAPYJqh4] [fhOuGshv9wLV2EcHrDIVt6] lists each open chat with its mark, its title, shortened to fit, and its status in words', async () => {
   const chats = [
     openChat('a', { status: 'needs-you' }),
     openChat('b', { status: 'working' }),
@@ -408,7 +415,7 @@ test('lists each open chat with its mark, its title, shortened to fit, and its s
   await done(view)
 })
 
-test("takes the theme's yellow for the dot that pulses, as that of the chat that needs the person has it by its tone", async () => {
+test("[SvYlRBxfp3ZBy1hMyvkkep] takes the theme's yellow for the dot that pulses, as that of the chat that needs the person has it by its tone", async () => {
   const view = await mountFooter(twoOpen)
   const lightDot = ['src/shared/ui/yellow-dot-light.png', 'image']
   for (const [colorScheme, dot] of [
@@ -430,7 +437,7 @@ test("takes the theme's yellow for the dot that pulses, as that of the chat that
 })
 
 // "Rows show neither" and "Rows show costs"
-test("shows a change's busy time or cost after its count, as its row in the list does, while rows show one", async () => {
+test("[dmv5LYzI3v3XyIXe7HhLf3] [IqEUcwmp9ejKr33n8En0Om] shows a change's busy time or cost after its count, as its row in the list does, while rows show one", async () => {
   const timed = { ...worker(4), busyMs: 46 * 60_000, cost: 19 }
   const alone = { ...change('no-tasks'), busyMs: 5 * 60_000, cost: 2 }
   const keys = [
@@ -521,15 +528,17 @@ const tasksOf = (checked: number, total: number) =>
     ...Array.from({ length: total }, (_, n) => task(`1.${n + 1}`, n < checked))
   )
 
-// "Rows show busy times" and "Under another view"
-test("ends a chat's change as its row on the Active tab while rows show busy times, under any view", async () => {
+// "Rows show costs", "Rows show busy times" and "Under another view"
+test("[dmv5LYzI3v3XyIXe7HhLf3] [IqEUcwmp9ejKr33n8En0Om] [SnLWfROjM5KeTYy2T4JT6Q] [oGAvfjlhxtDfwhfRxSm4gI] ends a chat's change as its row on the Active tab while rows show costs or busy times, under any view", async () => {
   const footer = {
     ...change('add-session-footer', [tasksOf(11, 15)]),
     busyMs: 31 * 60_000,
+    cost: 19,
   }
   const longest = {
     ...change('longest', [tasksOf(3, 3)]),
     busyMs: 124 * 60_000,
+    cost: 76,
   }
   const archivedKey = 'archive/2026-12-24-add-about-page'
   const view = await mountFooter(
@@ -551,6 +560,14 @@ test("ends a chat's change as its row on the Active tab while rows show busy tim
     ['11/15', 'warning'],
     ['11 of 15 tasks done', 85, 'warning'],
   ])
+  await pressHeader(view, 'cost')
+  const priced = [
+    ['11/15 ·', 'muted'],
+    ['$19', 'warning'],
+    ['25% of the highest cost', 25, 'warning'],
+  ]
+  assert.deepEqual(row(), priced)
+  assert.deepEqual(rowEnds(view, 'changes-row-add-session-footer'), priced)
   await pressHeader(view, 'busy')
   const timed = [
     ['11/15 ·', 'muted'],
@@ -573,7 +590,7 @@ test("ends a chat's change as its row on the Active tab while rows show busy tim
 })
 
 // "No times on the Active tab"
-test("keeps the count and the progress line of a chat's change while rows show busy times and no active change has one", async () => {
+test("[EVaXurNe1y5RSHESE4SUlK] keeps the count and the progress line of a chat's change while rows show busy times and no active change has one", async () => {
   const view = await mountFooter(
     chatsAnswer([openChat('a', { changes: ['no-log'] })]),
     {
@@ -589,7 +606,7 @@ test("keeps the count and the progress line of a chat's change while rows show b
 })
 
 // "No costs on the Active tab"
-test("keeps the count and the progress line of a chat's change while rows show costs and no active change has one", async () => {
+test("[jSvecii4QjYVM4mvT022Mm] keeps the count and the progress line of a chat's change while rows show costs and no active change has one", async () => {
   const view = await mountFooter(
     chatsAnswer([openChat('a', { changes: ['unpriced'] })]),
     {
@@ -606,7 +623,7 @@ test("keeps the count and the progress line of a chat's change while rows show c
   await done(view)
 })
 
-test('ends a change in one way in the footer and in the list, over busy times', async () => {
+test('[SnLWfROjM5KeTYy2T4JT6Q] ends a change in one way in the footer and in the list, over busy times', async () => {
   // One change with a busy time is enough for all to mute their counts, those without one too.
   const changes = [
     change('to-do', [tasksOf(1, 4)]),
@@ -656,7 +673,7 @@ test("marks a chat's changes with a muted bullet, whatever the chat's own mark s
   await done(view)
 })
 
-test("lists a chat's changes under it, with the counts the list shows, or archived", async () => {
+test("[rU8BVHoNQbAa82QBmdlPql] [PeH8dN0b2aDQL4XB336ZrB] [qBDAlpsAlHAHnUqNuLgQgh] lists a chat's changes under it, with the counts the list shows, or archived", async () => {
   const [half, whole] = [
     worker(4),
     change('update-readme', [group('1. Write', task('1.1', true))]),
@@ -721,7 +738,7 @@ test("lists a chat's changes under it, with the counts the list shows, or archiv
   await done(view)
 })
 
-test('opens an active change from the footer, over the tab that shows, and disables its button there', async () => {
+test('[5Nq6iqOAnbQnhdlGtR6Qnk] [mZ1Q1ieTeYizxy1goR3YOu] opens an active change from the footer, over the tab that shows, and disables its button there', async () => {
   const view = await mountFooter(
     chatsAnswer([
       openChat('a', { changes: ['add-data-worker', 'update-readme'] }),
@@ -753,30 +770,43 @@ test('opens an active change from the footer, over the tab that shows, and disab
   await done(view)
 })
 
-test('opens an archived change from the footer over the Archived tab, whose changes it reads', async () => {
+test('[Ce99v1h7cjySDgjyluwEho] opens an archived change from the footer over the Archived tab, whose changes it reads', async () => {
   const old = archived('2026-12-24-add-about-page', [
     group('1. Page', task('1.1', true)),
   ])
+  const reading = deferred<Change[]>()
   const view = await mountFooter(
     chatsAnswer([openChat('a', { changes: [changeKey(old)] })]),
     {
       changes: [worker()],
-      archive: [old],
+      archive: reading.promise,
     }
   )
   const asked = () =>
     changeRequests(view.host).filter(({ name }) => name === 'openspec.archive')
       .length
+  const busy = () => view.find({ type: 'Spinner' })?.props.label
   assert.equal(asked(), 0)
-  await view.press({ testId: `sessions-open-a-${changeKey(old)}` })
+  const opening = view.press({ testId: `sessions-open-a-${changeKey(old)}` })
+  await drawn()
+  // Its page shows at once, busy until the archive is read.
+  assert.deepEqual(
+    [pageTitle(view), busy()],
+    ['add-about-page Archived', 'Reading changes']
+  )
+  reading.resolve([old])
+  await opening
   await view.settled()
-  assert.deepEqual([asked(), pageTitle(view)], [1, 'add-about-page Archived'])
+  assert.deepEqual(
+    [asked(), pageTitle(view), busy()],
+    [1, 'add-about-page Archived', undefined]
+  )
   await goBack(view)
   assert.deepEqual(tabs(view).at(1), ['Archived', true])
   await done(view)
 })
 
-test('lists the earlier chats under a branch that starts collapsed, with how long ago each was active', async () => {
+test('[f7aFy2DNkqhSGdEZlNKNNI] [gDGP6BFL87pW3ryY7JU7JY] [74eOuGUDabVSdqWNWmHLM3] lists the earlier chats under a branch that starts collapsed, with how long ago each was active', async () => {
   const answer = chatsAnswer(
     [openChat('a')],
     [earlierChat('b', 3, 'add-data-worker'), earlierChat('c', 50, 'gone')]
@@ -831,7 +861,7 @@ test('lists the earlier chats under a branch that starts collapsed, with how lon
     ['sessions-children-chats']
   )
   await done(none)
-  // Without an open one, the heading stands over Earlier alone, with no line and no divider, and hides it.
+  // Without an open one, the heading stands over Earlier alone, with no line and no divider, and hides and shows it.
   const alone = await mountFooter(chatsAnswer([], [earlierChat('b', 3)]))
   assert.deepEqual(
     [heading(alone), footerRows(alone)],
@@ -845,10 +875,12 @@ test('lists the earlier chats under a branch that starts collapsed, with how lon
   )
   await alone.press({ testId: 'sessions-toggle' })
   assert.deepEqual([heading(alone), footerRows(alone)], ['Sessions', []])
+  await alone.press({ testId: 'sessions-toggle' })
+  assert.deepEqual(footerRows(alone), ['Earlier 1'])
   await done(alone)
 })
 
-test('counts the chats left out in a muted line in their place', async () => {
+test('[DDnkO5RVYHdkc82AfeJs0I] [mpA7HEuP4yTAYqrqxVNp1o] counts the chats left out in a muted line in their place', async () => {
   const ten = Array.from({ length: 10 }, (_, n) => n)
   const answer = chatsAnswer(
     ten.map((n) => openChat(`open-${n}`)),
@@ -865,10 +897,11 @@ test('counts the chats left out in a muted line in their place', async () => {
     ['● Chat open-9 idle', '2 more', 'Earlier 14']
   )
   assert.deepEqual([shown.length, shown.at(-1)], [23, '4 more'])
+  assert.deepEqual(tones(view, 'sessions-more-earlier'), [['4 more', 'muted']])
   await done(view)
 })
 
-test("hides a chat's changes and shows them again, one chat at a time, also once it is closed", async () => {
+test("[xP8viUQSSqhzVcy5xkXqBX] [B5saVBbpAY6qMNomhpOjHs] [XieSNTzd7dBGh7nMi2yKgX] hides a chat's changes and shows them again, one chat at a time, also once it is closed", async () => {
   const [a, b] = [
     openChat('a', { changes: ['one', 'two'], moreChanges: 1 }),
     openChat('b', { changes: ['three'] }),
@@ -942,7 +975,7 @@ test("hides a chat's changes and shows them again, one chat at a time, also once
   await done(again)
 })
 
-test("goes to an open chat's terminal with the button at the end of its row, and says why where Orca can't", async () => {
+test("[65imeiaAh455Z8QemlqGXv] [CqCyVUMkjTeFSoSSvev4ww] goes to an open chat's terminal with the button at the end of its row, and says why where Orca can't", async () => {
   const chats = chatsAnswer(
     [openChat('a', { terminalId: 'terminal-a' }), openChat('b')],
     [earlierChat('c', 1, 'add-data-worker')]
@@ -1001,7 +1034,7 @@ test("goes to an open chat's terminal with the button at the end of its row, and
   await done(view)
 })
 
-test('hides the open chats and Earlier with the heading, and keeps what was chosen for each for the next run', async () => {
+test('[6LNiyBqjPD9vFWjTqcU6Fo] [tv3CgTNSKy9YGNb0aKxKW5] [rXF7QHD5TdW38AUZEj0WCz] hides the open chats and Earlier with the heading, and keeps what was chosen for each for the next run', async () => {
   const answer = chatsAnswer(twoOpen.open, [earlierChat('c', 2, 'gone')])
   const view = await mountFooter(answer)
   const toggle = () => view.find({ testId: 'sessions-toggle' })?.props
@@ -1112,7 +1145,7 @@ test('counts for more with long titles and names, and for as much at least as th
   }
 })
 
-test('keeps the chats when a read fails, under a line that says why, and the changes without a warning', async () => {
+test('[AWAlRTrvfOHqpMQt7bNrQU] [0BSNmodkx3bDqEtFe42FLX] keeps the chats when a read fails, under a line that says why, and the changes without a warning', async () => {
   let fails = false
   const view = await mountFooter(
     () => {
@@ -1148,7 +1181,7 @@ test('keeps the chats when a read fails, under a line that says why, and the cha
   await done(first)
 })
 
-test('lists the sample chats with the sample changes, of which each names one, and reads none', async () => {
+test('[vPamgHjPqO798EiMTxCMkM] lists the sample chats with the sample changes, of which each names one, and reads none', async () => {
   const view = await mountFooter(chatsAnswer([openChat('mine')]))
   assert.deepEqual(footerRows(view), ['● Chat mine idle'])
   const asked = chatRequests(view.host)

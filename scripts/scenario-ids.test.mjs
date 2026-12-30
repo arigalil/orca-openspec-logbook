@@ -1,6 +1,6 @@
-// Tests for the scenario IDs that openspec/config.yaml asks for, as in `#### Scenario: [PAGE-003] …`. To
-// OpenSpec an ID is only a part of the title, so it accepts the same one from two branches. Scenarios without
-// an ID, as all those from before the rule, are left out.
+// Tests for the scenario IDs that openspec/config.yaml asks for, 22 random letters and digits each, as in
+// `#### Scenario: [<id>] …`. To OpenSpec an ID is only a part of the title, so it accepts the same one twice, and none
+// at all.
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const specs = 'openspec/specs/*/spec.md'
-const scenario = /^#### Scenario: *\[([A-Z][A-Z0-9]*-\d+)\].*$/gm
+const archived = 'openspec/changes/archive/*/specs/*/spec.md'
+const scenario = /^#### Scenario: *\[([0-9A-Za-z]{22})\].*$/gm
 
 /** Each match of `pattern` in the files of `glob`: its text, the ID in it and its file. */
 const find = (glob, pattern) =>
@@ -21,8 +22,26 @@ const lines = (found) => found.map(({ text, file }) => `${file}: ${text}`)
 
 const current = find(specs, scenario)
 
-test('finds the main specs', () => {
+test('finds the main specs and the archived ones', () => {
   assert.notEqual(globSync(specs, { cwd: root }).length, 0)
+  assert.notEqual(globSync(archived, { cwd: root }).length, 0)
+})
+
+test('has an ID on each scenario of the main specs and the archive', () => {
+  const all = find(`{${specs},${archived}}`, /^#### Scenario:(.*)$/gm)
+  const hasId = ({ text }) =>
+    /^#### Scenario: \[[0-9A-Za-z]{22}\] \S/.test(text)
+  assert.deepEqual(lines(all.filter((found) => !hasId(found))), [])
+})
+
+test('has one title for each scenario ID, in the main specs and all changes', () => {
+  // A title never changes, so a second one means an ID used again, perhaps one that only the archive still has.
+  const all = find('openspec/{specs,changes/**/specs}/*/spec.md', scenario)
+  const byId = Object.values(Object.groupBy(all, ({ id }) => id))
+  const clashes = byId.filter(
+    (uses) => new Set(uses.map(({ text }) => text)).size > 1
+  )
+  assert.deepEqual(lines(clashes.flat()), [])
 })
 
 test('has each scenario ID on one scenario, in the main specs and the active changes', () => {
@@ -41,7 +60,7 @@ test('has a test that names each scenario ID of the main specs', () => {
   // A `test.todo` is enough here: it stands for a scenario that only a person can check by eye.
   const named = find(
     '{src,scripts,claude-plugin}/**/*.test.{ts,tsx,mjs}',
-    /\[([A-Z][A-Z0-9]*-\d+)\]/g
+    /\[([0-9A-Za-z]{22})\]/g
   )
   const tested = new Set(named.map(({ id }) => id))
   assert.deepEqual(lines(current.filter(({ id }) => !tested.has(id))), [])

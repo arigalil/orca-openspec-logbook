@@ -122,7 +122,7 @@ test('runs one read at a time, and one more for all those asked for meanwhile, w
   )
 })
 
-test('keeps the note when a read fails, and shows the next that works', async () => {
+test('[eq3N0GHz2Z1CE4CqLbPOvA] keeps the note when a read fails, and shows the next that works', async () => {
   await withReads(
     [
       () => ({ note: 'Payment retries' }),

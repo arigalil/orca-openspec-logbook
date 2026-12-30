@@ -6,6 +6,7 @@ import type { DocumentId } from '../../shared/openspec'
 import { parseDesign, parseProposal } from '../../shared/openspec'
 import type { Beat, DocumentsWorktree } from '../../testing'
 import {
+  allText,
   change,
   documentRequests,
   group,
@@ -16,11 +17,15 @@ import {
   nextRead,
   nodes,
   ownFiles,
+  pageRows,
   pressEntry,
+  rowParts,
   showDocument,
   sizeOf,
   task,
   withDocuments,
+  words,
+  wordsOf,
 } from '../../testing'
 import { designShape } from './design-view'
 import { partNodes } from './document-view'
@@ -82,13 +87,43 @@ function drawnNodes(view: TestPanel): number {
 const isWhole = (view: TestPanel) =>
   nodes(view).some(({ key }) => /-whole-first/.test(key ?? ''))
 
-for (const document of ['proposal', 'design'] as const) {
-  test(`counts at least the nodes that each ${document} of this repository draws with all of it open, and draws it in rows`, async () => {
+/** The words of `text`, but for the signs that `words` puts around code and Orca's Markdown. */
+const plainWords = (text: string) =>
+  wordsOf(text.replace(/<\/?(?:pre|md)>/g, ''))
+
+/** What the design of the change "first" shows, as [the title of a section's or a decision's row, the words under it]. */
+function shownParts(view: TestPanel) {
+  const parts: [unknown, string[]][] = []
+  for (const row of pageRows(view))
+    if (/^change-page-(design-section|decision)-first:/.test(row.key ?? ''))
+      parts.push([rowParts(row)[0]?.[0], []])
+    else parts.at(-1)?.[1].push(...plainWords(words(row)))
+  return parts
+}
+
+/** The same as the design `text` has it, without the languages of its code blocks, which only color them. */
+const writtenParts = (text: string) =>
+  parseDesign(text.replace(/^( *```)[\w+#.-]+$/gm, '$1')).sections.flatMap(
+    ({ title, blocks, decisions = [] }) =>
+      [{ title, blocks }, ...decisions].map((part) => [
+        part.title,
+        plainWords(allText(part.blocks)),
+      ])
+  )
+
+for (const [document, long, thousands] of [
+  ['proposal', '', '[thgvMH93SjFiA9P5rAqZlT] '],
+  ['design', '[c562Uu1qB508YQJBCFtAhw] ', '[ZhCaVNCbJRYM6kX7no5za7] '],
+] as const) {
+  test(`${long}counts at least the nodes that each ${document} of this repository draws with all of it open, and draws it in rows`, async () => {
     await withDocuments(async (beat) => {
       for (const { name, text } of ownFiles(`${document}.md`)) {
         const { view } = await mountOpen({ document, text, beat })
         const [most, drawn] = [counted(document, text), drawnNodes(view)]
         assert.equal(isWhole(view), false, `${name}: ${most}`)
+        // "A long design", the longest of them: each section's and decision's row shows, with its text under it.
+        if (document === 'design')
+          assert.deepEqual(shownParts(view), writtenParts(text), name)
         assert.ok(
           drawn > 20 && most >= drawn,
           `${name}: ${most} counted, ${drawn} drawn`
@@ -104,7 +139,7 @@ for (const document of ['proposal', 'design'] as const) {
 
   // change-page, "A design of many parts" and "A proposal of many parts"
 
-  test(`fits the largest ${document} of this repository, all of it open, over the longest Sessions footer`, async () => {
+  test(`${long}fits the largest ${document} of this repository, all of it open, over the longest Sessions footer`, async () => {
     await withDocuments(async (beat) => {
       const sizes = ownFiles(`${document}.md`).map(({ text }) => ({
         text,
@@ -127,7 +162,7 @@ for (const document of ['proposal', 'design'] as const) {
     })
   })
 
-  test(`draws a ${document} of 2,000 items whole, over the longest Sessions footer, and goes on updating`, async () => {
+  test(`${thousands}draws a ${document} of 2,000 items whole, over the longest Sessions footer, and goes on updating`, async () => {
     await withDocuments(async (beat) => {
       const items = Array.from(
         { length: 2000 },
@@ -144,6 +179,11 @@ for (const document of ['proposal', 'design'] as const) {
       assert.deepEqual(
         view.findAll({ type: 'Markdown' }).map(({ props }) => props.content),
         [text.trim()]
+      )
+      assert.deepEqual(
+        pageRows(view).map(({ key }) => key),
+        [`change-page-${document}-whole-first:1`],
+        "no section's row beside it"
       )
       assert.ok(layoutSize(view) <= mostInLayout, `${layoutSize(view)} in all`)
       // Its next edit shows.

@@ -59,7 +59,7 @@ test('prices nothing when the model of a row has no rates', () => {
   )
 })
 
-test('prices nothing when a row ran in fast mode', () => {
+test('[Ae0k17g2MS3AFqii64k3x3] prices nothing when a row ran in fast mode', () => {
   assert.equal(
     costOf([{ model: 'claude-opus-5-5', fast: true, out: 10 }]),
     undefined

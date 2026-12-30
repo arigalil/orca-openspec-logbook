@@ -3,11 +3,13 @@
 
 import type { TestPanel } from 'orca/testing'
 import { assert, mockHost, test } from 'orca/testing'
+import { sampleArchivedChanges, sampleChanges } from '../../entities/change'
 import type { Change } from '../../shared/openspec'
 import {
   archived,
   boxes,
   change,
+  changeRequests,
   changeRow,
   done,
   focus,
@@ -63,9 +65,13 @@ function rowEndOf(view: TestPanel, key: string): unknown[][] {
   return parts.slice(parts.findIndex(([words]) => words === name) + 1)
 }
 
+/** What comes last in the row of the change keyed `key`, after all that `rowEndOf` gives, by its key. */
+const lastOf = (view: TestPanel, key: string) =>
+  boxes(changeRow(view, key)?.children).at(-1)?.key
+
 // "Rows with times or costs"
 
-test('ends a row with its muted count, a dot, its busy time and a bar, and no progress line of its tasks', async () => {
+test('[2gZAqnWn3JxbAgwiCbODJu] ends a row with its muted count, a dot, its busy time and a bar, and no progress line of its tasks', async () => {
   const view = await mountAmounts(
     [{ ...change('write-notes', [tasks(2, 11)]), busyMs: 185_000 }],
     'time'
@@ -83,7 +89,7 @@ test('ends a row with its muted count, a dot, its busy time and a bar, and no pr
   await done(view)
 })
 
-test("ends an archived change's row the same way over costs", async () => {
+test("[5vC4EVW0OFz6bjEp4N4gxl] [CAlbOem69KWi3V6C9j3837] ends an archived change's row the same way over costs", async () => {
   const name = '2026-12-17-show-costs'
   const view = await mountAmounts(
     [{ ...archived(name, [tasks(22, 22)]), busyMs: minute, cost: 12.35 }],
@@ -95,10 +101,41 @@ test("ends an archived change's row the same way over costs", async () => {
     ['$12', 'success'],
     ['100% of the highest cost', 100, 'accent'],
   ])
+  const openButton = `changes-open-archive/${name}`
+  assert.equal(lastOf(view, `archive/${name}`), openButton)
   await done(view)
 })
 
-test('ends a row without the time or the cost with its muted count alone, and one without tasks with no count', async () => {
+// "Costs read with the changes": "Sample changes"
+test('[SA2kUrhOAIPS8Xpka0x0xa] shows the costs of the sample changes with times, reading nothing from the worktree', async () => {
+  const view = await mountPanel()
+  await pressHeader(view, 'cost')
+  assert.deepEqual(
+    sampleChanges
+      .filter(({ busyMs }) => busyMs !== undefined)
+      .map(({ name }) => text(view, `changes-row-${name}`)),
+    ['add-openspec-panel 16 · $37', 'show-change-time 7/11 · $6']
+  )
+  // Each archived one has a time, and one of them a request that the rates can't price: its row has its count alone.
+  await showTab(view, 'archived')
+  await pressHeader(view, 'cost')
+  assert.deepEqual(
+    sampleArchivedChanges.map(({ name, busyMs }) => [
+      busyMs !== undefined,
+      text(view, `changes-row-archive/${name}`),
+    ]),
+    [
+      [true, 'pin-header-and-scroll-body 5 · $736'],
+      [true, 'show-archive-dates 3 · $3'],
+      [true, 'try-html-panel 2/3'],
+      [true, 'note-panel-limits $1'],
+    ]
+  )
+  assert.deepEqual(changeRequests(view.host), [])
+  await done(view)
+})
+
+test('[80xPTe7D6g5w4ScBA3wZmi] [cri9l7QriwGtbsNe5yrEAH] [svNM7xODrAzCFpBcT8evDB] [l0ioOzcRQfpz7YGPxAqfDt] ends a row without the time or the cost with its muted count alone, and one without tasks with no count', async () => {
   const changes = [
     { ...change('logged', [tasks(1, 2)]), busyMs: 60 * minute },
     // Its rough span of days is no busy time.
@@ -116,6 +153,10 @@ test('ends a row without the time or the cost with its muted count alone, and on
   ])
   assert.deepEqual(rowEndOf(view, 'nothing'), [])
   assert.deepEqual(rowEndOf(view, 'no-time'), [['4', 'muted']])
+  assert.deepEqual(
+    ['no-log', 'no-tasks'].map((key) => lastOf(view, key)),
+    ['changes-open-no-log', 'changes-open-no-tasks']
+  )
   await done(view)
   // Over costs, a change with a time that can't be priced has none, next to one that has a cost.
   const costs = await mountAmounts(
@@ -126,7 +167,7 @@ test('ends a row without the time or the cost with its muted count alone, and on
   await done(costs)
 })
 
-test("puts the bars in the progress lines' column, and ends every row's text before it, also without a bar", async () => {
+test("[SPu2N25B3i2hhUNTgZrZR2] puts the bars in the progress lines' column, and ends every row's text before it, also without a bar", async () => {
   const changes = [
     { ...change('long', [tasks(3, 14)]), busyMs: 379 * minute },
     { ...change('short', [tasks(1, 1)]), busyMs: minute },
@@ -162,7 +203,7 @@ test("puts the bars in the progress lines' column, and ends every row's text bef
 })
 
 // "Colors of a count": "Beside a time or a cost"
-test('writes the counts beside times as it does those of tasks alone, but always muted', async () => {
+test('[sBbO2od9RsBvaJ7vX0cEyA] writes the counts beside times as it does those of tasks alone, but always muted', async () => {
   const changes = [
     change('under-way', [tasks(2, 11)]),
     change('not-started', [tasks(0, 4)]),
@@ -184,7 +225,7 @@ test('writes the counts beside times as it does those of tasks alone, but always
 })
 
 // "Colors of a row's time or cost"
-test('shows the amount and its bar green for a finished change, and yellow for any other', async () => {
+test('[4onf6Z2CGlIcDCsAcZxdwH] [rhQwMz109y4vz2e2B6NDek] [sWO5bAAmynZIKSGN8PKMga] shows the amount and its bar green for a finished change, and yellow for any other', async () => {
   const changes = [
     change('finished', [tasks(22, 22)]),
     change('under-way', [tasks(2, 11)]),
@@ -224,7 +265,7 @@ const barsOf = (view: TestPanel, changes: readonly Change[]) =>
       ?.slice(0, 2)
   )
 
-test('fills each bar to its share of the longest time or the highest cost, and names it so', async () => {
+test('[Q32wTJJL84hPjmwhGoQ4He] [TCZKqKJTlKx0Sx1uVHzTa5] fills each bar to its share of the longest time or the highest cost, and names it so', async () => {
   const times = await mountAmounts(three, 'time')
   assert.deepEqual(barsOf(times, three), [
     ['100% of the longest time', 100],
@@ -241,7 +282,7 @@ test('fills each bar to its share of the longest time or the highest cost, and n
   await done(costs)
 })
 
-test("measures an active change's bar by all the active ones, and never by the archive", async () => {
+test("[YYarKmDnkTLumTeGVNoxcQ] measures an active change's bar by all the active ones, and never by the archive", async () => {
   const active = [
     { ...worker(6), name: 'finished', busyMs: 120 * minute },
     { ...worker(2), name: 'to-do', busyMs: 30 * minute },
@@ -254,7 +295,7 @@ test("measures an active change's bar by all the active ones, and never by the a
   await done(view)
 })
 
-test('leaves a bar just under the largest not full', async () => {
+test('[IUFRim4u4PNkjgW3NvWyKu] leaves a bar just under the largest not full', async () => {
   const two = [100, 99.9].map((cost, n) => ({ ...three[n], cost }) as Change)
   const view = await mountAmounts(two, 'cost')
   assert.deepEqual(
@@ -281,7 +322,7 @@ const paidTasks = [
 
 // "Choosing what rows show": "Straight to the costs", "Back to the tasks" and "Each tab its own"; "Times at the end of
 // rows": "Active changes"
-test("ends the rows of each tab with what its own header's entry names, and with their tasks again after Tasks", async () => {
+test("[qfpPLAEQGnrmGXEBGyJl4n] [5vC4EVW0OFz6bjEp4N4gxl] [Pr7j8Y93Z7EaRSVowebXt8] [PT13iDUc2xxLdAbS3KTec6] [5L4TJ3jG9oJOf2XObdQPb9] [tpCv3vvcBovZWq84mPYziQ] [E8PgMEVpxeGGs4J9mTpf7j] [pboB0KdPvPl9JM8aScz4H6] ends the rows of each tab with what its own header's entry names, and with their tasks again after Tasks", async () => {
   const name = '2026-12-17-paid'
   const view = await mountWith(
     [paid('active-paid')],
@@ -324,7 +365,7 @@ test("ends the rows of each tab with what its own header's entry names, and with
 })
 
 // "List dashboard": "Whatever the rows show"; "Spent cell by what rows show": "Over a list that shows costs"
-test('keeps the cells of both dashboards as they are, with no button, whatever the rows show', async () => {
+test('[qCF6vTyF5kH2iyg4dlQ94U] [OxPdlgUXptzImQVz1mIbdB] keeps the cells of both dashboards as they are, with no button, whatever the rows show', async () => {
   const view = await mountWith(
     [paid('active-paid')],
     [{ ...paid('2026-12-17-paid'), archived: true }]
@@ -351,7 +392,7 @@ test('keeps the cells of both dashboards as they are, with no button, whatever t
 })
 
 // "When the list header shows": "No log in a list" and "A log without time yet"
-test('shows the tasks of a list without a time, whatever was chosen, and its times once it has one', async () => {
+test('[XHOZU4yJSIBlOGo4eGMEbr] [Wb3xcBFKwQYFQwyZXjy5vh] shows the tasks of a list without a time, whatever was chosen, and its times once it has one', async () => {
   const started = (busyMs?: number): Change => ({
     ...change('started', [tasks(1, 2)]),
     ...(busyMs === undefined ? {} : { busyMs }),
@@ -380,7 +421,7 @@ test('shows the tasks of a list without a time, whatever was chosen, and its tim
 })
 
 // "Lists without the chosen time or cost"
-test('shows the tasks of a list without a cost while the person chose costs, its times on a press, and the costs of the next list', async () => {
+test('[n30gq0M1MEVcJ9rX20WN4T] [8udYCzMNVZtM2QHqkv6Dip] [PYHyTFSpiuXnFsnKRxYL5R] shows the tasks of a list without a cost while the person chose costs, its times on a press, and the costs of the next list', async () => {
   const unpriced = { ...change('unpriced', [tasks(1, 2)]), busyMs: 185_000 }
   const finished = { ...change('finished', [tasks(3, 3)]), busyMs: minute }
   const name = '2026-12-17-paid'
@@ -416,7 +457,7 @@ const shownIn = (view: TestPanel) => [
 ]
 
 // "Hidden and shown again" and "Two worktrees"
-test('remembers what rows show, whatever set of changes shows', async () => {
+test('[dmb8EPaSp5TAKJTxgSIZhf] [2cCmhUBz0xyHIyEmR0nST3] remembers what rows show, whatever set of changes shows', async () => {
   let view = await mountWith([paid('one')])
   assert.deepEqual(shownIn(view), ['Tasks', 'one 2/4'])
   await pressHeader(view, 'cost')
@@ -445,7 +486,7 @@ test('remembers what rows show, whatever set of changes shows', async () => {
 })
 
 // "Costs beside the tasks in an earlier version" and "Tasks hidden in an earlier version"
-test('shows what an earlier version was left with: its times or costs, and the tasks where it hid them alone', async () => {
+test('[rtBqVkxDe9bd1MkRAYp0nn] [6DaAkqxj8AW74V3cly8q8d] shows what an earlier version was left with: its times or costs, and the tasks where it hid them alone', async () => {
   for (const [plugin, shown] of [
     [{ rowAmount: 'cost', rowTasks: true }, ['Cost', 'one 2/4 · $4']],
     [{ rowAmount: 'time', rowTasks: false }, ['Busy', 'one 2/4 · 3m']],
@@ -457,6 +498,8 @@ test('shows what an earlier version was left with: its times or costs, and the t
       { persisted: { plugin } }
     )
     assert.deepEqual(shownIn(view), shown, JSON.stringify(plugin))
+    // The tasks come back with their progress line.
+    if (shown[0] === 'Tasks') assert.deepEqual(rowEndOf(view, 'one'), paidTasks)
     // Both lists start from it.
     await showTab(view, 'archived')
     assert.deepEqual(

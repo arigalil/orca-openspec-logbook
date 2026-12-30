@@ -9,7 +9,7 @@
   - `engines.orca` `>=1.4.248` and no capabilities;
   - one panel `openspec` titled "OpenSpec", with icon `layers`, entry `src/panel.tsx` and `ui: "components"`.
 
-  Verify that `orca plugin validate . --json` exits 0 and that `orca plugin inspect . --json` shows one panel and no capabilities.
+  Verify that `orca plugin validate . --json` exits 0 and that `orca plugin inspect . --json` shows one panel and no capabilities. Covers [n79HMCBQTQLf7iCp4516Vg], [k4O9ZqSKQxCsx6np55mU9k], [4NoHQ8FGlOezBsgE6vcMAS].
 - [x] 1.4 Generate the typings with `orca plugin types .`. Verify that `npx -p typescript tsc -p .` exits 0 and that `.orca/` stays out of `git status`.
 - [x] 1.5 In `CLAUDE.md`, replace the note saying there is no application code with the plugin's commands:
   - `orca plugin types .`
@@ -23,20 +23,20 @@
 
 ## 2. Load the plugin and pin the header
 
-- [x] 2.1 Load the plugin for development with `orca plugin dev watch . --check --shot .orca/shots --json` in a background terminal. When it stops with `approval_required`, show the person what the approval would grant, and re-run with `--approve <fingerprint>` only after they agree. Verify that the approval lists no capabilities and that the watch prints `reloaded` with no `check` issues.
+- [x] 2.1 Load the plugin for development with `orca plugin dev watch . --check --shot .orca/shots --json` in a background terminal. When it stops with `approval_required`, show the person what the approval would grant, and re-run with `--approve <fingerprint>` only after they agree. Verify that the approval lists no capabilities and that the watch prints `reloaded` with no `check` issues. Covers [4NoHQ8FGlOezBsgE6vcMAS].
 - [x] 2.2 Replace the template's counter panel and its test with the layout from design decision 5:
   - a root `Box direction="column" height="100%"`;
   - a header row holding the title, as `Text size="xs" weight="semibold"` reading "OpenSpec";
   - a `Separator`;
   - a body `Box grow scroll="y"` filled with temporary lines taller than the panel.
 
-  Add a test that fails if the title moves inside the scrolling body. Verify that `orca plugin test . --json` passes.
-- [x] 2.3 Check the pinned header in Orca. Verify that a panel shot (`orca plugin shot local.openspec-tracker --panel openspec --json`; panel shots take no `--height`) shows the header above a body that overflows the panel and is clipped at its own bottom edge, and that scrolling the panel in Orca keeps the header in place. If the header scrolls away, stop and re-plan the panel as an `html` panel (design decision 5) before starting group 3.
+  Add a test that fails if the title moves inside the scrolling body. Verify that `orca plugin test . --json` passes. Covers [5humUHU4VadBIhSBX5D1XR], [3TJS1fR40Y9ugTXam4grqT].
+- [x] 2.3 Check the pinned header in Orca. Verify that a panel shot (`orca plugin shot local.openspec-tracker --panel openspec --json`; panel shots take no `--height`) shows the header above a body that overflows the panel and is clipped at its own bottom edge, and that scrolling the panel in Orca keeps the header in place. If the header scrolls away, stop and re-plan the panel as an `html` panel (design decision 5) before starting group 3. Covers [3TJS1fR40Y9ugTXam4grqT].
 
 ## 3. Header
 
-- [x] 3.1 Add `IconButton icon="refresh" size="xs" label="Refresh"` inside a fixed 24x24 `Box` at the end of the header row. Extend the panel test to find a button labeled "Refresh" in the same row as the title. Verify that `orca plugin test . --json` passes with no errors and no warnings (warnings would mean props or components Orca drops).
-- [x] 3.2 Compare the header with the Agents panel at the same sidebar width, in light and dark themes, using `orca plugin shot . --window` or the person's side-by-side look. Verify that the title text and the Refresh button are the same size as the Agents panel's (12px semibold, 24px).
+- [x] 3.1 Add `IconButton icon="refresh" size="xs" label="Refresh"` inside a fixed 24x24 `Box` at the end of the header row. Extend the panel test to find a button labeled "Refresh" in the same row as the title. Verify that `orca plugin test . --json` passes with no errors and no warnings (warnings would mean props or components Orca drops). Covers [5humUHU4VadBIhSBX5D1XR], [3wRRZgh48hiJoXOhla1N1i].
+- [x] 3.2 Compare the header with the Agents panel at the same sidebar width, in light and dark themes, using `orca plugin shot . --window` or the person's side-by-side look. Verify that the title text and the Refresh button are the same size as the Agents panel's (12px semibold, 24px). Covers [fnuKX81jnLuYVSu0sx6wV5].
 
 ## 4. Refresh
 
@@ -45,17 +45,17 @@
   - it returns to false after the load settles, including when the load rejects;
   - a second `refresh` call during a pending load doesn't call the loader again.
 
-  Verify that `orca plugin test . --json` passes.
+  Verify that `orca plugin test . --json` passes. Covers [TLiD4BjhXkt0FW5kSVIZoV].
 - [x] 4.2 Wire the header slot so that pressing Refresh calls `refresh` with a loader that resolves at once, and the slot shows `Spinner label="Refreshing" labelHidden` instead of the button while `refreshing` is true. Extend the panel test to cover two cases:
   - pressing Refresh reports no errors;
   - setting `refreshing` shows the spinner in place of the button.
 
-  Verify that `orca plugin test . --json` passes.
+  Verify that `orca plugin test . --json` passes. Covers [pN8z4XN6HwXF2Ki7mDsmUM], [TLiD4BjhXkt0FW5kSVIZoV].
 - [x] 4.3 Note in `CLAUDE.md` that `src/refresh.ts` is where loading plugs in: the data change replaces the instant loader with a request to the plugin's worker. Verify that the note names the file and its `refresh(load)` entry point.
 
 ## 5. Empty state
 
-- [x] 5.1 Replace the temporary lines in the body with `EmptyState title="Nothing to show yet" description="OpenSpec changes will show up here."`. Extend the panel test to find the empty state on first mount and again after pressing Refresh. Verify that `orca plugin test . --json` and `orca plugin check . --json` pass.
+- [x] 5.1 Replace the temporary lines in the body with `EmptyState title="Nothing to show yet" description="OpenSpec changes will show up here."`. Extend the panel test to find the empty state on first mount and again after pressing Refresh. Verify that `orca plugin test . --json` and `orca plugin check . --json` pass. Covers [rQus7oNtilTIKLyXwK6GUL], [6N1uIph5aHupNpKSr3Xh0Z].
 
 ## 6. Integration check
 
@@ -72,7 +72,7 @@
   - the header, Refresh button and empty state look right in light and dark themes;
   - `orca plugin inspect . --json` lists no capabilities.
 
-  Verify that every scenario has either been observed or is covered by a passing test.
+  Verify that every scenario has either been observed or is covered by a passing test. Covers [n79HMCBQTQLf7iCp4516Vg], [k4O9ZqSKQxCsx6np55mU9k], [5humUHU4VadBIhSBX5D1XR], [3wRRZgh48hiJoXOhla1N1i], [3TJS1fR40Y9ugTXam4grqT], [pN8z4XN6HwXF2Ki7mDsmUM], [TLiD4BjhXkt0FW5kSVIZoV], [4NoHQ8FGlOezBsgE6vcMAS], [fnuKX81jnLuYVSu0sx6wV5], [rQus7oNtilTIKLyXwK6GUL], [6N1uIph5aHupNpKSr3Xh0Z].
 
 ## Workflow follow-up
 

@@ -118,6 +118,16 @@ function currentEntries(view: TestPanel, name: string) {
   ]
 }
 
+/** The entries of a change's strip whose names are muted, as all but the current one's are. */
+const mutedEntries = (view: TestPanel, name: string) =>
+  view
+    .findAll({ type: 'Text' })
+    .filter(
+      ({ path, props }) =>
+        path.includes(`/change-page-artifacts-${name}/`) && props.muted
+    )
+    .map((item) => item.text)
+
 /** How the boxes around a strip's entries size them: [grow, width, minWidth, shrink, maxWidth]. */
 function entryWidths(view: TestPanel, key: string) {
   return boxes(stripParts(view, key).entries?.children).map(({ props }) => [
@@ -173,7 +183,7 @@ function line(view: TestPanel, key: string) {
 
 // The artifact strip: change-page's "Artifact strip".
 
-test('shows Tasks, Log and Artifacts under the dashboard, as list rows on one row, with no button after them', async () => {
+test('[qnQHlrHKtAEHHdi6uecQYb] [t2dC9PgduXSIWlbIKXITWy] shows Tasks, Log and Artifacts under the dashboard, as list rows on one row, with no button after them', async () => {
   // "Artifacts in progress".
   const states = artifacts({
     proposal: 'done',
@@ -307,7 +317,7 @@ test('shows Tasks, Log and Artifacts under the dashboard, as list rows on one ro
   await done(view)
 })
 
-test('disables Tasks while its artifact is blocked or skipped, and Artifacts while all of its own are', async () => {
+test('[ZkrnHO3CnrzxnXHBkBWXod] [KTuuSV9YKuutKsKKCBgovJ] [D41S9H52GAX6nmXH98cMlw] [w7EQeZ1aYkgX1YWXb8HRh1] disables Tasks while its artifact is blocked or skipped, and Artifacts while all of its own are', async () => {
   const view = await mountWith([
     // "Blocked and skipped artifacts".
     change(
@@ -363,7 +373,7 @@ test('disables Tasks while its artifact is blocked or skipped, and Artifacts whi
 
 // change-page's "Log entry".
 
-test('enables Log only for a change with a timing log', async () => {
+test('[turmf34BVUF6SbnE5fkuQp] [U9gxvmZ8ARJjHV2vfYOga1] [T7m9HWmNuQhDtIjHMHgIFF] enables Log only for a change with a timing log', async () => {
   // "A change with a timing log", "A rough span only" and "No time at all".
   const work = [group('1. Work', task('1.1', false))]
   const view = await mountWith([
@@ -383,7 +393,7 @@ test('enables Log only for a change with a timing log', async () => {
   await done(view)
 })
 
-test('keeps the task groups and Tasks current when a disabled entry is pressed', async () => {
+test('[S4fXMMzoAkLrsDDkOB3A5G] keeps the task groups and Tasks current when a disabled entry is pressed', async () => {
   // "A disabled entry", in "Change views".
   const work = [
     group('1. Plan', task('1.1', true)),
@@ -407,7 +417,7 @@ test('keeps the task groups and Tasks current when a disabled entry is pressed',
   await done(view)
 })
 
-test('marks the chosen entry, keeps it on a second press, and shows Tasks while the chosen one is disabled', async () => {
+test('[tYAbcK6TpbsE6sBaUHnMMS] [SjUrO5Uqn6TpQSEp5QOY88] [aRfN132O7Pm8SjyY6Gsb7T] marks the chosen entry, keeps it on a second press, and shows Tasks while the chosen one is disabled', async () => {
   // "Showing the time" and "Back to Tasks from the time", and "An entry disabled since" in "Remembered view".
   const work = [group('1. Work', task('1.1', false))]
   const logged = { ...change('logged', work), busyMs: 13 * 60_000 }
@@ -416,6 +426,7 @@ test('marks the chosen entry, keeps it on a second press, and shows Tasks while 
   assert.deepEqual(currentEntries(view, 'logged'), ['Tasks'])
   await pressEntry(view, 'logged', 'log')
   assert.deepEqual(currentEntries(view, 'logged'), ['Log', 'Spent'])
+  assert.deepEqual(mutedEntries(view, 'logged'), ['Tasks', 'Artifacts'])
   // Its Spent view: no sample breakdown is kept for this change (see `sampleTimings`).
   assert.equal(text(view, 'change-page-time-none-logged'), 'No timing log.')
   // A second press changes nothing, as for any tab.
@@ -436,7 +447,7 @@ test('marks the chosen entry, keeps it on a second press, and shows Tasks while 
 
 // change-page's "Log row".
 
-test("shows the Log row under the strip, from the left edge to the right, with the change's time tree under it", async () => {
+test("[4gjy0s8SvsuyP06pFk4FJN] [SjUrO5Uqn6TpQSEp5QOY88] [uwgoZ59uOdrxNrtd4A2xFv] shows the Log row under the strip, from the left edge to the right, with the change's time tree under it", async () => {
   // "The row for the first time": the sample change has a breakdown (see `sampleTimings`), so nothing is read.
   const key = 'show-change-time'
   const view = await mountWith([
@@ -464,7 +475,7 @@ test("shows the Log row under the strip, from the left edge to the right, with t
 
 // change-page's "Change views" and "Artifacts row".
 
-test("shows the view of the entry pressed in a change's strip, and of the artifact pressed in its row, for that change alone", async () => {
+test("[O04oVkUttEe2mk2UvDbAda] [Tp8WLik5MC9bXwwXsr8P2o] [0dwPJQ1OvolBLxsSjQGauf] [la6qVjnpPaExlKTZcgNwK9] [3wbdCzXtsmEl5LUDEDidl6] [JNWPVSrnnNpODCRtGXarog] [X2t63Y3imC6eoZmCWDnrAK] [zirGMIhzBbYFZLK50qzvic] [FLTNjqkVSrxNCUwmk9f1G4] shows the view of the entry pressed in a change's strip, and of the artifact pressed in its row, for that change alone", async () => {
   const work = () => [
     group('1. Plan', task('1.1', true)),
     group('2. Build', task('2.1', false)),
@@ -516,11 +527,29 @@ test("shows the view of the entry pressed in a change's strip, and of the artifa
     keepsWidth(3),
     keepsWidth(3),
   ])
+  // All three stay on one row, and each name ends in an ellipsis where it doesn't fit.
+  const { entries } = stripParts(view, 'change-page-artifact-row-first')
+  assert.deepEqual(
+    [entries?.props?.direction, entries?.props?.wrap],
+    ['row', undefined]
+  )
+  assert.deepEqual(
+    view
+      .findAll({ type: 'Text' })
+      .filter(({ path }) => path.includes('/change-page-artifact-row-first/'))
+      .map((item) => [item.text, item.props.truncate]),
+    [
+      ['Proposal', true],
+      ['Specs', true],
+      ['Design', true],
+    ]
+  )
 
   // "Choosing Design": its view (see design-view.test.tsx), and Design current in the row while Artifacts is in the strip.
   await pressArtifact(view, 'first', 'design')
   assert.equal(text(view, 'change-page-view-first'), 'No design yet.')
   assert.deepEqual(currentEntries(view, 'first'), ['Artifacts', 'Design'])
+  assert.deepEqual(mutedEntries(view, 'first'), ['Tasks', 'Log'])
 
   // Specs: its muted line.
   await pressArtifact(view, 'first', 'specs')
@@ -561,7 +590,7 @@ test("shows the view of the entry pressed in a change's strip, and of the artifa
   await done(view)
 })
 
-test('disables blocked and skipped artifacts in the row, and shows the first enabled one once the chosen one is', async () => {
+test('[r1jFiXzVdaF9d62evDaDoE] [UgPYdraS1dT02zmon4xr8r] [w7EQeZ1aYkgX1YWXb8HRh1] [5KlTvFmyrHXDILSVAp8jjb] disables blocked and skipped artifacts in the row, and shows the first enabled one once the chosen one is', async () => {
   // "Blocked and skipped artifacts in the row" and "A choice disabled since".
   const work = [group('1. Work', task('1.1', false))]
   const view = await mountWith([
@@ -576,6 +605,16 @@ test('disables blocked and skipped artifacts in the row, and shows the first ena
       })
     ),
     change('later', work),
+    change(
+      'to-write',
+      [],
+      artifacts({
+        proposal: 'done',
+        specs: 'ready',
+        design: 'done',
+        tasks: 'blocked',
+      })
+    ),
   ])
   await openPage(view, 'blocked')
   await pressEntry(view, 'blocked', 'artifacts')
@@ -587,8 +626,19 @@ test('disables blocked and skipped artifacts in the row, and shows the first ena
   await assert.rejects(pressArtifact(view, 'blocked', 'specs'), /disabled/)
   await assert.rejects(pressArtifact(view, 'blocked', 'design'), /disabled/)
   assert.equal(text(view, 'change-page-view-blocked'), 'No proposal yet.')
-
   await goBack(view)
+
+  // "Artifacts still to write": the specs are ready, so they can be chosen, and the tasks blocked.
+  await openPage(view, 'to-write')
+  await pressEntry(view, 'to-write', 'artifacts')
+  assert.deepEqual(artifactRow(view, 'to-write'), [
+    ['Proposal', true, false],
+    ['Specs', false, false],
+    ['Design', false, false],
+  ])
+  assert.deepEqual(strip(view, 'to-write')[0], ['Tasks', false, true])
+  await goBack(view)
+
   await openPage(view, 'later')
   await pressEntry(view, 'later', 'artifacts')
   await pressArtifact(view, 'later', 'specs')
@@ -643,7 +693,7 @@ test("keeps the dashboard's progress row over each view of a change's page", asy
 })
 
 // change-page's "Expanding the change's groups": "Another view"
-test('shows the groups button only with the Tasks view, keeping the tabs in place', async () => {
+test('[LJqM8rZa7LPEVWwkEya33H] shows the groups button only with the Tasks view, keeping the tabs in place', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   const strip = 'change-page-artifacts-add-data-worker'
@@ -665,7 +715,7 @@ test('shows the groups button only with the Tasks view, keeping the tabs in plac
 
 // change-page's "Place of the buttons that expand all": "Over the sections" and "From Proposal to Specs"
 
-test('starts the Artifacts row with the button that expands all, over the chevrons, and keeps its place empty on Specs', async () => {
+test('[d7NuetcOGQucs7gPGuMVch] [ZLk5vbsq7TLk7RDH8OAYpo] [HISh58NXaU3r25FJTX22S5] [5FqlkzcQkV5YtDChI1pZxF] [xhWIeRDOIzpNS2D3OzGalr] [dqQwwQLQgRA42oUKYAybjD] starts the Artifacts row with the button that expands all, over the chevrons, and keeps its place empty on Specs', async () => {
   const key = 'add-data-worker'
   const row = `change-page-artifact-row-${key}`
   const view = await mountWith([worker()])
@@ -694,6 +744,8 @@ test('starts the Artifacts row with the button that expands all, over the chevro
   const before = places()
   await pressArtifact(view, key, 'specs')
   assert.deepEqual(stripStart(view, row), [28, false, []])
+  // "Another artifact": there is no file to open, so that button goes too, with its divider.
+  assert.deepEqual(stripEnd(view, row), [33, false, []])
   assert.deepEqual(places(), before)
   // The design has a button of its own there.
   await pressArtifact(view, key, 'design')
@@ -711,7 +763,7 @@ test('starts the Artifacts row with the button that expands all, over the chevro
 
 // change-page's "Remembered view".
 
-test("shows a change's chosen view again when its page opens again and when the panel shows again", async () => {
+test("[AzCViMAcvMflKoup8VyYu1] [xOo75DtIyHajpJaUAc8xeA] [P2dezW33l1qS91YvYPfkPp] [JNWPVSrnnNpODCRtGXarog] shows a change's chosen view again when its page opens again and when the panel shows again", async () => {
   // "Page closed and opened" and "Hidden and shown again": the panel opens on the page left open.
   let view = await mountWith([{ ...worker(), busyMs: 60_000 }])
   await openPage(view, 'add-data-worker')
@@ -747,10 +799,17 @@ test("shows a change's chosen view again when its page opens again and when the 
     'Artifacts',
     'Design',
   ])
+  // "The last choice comes back": with its view under the row.
+  assert.equal(
+    view.find({
+      testId: 'change-page-design-section-chevron-add-data-worker:1',
+    })?.label,
+    'Collapse Context'
+  )
   await done(view)
 })
 
-test('shows a view saved before the Artifacts and Log entries as the entry that holds it now, with that view chosen', async () => {
+test('[BBvBuVUf44yDBgUJN2M6tL] [lHbQBLhqw5EciFyh635nVH] shows a view saved before the Artifacts and Log entries as the entry that holds it now, with that view chosen', async () => {
   // "A view saved before the Artifacts entry", and "A Spent view saved before the Log entry".
   const memory = {
     'add-data-worker': { view: 'design' },
@@ -868,7 +927,7 @@ function fillOf(view: TestPanel, key: string): unknown {
   return boxes(line?.children)[1]?.props?.border ?? null
 }
 
-test('fills the lines of changes and groups in yellow while tasks are left, and in the accent once all are checked', async () => {
+test('[RdbQibHBmJ38wp1xjgkgyK] [pNQHIobSYAPLLjtPQS0g8p] [Osfm6dYUoLMIfHwuLBgpdt] [GXo6GBROpTXwp4UUltKFaG] fills the lines of changes and groups in yellow while tasks are left, and in the accent once all are checked', async () => {
   const [ticked, left] = [task('1.1', true), task('1.2', false)]
   const groups = [
     group('1. All', ticked, ticked),
@@ -909,7 +968,7 @@ test('fills the lines of changes and groups in yellow while tasks are left, and 
   await done(view)
 })
 
-test("shows the share of checked tasks as a line in the dashboard on a change's page", async () => {
+test("[HyGu70piZH4v1zN6qGUkHX] [pWiU8kIy1CswzoBCfsycPZ] shows the share of checked tasks as a line in the dashboard on a change's page", async () => {
   const view = await mountWith(
     [worker(), worker(4), change('add-view-switcher')].map((item, i) => ({
       ...item,
@@ -1001,7 +1060,7 @@ test("shows the share of checked tasks as a line in the dashboard on a change's 
   await done(view)
 })
 
-test("steps a change's task groups from the header over them, and no other change's, an archived one's too", async () => {
+test("[OggSIEydSGiKv8VAfeqjG4] steps a change's task groups from the header over them, and no other change's, an archived one's too", async () => {
   const readme = change('update-readme', [
     group('1. Docs', task('1.1', false)),
     group('2. Links', task('2.1', false)),
@@ -1043,7 +1102,7 @@ test("steps a change's task groups from the header over them, and no other chang
   await done(view)
 })
 
-test('gives every chevron and expander the same tooltip, Expand or Collapse, and keeps their names', async () => {
+test('[sykOtj9Aj4iFSEu4pS5Q55] [UVwd2DAqMzmEiYhyL6XwaO] [UvhrBUeVlD3nWTm1s04Nn1] gives every chevron and expander the same tooltip, Expand or Collapse, and keeps their names', async () => {
   const view = await mountWith([worker()])
   // Each of them in drawing order as [what it is, its accessible name, its tooltip]: "Expand" on each
   // closed one and "Collapse" on each open one. The buttons that open the page and step all the groups are neither.
@@ -1085,7 +1144,7 @@ test('gives every chevron and expander the same tooltip, Expand or Collapse, and
   await done(view)
 })
 
-test('draws a full line as a full Progress with a muted 100%, and an empty one as a plain muted pill with a muted 0%', async () => {
+test('[OXt1lqO1rU2tOmp13LRMe8] [RJRtzgQjcYTxDLqJJuZUzn] draws a full line as a full Progress with a muted 100%, and an empty one as a plain muted pill with a muted 0%', async () => {
   const view = await mountWith([
     change('all-done', [
       group('1. Done', task('1.1', true), task('1.2', true)),
@@ -1153,7 +1212,7 @@ async function underLine(
   return texts
 }
 
-test("starts a change's progress row with its busy time, all muted, and the count and percentage at the end", async () => {
+test("[HyGu70piZH4v1zN6qGUkHX] [OXt1lqO1rU2tOmp13LRMe8] [iqFa1q8abqBROeI5uCwTlh] [dA4lqZmqdZJDJ0WYsN1739] [F6n4LiGj15IvBsAAWerrla] [hD3SHLv1i4FG29LhCfKqUJ] [Z7087zxFcTtZlaRhuO1HL4] starts a change's progress row with its busy time, all muted, and the count and percentage at the end", async () => {
   const minutes = (count: number) => count * 60_000
   const eleven = [
     group(
@@ -1218,7 +1277,7 @@ test("starts a change's progress row with its busy time, all muted, and the coun
 
 // change-list, "Times at the end of rows" and "Costs at the end of rows"; change-page, "Times button in a change's Spent cell"
 // change-list, "Times at the end of rows" and "Costs at the end of rows"
-test("shows the changes', groups' and tasks' busy times, then their costs, as the list's header or the page's has them", async () => {
+test("[tpCv3vvcBovZWq84mPYziQ] [pboB0KdPvPl9JM8aScz4H6] [UEaLFfbQ1v9LNvyVuNeKfv] [YeoKiuIUy3w9ZKmXDl9x3A] [fItTCuQ5vZ8Tg4Kc7r1d5k] [GIs2ifwFM2ZDR0PPUlG5IS] [2zQHSL6lSxGxrF8Jr44qxY] shows the changes', groups' and tasks' busy times, then their costs, as the list's header or the page's has them", async () => {
   const timed = () => [
     group(
       '1. Work',
@@ -1355,7 +1414,7 @@ test("shows the changes', groups' and tasks' busy times, then their costs, as th
 })
 
 // change-list, "Spent cell"
-test("keeps a page's Spent cell as a list's is, the time with the cost and no button, whatever rows show", async () => {
+test("[LGJpR6QfJlCThnKLaRmx3m] [OxPdlgUXptzImQVz1mIbdB] [PVlpM9pLEt8BgEXwCHDYVH] [Q3KCRxsoimJT5Y34c0jPxd] [5gThLLp7QA7cRMAS2RLtkC] [SkPqUPUDruLQ5LCO2qVdJ2] [ZdjMbyyI9Wjrm6FJIOaGO7] keeps a page's Spent cell as a list's is, the time with the cost and no button, whatever rows show", async () => {
   const work = () => [
     group(
       '1. Work',
@@ -1393,6 +1452,18 @@ test("keeps a page's Spent cell as a list's is, the time with the cost and no bu
   await check()
   await openArchived(view, name)
   await check()
+  // "A narrow cell", on the Archived tab, which shows now: the time keeps its width, and the cost ends in an ellipsis.
+  const spentCell = nodes(view).find(
+    ({ key }) => key === 'changes-dashboard-spent'
+  )
+  const [time, cost] = boxes(boxes(spentCell?.children).at(-1)?.children)
+  assert.deepEqual(
+    [
+      [time?.props?.shrink, cost?.props?.minWidth],
+      boxes(cost?.children).map(({ props }) => props?.truncate),
+    ],
+    [[false, 0], [true]]
+  )
   await done(view)
   // "Neither": "Spent" and a dash, whatever rows show.
   const noLog = await mountWith(
@@ -1420,7 +1491,7 @@ test("keeps a page's Spent cell as a list's is, the time with the cost and no bu
 })
 
 // change-list, "Long times in the Spent cell"
-test('rounds a busy time of 10h or more to whole hours under "Spent", after a small muted "≈", whatever rows show', async () => {
+test('[MIO6OxvP5SDiYpqVr4Sb3I] [T6TwC0fERw9X0rTdT2kfEo] [cSVGL9MfwumXVp0g2QCt0k] rounds a busy time of 10h or more to whole hours under "Spent", after a small muted "≈", whatever rows show', async () => {
   const work = () => [group('1. Work', task('1.1', true))]
   const hours = (h: number, m: number) => (h * 60 + m) * 60_000
   const view = await mountWith(
@@ -1555,7 +1626,7 @@ test('reads the old choice of a scope until the person first makes the one for i
   await done(view)
 })
 
-test('rounds the percentage in the progress row to a whole number, but never to an end it has not reached', async () => {
+test('[lJvILkT5ubOgkz2F5W2ZOH] rounds the percentage in the progress row to a whole number, but never to an end it has not reached', async () => {
   // "A share that rounds to an end".
   const tasks = (checked: number) => [
     group(
@@ -1573,7 +1644,7 @@ test('rounds the percentage in the progress row to a whole number, but never to 
   }
 })
 
-test('starts an archived change\'s progress row with "<1d" when it was archived the day it was created, and its archive date in the middle', async () => {
+test('[BaMeyj4Z5DhHH7NOuYGi9a] starts an archived change\'s progress row with "<1d" when it was archived the day it was created, and its archive date in the middle', async () => {
   // "Less than a day". The date as Orca writes its own, without the year while it is the current one.
   const year = new Date().getFullYear()
   const name = `${year}-12-17-quick-fix`
@@ -1595,7 +1666,7 @@ test('starts an archived change\'s progress row with "<1d" when it was archived 
   await done(view)
 })
 
-test("starts a change's progress row with its time and cost, a dot apart, and an archived change's with its days in the middle", async () => {
+test("[iqFa1q8abqBROeI5uCwTlh] [hD3SHLv1i4FG29LhCfKqUJ] [cBKKkefW7mRlAC279X07Zg] [aE16dEkOsY5U73aFkSIHha] starts a change's progress row with its time and cost, a dot apart, and an archived change's with its days in the middle", async () => {
   const year = new Date().getFullYear()
   const name = `${year}-12-19-show-spent-times`
   const tidy = [group('1. Tidy', task('1.1', true))]
@@ -1662,7 +1733,7 @@ test("starts a change's progress row with its time and cost, a dot apart, and an
   await done(view)
 })
 
-test("starts an archived change's progress row with its archive date alone without a time", async () => {
+test("[4Gy9QHeNxTwipBpeoysx3x] [nOaPF05KD8mqrd3u8BIsob] starts an archived change's progress row with its archive date alone without a time", async () => {
   const view = await mountWith(
     [],
     [
@@ -1694,7 +1765,7 @@ test("starts an archived change's progress row with its archive date alone witho
 
 // Groups, tasks, the read-only checklist and changes without tasks.
 
-test('lists the task groups with their counts, leaving out groups without tasks', async () => {
+test('[VEmBzx2ZyWKPS3mxn8SrnC] [6crcvD5b5EZJWuEU7EcdK0] [ChppMPKYl17uMDhpsciEWC] [x4Tzmp9GBlWAFsszZz53F3] [NTEpzNm4YIIEFfNK9eek5n] [gWNnwg2YnKhP4FNz1tqiZs] lists the task groups with their counts, leaving out groups without tasks', async () => {
   const view = await mountWith([
     change('add-data-worker', [
       group('1. Worker entry', task('1.1', true), task('1.2', true)),
@@ -1767,7 +1838,7 @@ test('lists the task groups with their counts, leaving out groups without tasks'
   await done(view)
 })
 
-test('opens and collapses a group from its chevron, named after the group', async () => {
+test('[a1eSPWdB1PzWmTsBGLgSS2] [iSod4xOfqAIU4voAyUBLM2] opens and collapses a group from its chevron, named after the group', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   const chevron = () =>
@@ -1809,7 +1880,7 @@ test('opens and collapses a group from its chevron, named after the group', asyn
   await done(view)
 })
 
-test('shows each task with its mark, its number and the first line of its text', async () => {
+test('[xgHx6medC7fyQXZuuH3188] [pQDTUXzUDM2dChkh0AmWSk] [0MUZf8hcxt4VFlOp7depVz] [YGcZIglkdalBtLwTfSxYsS] [fkOVag7W0KdW9kzS11byE3] [vXG04UiH7JMOfivKESF5Lr] shows each task with its mark, its number and the first line of its text', async () => {
   const long =
     "Parse each change's `tasks.md` into task groups, keeping `## ` headings as titles and every `- [ ] X.Y` line as a task.\n- nested bullet\n\nVerify with fixtures."
   const view = await mountWith([
@@ -1873,7 +1944,7 @@ test('shows each task with its mark, its number and the first line of its text',
   await done(view)
 })
 
-test("shows a task's full text in its row while its details show, each line on its own", async () => {
+test("[MvKdPbIeEd9qMS49cphmUs] [ufc5Vrvm7vnAzwdHjzzBai] [MrCpJ3vyTR7pqYOTiO68k6] [5yprubRqHgEZYXE3MCUB5N] shows a task's full text in its row while its details show, each line on its own", async () => {
   const long =
     "Parse each change's `tasks.md` into task groups, keeping every `- [ ] X.Y` line as a task.\nVerify with `fixtures`.\n\nThen a last line."
   const view = await mountWith([
@@ -1970,7 +2041,7 @@ test("keeps a task's number when its details show and it has no text", async () 
   await done(view)
 })
 
-test("keeps the checklist read-only: a task row's only control is its details expander", async () => {
+test("[3YBjuuowSU52FUmOdBu0xK] keeps the checklist read-only: a task row's only control is its details expander", async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   for (let n = 1; n <= 3; n++) {
@@ -2011,7 +2082,7 @@ test("keeps the checklist read-only: a task row's only control is its details ex
   await done(view)
 })
 
-test("shows and hides a task's details from the expander at the end of its row", async () => {
+test("[0MUZf8hcxt4VFlOp7depVz] [MvKdPbIeEd9qMS49cphmUs] [ufc5Vrvm7vnAzwdHjzzBai] [eAVoa4VlGL8s7Rfh5WfE3h] shows and hides a task's details from the expander at the end of its row", async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   // Group 2 holds the first unchecked task, so it is open: its first task is 2.1.
@@ -2090,7 +2161,7 @@ test("shows and hides a task's details from the expander at the end of its row",
   await done(view)
 })
 
-test("says in the name of a task's details button that the task is done, and not in its tooltip", async () => {
+test("[UvhrBUeVlD3nWTm1s04Nn1] [JEGizd5h4l4vf1R3NbuMIw] says in the name of a task's details button that the task is done, and not in its tooltip", async () => {
   // Task 2.1 is done and 2.2 isn't.
   const view = await mountWith([worker(3)])
   await openPage(view, 'add-data-worker')
@@ -2137,7 +2208,7 @@ test('shows tasks that repeat a number, as a mistyped tasks.md can', async () =>
   await done(view)
 })
 
-test('says "No tasks yet." under the artifacts of a change without task groups', async () => {
+test('[4UMNnnfOOBDiSbhMU4BkBS] says "No tasks yet." under the artifacts of a change without task groups', async () => {
   const states = artifacts({
     proposal: 'done',
     specs: 'ready',
@@ -2165,7 +2236,7 @@ test('says "No tasks yet." under the artifacts of a change without task groups',
 
 // Changes without artifacts, such as those on a schema other than spec-driven.
 
-test("gives a task's full text and its first line, without code marks", () => {
+test("[0MUZf8hcxt4VFlOp7depVz] [5yprubRqHgEZYXE3MCUB5N] gives a task's full text and its first line, without code marks", () => {
   const three = {
     id: '2.1',
     done: false,
@@ -2186,7 +2257,7 @@ test("gives a task's full text and its first line, without code marks", () => {
 
 // change-page, "Long texts in a task list"
 
-test("cuts a task's first line after 300 characters until its details show, and the details after 10,000 or 200 lines", async () => {
+test("[cfvh0vEYdSysyArfHVgmw1] [clIC35IF9KBWwdyk6VPclu] [Z6CRFquZzaFA1N5i7sMPwN] cuts a task's first line after 300 characters until its details show, and the details after 10,000 or 200 lines", async () => {
   const lines = (count: number) =>
     Array.from({ length: count }, (_, n) => `Line ${n + 1}`).join('\n')
   const texts = [
@@ -2223,6 +2294,13 @@ test("cuts a task's first line after 300 characters until its details show, and 
     `○ 1.4 ${lines(200).replaceAll('\n', ' ')}…`,
     `○ 1.5 ${lines(200).replaceAll('\n', ' ')}`,
   ])
+  // "More lines than a page takes": the row ends with the button that hides them.
+  const cut = nodes(view).find(({ key }) => key === 'change-page-task-long:1:4')
+  const button = boxes(cut?.children).at(-1)
+  assert.deepEqual(
+    [button?.key, button?.props?.label],
+    ['change-page-expander-long:1:4', 'Hide details for task 1.4']
+  )
   await done(view)
 })
 
@@ -2244,7 +2322,7 @@ test('cuts the title of a group after 300 characters, in the name of its chevron
   await done(view)
 })
 
-test('splits a group title into its number and the rest', () => {
+test('[NTEpzNm4YIIEFfNK9eek5n] [hUIHHaam8oWAhvLYMZrqrs] splits a group title into its number and the rest', () => {
   assert.deepEqual(splitGroupTitle('1. Worker entry'), {
     number: '1.',
     name: 'Worker entry',
@@ -2265,9 +2343,30 @@ test('splits a group title into its number and the rest', () => {
   )
 })
 
+test("[hUIHHaam8oWAhvLYMZrqrs] shows a group's title without a number whole, in the color of a change's name", async () => {
+  const view = await mountWith([
+    change('plan', [group('2024 roadmap', task('1.1', false))]),
+  ])
+  /** The first text in the row keyed `key`, as [its words, its tone, whether it is muted]. */
+  const firstText = (key: string) => {
+    const [first] = view
+      .findAll({ type: 'Text' })
+      .filter(({ path }) => path.includes(`/${key}/`))
+    return [first?.text, first?.props.tone, first?.props.muted ?? false]
+  }
+  assert.deepEqual(firstText('changes-row-plan'), ['plan', undefined, false])
+  await openPage(view, 'plan')
+  assert.deepEqual(firstText('change-page-group-plan:1'), [
+    '2024 roadmap',
+    undefined,
+    false,
+  ])
+  await done(view)
+})
+
 // The current group and the person's own choices.
 
-test('opens the group with the first unchecked task and collapses the rest', async () => {
+test('[nHxhJJClfXLI1GvNU2Kaer] opens the group with the first unchecked task and collapses the rest', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   assert.deepEqual(openGroups(view, 'add-data-worker'), [2])
@@ -2286,7 +2385,7 @@ test('opens the group with the first unchecked task and collapses the rest', asy
   await done(view)
 })
 
-test('collapses every group once every task is checked', async () => {
+test('[kKnmzvCjQcVA7MjmFVn8yz] collapses every group once every task is checked', async () => {
   const view = await mountWith([
     change('add-openspec-panel', [
       group('1. One', task('1.1', true)),
@@ -2303,7 +2402,7 @@ test('collapses every group once every task is checked', async () => {
   await done(view)
 })
 
-test('moves the open group with the work after a reload', async () => {
+test('[Sy9Lmr7CdjUZlMCSLAqMO8] moves the open group with the work after a reload', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   assert.deepEqual(openGroups(view, 'add-data-worker'), [2])
@@ -2316,7 +2415,7 @@ test('moves the open group with the work after a reload', async () => {
   await done(view)
 })
 
-test('keeps a group the person opened open across a reload', async () => {
+test('[NkyJe7fPkg1o4eYmaPEfJZ] keeps a group the person opened open across a reload', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   await pressChevron(view, 'add-data-worker', 1)
@@ -2333,7 +2432,7 @@ test('keeps a group the person opened open across a reload', async () => {
   await done(view)
 })
 
-test('keeps a group the person collapsed collapsed when the page closes and opens again', async () => {
+test('[wQWBC7e2rDc0kp0mZb5Unn] keeps a group the person collapsed collapsed when the page closes and opens again', async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   await pressChevron(view, 'add-data-worker', 2)
@@ -2388,7 +2487,7 @@ test('keeps a separate choice for each of two groups with the same title', async
 // Remembered choices: a second mount with what the first persisted stands for the panel shown again
 // after being hidden, which Orca unloads, and for Orca restarted (see `remount`).
 
-test('keeps the groups the person opened or collapsed when the panel shows again, as after a restart', async () => {
+test('[BjDjkGTGGChbxfLjc8rUep] [wN1QhhKIhLOleq7R14S7oM] keeps the groups the person opened or collapsed when the panel shows again, as after a restart', async () => {
   let view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   // The current group is the second: the person opens the first and collapses it.
@@ -2419,7 +2518,7 @@ test('keeps the groups the person opened or collapsed when the panel shows again
   await done(view)
 })
 
-test("keeps a task's details shown when the panel shows again", async () => {
+test("[aBoJBGBPY4ihZQEZa24vHT] keeps a task's details shown when the panel shows again", async () => {
   let view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   await view.press({ testId: 'change-page-expander-add-data-worker:2:1' })
@@ -2437,7 +2536,7 @@ test("keeps a task's details shown when the panel shows again", async () => {
   await done(view)
 })
 
-test("shows the sample changes' pages as the spec's cases", async () => {
+test("[gWNnwg2YnKhP4FNz1tqiZs] [5KlTvFmyrHXDILSVAp8jjb] shows the sample changes' pages as the spec's cases", async () => {
   const view = await mountPanel()
   await onPages(
     view,
@@ -2542,7 +2641,12 @@ function underGroups(view: TestPanel): [number, number, string?][] {
 const leftLine = (count: number, alone = false) =>
   `${count === 1 ? "1 task isn't" : `${count} tasks aren't`} shown.${alone ? '' : ' Collapse other groups to make room.'}`
 
-test('shows as many tasks as fit with every group open, and counts the others under their groups', async () => {
+/** Whether the line keyed `key`, which counts the tasks or groups left out, is muted. */
+const isLineMuted = (view: TestPanel, key: string) =>
+  view.findAll({ type: 'Text' }).find(({ path }) => path.includes(`/${key}/`))
+    ?.props.muted === true
+
+test('[mOB3sz1OfTwLmmJKUA9Cyv] [lAyvcdLdXDhsQh9CrNteni] shows as many tasks as fit with every group open, and counts the others under their groups', async () => {
   // "Every group opened"
   const view = await mountPage({
     item: change('long', tasksIn({ groups: 50 })),
@@ -2564,6 +2668,7 @@ test('shows as many tasks as fit with every group open, and counts the others un
     under.at(-1)?.[2],
     "10 tasks aren't shown. Collapse other groups to make room."
   )
+  assert.ok(isLineMuted(view, 'change-page-tasks-left-long:50'))
   assert.ok(layoutSize(view) > 4800, `${layoutSize(view)} of 5,000`)
   // "Making room"
   await view.press({ testId: 'change-page-groups-long' })
@@ -2572,7 +2677,7 @@ test('shows as many tasks as fit with every group open, and counts the others un
   await done(view)
 })
 
-test('counts the tasks of one group that is too long by itself, from where their text starts', async () => {
+test('[n8jJanbiB0LcHrJNkrCrAK] [FNKcyTgTqo6YodXhSIUo5D] counts the tasks of one group that is too long by itself, from where their text starts', async () => {
   // "One group too long by itself"
   const view = await mountPage({
     item: change('long', tasksIn({ count: 1000 })),
@@ -2608,7 +2713,7 @@ test('counts the tasks of one group that is too long by itself, from where their
   assert.ok(lines.includes("1 task isn't shown."), lines.join())
 })
 
-test('shows more of a long group once the sessions under it are collapsed', async () => {
+test('[7i167SYyEdEYC5Fn7W2FLz] shows more of a long group once the sessions under it are collapsed', async () => {
   // "Sessions collapsed"
   const item = change('long', tasksIn({ count: 400 }))
   const view = await mountPage({
@@ -2631,7 +2736,7 @@ test('shows more of a long group once the sessions under it are collapsed', asyn
   await done(view)
 })
 
-test('leaves tasks out once the rows show times, and shows them again without', async () => {
+test('[UuxVL3uX5QIHZKWyswAKtw] leaves tasks out once the rows show times, and shows them again without', async () => {
   // "More at a row's end"
   const item = change('long', tasksIn({ groups: 2, count: 200 }))
   const timed = item.taskGroups.map((of) => ({
@@ -2658,7 +2763,7 @@ test('leaves tasks out once the rows show times, and shows them again without', 
   await done(view)
 })
 
-test('shows the tasks of the group with the first unchecked task before the others', async () => {
+test('[7HOIcct0V4rCom0PkLG9so] [zXAFxVJfXVDKhpVffjL3KP] shows the tasks of the group with the first unchecked task before the others', async () => {
   // "Work in a late group"
   const view = await mountPage({
     item: change('long', tasksIn({ groups: 50, checked: 485 })),
@@ -2694,7 +2799,7 @@ test('shows the tasks of the group with the first unchecked task before the othe
   await done(checked)
 })
 
-test('shows a long list again after the panel was hidden with every group open, and goes on updating', async () => {
+test('[Yjokj73QWuwvhZVgKjajvp] shows a long list again after the panel was hidden with every group open, and goes on updating', async () => {
   // "Shown again"
   const long = (checked: number) =>
     change('long', tasksIn({ groups: 50, checked }))
@@ -2727,7 +2832,7 @@ const startedGroups = (count: number) =>
     group(`${n}. Group`, task(`${n}.1`, true), task(`${n}.2`, false))
   )
 
-test('shows the first of so many groups that their rows do not fit, then that at work, and counts the others', async () => {
+test('[lgys1BiYtdhbBWs7S7X4IJ] shows the first of so many groups that their rows do not fit, then that at work, and counts the others', async () => {
   // "More groups than fit"
   const item = (checked: number) =>
     change('long', tasksIn({ groups: 1000, count: 3, checked }))
@@ -2742,6 +2847,7 @@ test('shows the first of so many groups that their rows do not fit, then that at
     text(view, line),
     `${1000 - shown.length} groups aren't shown. Collapse other groups to make room.`
   )
+  assert.ok(isLineMuted(view, line))
   assert.equal(startOf(view, line), 24, 'where a title starts')
   assert.equal(pageRows(view).at(-1)?.key, line)
   await reload(view, [item(899 * 3 + 1)])
@@ -2755,7 +2861,7 @@ test('shows the first of so many groups that their rows do not fit, then that at
   await done(view)
 })
 
-test('leaves out the last groups once their rows no longer fit all open, and shows them again collapsed', async () => {
+test('[z1baumVwcD8piPsAwqs7kB] leaves out the last groups once their rows no longer fit all open, and shows them again collapsed', async () => {
   // "Opening more groups than fit"
   const view = await mountPage({ item: change('long', startedGroups(200)) })
   const line = 'change-page-groups-left-long'
@@ -2773,6 +2879,7 @@ test('leaves out the last groups once their rows no longer fit all open, and sho
     text(view, line),
     `${200 - shown.length} groups aren't shown. Collapse other groups to make room.`
   )
+  assert.ok(isLineMuted(view, line))
   await view.press({ testId: 'change-page-groups-long' })
   assert.deepEqual([drawnGroups(view), underGroups(view)], [upTo(200), []])
   assert.equal(view.find({ testId: line }), null)
@@ -3059,7 +3166,7 @@ test('draws no more than `pageNodes` around the rows of a page, with all that it
   await done(view)
 })
 
-test('keeps 1,000 tasks of 2,000 characters within what Orca takes, over no sessions and the most there can be', async () => {
+test('[OzNp75HNzIEm5uBH0aYU4a] keeps 1,000 tasks of 2,000 characters within what Orca takes, over no sessions and the most there can be', async () => {
   // In a script that takes 3 bytes for each letter too, where the size of Orca's message is what limits them.
   for (const [letter, name] of [
     ['x', 'long'],
@@ -3101,6 +3208,13 @@ test('keeps 1,000 tasks of 2,000 characters within what Orca takes, over no sess
             layoutWeight(view) <= mostInLayout,
             `${of}: ${layoutSize(view)} that use ${layoutWeight(view)}`
           )
+          // "A long list in Chinese": the group's first tasks, then a muted line that counts the others.
+          if (name === 'long' && count === 1) {
+            const [[, shown, line]] = underGroups(view)
+            assert.ok(shown > 0, of)
+            assert.equal(line, leftLine(1000 - shown, true), of)
+            assert.ok(isLineMuted(view, 'change-page-tasks-left-long:1'), of)
+          }
           await done(view)
         }
       }

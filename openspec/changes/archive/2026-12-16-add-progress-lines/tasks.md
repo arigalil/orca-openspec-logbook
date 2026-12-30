@@ -6,14 +6,14 @@
   - `progressPercent` rounds the checked share to a whole percent, clamped to 1–99 unless no task, or every task, is checked.
   - `progressLine` draws `Progress`, label hidden and named "<checked> of <total> tasks done", once any task is checked. Before then it draws an 8px pill with the muted background.
 
-  In `src/change-list.test.tsx`, test the rounding: 2/6 → 33, 4/6 → 67, 2/11 → 18, 0/4 → 0, 4/4 → 100, 1/300 → 1 and 299/300 → 99. Verify with `orca plugin test .`.
+  In `src/change-list.test.tsx`, test the rounding: 2/6 → 33, 4/6 → 67, 2/11 → 18, 0/4 → 0, 4/4 → 100, 1/300 → 1 and 299/300 → 99. Verify with `orca plugin test .`. Covers [GMMsY7ms09lnwP0G6UvZLS], [r253PcYxz5cCg2owYfTrps], [MqT2YKy5xA47weGI9arKPv], [pi3lfWveryPDx7WCLAkvFM].
 - [x] 1.2 Replace each count's mark with a 24px progress line, 8px after the count's text. Show the text muted until every task is checked, then in the full text colour (design: "A finished count shows in full text colour"). Test these on change and group counts:
   - "2/11", muted, with an 18% `Progress`;
   - "16", in full colour, with a 100% `Progress`;
   - "0/4", muted, with the empty pill;
   - the 8px gap, the 24px width and the line keeping its width.
 
-  Update the row text expected in `src/panel.test.tsx` ("add-view-switcher 2/8"). Verify with `orca plugin test .`.
+  Update the row text expected in `src/panel.test.tsx` ("add-view-switcher 2/8"). Verify with `orca plugin test .`. Covers [wcpYYp6pDRBJpG5dUVI0HG], [gGyOsK2WjW0BATd2zPS0U2], [ktOVFk4vlhaLU0XxQ6hV70], [GMMsY7ms09lnwP0G6UvZLS], [VEmBzx2ZyWKPS3mxn8SrnC], [oFTE8EIxAfyksmDH2i5f8X], [mhZ7kaBqSxXXzwQbItBpkm], [KpVWbPa0prVUNgmbLWXzrs].
 
 ## 2. Change details
 
@@ -23,10 +23,10 @@
   - then "<checked>/<total> · <percent>%", keeping its width;
   - the numbers muted until every task is checked, and the " · " a nested muted `Text`.
 
-  Test that the row comes after the strip and before the groups, its texts and colours for a change in progress and a finished one, and that a change without tasks has no row. Verify with `orca plugin test .`.
-- [x] 2.2 End an open change's details with a `Separator` in a box with `xs` padding, keyed `<id>-end-<name>` (design: "A divider ends an open change's details"). Test that there is none while every change is closed. Test that it follows the last task, and "No tasks yet." on the last change, and that it goes when the details close. Verify with `orca plugin test .`.
-- [x] 2.3 Line task marks up with their group title (design: "Task marks start at their group title's first letter"): put the mark at the start of a 16px box indented 37px, and start the task details line at 53px. Test the indents and the mark boxes. Verify with `orca plugin test .`.
-- [x] 2.4 Give the change details buttons, group chevrons and task details expanders one shared tooltip, "Expand" while closed and "Collapse" while open, keeping their labels (design: "Chevrons and expanders share one tooltip"). Test every button's label and tooltip in an open change, and that a press flips an expander's tooltip. Verify with `orca plugin test .`.
+  Test that the row comes after the strip and before the groups, its texts and colours for a change in progress and a finished one, and that a change without tasks has no row. Verify with `orca plugin test .`. Covers [sEGrYDCeIYjSvx3CVwozew], [EcIXpuekuDCXBa3pzpFRIS], [pi3lfWveryPDx7WCLAkvFM], [Vdcdc2VzMulCjoGB1xRyNv].
+- [x] 2.2 End an open change's details with a `Separator` in a box with `xs` padding, keyed `<id>-end-<name>` (design: "A divider ends an open change's details"). Test that there is none while every change is closed. Test that it follows the last task, and "No tasks yet." on the last change, and that it goes when the details close. Verify with `orca plugin test .`. Covers [ZM2lcsq5pWCu7zZTVYiOV3], [mzOvZYSpHjAbTCPOlXyOlj], [XT2Ja4yXkT2ENY29eMp4Sd].
+- [x] 2.3 Line task marks up with their group title (design: "Task marks start at their group title's first letter"): put the mark at the start of a 16px box indented 37px, and start the task details line at 53px. Test the indents and the mark boxes. Verify with `orca plugin test .`. Covers [6dKudeCW1HvCEhRupWUMFX].
+- [x] 2.4 Give the change details buttons, group chevrons and task details expanders one shared tooltip, "Expand" while closed and "Collapse" while open, keeping their labels (design: "Chevrons and expanders share one tooltip"). Test every button's label and tooltip in an open change, and that a press flips an expander's tooltip. Verify with `orca plugin test .`. Covers [sykOtj9Aj4iFSEu4pS5Q55], [UVwd2DAqMzmEiYhyL6XwaO], [UvhrBUeVlD3nWTm1s04Nn1].
 
 ## 3. Change names
 
@@ -36,7 +36,7 @@
   - a task row's only control is still its expander;
   - in `src/panel.test.tsx`, a pressed name shows its details.
 
-  Verify with `orca plugin test .`.
+  Verify with `orca plugin test .`. Covers [btQ12mffWTw2omPgToYVPl], [cdCEkhBgxvcVlwRHGbasz3], [8OEia13Vkwg7HF4wz4xRWn].
 
 ## 4. Integration
 
@@ -46,6 +46,8 @@
   - the finished change's wide row is a full white line with "16/16 · 100%" bright and its dot muted;
   - each task's mark starts under its group title's first letter;
   - each open change ends with a divider that has space above and below.
+
+  Covers [mhZ7kaBqSxXXzwQbItBpkm].
 - [x] 4.2 Run `openspec validate add-progress-lines --strict` and check that it passes.
 
 ## Workflow follow-up

@@ -93,7 +93,7 @@ test('updates the plugin by the key that Orca installed it under', async () => {
   })
 })
 
-test('leaves an update that asks for more access to the person, and never approves one', async () => {
+test('[vnKm2vM7ZdWzzDRmp4BF5E] leaves an update that asks for more access to the person, and never approves one', async () => {
   const answer = answering(hookList(), git, () =>
     ended('', 3, 'arigalil.openspec-logbook 0.5.0 needs approval')
   )
@@ -118,7 +118,7 @@ test('leaves an update that asks for more access to the person, and never approv
   )
 })
 
-test('stops at the first command that fails, with its reason', async () => {
+test('[8jec1OCsizZRZSJeCNidpa] stops at the first command that fails, with its reason', async () => {
   const offline = ended(
     '',
     1,
@@ -263,7 +263,7 @@ test('gives all its commands together less time than Orca gives the request', as
   )
 })
 
-test('reads both versions and the latest release, with the lines that a press would run', async () => {
+test('[Iz0vCrBNErh0WGR3CPw1wh] [EJKPLXjUwhsFlWpE2EmDJI] reads both versions and the latest release, with the lines that a press would run', async () => {
   await onMachine(
     { answer: answering(hookList('user'), git) },
     async (machine, runs) => {

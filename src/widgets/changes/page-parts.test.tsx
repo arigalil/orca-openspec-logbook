@@ -43,7 +43,7 @@ const headerStart = (view: TestPanel) => {
 
 // Opening a change's page, its title row and its content.
 
-test("shows a change's dashboard, strip and task groups on its page, the progress line and the artifacts pinned, without a divider after them", async () => {
+test("[0pTvxpkSpIhHYwEI82lZPP] [HuDblWQcRhlLC6sXsIZcke] [OOk6FxPoxQdXeg1WVB2sOg] [zbNypbZxJmhbhY3cKRTkCm] shows a change's dashboard, strip and task groups on its page, the progress line and the artifacts pinned, without a divider after them", async () => {
   const view = await mountWith([worker(3)])
   await openPage(view, 'add-data-worker')
   const page = detailKeys(view, 'change-page')
@@ -104,7 +104,7 @@ test("shows a change's dashboard, strip and task groups on its page, the progres
   await done(view)
 })
 
-test("shows a change's time tree on its page under the Log row, in place of its groups, the dashboard as it was", async () => {
+test("[4gjy0s8SvsuyP06pFk4FJN] [SjUrO5Uqn6TpQSEp5QOY88] [uwgoZ59uOdrxNrtd4A2xFv] [0wmjvIWawomR7dttxwDuHV] shows a change's time tree on its page under the Log row, in place of its groups, the dashboard as it was", async () => {
   // A sample change with a breakdown of its own (see `sampleTimings`), so nothing is read.
   const key = 'show-change-time'
   const view = await mountWith([
@@ -115,6 +115,8 @@ test("shows a change's time tree on its page under the Log row, in place of its 
   ])
   await openPage(view, key)
   const progress = text(view, `change-page-progress-${key}`)
+  const cells = 'Spent 13m Tasks 1/2 +1 Next 1.2'
+  assert.equal(text(view, 'change-page-dashboard-cells'), cells)
   await pressEntry(view, key, 'log')
   const rows = nodes(view)
     .map((node) => node.key ?? '')
@@ -135,6 +137,11 @@ test("shows a change's time tree on its page under the Log row, in place of its 
     progress,
     'the progress row as it was'
   )
+  assert.equal(
+    text(view, 'change-page-dashboard-cells'),
+    cells,
+    'and the cells over it'
+  )
   // "Scrolling", in "Log row": the row stays in place under the strip, and the view under it moves.
   assert.deepEqual(
     ['artifacts', 'log-row', 'wall'].map((row) =>
@@ -147,7 +154,7 @@ test("shows a change's time tree on its page under the Log row, in place of its 
   await done(view)
 })
 
-test("shows a change's Artifacts row on its page under the strip, from the left edge, in place over its view", async () => {
+test("[E7nZ9COnb7ydcW2CgDc7bZ] [Tp8WLik5MC9bXwwXsr8P2o] [3wbdCzXtsmEl5LUDEDidl6] [8Mfd8o5GquAiMyE0rw0yqU] shows a change's Artifacts row on its page under the strip, from the left edge, in place over its view", async () => {
   // "Artifacts on the page", in change-page's "Change page content".
   const key = 'add-data-worker'
   const view = await mountWith([worker()])
@@ -190,7 +197,7 @@ test("shows a change's Artifacts row on its page under the strip, from the left 
   await done(view)
 })
 
-test("starts a change's strip, progress line and groups at its page's left edge", async () => {
+test("[AmCpRGNC6f7L45htRo6vKh] [5NgpXXpoYnKjm4PN5oCkEi] starts a change's strip, progress line and groups at its page's left edge", async () => {
   const view = await mountWith([worker(3), change('add-view-switcher')])
   await openPage(view, 'add-data-worker')
   await view.press({ testId: 'change-page-expander-add-data-worker:2:1' })
@@ -221,7 +228,7 @@ test("starts a change's strip, progress line and groups at its page's left edge"
 })
 
 // change-page, "Fixed title row and artifacts", and "Scrolling" of its "Log row"
-test('keeps the rows over a view in place, 8px from each other and from the view, which scrolls alone', async () => {
+test('[tkqOrMFY5WG2wLjCg8BInu] [0pTvxpkSpIhHYwEI82lZPP] [L5Bx0NAhD5hpusWxY3edgk] [d7NuetcOGQucs7gPGuMVch] [0wmjvIWawomR7dttxwDuHV] keeps the rows over a view in place, 8px from each other and from the view, which scrolls alone', async () => {
   const name = 'add-data-worker'
   const logged = { ...worker(), busyMs: 60_000 }
   const view = await mountWith(
@@ -268,7 +275,7 @@ test('keeps the rows over a view in place, 8px from each other and from the view
 })
 
 // change-page, "A view opens at its top". Orca keeps how far a box is scrolled by its key.
-test("gives each view of a change's page a scrolling body of its own, which a press in it and a reload keep", async () => {
+test("[Oun3Otlz1t3kzMcVM11Pt8] [Q1PjcYA4TGWPkolSEAcInj] [QrD5T6Uq6dKTN7QZY3U3pA] gives each view of a change's page a scrolling body of its own, which a press in it and a reload keep", async () => {
   const name = 'add-data-worker'
   const logged = { ...worker(3), busyMs: 60_000 }
   const view = await mountWith([logged])
@@ -298,7 +305,7 @@ test("gives each view of a change's page a scrolling body of its own, which a pr
   await done(view)
 })
 
-test('shortens a long name in the title row', async () => {
+test('[ZNYFrTn3SaC3oxqJqyqCPc] shortens a long name in the title row', async () => {
   const long =
     'add-a-change-whose-name-is-far-too-long-for-the-sidebar-to-show-in-full'
   const view = await mountWith([
@@ -324,7 +331,7 @@ test('shortens a long name in the title row', async () => {
 
 // Every change has a page, one without tasks too.
 
-test('opens the page of a change without tasks, with its artifact strip and "No tasks yet."', async () => {
+test('[li8cVLhkdtTYIkHX417FYZ] [4UMNnnfOOBDiSbhMU4BkBS] opens the page of a change without tasks, with its artifact strip and "No tasks yet."', async () => {
   const view = await mountWith([change('add-view-switcher')])
   await openPage(view, 'add-view-switcher')
   assert.equal(pageTitle(view), 'add-view-switcher')
@@ -340,7 +347,7 @@ test('opens the page of a change without tasks, with its artifact strip and "No 
   await done(view)
 })
 
-test('opens the page of a change without artifacts with no strip under the dashboard', async () => {
+test('[1S2JH4KPYl9vVpTCjCf3vS] [JCDRk0JSP5C510AKTDA4ub] [9ICMSCCTtQY4XL9usideTg] [iwIS3PAGn2Xu39KKIDBbyG] opens the page of a change without artifacts with no strip under the dashboard', async () => {
   const research = change('try-research', [
     group('Tasks', task('1', true), task('2', false), task('3', false)),
   ])
@@ -402,7 +409,7 @@ function ancestors(view: TestPanel, key: string): TreeSnapshot[] {
 
 // The back button, and going back to the Changes view.
 
-test('starts the title row with a 24px "×" back button, the name right after it in 16px text, lined up with the list\'s', async () => {
+test('[FCHk4ZjR7WMlqEcgYRQVOU] [VttcxpKcLuk350mgHkt9lt] [Lt6iItdB7jrUEPqVdFw97N] starts the title row with a 24px "×" back button, the name right after it in 16px text, lined up with the list\'s', async () => {
   const view = await mountWith([worker(3)])
   /** A row's start as [its gap, its first two children's types, the first one's size]. */
   const start = (row: TreeSnapshot | undefined) => {
@@ -548,7 +555,7 @@ test('starts the title row with a 24px "×" back button, the name right after it
 })
 
 // change-page, "Expanding the change's groups"
-test('steps the groups from the header over them: collapsed, then the first incomplete one open, then all open, then collapsed', async () => {
+test('[OggSIEydSGiKv8VAfeqjG4] [H4xg7TrHBeOv07qL6uATeB] [vNWejLcBJOgCoXk5FVt3lv] [av8RBYN7fbwXUqQHXl3cIg] [X5e5tUgXFNV2kIzH5GZaM1] [iX96bPMvQEnc7eAMGboMNv] steps the groups from the header over them: collapsed, then the first incomplete one open, then all open, then collapsed', async () => {
   const view = await mountWith([
     worker(3),
     change('add-view-switcher'),
@@ -691,7 +698,7 @@ test('steps the groups from the header over them: collapsed, then the first inco
   await done(view)
 })
 
-test('goes back to the Changes view with its details as they were', async () => {
+test('[m5Stkm78F6BkdVeNLLTzMc] goes back to the Changes view with its details as they were', async () => {
   const view = await mountWith([
     worker(3),
     change('update-readme', [group('1. Docs', task('1.1', false))]),
@@ -731,7 +738,7 @@ test('goes back to the Changes view with its details as they were', async () => 
 // The guides on a change's page (see `treeNode`), one test for each scenario of the change-page spec's
 // "Guides on a change's page".
 
-test("guides on a change's page, an open group: a line under its chevron, in the dashboard's first line's column", async () => {
+test("[dL8997avfFc94p7JpB1LK6] [pQDTUXzUDM2dChkh0AmWSk] [OOk6FxPoxQdXeg1WVB2sOg] guides on a change's page, an open group: a line under its chevron, in the dashboard's first line's column", async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   // Group 2 holds the first unchecked task, so it is open. The groups' chevrons start at the left
@@ -766,7 +773,7 @@ test("guides on a change's page, an open group: a line under its chevron, in the
   await done(view)
 })
 
-test("guides on a change's page, beside the groups: no line beside the groups' rows, only along the open one's tasks", async () => {
+test("[rqSZBs6deNPiWfjuce0sqL] [zbNypbZxJmhbhY3cKRTkCm] guides on a change's page, beside the groups: no line beside the groups' rows, only along the open one's tasks", async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   // Three groups, only the second open: its guide is the only one, beside its tasks alone, and no
@@ -794,7 +801,7 @@ test("guides on a change's page, beside the groups: no line beside the groups' r
   await done(view)
 })
 
-test("guides on a change's page, every group collapsed: no line under any group's chevron", async () => {
+test("[5huhHxDYTZzmnwOiHlciC1] guides on a change's page, every group collapsed: no line under any group's chevron", async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   await view.press({ testId: 'change-page-chevron-add-data-worker:2' })
@@ -809,7 +816,7 @@ test("guides on a change's page, every group collapsed: no line under any group'
   await done(view)
 })
 
-test("guides on a change's page, a task's details: the group's line runs past them, and none runs under the task's expander", async () => {
+test("[sFETWNXmbOxt7EWPRIRoqc] guides on a change's page, a task's details: the group's line runs past them, and none runs under the task's expander", async () => {
   const view = await mountWith([worker()])
   await openPage(view, 'add-data-worker')
   await view.press({ testId: 'change-page-expander-add-data-worker:2:1' })

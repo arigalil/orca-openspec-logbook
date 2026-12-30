@@ -36,6 +36,8 @@ import {
   scopeMemory,
   task,
   text,
+  withHeartbeats,
+  words,
   worker,
 } from '../../testing'
 
@@ -66,7 +68,31 @@ const backAndTitle = (view: TestPanel) =>
     )[0]?.children
   )
 
-test("opens an archived change's page from its row, with its name and its badge in the title row and its groups collapsed", async () => {
+/**
+ * The places of the row under the progress line on the page of the archived change in the folder `name`, from its start
+ * to its end, each as [its words, whether it grows, from what width, where its words stand in it].
+ */
+const placesUnderLine = (view: TestPanel, name: string) => {
+  const row = nodes(view).find(
+    ({ key }) => key === `change-page-progress-archive/${name}`
+  )
+  const under = boxes(boxes(row?.children)[0]?.children).at(-1)
+  return boxes(under?.children).map((place) => [
+    words(place),
+    place.props?.grow,
+    place.props?.width,
+    place.props?.justify,
+  ])
+}
+
+/** Those places with `days` in the middle: nothing before it and `end` after it, in two that share the room equally. */
+const daysInMiddle = (days: string, end: string) => [
+  ['', true, 0, undefined],
+  [days, undefined, undefined, undefined],
+  [end, true, 0, 'end'],
+]
+
+test("[sVT0ZuG52AwImC4hcCcS7S] [CX8Dgg5c8sqebmdaI2t9eD] [k5cFNOxq8XZSiDJlLLEOxc] [eMrdT0EhyVMWRRSHC6tcXv] [4Gy9QHeNxTwipBpeoysx3x] [2zQHSL6lSxGxrF8Jr44qxY] [0ppXb5njQAZnKsjt22ID9Q] opens an archived change's page from its row, with its name and its badge in the title row and its groups collapsed", async () => {
   const name = '2026-12-17-show-actual-changes'
   const view = await mountWith(
     [worker(3)],
@@ -116,6 +142,11 @@ test("opens an archived change's page from its row, with its name and its badge 
     `Proposal Specs Design Tasks ${archiveDate('2026-12-17')} 3 · 100%`,
     'the date from its name'
   )
+  // "No time": the date stands in the middle all the same, with nothing before it.
+  assert.deepEqual(
+    placesUnderLine(view, name),
+    daysInMiddle(archiveDate('2026-12-17'), '3 · 100%')
+  )
   assert.ok(
     view.find({ testId: `change-page-groups-archive/${name}` }),
     'its groups button'
@@ -129,7 +160,7 @@ test("opens an archived change's page from its row, with its name and its badge 
   await done(view)
 })
 
-test("shows an archived change's time spent, archive date, number of tasks and progress in its dashboard", async () => {
+test("[l3CCSSKEwiOkA1hFixV6tf] [9d1A3IrNY7dNHrqtxrHeAw] [7YLcRnEL04htM3c054mjO6] [EKJWme81kuU9Bmg1cTuVgR] [4vOR5y8lxA1FhE8FG25ewn] [Cmsgt3bCqZ6tAsHhIjbvSx] [k5cFNOxq8XZSiDJlLLEOxc] [1JIY33ImKnMxGylxlroIzv] [cBKKkefW7mRlAC279X07Zg] shows an archived change's time spent, archive date, number of tasks and progress in its dashboard", async () => {
   const year = new Date().getFullYear()
   const view = await mountWith(
     [],
@@ -218,7 +249,7 @@ test("shows an archived change's time spent, archive date, number of tasks and p
 })
 
 // change-page, "Widths of a progress line's parts": the work on an archived change is over, whatever it left.
-test("draws the parts of an archived change's progress in one width, also with tasks left or without any", async () => {
+test("[HNHeQtzE1jqJbmx7SZfVkt] draws the parts of an archived change's progress in one width, also with tasks left or without any", async () => {
   const left = '2026-12-17-tidy-up'
   const planning = '2026-12-16-try-out'
   const blocked = artifacts({
@@ -299,7 +330,7 @@ test('lists no sessions between its cells and its progress line, while the foote
 })
 
 // change-page, "Session's status in the progress row": "An archived change"
-test('starts the progress row with the time, and shows no status, though an open chat just archived the change', async () => {
+test('[Uz1wXvSL0Y9l19ncut4uuc] starts the progress row with the time, and shows no status, though an open chat just archived the change', async () => {
   const name = '2026-12-24-tidy-up'
   const { view } = await mountChats(
     () =>
@@ -324,7 +355,7 @@ test('starts the progress row with the time, and shows no status, though an open
   await done(view)
 })
 
-test("puts when an archived change was archived in the middle of its page's progress row, keeping the date alone in its cell", async () => {
+test("[eleiJR1Q85tJVk0h6EIUxQ] [moor4xE6Uy05rWiEt1KmrP] [V1iUPccrAqVzQm9jZIZIeL] [a5DNFBT3xOnxlnaFDuVn5B] [723Z2eGfkH1XW4egz5KzvI] puts when an archived change was archived in the middle of its page's progress row, keeping the date alone in its cell", async () => {
   const year = new Date().getFullYear()
   const logged = (name: string, local: string, busyMs?: number): Change => ({
     ...archived(name, [group('1. Tidy', task('1.1', true))]),
@@ -378,10 +409,68 @@ test("puts when an archived change was archived in the middle of its page's prog
     await dashboard(`${year}-12-18-no-tasks`),
     'Spent – Archived Dec 18 Tasks 0 Proposal Specs Design Tasks Dec 18, 13:57'
   )
+  // Both of these stand in the middle too, though nothing comes before the first, nor before or after the second.
+  for (const [name, days, end] of [
+    [
+      `${year - 1}-12-31-tidy-up`,
+      `Dec 31, ${year - 1} → Jan 1, 00:03`,
+      '1 · 100%',
+    ],
+    [`${year}-12-18-no-tasks`, 'Dec 18, 13:57', ''],
+  ] as const) {
+    await openPage(view, `archive/${name}`)
+    assert.deepEqual(placesUnderLine(view, name), daysInMiddle(days, end))
+    await view.press({ testId: 'change-page-back' })
+  }
   await done(view)
 })
 
-test('opens the archived change, not the active one in a folder of the same name', async () => {
+// change-page, "Facts under a change's name": "An archived change", and panel-data, "Time of the last sync": "Each list
+// its own time".
+test("[rRTJX0pKGT5Ht9CDE5ecLx] [kQoqsF8CvLe4nvX2mGXdHG] ends the facts under an archived change's name with when the archive was last synced, not the active changes", async () => {
+  const year = new Date().getFullYear()
+  const name = `${year}-12-17-tidy-up`
+  const item = {
+    ...archived(name, [group('1. Tidy', task('1.1', true))]),
+    created: `${year}-12-14`,
+  }
+  let fail = false
+  await withHeartbeats(async (beat) => {
+    // The clock starts at 12:00.
+    beat(150 * 60)
+    const view = await mountPanel({
+      host: mockHost({
+        requests: {
+          'openspec.changes': { kind: 'changes', changes: [] },
+          'openspec.archive': () => {
+            if (fail) throw new Error('no answer')
+            return { kind: 'changes', changes: [item], older: 0 }
+          },
+        },
+      }),
+      persisted: { plugin: { dataSource: 'worktree' } },
+    })
+    await view.emit('workspace.changed', focus('workspace-main'))
+    await view.press({ testId: 'tab-archived' })
+    // Two minutes in which each read of the archive fails, and those of the active changes work.
+    fail = true
+    beat(120)
+    await landed(view)
+    await view.press({ testId: 'tab-active' })
+    assert.match(
+      text(view, 'worktree-title-description') ?? '',
+      / · synced 14:32$/
+    )
+    await openArchived(view, name)
+    assert.equal(
+      text(view, 'change-page-description'),
+      'Created Dec 14 · archived after 3 days · 4/4 artifacts · synced 14:30'
+    )
+    await done(view)
+  })
+})
+
+test('[k6ufLRKDDJMP9NL1q3BZ5Z] opens the archived change, not the active one in a folder of the same name', async () => {
   const name = '2026-12-17-tidy-up'
   const view = await mountWith(
     [change(name, [group('1. Still to do', task('1.1', false))])],
@@ -408,7 +497,7 @@ test('opens the archived change, not the active one in a folder of the same name
   await done(view)
 })
 
-test('keeps the page with a "No longer in the archive" warning when a reload no longer finds the archived change', async () => {
+test('[ECR708QsChbXwALXQNu3Lh] [OhIJ3oE0Malp91G85mEnrr] [yC0tUBFKeEh2BpffW4XuCh] keeps the page with a "No longer in the archive" warning when a reload no longer finds the archived change', async () => {
   const name = '2026-12-17-show-actual-changes'
   const shown = () => archived(name, [group('1. Scan', task('1.1', true))])
   // An active change in a folder of the same name doesn't stand in for it.

@@ -2,6 +2,7 @@
 
 import type { TestPanel, TreeSnapshot } from 'orca/testing'
 import { assert, mockHost, mount, test } from 'orca/testing'
+import { readChanges } from '../../openspec-reader'
 import type { Change, ChatsAnswer, OpenChat } from '../../shared/openspec'
 import { openBranchNodes } from '../../shared/ui'
 import {
@@ -49,6 +50,7 @@ import {
   pressDetails,
   pressEntry,
   pressHeader,
+  progress,
   reload,
   remount,
   rootKeys,
@@ -63,6 +65,7 @@ import {
   text,
   treeRows,
   withHeartbeats,
+  withWorktree,
   worker,
 } from '../../testing'
 import { changeList } from './list'
@@ -123,7 +126,7 @@ test("opens on the sample changes, one row each, alone in the scrolling body, wi
   await done(view)
 })
 
-test('shows each change as a row with its details button, name and task count, and an open button at its end', async () => {
+test('[i6AGcecAdfO8UVtRmkWezu] [e4DeRhYDXYQAaRlvSmOaZR] [wcpYYp6pDRBJpG5dUVI0HG] [gGyOsK2WjW0BATd2zPS0U2] [btQ12mffWTw2omPgToYVPl] [ktOVFk4vlhaLU0XxQ6hV70] [cdCEkhBgxvcVlwRHGbasz3] [8OEia13Vkwg7HF4wz4xRWn] [Ol6J6AiV1CvLg0YOXSsW8t] [GMMsY7ms09lnwP0G6UvZLS] [oFTE8EIxAfyksmDH2i5f8X] [oone2QQrJRHRjCcSVBepAo] [mhZ7kaBqSxXXzwQbItBpkm] shows each change as a row with its details button, name and task count, and an open button at its end', async () => {
   // No sample chat is on one of these, so no row has a chat's mark either.
   const view = await mountWith([
     change('write-notes', [
@@ -281,6 +284,15 @@ test('shows each change as a row with its details button, name and task count, a
       ['open-external', `Open ${name}`, 'xs'],
     ])
   )
+  // Nothing around a name takes a press, so one on it does nothing, with or without tasks.
+  const pressable = nodes(view)
+    .filter(({ props }) => props?.onPress)
+    .map(({ children }) => JSON.stringify(children ?? []))
+  assert.deepEqual(
+    listed(view).filter((name) => pressable.some((it) => it.includes(name))),
+    [],
+    'no name takes a press'
+  )
   await done(view)
 })
 
@@ -311,7 +323,7 @@ const planned = (done: readonly string[], skipped = false) =>
   })
 
 // "Progress line of a change without tasks", "Count progress line", "Change rows" and "Progress line colors"
-test("fills a change's line to all of its progress, its planning too, with no count without tasks", async () => {
+test("[qQWyXcSbjNCCwZ4ctJozPI] [btQ12mffWTw2omPgToYVPl] [VGIFTbPcUbh3DMp0kfkXm7] [UN4NiBlvwdOIWpZ4WfTQBr] [7Y1cSyV6FuxZdhgARLSfbw] [FxBcxC9NFGfbGPFwvAxlhA] [J746iV20pVlMYIqzHpRAJp] [USJ3z4Y793x60uB4hjTPx8] [pLCQs6N7SihNTh8Z7Eagqa] [3oitW2nDJZXeHTXPDJCq1C] [rU8BVHoNQbAa82QBmdlPql] [7YTp3UEDcbd332s0EnGQpM] [Q7saKaQYJvFMEzy2w5b3Xq] fills a change's line to all of its progress, its planning too, with no count without tasks", async () => {
   const todo = [group('1. Work', ...Array(11).fill(task('1.1', false)))]
   const view = await mountWith([
     change('created', [], planned([])),
@@ -362,7 +374,7 @@ test("fills a change's line to all of its progress, its planning too, with no co
 })
 
 // "Times at the end of rows": "A change without tasks"
-test("shows the time or cost of a change without tasks before its bar, with no dot, where the others' counts end", async () => {
+test("[cri9l7QriwGtbsNe5yrEAH] [l0ioOzcRQfpz7YGPxAqfDt] shows the time or cost of a change without tasks before its bar, with no dot, where the others' counts end", async () => {
   const spent = { busyMs: 6 * 60_000, cost: 2 }
   const view = await mountWith([
     { ...change('proposed', [], planned(['proposal'])), ...spent },
@@ -399,7 +411,7 @@ const marksOn = (view: TestPanel, ...keys: string[]) =>
 const todo = (name: string) =>
   change(name, [group('1. Work', task('1.1', false))])
 
-test("marks the change that an open chat is on with the footer's mark, in step with it, until the chat is closed", async () => {
+test("[pNBUQhBvaWkzOSGHctaAc2] [onZcWaVP0pLwU74iqqQu8E] [AZuBZDIUlKU4NcMYoiIijY] [DywVz6Nuop4wsX5KiawDm6] [m3vrjjTkjKRIfY7kd6oIs2] [QJOqWG0MuFSk3r99IVQ9T2] [bgY3Bb3MDZDNL6JzAWTYLF] marks the change that an open chat is on with the footer's mark, in step with it, until the chat is closed", async () => {
   let open = [
     openChat('a', { status: 'working', changes: ['add-session-footer'] }),
   ]
@@ -475,7 +487,7 @@ test("marks the change that an open chat is on with the footer's mark, in step w
   })
 })
 
-test('drops the marks as Orca focuses another worktree, until the chats there are read', async () => {
+test('[TeqU5rwKxtWdEIaYWSd633] drops the marks as Orca focuses another worktree, until the chats there are read', async () => {
   const next = deferred<ChatsAnswer>()
   const mine = chatsAnswer([
     openChat('mine', { status: 'needs-you', changes: ['tidy-up'] }),
@@ -499,7 +511,7 @@ test('drops the marks as Orca focuses another worktree, until the chats there ar
   await done(view)
 })
 
-test('marks for a chat only the change it logged on last, and none once that one is archived', async () => {
+test('[t5PZhGwNsIQo2WX7gdhLNO] [KhwsbEvw8rcGEcUWFIoQFt] [LOCZ3bw3H8x8H4rQOah9sm] [E6s92veEFcETg7wPwDkmgv] marks for a chat only the change it logged on last, and none once that one is archived', async () => {
   const changes = ['add-session-footer', 'add-about-page', 'tidy-up'].map(todo)
   const archive = [
     archived('2026-12-24-add-notes', [group('1. Work', task('1.1', true))]),
@@ -530,7 +542,7 @@ test('marks for a chat only the change it logged on last, and none once that one
   await done(view)
 })
 
-test('marks a change with several chats on it once, by the most urgent one', async () => {
+test('[jXailZTqV8PXbB6loEEkpj] marks a change with several chats on it once, by the most urgent one', async () => {
   const [asks, works, rests] = (['needs-you', 'working', 'idle'] as const).map(
     (status) => openChat(status, { status, changes: ['tidy-up'] })
   ) as [OpenChat, OpenChat, OpenChat]
@@ -550,9 +562,23 @@ test('marks a change with several chats on it once, by the most urgent one', asy
     )
     await done(view)
   }
+  // The one dot blinks for the chat that asks, though another works.
+  await withHeartbeats(async (step) => {
+    const { view } = await mountChats(() => chatsAnswer([asks, works]), {
+      changes: [todo('tidy-up')],
+    })
+    const seen = marksOn(view, 'tidy-up')
+    for (let i = 0; i < 2; i++) {
+      step()
+      await view.settled()
+      seen.push(...marksOn(view, 'tidy-up'))
+    }
+    assert.deepEqual(seen, ['yellow', 'none', 'yellow'])
+    await done(view)
+  })
 })
 
-test('marks the sample changes that the sample chats are on, and no archived one', async () => {
+test('[8BHhgPhTz4lTA3ifzmzGEX] marks the sample changes that the sample chats are on, and no archived one', async () => {
   const view = await mountPanel()
   const keys = listed(view)
   assert.deepEqual(
@@ -573,7 +599,7 @@ test('marks the sample changes that the sample chats are on, and no archived one
   await done(view)
 })
 
-test("keeps every row's name and count in place whatever the mark after the name does", async () => {
+test("[1EXgpe08Q006QoGts8Cxi7] [su62VakhoUNyh7vDJ4Iv0u] [7P11FKeds7xqKYiQaG7bOt] keeps every row's name and count in place whatever the mark after the name does", async () => {
   const name =
     'a-change-whose-name-is-far-too-long-for-its-row-in-a-narrow-panel'
   let open: OpenChat[] = []
@@ -648,7 +674,7 @@ test("keeps every row's name and count in place whatever the mark after the name
   })
 })
 
-test("shows and hides a change's details under its row, for several changes at once", async () => {
+test("[iEu1dbodfqZRh9JzdNymHo] [Awn89O49vZ4ZRTlY5Fe5DB] [M8G2EN5U4yt5FLOgodnWtS] shows and hides a change's details under its row, for several changes at once", async () => {
   const view = await mountWith([worker(), change('add-view-switcher')])
   const details = (name: string) =>
     view.find({ testId: `changes-details-${name}` })
@@ -804,7 +830,7 @@ test('asks for no time and no proposal while changes left on those views are exp
   })
 })
 
-test("shows a change's goal and days alone in its details, as its page's header starts", async () => {
+test("[uMQSiRAr3pgkW7p20qJQIt] [c6pPs5B3LYuyg7IZ8VYfSI] [QYzFzxxeFdzVaTpMruAMbH] [2BYDTYl1DCYEcn87zXTMlV] [gBu0NFmKFw2RqMDBh9uvHF] [X8bntfq2KpCdM7JYV2tq8D] [nfQReCflK0DFmZInvHkzfl] [DLAfs47Zu7OMD3ebPRh8YY] [FcirWBMj94cN9YvjEY1yXP] [oRovrIP9mBoKhyc4JQyxNw] [VMkQcI4n7Sptq4pEUG0kw9] shows a change's goal and days alone in its details, as its page's header starts", async () => {
   const year = new Date().getFullYear()
   const goal = 'Read changes in the worker'
   const { taskGroups } = worker(6)
@@ -878,7 +904,7 @@ test("shows a change's goal and days alone in its details, as its page's header 
   await done(view)
 })
 
-test('says in the details of a change without tasks, or with nothing else to say, what it lacks', async () => {
+test('[vhWqtPHC6Ssz8lv16Qa4FV] [a1KjFcpna15iqzVbxm9AWI] says in the details of a change without tasks, or with nothing else to say, what it lacks', async () => {
   const oneTask = [group('1. Work', task('1.1', false))]
   const view = await mountWith(
     [
@@ -921,7 +947,7 @@ test('says in the details of a change without tasks, or with nothing else to say
   await done(view)
 })
 
-test("starts a change's details with its goal, whole and muted, where its name starts, whatever view its page shows", async () => {
+test("[uMQSiRAr3pgkW7p20qJQIt] [tYKzi4XhKIHLXn2PgFv5Yw] [jcHSwFlTQUMgAKlNHezjfI] [QYzFzxxeFdzVaTpMruAMbH] [2BYDTYl1DCYEcn87zXTMlV] [gBu0NFmKFw2RqMDBh9uvHF] starts a change's details with its goal, whole and muted, where its name starts, whatever view its page shows", async () => {
   // "Showing a change's details" and "A goal longer than a line": 80 characters.
   const goal =
     'Read the changes of the focused worktree in the worker, and keep them up to date'
@@ -1037,7 +1063,33 @@ test("starts a change's details with its goal, whole and muted, where its name s
   await done(view)
 })
 
-test("ends an open change's details with a divider, 4px from either side, that meets their guide", async () => {
+test('[JMCFlk0N5V4L69AwGKShLr] goes on updating with a goal of 20,000 characters, cut in the details and on the page', async () => {
+  const brief = 'word '.repeat(4000)
+  const files = { 'add-scan/.openspec.yaml': `goal: ${brief}\n` }
+  await withWorktree(files, async (root) => {
+    // The goal as the worker reads it from the change's file, and the first `checked` of 3 tasks done.
+    const [{ goal }] = readChanges(root)
+    const scan = (checked: number): Change => ({
+      ...change('add-scan', [
+        group('1. Work', ...[1, 2, 3].map((n) => task(`1.${n}`, n <= checked))),
+      ]),
+      goal,
+    })
+    const cut = `${brief.slice(0, 299)}…`
+    const view = await mountWith([scan(1)])
+    assert.equal(text(view, 'changes-about-add-scan-description'), cut)
+    // Orca keeps the last layout it took, so a reload shows only while it goes on taking them.
+    await reload(view, [scan(2)])
+    assert.equal(text(view, 'changes-count-add-scan'), '2/3')
+    await openPage(view, 'add-scan')
+    assert.ok(text(view, 'change-page-description')?.startsWith(cut))
+    await reload(view, [scan(3)])
+    assert.equal(progress(view, 'add-scan')?.[1], '3 · 100%')
+    await done(view)
+  })
+})
+
+test("[ZM2lcsq5pWCu7zZTVYiOV3] [mzOvZYSpHjAbTCPOlXyOlj] [XT2Ja4yXkT2ENY29eMp4Sd] ends an open change's details with a divider, 4px from either side, that meets their guide", async () => {
   const view = await mountWith([worker(), change('add-view-switcher')])
   const node = (key: string) => nodes(view).find((item) => item.key === key)
   // The divider's box, the last row beside the guide, as [its height, how it places the line, whether
@@ -1104,7 +1156,7 @@ test("ends an open change's details with a divider, 4px from either side, that m
   await done(view)
 })
 
-test("starts the list right under its header, and a page's groups right under theirs", async () => {
+test("[O2VMhdRZerhdmta3PmvmeY] starts the list right under its header, and a page's groups right under theirs", async () => {
   const view = await mountWith([worker()])
   const node = (key: string) => nodes(view).find((item) => item.key === key)
   const childKeys = (key: string) =>
@@ -1177,7 +1229,7 @@ test("starts the list right under its header, and a page's groups right under th
   await done(view)
 })
 
-test("shows every change's details from the start of the list's header, then hides them all, and leaves the page's groups alone", async () => {
+test("[k303wZ5Y1bVIeBdgXktBGr] [7bufdeajBENiuP2CcqVE8A] [FxzQgPjiZ0J86VIuYY6rwQ] [kNH6h6ZiQ3LcOLHgwmSs5t] [wCR07jUiJbxNliUdDnmtPr] [SiMXWdmb8BCWp2iaPPDY4P] shows every change's details from the start of the list's header, then hides them all, and leaves the page's groups alone", async () => {
   const view = await mountWith([
     change('add-view-switcher'),
     change('all-done', [group('1. One', task('1.1', true))]),
@@ -1302,7 +1354,7 @@ const rowTexts = (view: TestPanel, key: string) =>
 
 // The archived changes, which Archived lists.
 
-test("draws an archived change's row as an active one's, with its name alone, without its date", async () => {
+test("[vtQxGKDPxzBZOThSaHLOL5] [8BWSRocyWP784b5nInThh2] [zPlka1Tthwxfr0vmbri0Vz] [2zQHSL6lSxGxrF8Jr44qxY] draws an archived change's row as an active one's, with its name alone, without its date", async () => {
   const fifteen = group(
     '1. Work',
     ...Array.from({ length: 15 }, (_, n) => task(`1.${n + 1}`, true))
@@ -1362,7 +1414,7 @@ test("draws an archived change's row as an active one's, with its name alone, wi
   await done(view)
 })
 
-test("opens a change's page from the button at the end of its row, active or archived, and leaves its details as they were", async () => {
+test("[57hdoMn75m4JIgMsexmvIx] [MyRaeGi4QwwwGRMOHRxPZG] [sVT0ZuG52AwImC4hcCcS7S] [qnCseqInnOn9GFgurqBjxy] opens a change's page from the button at the end of its row, active or archived, and leaves its details as they were", async () => {
   const view = await mountWith(
     [worker(), change('add-view-switcher')],
     [
@@ -1418,7 +1470,7 @@ test("opens a change's page from the button at the end of its row, active or arc
   await done(view)
 })
 
-test("lines up the changes' counts before their open buttons, and a page's groups' at the right edge, over the expanders", async () => {
+test("[mhZ7kaBqSxXXzwQbItBpkm] [7BliotXx2QUZa3cS30sz6V] [NE8CZVBXnHmpuQKcfcNJIK] lines up the changes' counts before their open buttons, and a page's groups' at the right edge, over the expanders", async () => {
   const { taskGroups } = worker()
   const view = await mountWith(
     [worker()],
@@ -1478,7 +1530,7 @@ test("lines up the changes' counts before their open buttons, and a page's group
   await done(view)
 })
 
-test('shortens a long archived name with an ellipsis, while its count and its open button keep their width', async () => {
+test('[WYzkGAKCOeHzw93UQI2wSg] shortens a long archived name with an ellipsis, while its count and its open button keep their width', async () => {
   const name =
     '2026-12-17-add-a-change-whose-name-is-far-too-long-for-the-sidebar-to-show-in-full'
   const view = await mountWith(
@@ -1515,7 +1567,7 @@ test('shortens a long archived name with an ellipsis, while its count and its op
   await done(view)
 })
 
-test("colours every count yellow, a change's in the list and a group's on its page, while it has tasks both checked and left", async () => {
+test("[qQWyXcSbjNCCwZ4ctJozPI] [oone2QQrJRHRjCcSVBepAo] [6crcvD5b5EZJWuEU7EcdK0] [ChppMPKYl17uMDhpsciEWC] colours every count yellow, a change's in the list and a group's on its page, while it has tasks both checked and left", async () => {
   const tasks = () => [
     group('1. Work', task('1.1', true), task('1.2', true), task('1.3', false)),
   ]
@@ -1574,7 +1626,7 @@ test("colours every count yellow, a change's in the list and a group's on its pa
   await done(view)
 })
 
-test("shows an archived change's details under its row, as an active change's", async () => {
+test("[iEu1dbodfqZRh9JzdNymHo] shows an archived change's details under its row, as an active change's", async () => {
   const { taskGroups } = worker()
   const view = await mountWith(
     [worker()],
@@ -1605,7 +1657,7 @@ test("shows an archived change's details under its row, as an active change's", 
   await done(view)
 })
 
-test('keeps an active and an archived change in folders of the same name apart', async () => {
+test('[OSCpqh0Wh7WNObDdnwTR4C] keeps an active and an archived change in folders of the same name apart', async () => {
   const name = '2026-12-17-tidy-up'
   const twoGroups = () => [
     group('1. One', task('1.1', false)),
@@ -1639,7 +1691,7 @@ test('keeps an active and an archived change in folders of the same name apart',
   await done(view)
 })
 
-test("keeps archived changes' details hidden until the person shows them, unchecked tasks or not", async () => {
+test("[JovTg9M8XUCQ40rf66k5Vm] keeps archived changes' details hidden until the person shows them, unchecked tasks or not", async () => {
   const tried = () =>
     archived('2026-12-09-try-html-panel', [
       group(
@@ -1699,7 +1751,7 @@ const listRows = (view: TestPanel) =>
     (row) => row.key
   )
 
-test("puts an archived change under its folder's month, whatever month its archive time falls in", async () => {
+test("[tHp8Dk2N6TNxDd0xEccqrP] puts an archived change under its folder's month, whatever month its archive time falls in", async () => {
   // "Archived in the next month".
   const view = await mountArchive(
     [
@@ -1722,7 +1774,7 @@ test("puts an archived change under its folder's month, whatever month its archi
   await done(view)
 })
 
-test('groups archived changes by month, each run under a divider with its month and year', async () => {
+test('[2cc4hJpiTzpjIPmyaD8sXw] [ktFhJoFtolqCgQTZSRqBIp] [BymZH1SApA0bEHyoOr4dkg] [Cc09kSybNWI411rn6o2Sgm] groups archived changes by month, each run under a divider with its month and year', async () => {
   const view = await mountArchive(
     [
       {
@@ -1795,7 +1847,7 @@ test('groups archived changes by month, each run under a divider with its month 
   assert.deepEqual(
     boxes(divider?.children).map((child) =>
       child.type === 'Text'
-        ? [child.props?.size, child.props?.muted]
+        ? [child.props?.size, child.props?.muted, child.props?.truncate]
         : [
             child.props?.grow,
             child.props?.width,
@@ -1804,9 +1856,10 @@ test('groups archived changes by month, each run under a divider with its month 
     ),
     [
       [true, 0, 'Separator'],
-      ['xs', true],
+      ['xs', true, true],
       [true, 0, 'Separator'],
-    ]
+    ],
+    'the lines give way first, then the words end in an ellipsis'
   )
   await done(view)
   // Active changes have no months.
@@ -1818,7 +1871,7 @@ test('groups archived changes by month, each run under a divider with its month 
   await done(active)
 })
 
-test('counts the older archived changes it leaves out in a line under the others', async () => {
+test('[QZ5pPTGigarM6jJinAENJr] [jAhSYL7HDBYqnOHh3YRCKu] [gPl1qUFu4RRFxrscxuTBSC] [Ia9CRHScGgVcBapQI49YYw] counts the older archived changes it leaves out in a line under the others', async () => {
   const two = sixArchived().slice(0, 2)
   const rows = [
     'changes-month-2026-12',
@@ -1921,7 +1974,7 @@ async function mountArchived(
   return view
 }
 
-test('expands only the first changes that fit in what Orca accepts, and says how many', async () => {
+test('[0Hf4l4olidXRxRmH4PDtJs] [vZYD5kaAzvgHwdPn626pv2] expands only the first changes that fit in what Orca accepts, and says how many', async () => {
   const button = (view: TestPanel) => view.find({ testId: 'changes-toggle' })
   const press = (view: TestPanel) => view.press({ testId: 'changes-toggle' })
   const goal = 'Read changes in the worker'
@@ -2219,7 +2272,7 @@ test('draws `openBranchNodes` layout nodes for each open change beyond its rows,
   await done(view)
 })
 
-test("shows and hides the listed changes' details alone from the changes button, on Active and on Archived", async () => {
+test("[k303wZ5Y1bVIeBdgXktBGr] [MpkfvXAHvwE6xIQvZMWZGX] [Tw8L65PnaCyTVFRdjFhO94] shows and hides the listed changes' details alone from the changes button, on Active and on Archived", async () => {
   const oneTask = (done: boolean) => [group('1. Work', task('1.1', done))]
   const active = [
     change('all-done', oneTask(true)),
@@ -2286,13 +2339,15 @@ const guideOf = (view: TestPanel, key: string) => {
   ]
 }
 
-test('guide, an open change: a line under its details button runs along its details down to the divider', async () => {
+test('[Wbk29t8JFdDkxbnXSoPvEI] guide, an open change: a line under its details button runs along its details down to the divider', async () => {
   const view = await mountWith([
     { ...worker(), goal: 'Read changes in the worker' },
   ])
   // The current change shows its details. Its line is 12px in, under the middle of the 24px details button,
   // along all its details and the divider's box that ends them, so it meets the divider.
   assert.deepEqual(guideOf(view, 'add-data-worker'), [12, ['about', 'end']])
+  // The divider starts right after the 1px line, at its foot: a corner.
+  assert.equal(startOf(view, 'changes-end-add-data-worker'), 13)
   // Its box comes right under the change's row, and the space under the divider right after it.
   assert.deepEqual(around(view, 'changes-children-add-data-worker'), [
     'changes-row-add-data-worker',
@@ -2306,7 +2361,7 @@ test('guide, an open change: a line under its details button runs along its deta
   await done(view)
 })
 
-test("guide, nothing open: no line under a hidden change's button", async () => {
+test("[5UNR22XeGHOk8QfvEJJtUd] guide, nothing open: no line under a hidden change's button", async () => {
   const view = await mountWith([
     worker(),
     { ...worker(), name: 'add-sample-data' },
@@ -2323,7 +2378,7 @@ test("guide, nothing open: no line under a hidden change's button", async () => 
   await done(view)
 })
 
-test("guide, several changes open: each change's line runs along its own details down to its own divider", async () => {
+test("[pbasVWEP01NGMghYbsupBv] guide, several changes open: each change's line runs along its own details down to its own divider", async () => {
   const view = await mountWith([
     worker(),
     { ...worker(4), name: 'add-sample-data' },
@@ -2339,7 +2394,7 @@ test("guide, several changes open: each change's line runs along its own details
   await done(view)
 })
 
-test('guide, a change without tasks: its line runs past "No tasks yet." down to the divider', async () => {
+test('[D0jIN90kzhs1mjmRk3krmE] guide, a change without tasks: its line runs past "No tasks yet." down to the divider', async () => {
   const view = await mountWith([change('add-view-switcher')])
   await showDetails(view, 'add-view-switcher')
   assert.deepEqual(guideOf(view, 'add-view-switcher'), [
@@ -2349,7 +2404,7 @@ test('guide, a change without tasks: its line runs past "No tasks yet." down to 
   await done(view)
 })
 
-test("guide, an archived change: a line runs under its details button along its details, as an active change's", async () => {
+test("[47PKggNu1tcRXBiq3GA2ml] guide, an archived change: a line runs under its details button along its details, as an active change's", async () => {
   const { taskGroups } = worker()
   const view = await mountWith(
     [worker()],
@@ -2366,7 +2421,7 @@ test("guide, an archived change: a line runs under its details button along its 
   await done(view)
 })
 
-test("guide, under the dashboard's first line: the change's line is in that line's column", async () => {
+test("[cZGWOxedkrYEBrThmLwdr2] guide, under the dashboard's first line: the change's line is in that line's column", async () => {
   const view = await mountWith([worker()])
   const first =
     nodes(view).find((node) => node.key?.startsWith('changes-dashboard-line-'))
@@ -2383,7 +2438,7 @@ test("guide, under the dashboard's first line: the change's line is in that line
   await done(view)
 })
 
-test("guide, beside the rows: every row starts right of the line, where the change's name does", async () => {
+test("[tveRnC6F2z0hCS8b5LVf8S] guide, beside the rows: every row starts right of the line, where the change's name does", async () => {
   const view = await mountWith([
     { ...change('try-notes'), goal: 'Look into it' },
   ])
@@ -2401,7 +2456,7 @@ test("guide, beside the rows: every row starts right of the line, where the chan
 // Remembered choices: a second mount with what the first persisted stands for the panel shown again
 // after being hidden, which Orca unloads, and for Orca restarted (see `remount`).
 
-test('keeps the details the person showed or hid when the panel shows again', async () => {
+test('[yE53QS0wdaBmKxgpYvjvHt] keeps the details the person showed or hid when the panel shows again', async () => {
   let view = await mountWith([
     worker(),
     { ...worker(), name: 'add-sample-data' },
@@ -2418,7 +2473,7 @@ test('keeps the details the person showed or hid when the panel shows again', as
   await done(view)
 })
 
-test("keeps an archived change's details shown when the panel opens on the Archived tab again", async () => {
+test("[mbPb00qv3WzIirt0DbyKkF] keeps an archived change's details shown when the panel opens on the Archived tab again", async () => {
   const key = 'archive/2026-12-17-load-changes'
   let view = await mountWith(
     [worker()],
@@ -2432,7 +2487,7 @@ test("keeps an archived change's details shown when the panel opens on the Archi
   await done(view)
 })
 
-test('lets a change the person never touched follow the current change when the panel shows again', async () => {
+test('[rtNFflOVY6e8j5EF6FVuu8] lets a change the person never touched follow the current change when the panel shows again', async () => {
   const next = { ...worker(), name: 'add-sample-data' }
   let view = await mountWith([worker(), next])
   // The person opens a group on its page, but neither shows nor hides a change's details.

@@ -1,3 +1,4 @@
+import { mock } from 'node:test'
 import { read, set } from 'orca'
 import type {
   MockRequests,
@@ -33,6 +34,7 @@ import {
   changeRequests,
   closeGallery,
   deferred,
+  detailKeys,
   detailsShown,
   documentRequests,
   done,
@@ -43,6 +45,7 @@ import {
   openGallery,
   openGroups,
   openPage,
+  pageRows,
   pageTitle,
   pressAbout,
   pressArtifact,
@@ -120,7 +123,7 @@ function endsHeaderRow(tree: Drawn, matches: Matcher): boolean {
   return row.children?.at(-1) === chain[chain.indexOf(row) + 1]
 }
 
-test("pins the header, with the title row in it, and the tabs, the dashboard and the list's header under it above the scrolling body", async () => {
+test("[5humUHU4VadBIhSBX5D1XR] [3TJS1fR40Y9ugTXam4grqT] [7X7UbWpw8hygS1GyVd00cy] [GxE6AFrsGR5r6JBcu0NZ0c] [EktuiWe6bNdy3qNEjFkoR3] [2f68pYwc1b0WsEQm32kThd] pins the header, with the title row in it, and the tabs, the dashboard and the list's header under it above the scrolling body", async () => {
   const view = await mountPanel()
   const chain = chainTo(view.tree(), isHeader)
   assert.ok(chain, 'the header is drawn')
@@ -207,10 +210,12 @@ test("pins the header, with the title row in it, and the tabs, the dashboard and
   await view.unmount()
 })
 
-test('puts a Refresh button at the end of the header row, and right after it an About button', async () => {
+test('[cBmGOYC7ZeQdYBtQdiWckJ] [5humUHU4VadBIhSBX5D1XR] [3wRRZgh48hiJoXOhla1N1i] puts a Refresh button at the end of the header row, and right after it an About button', async () => {
   const view = await mountPanel()
   const button = view.find({ role: 'button', label: 'Refresh' })
   assert.ok(button, 'a button labeled Refresh is drawn')
+  // Orca shows the name of an icon button as its tooltip, unless it has one of its own.
+  assert.equal(button.props.tooltip ?? button.label, 'Refresh')
   assert.equal(button.props.size, 'xs')
   assert.ok(
     endsHeaderRow(view.tree(), isRefreshButton),
@@ -252,7 +257,7 @@ test('pressing Refresh reloads without errors', async () => {
   await view.unmount()
 })
 
-test('shows the empty state without changes, the same after a refresh, until there is one', async () => {
+test('[0LF6dD8XTdN5KigGhhyhBD] [DiazZ1Qc2TlJkgHpFyeKFb] [rFC8DwCsr5TTJynvn4YaIw] shows the empty state without changes, the same after a refresh, until there is one', async () => {
   const view = await mountPanel()
   const emptyStates = () => view.findAll({ type: 'EmptyState' })
   const shown = () =>
@@ -279,7 +284,7 @@ test('shows the empty state without changes, the same after a refresh, until the
   await view.unmount()
 })
 
-test('shows a spinner in place of the button while refreshing', async () => {
+test('[pN8z4XN6HwXF2Ki7mDsmUM] [TLiD4BjhXkt0FW5kSVIZoV] shows a spinner in place of the button while refreshing', async () => {
   const view = await mountPanel()
   set(refreshing, true)
   await view.settled()
@@ -303,7 +308,7 @@ test('shows a spinner in place of the button while refreshing', async () => {
   await view.unmount()
 })
 
-test('shows loaded changes as rows', async () => {
+test('[3DbHMfglhfM97nAA00VW5P] [iwIS3PAGn2Xu39KKIDBbyG] shows loaded changes as rows', async () => {
   const view = await mountPanel()
   set(panelData, { changes: [summary('write-notes', 2, 8)], archive: [] })
   await view.settled()
@@ -332,7 +337,7 @@ test('shows loaded changes as rows', async () => {
   await view.unmount()
 })
 
-test('shows the component gallery from its switch on the About page, and leaves it through that page', async () => {
+test('[YqwOpr1e4Ec0TheDQjwcHM] [d1X7fhBuzAB7hSZq7vw72c] shows the component gallery from its switch on the About page, and leaves it through that page', async () => {
   const view = await mountPanel()
   const switchButton = () => view.find({ testId: 'gallery-switch' })
   const buttonLabels = () =>
@@ -401,7 +406,7 @@ test('shows the component gallery from its switch on the About page, and leaves 
   await view.unmount()
 })
 
-test("draws the component gallery over a change's page and back", async () => {
+test("[YqwOpr1e4Ec0TheDQjwcHM] draws the component gallery over a change's page and back", async () => {
   const view = await mountPanel()
   set(panelData, { changes: [summary('add-view-switcher', 2, 8)], archive: [] })
   await view.settled()
@@ -439,7 +444,7 @@ function workspace(
   }
 }
 
-test('names the focused worktree in the header while its changes show, above the tabs, and nothing while no worktree is known', async () => {
+test('[5humUHU4VadBIhSBX5D1XR] [x7rTExmjvvly9gE9FFjRLS] [7X7UbWpw8hygS1GyVd00cy] [hdrRQHqRZHRXXcSBNguZlJ] [asncmA0oNb19WlgLM3Nn4f] [fib6osy4JmZhenNifb4Pkp] [GxE6AFrsGR5r6JBcu0NZ0c] [EktuiWe6bNdy3qNEjFkoR3] names the focused worktree in the header while its changes show, above the tabs, and nothing while no worktree is known', async () => {
   const view = await mountOnWorktree({
     kind: 'changes',
     changes: [
@@ -526,6 +531,10 @@ test('names the focused worktree in the header while its changes show, above the
       descriptionText?.props?.muted,
     ],
     [false, 'Workspace', 'worktree-title-description', 'xs', true]
+  )
+  assert.ok(
+    !descriptionText?.props?.truncate,
+    'the facts go on to a second line where they are too long for one'
   )
   assert.match(
     text(view, 'worktree-title-description') ?? '',
@@ -687,7 +696,7 @@ const offersSample = [
   undefined,
 ]
 
-test('puts the data switch on the About page alone, right before Refresh, or before the spinner that takes its place', async () => {
+test('[mt1nsy7szVq4ssIMuV2nta] [d1X7fhBuzAB7hSZq7vw72c] puts the data switch on the About page alone, right before Refresh, or before the spinner that takes its place', async () => {
   const view = await mountPanel()
   assert.deepEqual(
     headerButtons(view),
@@ -718,7 +727,7 @@ test('puts the data switch on the About page alone, right before Refresh, or bef
   await view.unmount()
 })
 
-test("switches between the sample changes and the worktree's from the About page, which stays, filling the switch while the worktree's are the ones that show", async () => {
+test("[V38h9W1k4hqNaSnAmY6v6N] [NSGfBJQow5NhHdZ3w8w9jV] [2MfNcSTTus588Inv9UDx5D] [orrm2LYDZm41RQKAyJtxuh] switches between the sample changes and the worktree's from the About page, which stays, filling the switch while the worktree's are the ones that show", async () => {
   const host = mockHost({
     requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
   })
@@ -756,7 +765,7 @@ test("switches between the sample changes and the worktree's from the About page
   await view.unmount()
 })
 
-test('opens on the changes the person chose last, across panel runs', async () => {
+test('[OCCMFc1p5FIKSgujNqNJne] [ouKHYAuitK33waeA0HL1My] opens on the changes the person chose last, across panel runs', async () => {
   // After a restart, on the worktree's changes: they are read at once.
   const host = mockHost({
     requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
@@ -802,7 +811,7 @@ async function toolsShown(view: TestPanel): Promise<unknown[]> {
 
 const bothTools = ['gallery-switch', 'data-switch']
 
-test('draws the gallery and data switches while the worker says `pnpm run dev` runs, asking on each run', async () => {
+test('[QEt2vhL5lI2LgU43d24iLb] [QsXh8gQ02Y4GKmrd1wTe5g] [orrm2LYDZm41RQKAyJtxuh] [128HD5mfaF4w6tH59F1HMu] draws the gallery and data switches while the worker says `pnpm run dev` runs, asking on each run', async () => {
   const view = await mount(panel, {
     host: mockHost({ requests: { 'openspec.mode': { dev: true } } }),
   })
@@ -839,7 +848,7 @@ test('draws the gallery and data switches while the worker says `pnpm run dev` r
   await done(again)
 })
 
-test("without `pnpm run dev`, hides the switches and shows the worktree's changes in place of the sample ones", async () => {
+test("[QsXh8gQ02Y4GKmrd1wTe5g] [128HD5mfaF4w6tH59F1HMu] without `pnpm run dev`, hides the switches and shows the worktree's changes in place of the sample ones", async () => {
   const host = mockHost({
     requests: {
       'openspec.mode': { dev: false },
@@ -860,7 +869,7 @@ test("without `pnpm run dev`, hides the switches and shows the worktree's change
   await done(view)
 })
 
-test('draws or hides the switches within five heartbeats of `pnpm run dev` starting or ending, while the panel shows', async () => {
+test('[QEt2vhL5lI2LgU43d24iLb] [Frq7XqS0sqr6eki1VarXVX] draws or hides the switches within five heartbeats of `pnpm run dev` starting or ending, while the panel shows', async () => {
   await withHeartbeats(async (beat) => {
     let dev = false
     const host = mockHost({ requests: { 'openspec.mode': () => ({ dev }) } })
@@ -920,7 +929,7 @@ test("keeps the last answer's tools when the worker can't say", async () => {
   await done(again)
 })
 
-test("keeps each set of changes' page through the data switch, showing the other changes' own", async () => {
+test("[cGwhgwgM6oGvtdfXjNMPJS] keeps each set of changes' page through the data switch, showing the other changes' own", async () => {
   const host = mockHost({
     requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
   })
@@ -958,7 +967,7 @@ test("keeps each set of changes' page through the data switch, showing the other
 })
 
 // Sidebar-panel's "No plugin name"
-test("shows the plugin's name only on the About page and as the sample project's: nowhere on the worktree's changes, the page of one of them or the component gallery", async () => {
+test("[VAy0IZWY0QBTgipppz5uUX] [PJrEoNKAVjNSxqCrPSwzzY] shows the plugin's name only on the About page and as the sample project's: nowhere on the worktree's changes, the page of one of them or the component gallery", async () => {
   const host = mockHost({
     requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
   })
@@ -990,7 +999,7 @@ test("shows the plugin's name only on the About page and as the sample project's
   await view.unmount()
 })
 
-test("holds the header's buttons alone where there is no title, in the place they have beside one: until a worktree is named, and over the component gallery", async () => {
+test("[D65hbRnQYPYd7tzQtczGrh] [hdrRQHqRZHRXXcSBNguZlJ] holds the header's buttons alone where there is no title, in the place they have beside one: until a worktree is named, and over the component gallery", async () => {
   const view = await mountOnWorktree(changesAnswer('add-view-switcher'))
   /** The header: the keys of what its title's box holds, how it and its two boxes are laid out, and its buttons. */
   const header = () => {
@@ -1038,7 +1047,7 @@ test("holds the header's buttons alone where there is no title, in the place the
 })
 
 // Sidebar-panel's "Place of the header's buttons"
-test("ends the header's first line with its buttons on every view, so none moves from one to another", async () => {
+test("[BlweAdpGSRmcErOcNTLXpT] [8V6OxWvFBI3cyjbGU9U4q1] ends the header's first line with its buttons on every view, so none moves from one to another", async () => {
   const view = await mountPanel()
   /** The boxes from the root down to the About button's, with their props, which place it. */
   const place = () => {
@@ -1089,7 +1098,7 @@ test("ends the header's first line with its buttons on every view, so none moves
   await view.unmount()
 })
 
-test('names the sample project over the sample changes, in the header above the tabs, focused worktree or not', async () => {
+test('[EcJyBNAN7BAQowwcI9Qty0] [7KL1aBM0mYmj8aCbEsuo4Q] [wcb8Nel32FKMN98EUMTYNo] [qdZ3bofQmiBhcFPMFrUFtI] [MoxmRMgOB4CFb0nvTCilmS] [2iZLo3OAOfxUqAZWY7K7yv] names the sample project over the sample changes, in the header above the tabs, focused worktree or not', async () => {
   const host = mockHost({
     requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
   })
@@ -1145,7 +1154,7 @@ test('names the sample project over the sample changes, in the header above the 
   await view.unmount()
 })
 
-test('notes when the sample changes were loaded under their title: as the panel shows, on Refresh and on a switch to them', async () => {
+test('[4lPzxxDw1j6l37syVaOXPw] [reOaS8GvovOgOfjEusoGK9] [5A97qSoAx7YPguclxs2BTP] [2iZLo3OAOfxUqAZWY7K7yv] notes when the sample changes were loaded under their title: as the panel shows, on Refresh and on a switch to them', async () => {
   await withHeartbeats(async (beat) => {
     const host = mockHost({
       requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
@@ -1179,7 +1188,7 @@ test('notes when the sample changes were loaded under their title: as the panel 
   })
 })
 
-test('reads the worktree\'s changes at once on a switch, with "Reading changes" in their place and no empty state until the answer', async () => {
+test('[o3x0ty5DAxb4jdKBLoBDme] [0LF6dD8XTdN5KigGhhyhBD] reads the worktree\'s changes at once on a switch, with "Reading changes" in their place and no empty state until the answer', async () => {
   const answer = deferred<ChangesAnswer>()
   const host = mockHost({
     requests: { 'openspec.changes': () => answer.promise },
@@ -1216,7 +1225,7 @@ test('reads the worktree\'s changes at once on a switch, with "Reading changes" 
   await view.unmount()
 })
 
-test('says in the empty state why there is nothing to read', async () => {
+test('[0LF6dD8XTdN5KigGhhyhBD] [Q62fiIni8kUqHSECXOHI3t] [uBP5OUn3Q4ENZVNDxUDMxW] [3bli5IxSN04iSrdlahKpBl] says in the empty state why there is nothing to read', async () => {
   const cases: [ChangesAnswer, string][] = [
     [{ kind: 'no-worktree' }, 'Open a worktree to see its changes.'],
     [{ kind: 'no-openspec' }, 'This worktree has no openspec folder.'],
@@ -1262,7 +1271,7 @@ test('says in the empty state why there is nothing to read', async () => {
   }
 })
 
-test("reads the worktree's changes again from Refresh, with Refresh's spinner and the list in place", async () => {
+test("[pN8z4XN6HwXF2Ki7mDsmUM] reads the worktree's changes again from Refresh, with Refresh's spinner and the list in place", async () => {
   const answers = [
     changesAnswer('add-data-worker'),
     deferred<ChangesAnswer>(),
@@ -1316,7 +1325,7 @@ function failure(view: TestPanel) {
 
 const denied = "EACCES: permission denied, scandir '/repo/openspec/changes'"
 
-test('keeps the time of the last sync that worked while reads fail, and moves it with the next that works', async () => {
+test('[tqnwd024ZcnMlEBZUTmQ8P] [6lsflE9WHCGZbDvtX3HxCs] [asncmA0oNb19WlgLM3Nn4f] keeps the time of the last sync that worked while reads fail, and moves it with the next that works', async () => {
   await withHeartbeats(async (beat) => {
     let fail = false
     const view = await mountOnWorktree(() => {
@@ -1342,7 +1351,42 @@ test('keeps the time of the last sync that worked while reads fail, and moves it
   })
 })
 
-test('warns "Couldn\'t read changes" with the reason above the last changes when a read fails, until one works', async () => {
+test('[hquehNO0Sm7FCMZ6cY9cxj] says the day of the last sync too when the panel, hidden since, shows again on another, until a read lands', async () => {
+  // `Date` is faked with the heartbeat's timer, and moves with its beats.
+  mock.timers.enable({
+    apis: ['setInterval', 'Date'],
+    now: new Date(2026, 11, 20, 23, 58).getTime(),
+  })
+  try {
+    const changes = answersInTurn()
+    const mounting = mountOnWorktree(changes.answer)
+    await drawn()
+    changes.land(0, changesAnswer('add-data-worker'))
+    const view = await mounting
+    await view.emit('workspace.changed', workspace('main'))
+    const synced = () =>
+      text(view, 'worktree-title-description')?.split(' · ').at(-1)
+    assert.equal(synced(), 'synced 23:58')
+    await view.setVisible(false)
+    for (let second = 0; second < 5 * 60; second++) mock.timers.tick(1000)
+    await view.setVisible(true)
+    // The next heartbeat reads the changes, at 00:03:01.
+    mock.timers.tick(1000)
+    await redrawn(view)
+    assert.deepEqual(
+      [requests(view).length, synced()],
+      [2, 'synced Dec 20, 23:58']
+    )
+    changes.land(1, changesAnswer('add-data-worker'))
+    await view.settled()
+    assert.equal(synced(), 'synced 00:03')
+    await done(view)
+  } finally {
+    mock.timers.reset()
+  }
+})
+
+test('[0dPa2SqYqLFREXj7IXJnnE] [axkQecCv4CaoRgwjB22hBg] warns "Couldn\'t read changes" with the reason above the last changes when a read fails, until one works', async () => {
   let fail = false
   const view = await mountOnWorktree(() => {
     if (fail) throw hostError('action_failed', denied)
@@ -1415,7 +1459,7 @@ function answersInTurn<T = ChangesAnswer>() {
   }
 }
 
-test('reads the newly focused worktree\'s changes at once, in place of the last one\'s page, with "Reading changes" until they land', async () => {
+test('[jwGENP03qQuHZtOvu3B9bi] [64JdDAfrRauociYY9uVB5z] reads the newly focused worktree\'s changes at once, in place of the last one\'s page, with "Reading changes" until they land', async () => {
   const worker = answersInTurn()
   const mounting = mountOnWorktree(worker.answer)
   await drawn()
@@ -1455,7 +1499,7 @@ test('reads the newly focused worktree\'s changes at once, in place of the last 
   await view.unmount()
 })
 
-test('drops a read that lands after another worktree is focused', async () => {
+test('[R0NuFPZ7uxXL1IthIQuhWA] drops a read that lands after another worktree is focused', async () => {
   const worker = answersInTurn()
   const mounting = mountOnWorktree(worker.answer)
   await drawn()
@@ -1485,7 +1529,7 @@ test('drops a read that lands after another worktree is focused', async () => {
 /** The id Orca gives the worktree of `workspace(displayName)`, which the worker names in its answers. */
 const idOf = (displayName: string) => workspace(displayName).context.workspaceId
 
-test('drops an answer for the worktree Orca focused before the panel learned of it, keeping the choices', async () => {
+test('[w60BcAkoOY6mj3BbNNkI4k] drops an answer for the worktree Orca focused before the panel learned of it, keeping the choices', async () => {
   // "A read answered for the newly focused worktree": Orca posts the focus to the panel from a debounce,
   // so the worker can answer for "main" while the panel still follows "show-actual-changes".
   let answer: ChangesAnswer & ForWorkspace = {
@@ -1530,7 +1574,7 @@ test('drops an answer for the worktree Orca focused before the panel learned of 
   await view.unmount()
 })
 
-test('drops an archive answered for the worktree Orca focused before the panel learned of it', async () => {
+test('[oLIJ6F3fmwqzI4UBAOlq7c] drops an archive answered for the worktree Orca focused before the panel learned of it', async () => {
   // "The archive answered for the newly focused worktree".
   let readFor = 'show-actual-changes'
   const theirs = () => readFor === 'show-actual-changes'
@@ -1573,7 +1617,7 @@ test('drops an archive answered for the worktree Orca focused before the panel l
   await view.unmount()
 })
 
-test('keeps the changes over an answer that no worktree is focused, until the panel learns of it', async () => {
+test('[ygb8xFjCCvZsX4vuSKWP5D] keeps the changes over an answer that no worktree is focused, until the panel learns of it', async () => {
   // "No worktree focused any more".
   let focused: string | null = 'show-actual-changes'
   const view = await mountOnWorktree(() =>
@@ -1671,7 +1715,7 @@ test("keeps answers that name a workspace while it can't tell which one it follo
   await view.unmount()
 })
 
-test("keeps each worktree's choices apart, by its id, and the sample changes' apart from them", async () => {
+test("[gUAeraY4Bd19rZJ5FINLfb] [S4iwg6IvExKEbUxYLkMy4T] keeps each worktree's choices apart, by its id, and the sample changes' apart from them", async () => {
   // Both worktrees hold "add-data-worker", whose current group is the second.
   const view = await mountOnWorktree({ kind: 'changes', changes: [worker()] })
   await view.emit('workspace.changed', workspace('main'))
@@ -1721,7 +1765,7 @@ test("keeps each worktree's choices apart, by its id, and the sample changes' ap
   await view.unmount()
 })
 
-test("keeps each worktree's view of a change apart", async () => {
+test("[QnazA2Hj7Oh1x6ocXntuLu] keeps each worktree's view of a change apart", async () => {
   // "Two worktrees", in "Remembered view": both hold "add-data-worker".
   const view = await mountOnWorktree({ kind: 'changes', changes: [worker()] })
   await view.emit('workspace.changed', workspace('main'))
@@ -1771,7 +1815,7 @@ async function restart(view: TestPanel): Promise<TestPanel> {
   return mountPanel({ host: withArchive(), persisted: { plugin } })
 }
 
-test("reopens a worktree's change page after a restart, with that worktree focused or once it is", async () => {
+test("[3J6yHOkpL7jKENIVUI3Q2b] [TIHTIAWAdnw0nBi24Oav9t] reopens a worktree's change page after a restart, with that worktree focused or once it is", async () => {
   const key = 'archive/2026-12-17-load-changes'
   let view = await mountOnWorktree(changesAnswer(), { host: withArchive() })
   await view.emit('workspace.changed', workspace('main'))
@@ -1813,7 +1857,7 @@ test("reopens a worktree's change page after a restart, with that worktree focus
   await view.unmount()
 })
 
-test("keeps each worktree's page through focus changes, until the person goes back", async () => {
+test("[TIHTIAWAdnw0nBi24Oav9t] [k8fdOrixcQybAfZzcMwhpU] [64JdDAfrRauociYY9uVB5z] [kJn1LR4Uhl1DJvM0I5wwQ3] keeps each worktree's page through focus changes, until the person goes back", async () => {
   const view = await mountOnWorktree(changesAnswer('show-actual-changes'))
   const title = () => pageTitle(view)
   const focus = async (name: string) => {
@@ -1868,7 +1912,7 @@ test('ignores a context whose terminals alone changed', async () => {
   await view.unmount()
 })
 
-test('leaves the sample changes and their open page as they are when another worktree is focused', async () => {
+test('[9beL9XwHeFyXDR8slG29q3] leaves the sample changes and their open page as they are when another worktree is focused', async () => {
   const host = mockHost({
     requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
   })
@@ -1882,7 +1926,7 @@ test('leaves the sample changes and their open page as they are when another wor
   await view.unmount()
 })
 
-test("reads the worktree's changes when Orca no longer focuses any, and says to open one", async () => {
+test("[Q62fiIni8kUqHSECXOHI3t] reads the worktree's changes when Orca no longer focuses any, and says to open one", async () => {
   let focused: string | null = 'show-actual-changes'
   const view = await mountOnWorktree(() =>
     focused ? changesAnswer(focused) : { kind: 'no-worktree' }
@@ -1903,11 +1947,19 @@ test("reads the worktree's changes when Orca no longer focuses any, and says to 
 
 // The worktree's archived changes, read while the Archived tab shows.
 
-/** The worker's answer listing archived changes in folders of the given names, with `older` left out. */
-function archiveAnswer(names: string[], older = 0): ArchiveAnswer {
+/** The worker's answer listing archived changes in folders of the given names, each with `logged`, with `older` left out. */
+function archiveAnswer(
+  names: string[],
+  older = 0,
+  logged: Pick<Change, 'busyMs'> = {}
+): ArchiveAnswer {
   return {
     kind: 'changes',
-    changes: names.map((name) => ({ ...summary(name, 2, 2), archived: true })),
+    changes: names.map((name) => ({
+      ...summary(name, 2, 2),
+      ...logged,
+      archived: true,
+    })),
     older,
   }
 }
@@ -1969,7 +2021,7 @@ function bodyLines(view: TestPanel): string[] {
   return lines(chainTo(view.tree(), isBody)?.at(-1) ?? null)
 }
 
-test('counts the archived changes under the title once the archive is read, with the older ones the worker left out', async () => {
+test('[asncmA0oNb19WlgLM3Nn4f] [2Ral4PRV5t24eXKoUP1iI7] counts the archived changes under the title once the archive is read, with the older ones the worker left out', async () => {
   const view = await mountWithArchive(
     changesAnswer('add-data-worker'),
     archiveAnswer(['2026-12-17-tidy-up', '2026-12-16-add-notes'], 23),
@@ -1990,7 +2042,27 @@ test('counts the archived changes under the title once the archive is read, with
   await done(view)
 })
 
-test('reads the archived changes at once from a press on "Archived", with "Reading archived changes" in place of the active ones until the answer', async () => {
+test('[2Ral4PRV5t24eXKoUP1iI7] still says when the active changes were synced once the archive is read a minute after them', async () => {
+  await withHeartbeats(async (beat) => {
+    const view = await mountWithArchive(
+      changesAnswer('add-data-worker', 'update-readme'),
+      archiveAnswer(['2026-12-17-tidy-up'], 24),
+      { tab: 'active' }
+    )
+    // The active changes are read at 12:00:57, and the archive, from the press, at 12:01:01.
+    beat(57)
+    await view.settled()
+    beat(4)
+    await showTab(view, 'archived')
+    assert.equal(
+      text(view, 'worktree-title-description'),
+      'Branch aleksei/show-actual-changes · 2 active · 25 archived · synced 12:00'
+    )
+    await done(view)
+  })
+})
+
+test('[nY024oBHfvAb5yFIpnOOpm] [3zXqRaRY6afPrtfQiumcH7] reads the archived changes at once from a press on "Archived", with "Reading archived changes" in place of the active ones until the answer', async () => {
   const archive = answersInTurn<ArchiveAnswer>()
   const active = ['add-data-worker', 'update-readme']
   const view = await mountWithArchive(
@@ -2046,7 +2118,7 @@ test('reads the archived changes at once from a press on "Archived", with "Readi
   await view.unmount()
 })
 
-test("shows the archive's busy indicator in the empty state's place, but not where there is nothing to read", async () => {
+test("[nY024oBHfvAb5yFIpnOOpm] [ZgYvREYgN87SgZ4k9YzB7j] shows the archive's busy indicator in the empty state's place, but not where there is nothing to read", async () => {
   const cases: [ChangesAnswer, string, string][] = [
     [
       changesAnswer(),
@@ -2086,7 +2158,7 @@ const dashboard = (view: TestPanel) =>
     .find({ testId: 'changes-dashboard' })
     ?.text.replace(/^.*?(?=Changes)/, '') ?? null
 
-test("sums up a worktree's list under the tabs once a read of it works", async () => {
+test("[H2i6XckTluoat6REWeOTcT] [zpNNJ577OHJmC6STlERYwW] [aD9OktADbf9PDLkKXKVDIZ] [T1NUMlFv5KkmLz4r0TjeMP] sums up a worktree's list under the tabs once a read of it works", async () => {
   const changes = answersInTurn()
   const archive = answersInTurn<ArchiveAnswer>()
   const host = mockHost({
@@ -2130,7 +2202,8 @@ test("sums up a worktree's list under the tabs once a read of it works", async (
   // those it leaves out, so whether they are done is unknown.
   const three = archiveAnswer(
     ['2026-12-17-tidy-up', '2026-12-16-add-notes', '2026-12-15-try-it'],
-    12
+    12,
+    { busyMs: 60_000 }
   )
   assert.deepEqual(
     await around(
@@ -2138,6 +2211,11 @@ test("sums up a worktree's list under the tabs once a read of it works", async (
       () => archive.land(0, three)
     ),
     [null, 'Changes 3 Tasks 6']
+  )
+  assert.equal(
+    text(view, 'changes-dashboard'),
+    'Spent 3m Changes 3 Tasks 6',
+    'with the time of those listed'
   )
   await showTab(view, 'specs')
   assert.equal(dashboard(view), null, 'nothing reads the specs')
@@ -2148,7 +2226,50 @@ test("sums up a worktree's list under the tabs once a read of it works", async (
   await view.unmount()
 })
 
-test('shows no dashboard on any tab where there is nothing to read changes from', async () => {
+test("[zpNNJ577OHJmC6STlERYwW] shows the first read's dashboard under the tabs, over which only the header's facts change", async () => {
+  const changes = answersInTurn()
+  const mounting = mountOnWorktree(changes.answer)
+  await drawn()
+  changes.land(0, changesAnswer('add-data-worker'))
+  const view = await mounting
+  await view.emit('workspace.changed', workspace('last'))
+  /** The panel's rows down to the tabs, the one under these, and the header's facts, with any time as "now". */
+  const shown = () => {
+    const keys = rootKeys(view)
+    const under = keys.indexOf('tabs') + 1
+    return [
+      keys.slice(0, under),
+      keys[under],
+      text(view, 'worktree-title-description')?.replace(/\d\d:\d\d$/, 'now'),
+    ]
+  }
+  const down = ['header', 'tabs-space', 'tabs']
+  // Each newly focused worktree has a first read of its own. Where its title is its branch, that read brings the
+  // header's line of facts, which moves the tabs down; where the line names the branch already, it only grows longer.
+  for (const [n, [name, branch, before, after]] of [
+    ['main', 'main', undefined, '1 active · synced now'],
+    [
+      'title',
+      'aleksei/title',
+      'Branch aleksei/title',
+      'Branch aleksei/title · 1 active · synced now',
+    ],
+  ].entries()) {
+    const focusing = view.emit(
+      'workspace.changed',
+      workspace(name ?? '', branch)
+    )
+    await drawn()
+    assert.deepEqual(spinners(view), ['Reading changes'])
+    assert.deepEqual(shown(), [down, 'active-body', before], name)
+    changes.land(n + 1, changesAnswer('update-readme'))
+    await focusing
+    assert.deepEqual(shown(), [down, 'changes-dashboard', after], name)
+  }
+  await done(view)
+})
+
+test('[e6iPahkmuvmi2WZQzrPYA3] shows no dashboard on any tab where there is nothing to read changes from', async () => {
   for (const kind of ['no-worktree', 'no-openspec', 'remote'] as const) {
     const archive = answersInTurn<ArchiveAnswer>()
     const view = await mountWithArchive({ kind }, archive.answer, {
@@ -2173,7 +2294,7 @@ test('shows no dashboard on any tab where there is nothing to read changes from'
   }
 })
 
-test("goes from the empty state to the worktree's archive, read at once, and back from an empty one, keeping the choice", async () => {
+test("[VxPRldFESvJO5Iszpd9mgH] goes from the empty state to the worktree's archive, read at once, and back from an empty one, keeping the choice", async () => {
   const archive = answersInTurn<ArchiveAnswer>()
   const view = await mountWithArchive(changesAnswer(), archive.answer, {
     tab: 'active',
@@ -2202,7 +2323,7 @@ test("goes from the empty state to the worktree's archive, read at once, and bac
   await view.unmount()
 })
 
-test('reads both at once when the panel opens on the archived changes, and counts the older changes the worker left out', async () => {
+test('[QZ5pPTGigarM6jJinAENJr] [PSYzGFzZZAyyeSQRmjWFgM] reads both at once when the panel opens on the archived changes, and counts the older changes the worker left out', async () => {
   const changes = answersInTurn()
   const archive = answersInTurn<ArchiveAnswer>()
   const host = mockHost({
@@ -2237,7 +2358,7 @@ test('reads both at once when the panel opens on the archived changes, and count
   await view.unmount()
 })
 
-test("shows the worktree's archived changes in place of the sample ones after a switch, as soon as they are read themselves", async () => {
+test("[PSYzGFzZZAyyeSQRmjWFgM] [pBOpaO8xIujQXnNPZUbwHI] shows the worktree's archived changes in place of the sample ones after a switch, as soon as they are read themselves", async () => {
   const changes = answersInTurn()
   const archive = answersInTurn<ArchiveAnswer>()
   const host = mockHost({
@@ -2297,7 +2418,7 @@ test("shows the worktree's archived changes in place of the sample ones after a 
   await view.unmount()
 })
 
-test("shows the newly focused worktree's archived changes, dropping a read of the last one's that lands late", async () => {
+test("[XWK7YcPFd2jsdvQNB3Q2Wk] shows the newly focused worktree's archived changes, dropping a read of the last one's that lands late", async () => {
   const changes = answersInTurn()
   const archive = answersInTurn<ArchiveAnswer>()
   const mounting = mountWithArchive(changes.answer, archive.answer)
@@ -2389,7 +2510,7 @@ test('drops late reads also when no new ones follow them', async () => {
   await view.unmount()
 })
 
-test('reads the archived changes again from Refresh too, whose spinner stays until both reads finish', async () => {
+test('[JUxvLz4U9ZQJb8wew5QP09] [pN8z4XN6HwXF2Ki7mDsmUM] reads the archived changes again from Refresh too, whose spinner stays until both reads finish', async () => {
   const changes = answersInTurn()
   const archive = answersInTurn<ArchiveAnswer>()
   const mounting = mountWithArchive(changes.answer, archive.answer)
@@ -2434,7 +2555,7 @@ test('reads the archived changes again from Refresh too, whose spinner stays unt
 const archiveDenied =
   "EACCES: permission denied, scandir '/repo/openspec/changes/archive'"
 
-test('warns "Couldn\'t read archived changes" with the reason over the archived changes alone when a read of them fails, until one works', async () => {
+test('[SXhKts3i5tLjgsCyqr37ph] [q6gkQtZBN3b2v2lWgXKJPy] [CBFPTR3wVPMy0DfzOVuo8Z] warns "Couldn\'t read archived changes" with the reason over the archived changes alone when a read of them fails, until one works', async () => {
   const archive = answersInTurn<ArchiveAnswer>()
   const view = await mountWithArchive(
     changesAnswer('add-data-worker'),
@@ -2488,7 +2609,7 @@ test('warns "Couldn\'t read archived changes" with the reason over the archived 
   await view.unmount()
 })
 
-test('warns "Couldn\'t read changes" over the active changes alone, not over the archived ones', async () => {
+test('[vbGeeur1mMocCv6JQJzFLC] warns "Couldn\'t read changes" over the active changes alone, not over the archived ones', async () => {
   let fail = false
   const view = await mountWithArchive(
     () => {
@@ -2561,7 +2682,7 @@ test('shows what it knows of the archive alone when the first read of the active
 
 // The heartbeat: Node's fake timers stand in for the panel's `setInterval`.
 
-test("reads the worktree's changes again five heartbeats after the last read, with no busy indicator", async () => {
+test("[ZJ5tLP8rB7EklKOlXZEoDj] [g0xOF13M7EefD5wHpfewYB] reads the worktree's changes again five heartbeats after the last read, with no busy indicator", async () => {
   await withHeartbeats(async (beat) => {
     const later = deferred<ChangesAnswer>()
     let asked = 0
@@ -2578,7 +2699,7 @@ test("reads the worktree's changes again five heartbeats after the last read, wi
     beat(4)
     await view.settled()
     assert.equal(requests(view).length, 1, 'not before five heartbeats')
-    // An agent checks a task, and the fifth heartbeat reads the change again.
+    // An agent checks a task and writes the change's goal, and the fifth heartbeat reads the change again.
     beat()
     await drawn()
     assert.equal(requests(view).length, 2)
@@ -2592,10 +2713,13 @@ test("reads the worktree's changes again five heartbeats after the last read, wi
     assert.equal(requests(view).length, 2, 'never while a read runs')
     later.resolve({
       kind: 'changes',
-      changes: [summary('add-data-worker', 3, 11)],
+      changes: [{ ...summary('add-data-worker', 3, 11), goal: 'Load changes' }],
     })
     await view.settled()
-    assert.equal(row(), 'add-data-worker 3/11')
+    assert.deepEqual(
+      [row(), text(view, 'changes-about-add-data-worker-description')],
+      ['add-data-worker 3/11', 'Load changes']
+    )
     // Counted from when that read finished.
     beat(4)
     await view.settled()
@@ -2679,7 +2803,7 @@ test('counts the five heartbeats from the last read to finish, one that Refresh 
   })
 })
 
-test('reads nothing while the panel is hidden, and within a heartbeat of it showing again', async () => {
+test('[5VW7WLEFO124oie1Jma5zU] [JqSmTrxm67MqxjPQVyRqyx] reads nothing while the panel is hidden, and within a heartbeat of it showing again', async () => {
   await withHeartbeats(async (beat) => {
     const view = await mountOnWorktree(changesAnswer('show-actual-changes'))
     assert.equal(requests(view).length, 1)
@@ -2700,7 +2824,7 @@ test('reads nothing while the panel is hidden, and within a heartbeat of it show
   })
 })
 
-test('opens hidden on the worktree\'s changes with "Reading changes", and reads them once it shows', async () => {
+test('[Wu4kSO651FSUonBhYbPDSn] opens hidden on the worktree\'s changes with "Reading changes", and reads them once it shows', async () => {
   await withHeartbeats(async (beat) => {
     const view = await mountOnWorktree(changesAnswer('show-actual-changes'), {
       visible: false,
@@ -2723,7 +2847,7 @@ test('opens hidden on the worktree\'s changes with "Reading changes", and reads 
   })
 })
 
-test('reads nothing from the worktree while the sample changes show', async () => {
+test('[FXRPzgIiA5sHrmd9xjgIxn] reads nothing from the worktree while the sample changes show', async () => {
   await withHeartbeats(async (beat) => {
     const host = mockHost({
       requests: { 'openspec.changes': changesAnswer('show-actual-changes') },
@@ -2749,7 +2873,7 @@ test('reads nothing from the worktree while the sample changes show', async () =
   })
 })
 
-test('reads the archived changes with the active ones every five heartbeats while they show, with no busy indicator', async () => {
+test('[dYAFiyts0WfEwoifU0Lq5A] [x3glN80EyyvHuEOATUtuEA] reads the archived changes with the active ones every five heartbeats while they show, with no busy indicator', async () => {
   await withHeartbeats(async (beat) => {
     const changes = answersInTurn()
     const archive = answersInTurn<ArchiveAnswer>()
@@ -2798,7 +2922,7 @@ test('reads the archived changes with the active ones every five heartbeats whil
   })
 })
 
-test('reads the active changes alone while the specs show, which no read changes, so either list is current on a press', async () => {
+test('[pzBYKPaB4IOV2JXjRGqyjO] [x3glN80EyyvHuEOATUtuEA] reads the active changes alone while the specs show, which no read changes, so either list is current on a press', async () => {
   await withHeartbeats(async (beat) => {
     let checked = 0
     const view = await mountWithArchive(
@@ -3244,7 +3368,7 @@ test('draws nothing over reads that find nothing new, with the rows in place, an
   })
 })
 
-test("takes a failed read's warning away on a read that finds nothing new, and draws a failure that already shows only once", async () => {
+test("[axkQecCv4CaoRgwjB22hBg] [CBFPTR3wVPMy0DfzOVuo8Z] takes a failed read's warning away on a read that finds nothing new, and draws a failure that already shows only once", async () => {
   await withHeartbeats(async (beat) => {
     for (const tab of ['active', 'archived'] as const) {
       const changes = versioned(changesAnswer('add-data-worker'))
@@ -3305,7 +3429,7 @@ test("takes a failed read's warning away on a read that finds nothing new, and d
   })
 })
 
-test('draws a worktree with nothing to read from once, however often it is read', async () => {
+test('[uBP5OUn3Q4ENZVNDxUDMxW] draws a worktree with nothing to read from once, however often it is read', async () => {
   await withHeartbeats(async (beat) => {
     for (const tab of ['active', 'archived'] as const) {
       const changes = versioned<ChangesAnswer>(changesAnswer('add-data-worker'))
@@ -3495,7 +3619,7 @@ test('lands an answer that names no version every time, and names none in its re
 
 // A reopened change's page waits for the first read of the worktree's changes.
 
-test('shows "Reading changes" on a reopened page until the first read lands, then its details or the warning', async () => {
+test('[2WG3KiyFE1wuyNg1TRHf4d] [Xcq9BBg0bgoUU6MweXZiMR] shows "Reading changes" on a reopened page until the first read lands, then its details or the warning', async () => {
   await withHeartbeats(async (beat) => {
     const scope = 'worktree:workspace-aleksei/main'
     for (const [found, shows] of [
@@ -3635,7 +3759,7 @@ async function mountOnMain(answers: {
 const refresh = (view: TestPanel) =>
   view.press({ role: 'button', label: 'Refresh' })
 
-test('forgets the choices about a change a read no longer finds, so it follows the current group when it comes back', async () => {
+test('[Xc6vCP6TMHfIQF8eIXwfh2] forgets the choices about a change a read no longer finds, so it follows the current group when it comes back', async () => {
   const answers: { changes: ChangesAnswer | string } = {
     changes: { kind: 'changes', changes: [worker()] },
   }
@@ -3659,7 +3783,7 @@ test('forgets the choices about a change a read no longer finds, so it follows t
   await view.unmount()
 })
 
-test("forgets a change's view with its other choices, so it shows Tasks when it comes back", async () => {
+test("[SvpkyoqcVumnV3eLcVshLa] forgets a change's view with its other choices, so it shows Tasks when it comes back", async () => {
   // "A change removed and added again", in "Remembered view".
   const answers: { changes: ChangesAnswer | string } = {
     changes: { kind: 'changes', changes: [worker()] },
@@ -3688,7 +3812,7 @@ test("forgets a change's view with its other choices, so it shows Tasks when it 
   await view.unmount()
 })
 
-test('forgets nothing on a failed read, or on one that finds nowhere to read from', async () => {
+test('[MznqOsLB3jxiwHtmFe7BnM] forgets nothing on a failed read, or on one that finds nowhere to read from', async () => {
   const answers: { changes: ChangesAnswer | string } = {
     changes: { kind: 'changes', changes: [worker()] },
   }
@@ -3712,7 +3836,7 @@ test('forgets nothing on a failed read, or on one that finds nowhere to read fro
   await view.unmount()
 })
 
-test("forgets an archived change's choices by the archive's reads alone", async () => {
+test("[WrEXelUKYOvQlGaPOeEXts] forgets an archived change's choices by the archive's reads alone", async () => {
   const key = 'archive/2026-12-17-tidy-up'
   const answers = {
     changes: changesAnswer('show-actual-changes'),
@@ -3779,7 +3903,7 @@ const currentTab = (view: TestPanel) =>
 const archiveReads = (view: TestPanel) =>
   requests(view).filter((method) => method === 'openspec.archive').length
 
-test('keeps the tab chosen last for each worktree, Active where none was chosen, and reads its archive on focus', async () => {
+test('[uDFVU3cFkBiqWYnR625W0C] [21m67E5cmIH0T6R2V7GyCc] keeps the tab chosen last for each worktree, Active where none was chosen, and reads its archive on focus', async () => {
   const view = await mountOnWorktree(changesAnswer('show-actual-changes'), {
     host: withArchive(),
   })
@@ -3807,7 +3931,7 @@ test('keeps the tab chosen last for each worktree, Active where none was chosen,
   await view.unmount()
 })
 
-test("keeps the sample changes' tab apart from the worktree's", async () => {
+test("[eyK9uwM8MYJLsWd0eHWcpf] keeps the sample changes' tab apart from the worktree's", async () => {
   const view = await mountPanel({ host: withArchive() })
   await view.emit('workspace.changed', workspace('main'))
   await showTab(view, 'archived')
@@ -3876,7 +4000,7 @@ test('remembers a tab pressed before Orca names the worktree for that worktree',
 /** The key of "add-data-worker" once it is archived. */
 const archivedKey = 'archive/2026-12-24-add-data-worker'
 
-test('shows the archived page of a change archived while its page shows, with no warning before it', async () => {
+test('[RcRZ9h5AgpjJoMDatCVscR] [rBwWISTsoa2V4vMLB1Mglb] [a8Zs9beV24pC2Z51sZFBOb] shows the archived page of a change archived while its page shows, with no warning before it', async () => {
   await withHeartbeats(async (beat) => {
     const changes = answersInTurn()
     const archive = answersInTurn<ArchiveAnswer>()
@@ -3949,6 +4073,12 @@ const archivedAs = (
 const warns = (view: TestPanel) =>
   view.find({ testId: 'change-page-gone' }) !== null
 
+/** The title of that warning, then the keys of the change's details that the open page still shows. */
+const warningAndDetails = (view: TestPanel) => [
+  view.find({ testId: 'change-page-gone' })?.props.title,
+  ...detailKeys(view, 'change-page'),
+]
+
 /**
  * Mounts the panel on a worktree with the page of `open` open from the Active tab, next to a change
  * "update-readme", and nothing archived. `archive()` moves the change into the archive, as OpenSpec does, `next()`
@@ -3987,7 +4117,7 @@ async function mountOnPage(
   }
 }
 
-test("reads the archive only once the open page's change is missing, and again on each reload that misses it", async () => {
+test("[lzAURqajU5EAqfFhMEGZtj] [Jd0osOFEDQM8WFXCjLqFmx] [YQtcuSlP4N7DK7khY7uQie] [a8Zs9beV24pC2Z51sZFBOb] [aQSEQlgcClAAFcJ1GAsAE3] reads the archive only once the open page's change is missing, and again on each reload that misses it", async () => {
   await withHeartbeats(async (beat) => {
     const { view, draws, changes, next, asked } = await mountOnPage(beat)
     await next()
@@ -4020,7 +4150,7 @@ test("reads the archive only once the open page's change is missing, and again o
   })
 })
 
-test('shows the archived page of a change a later look finds in the archive', async () => {
+test('[zJU1GgmUxvLdtBo4a2BrMm] shows the archived page of a change a later look finds in the archive', async () => {
   await withHeartbeats(async (beat) => {
     const { view, changes, move, next } = await mountOnPage(beat)
     changes.give(activeOf(change('update-readme')))
@@ -4036,7 +4166,7 @@ test('shows the archived page of a change a later look finds in the archive', as
   })
 })
 
-test("follows a change into the folder OpenSpec gives it, the newest of its name, and into no other's", async () => {
+test("[9HLKaiAO7JFNIwTkpTNluC] [Iq3YMRl6rHhm7aYlx891Ot] follows a change into the folder OpenSpec gives it, the newest of its name, and into no other's", async () => {
   await withHeartbeats(async (beat) => {
     for (const [name, folders, shown] of [
       // A name that starts with a date is archived as it is.
@@ -4105,7 +4235,7 @@ async function mountOverArchive() {
 const olderTidyUp = archivedAs(change('tidy-up'), '2026-12-01-tidy-up')
 const newerTidyUp = archivedAs(change('tidy-up'))
 
-test('goes by a read of the archive that began after the change went missing, not by an older change of its name', async () => {
+test('[Iq3YMRl6rHhm7aYlx891Ot] goes by a read of the archive that began after the change went missing, not by an older change of its name', async () => {
   await withHeartbeats(async (beat) => {
     const { view, changes, archive } = await mountOverArchive()
     beat(5)
@@ -4157,7 +4287,7 @@ test('ends a look by a later read of the archive that overtakes its own, such as
   })
 })
 
-test('waits for a slow archive with "Reading changes" and asks it once, and a page left meanwhile stays closed', async () => {
+test('[cbkPIKNAUdGRCQ7xBJj6y4] waits for a slow archive with "Reading changes" and asks it once, and a page left meanwhile stays closed', async () => {
   await withHeartbeats(async (beat) => {
     const archive = answersInTurn<ArchiveAnswer>()
     const changes = versioned(activeOf(worker(6)))
@@ -4242,7 +4372,7 @@ test("keeps Refresh's spinner until the look for the open page's change has ende
   await done(view)
 })
 
-test("warns when the archive can't be read, whatever it held before, and looks again on the next reload", async () => {
+test("[TshgxcWF16HKSUKsDFoDzX] warns when the archive can't be read, whatever it held before, and looks again on the next reload", async () => {
   await withHeartbeats(async (beat) => {
     const { view, archive, move, next } = await mountOnPage(beat)
     // The Archived tab showed an older change of the same name.
@@ -4255,6 +4385,7 @@ test("warns when the archive can't be read, whatever it held before, and looks a
     archive.fail(archiveDenied)
     await next()
     assert.deepEqual([pageTitle(view), warns(view)], ['add-data-worker', true])
+    assert.deepEqual(warningAndDetails(view), ['No longer active'])
     archive.fail('')
     await next()
     assert.deepEqual([read(shownPage), warns(view)], [archivedKey, false])
@@ -4291,7 +4422,7 @@ test('moves no page by an archive answered for another worktree, and looks again
   })
 })
 
-test('follows a change archived while the panel was hidden, once it shows again, with no warning before it', async () => {
+test('[pg4XOHi3Fqu0eeBSs16f74] [MbTI3afOTMrjNeGoZsy9ho] [xjufU7XlCjxOfb2A1MFpds] follows a change archived while the panel was hidden, once it shows again, with no warning before it', async () => {
   await withHeartbeats(async (beat) => {
     const archive = answersInTurn<ArchiveAnswer>()
     const host = mockHost({
@@ -4332,7 +4463,7 @@ test('follows a change archived while the panel was hidden, once it shows again,
   })
 })
 
-test('follows a change archived while another worktree was focused, once Orca focuses its own again', async () => {
+test('[lpYLCx9S1RvgIiS0K2gfOx] follows a change archived while another worktree was focused, once Orca focuses its own again', async () => {
   let focused = 'main'
   let moved = false
   const view = await mountPanel({
@@ -4361,7 +4492,7 @@ test('follows a change archived while another worktree was focused, once Orca fo
   await done(view)
 })
 
-test('follows a change under the About page, which stays, and shows its archived page once that closes', async () => {
+test('[dkqTth5AT0fVPkniZacDry] follows a change under the About page, which stays, and shows its archived page once that closes', async () => {
   await withHeartbeats(async (beat) => {
     const { view, move, next } = await mountOnPage(beat)
     await pressAbout(view)
@@ -4378,7 +4509,7 @@ test('follows a change under the About page, which stays, and shows its archived
   })
 })
 
-test('takes the choices made about a change along into the archive, and follows the change where none were made', async () => {
+test('[AYc514eRfe4JdK1rkW6ldh] [d35KtBraAyc4VGqfQMvKQO] takes the choices made about a change along into the archive, and follows the change where none were made', async () => {
   await withHeartbeats(async (beat) => {
     for (const chosen of [true, false]) {
       const { view, move, next } = await mountOnPage(beat)
@@ -4398,12 +4529,18 @@ test('takes the choices made about a change along into the archive, and follows 
         [pageTitle(view), open(archivedKey)],
         ['add-data-worker Archived', before]
       )
+      if (!chosen)
+        assert.deepEqual(
+          pageRows(view).map(({ key }) => key),
+          [1, 2, 3].map((n) => `change-page-group-${archivedKey}:${n}`),
+          'the groups of its Tasks view, and none of their tasks'
+        )
       await done(view)
     }
   })
 })
 
-test("keeps a followed change's Spent view and its time in sight, and reads the time again under its new key", async () => {
+test("[2jnsbFAd1sLl3qMXeFIYNZ] keeps a followed change's Spent view and its time in sight, and reads the time again under its new key", async () => {
   await withHeartbeats(async (beat) => {
     const logged = { ...worker(6), busyMs: 60_000 }
     const breakdown: TimingBreakdown = {
@@ -4451,7 +4588,7 @@ test("keeps a followed change's Spent view and its time in sight, and reads the 
   })
 })
 
-test("keeps a followed change's Proposal view, its proposal and its collapsed sections, and reads it under its new key", async () => {
+test("[zI2OabAg9qrxLZjIs9Qlo0] keeps a followed change's Proposal view, its proposal and its collapsed sections, and reads it under its new key", async () => {
   // change-page's "Choices that follow a change", scenario "The Proposal view".
   await withHeartbeats(async (beat) => {
     const changes = versioned(activeOf(worker(6)))
@@ -4504,7 +4641,7 @@ test("keeps a followed change's Proposal view, its proposal and its collapsed se
   })
 })
 
-test("keeps a followed change's Design view, its design and its open decision, and reads it under its new key", async () => {
+test("[EglPnUnZ0sNDt2X8EekxHP] keeps a followed change's Design view, its design and its open decision, and reads it under its new key", async () => {
   // change-page's "Choices that follow a change", scenario "The Design view".
   await withHeartbeats(async (beat) => {
     const changes = versioned(activeOf(worker(6)))
@@ -4636,7 +4773,7 @@ test("shows an archived change's own proposal once a page follows its change the
   })
 })
 
-test('goes back from a page that followed its change to the Active tab as it was, and reads the archive only while the page shows', async () => {
+test('[m5Stkm78F6BkdVeNLLTzMc] [9tJ2wd10g7hwMoAeFBXKfv] [3Xywq4oMVADahAzF33mEZF] goes back from a page that followed its change to the Active tab as it was, and reads the archive only while the page shows', async () => {
   await withHeartbeats(async (beat) => {
     const { view, archive, move, next, asked } = await mountOnPage(beat)
     await view.press({ testId: 'change-page-back' })
@@ -4770,7 +4907,7 @@ test('looks for the change of a page left open when Orca names its worktree only
   await done(view)
 })
 
-test('follows a change back once its archive is undone, whichever list lands first, with no warning between', async () => {
+test('[05JDpO7jQjnPSc1TNvfrgV] follows a change back once its archive is undone, whichever list lands first, with no warning between', async () => {
   await withHeartbeats(async (beat) => {
     for (const first of ['changes', 'archive'] as const) {
       const { view, changes, archive } = await mountOverArchive()
@@ -4820,7 +4957,7 @@ test('follows a change back once its archive is undone, whichever list lands fir
   })
 })
 
-test('keeps either page of an active and an archived change of one name over reloads that find both', async () => {
+test('[cvCr8wM7XyOHhT9JmUpfNs] keeps either page of an active and an archived change of one name over reloads that find both', async () => {
   await withHeartbeats(async (beat) => {
     for (const page of ['tidy-up', 'archive/2026-12-01-tidy-up']) {
       const { view, changes, archive, next, asked } = await mountOnPage(
@@ -4852,7 +4989,7 @@ test('keeps either page of an active and an archived change of one name over rel
   })
 })
 
-test("warns on an archived page once neither list has its change, stays so, and follows a later reload's find", async () => {
+test("[OhIJ3oE0Malp91G85mEnrr] [yC0tUBFKeEh2BpffW4XuCh] warns on an archived page once neither list has its change, stays so, and follows a later reload's find", async () => {
   await withHeartbeats(async (beat) => {
     for (const [found, shown] of [
       ['archive', 'add-data-worker Archived'],
@@ -4993,7 +5130,7 @@ const cutArchive = (older: number, ...changes: Change[]): ArchiveAnswer => ({
   older,
 })
 
-test('keeps the page of a change too old for the archive list, though an active change has its name', async () => {
+test('[Q7sGcsY1lGK8jEILUpMWTk] keeps the page of a change too old for the archive list, though an active change has its name', async () => {
   await withHeartbeats(async (beat) => {
     // The list ends within the day of the change, or after it: either way the change may be among those left out.
     for (const last of ['2026-02-01-newer', '2026-01-10-other']) {
@@ -5016,6 +5153,10 @@ test('keeps the page of a change too old for the archive list, though an active 
           [read(shownPage), warns(view)],
           ['archive/2026-01-10-tidy-up', true],
           `last: ${last}`
+        )
+        assert.deepEqual(
+          [pageTitle(view), ...warningAndDetails(view)],
+          ['tidy-up Archived', 'No longer in the archive']
         )
         await next()
       }
