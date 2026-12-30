@@ -16,6 +16,8 @@ operations:
   apply:
     guidance:
       - "Start the title of each test that covers a scenario with its exact ID: `[<id>] opens one page on a repeated click`"
+      - "Cover one scenario in each new test. A test may cover several only if one state, such as one drawn list, proves them all: if it has to press something or change its data to reach the next one, make that a test of its own. Split an older test only if this change edits it anyway"
+      - "Give a scenario as many tests as it needs, such as one of the parser and one of the view. A test of a detail that no scenario states needs no ID"
       - "Prove that each new test can fail: break the behavior it covers, see its assertion fail, undo only that edit by hand (never with git checkout, restore or stash), and see it pass. A syntax or setup error does not count"
       - "If only a person can check a scenario by eye, such as the icon's colors in a light theme, write `test.todo('[<id>] keeps its colors in a light theme')` in place of a test. Use it for nothing that a test can check"
       - "To run one scenario's tests, use --test-name-pattern with its ID, without the brackets, as the pattern is a regular expression"
