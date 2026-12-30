@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "types": "orca plugin types .",
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
     "lint": "biome check",
     "lint:fix": "biome check --write",
     "format": "biome format --write",

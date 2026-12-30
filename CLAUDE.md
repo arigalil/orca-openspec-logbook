@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 pnpm install                                         # pinned TypeScript, Biome and Changesets
 pnpm run types                                       # orca plugin types .: typings in .orca/types/, which tsconfig.json extends (run first)
-pnpm run typecheck                                   # tsc -p .
+pnpm run typecheck                                   # tsc -p . --noEmit
 pnpm run lint                                        # Biome: formatting, lint, import order (lint:fix applies fixes)
 pnpm test                                            # orca plugin test .: every *.test.ts(x) and *.test.mjs, Node + orca/testing
 pnpm run check                                       # orca plugin check .: renders the panel in each scenario of src/panel.check.ts; errors, refused layouts, dropped props
