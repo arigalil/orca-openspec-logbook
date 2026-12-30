@@ -755,7 +755,7 @@ const eleven = (checked: number) => [
   ),
 ]
 
-test("[tzWtn1EoxLo2NVhfuHRRZk] [5gC5RcJmWpXRhhKc9QgUMM] [mvBbVYL2d57roTdjTDoDPc] [pWiU8kIy1CswzoBCfsycPZ] [5xbsN9o3PYciyO3hLKLR83] [bDeJe6eyeTt9iS6bOpi1b2] gives the tasks half of a page's progress line while the change is on them, and every part one width before and after", async () => {
+test("[tzWtn1EoxLo2NVhfuHRRZk] [5gC5RcJmWpXRhhKc9QgUMM] [mvBbVYL2d57roTdjTDoDPc] [pWiU8kIy1CswzoBCfsycPZ] [5xbsN9o3PYciyO3hLKLR83] gives the tasks half of a page's progress line while the change is on them, and every part one width before and after", async () => {
   const planned = ['proposal', 'specs', 'design']
   const cases = [
     { item: change('created', [], written([])), wide: false },

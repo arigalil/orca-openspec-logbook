@@ -160,7 +160,7 @@ test("[sVT0ZuG52AwImC4hcCcS7S] [CX8Dgg5c8sqebmdaI2t9eD] [k5cFNOxq8XZSiDJlLLEOxc]
   await done(view)
 })
 
-test("[l3CCSSKEwiOkA1hFixV6tf] [9d1A3IrNY7dNHrqtxrHeAw] [7YLcRnEL04htM3c054mjO6] [EKJWme81kuU9Bmg1cTuVgR] [4vOR5y8lxA1FhE8FG25ewn] [Cmsgt3bCqZ6tAsHhIjbvSx] [k5cFNOxq8XZSiDJlLLEOxc] [1JIY33ImKnMxGylxlroIzv] [cBKKkefW7mRlAC279X07Zg] shows an archived change's time spent, archive date, number of tasks and progress in its dashboard", async () => {
+test("[l3CCSSKEwiOkA1hFixV6tf] [9d1A3IrNY7dNHrqtxrHeAw] [7YLcRnEL04htM3c054mjO6] [EKJWme81kuU9Bmg1cTuVgR] [4vOR5y8lxA1FhE8FG25ewn] [Cmsgt3bCqZ6tAsHhIjbvSx] [k5cFNOxq8XZSiDJlLLEOxc] [1JIY33ImKnMxGylxlroIzv] shows an archived change's time spent, archive date, number of tasks and progress in its dashboard", async () => {
   const year = new Date().getFullYear()
   const view = await mountWith(
     [],

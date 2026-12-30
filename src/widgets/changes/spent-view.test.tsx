@@ -48,6 +48,7 @@ import {
   treeRows,
   weightOf,
   withHeartbeats,
+  words,
 } from '../../testing'
 import { mostInLayout } from './room'
 import { runName, spentNodes } from './spent-view'
@@ -1718,9 +1719,8 @@ async function showLong(
  */
 function underPhases(view: TestPanel): [number, number, string?][] {
   return openBranches(view, 'change-page-phase-chevron-long').map((n) => {
-    const keys = treeRows(view, `change-page-phase-children-long:${n}`).map(
-      ({ key }) => key ?? ''
-    )
+    const drawn = treeRows(view, `change-page-phase-children-long:${n}`)
+    const keys = drawn.map(({ key }) => key ?? '')
     const shown = keys.filter((key) =>
       key.startsWith('change-page-time-item-')
     ).length
@@ -1729,10 +1729,10 @@ function underPhases(view: TestPanel): [number, number, string?][] {
       { length: shown },
       (_, i) => `change-page-time-item-long:${n}:${i + 1}`
     )
-    const line = keys.includes(left)
+    const line = drawn.find(({ key }) => key === left)
     const rows = keys.filter((key) => !key.startsWith('change-page-phase-end-'))
     assert.deepEqual(rows, [...items, ...(line ? [left] : [])])
-    return line ? [n, shown, text(view, left)] : [n, shown]
+    return line ? [n, shown, words(line)] : [n, shown]
   })
 }
 

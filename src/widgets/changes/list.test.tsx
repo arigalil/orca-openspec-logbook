@@ -82,12 +82,12 @@ async function hideDetails(view: TestPanel, name: string) {
 /** The changes showing their details, by key, in the list's order. */
 const shownDetails = (view: TestPanel) =>
   // One pass over the panel, as some of these lists hold hundreds of changes.
-  view
-    .findAll({ type: 'IconButton' })
+  nodes(view)
     .filter(
-      ({ key, label }) =>
-        key?.startsWith('changes-details-')
-        && label?.startsWith('Hide details for ')
+      ({ type, key, props }) =>
+        type === 'IconButton'
+        && key?.startsWith('changes-details-')
+        && String(props?.label).startsWith('Hide details for ')
     )
     .map(({ key }) => key?.slice('changes-details-'.length))
 
