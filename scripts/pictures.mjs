@@ -167,9 +167,10 @@ const pictures = {
  * The pictures of the plugin's page in Orca's directory, https://orca.dev/plugins/arigalil/orca-openspec-logbook, by
  * name: `cover` and `screenshots` of `orca-plugin.json` name them, in the order they show in, with the text that the
  * page shows under each. Each has a title and a sentence beside one or two whole panels, on a canvas of 16:10, as
- * Orca recommends. The page shows a screenshot about 400px wide until it is pressed, so the title alone has to say
- * what it is about. `panels` are the states "listing, <name>" of `src/panel.check.ts`, and `images` as above. One
- * that goes on below the window's edge fades out there (`fade`), so no line of text is cut in half.
+ * Orca recommends. The page shows a screenshot about 430px wide until it is pressed, a bit over a third of the canvas,
+ * so `drawListed()` sets both texts large enough to read there. `panels` are the states "listing, <name>" of
+ * `src/panel.check.ts`, and `images` as above. One that goes on below the window's edge fades out there (`fade`), so
+ * no line of text is cut in half.
  *
  * All are in one theme, as the directory is dark and shows every screenshot whatever its `theme` in the manifest, but
  * for the last, which shows that the panel has a light one.
@@ -287,6 +288,13 @@ const listing = {
 }
 /** The canvas of those pictures in its own pixels, and how many pixels wide one is, unless it says otherwise. */
 const canvas = { width: 1200, height: 750, pixels: 1920 }
+/** How large a panel is on that canvas, 1 being its own size: a bit smaller, to leave the texts more room. */
+const panelZoom = 0.9
+/**
+ * The most of a panel's height that shows there, in the panel's own pixels: what Orca's window leaves at a UI zoom of
+ * 158%. A higher window shows more rows, but `images` has none of theirs, so their placeholders would show.
+ */
+const panelHeight = 678
 /** The most that Orca lets a plugin's cover weigh, in bytes, and that a screenshot, which may be larger, keeps to. */
 const heaviestListed = 1024 * 1024
 /**
@@ -578,22 +586,26 @@ ${panelStyle(color)}
 </style><main>${panels.map(draw).join('')}</main>`
 }
 
-/** The page that Chrome takes a picture of for the directory: the title and its sentence, and the whole panels. */
+/**
+ * The page that Chrome takes a picture of for the directory: the title and its sentence, in a column of 432px, and the
+ * whole panels.
+ */
 function drawListed(name, theme, shots) {
   const { icon: withIcon, title, text, panels } = listing[name]
   const color = canvases[theme]
-  const most = canvas.height - 72
-  const draw = (panel, n) => drawPanel({ panel, shot: shots[n], theme, most })
+  const draw = (panel, n) =>
+    drawPanel({ panel, shot: shots[n], theme, most: panelHeight })
   const badge = withIcon ? `<img src="${data(join(root, icon[0]))}">` : ''
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Geist;font-weight:100 900;src:url(${font()})}
 body{margin:0;font-family:Geist,sans-serif}
-main{display:flex;align-items:center;gap:24px;box-sizing:border-box;width:${canvas.width}px;height:${canvas.height}px;padding:0 48px 0 64px;overflow:hidden;background:radial-gradient(900px 620px at 0 100%,${color.glow}66,transparent),${color.back}}
-header{flex:1;padding-right:24px}
-header img{display:block;width:84px;height:84px;margin-bottom:28px}
-h1{margin:0;color:${color.title};font-size:46px;font-weight:650;line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
-p{margin:20px 0 0;color:${color.text};font-size:20px;line-height:1.45;text-wrap:pretty}
+main{display:flex;align-items:center;gap:18px;box-sizing:border-box;width:${canvas.width}px;height:${canvas.height}px;padding:0 36px 0 52px;overflow:hidden;background:radial-gradient(900px 620px at 0 100%,${color.glow}66,transparent),${color.back}}
+header{flex:1;padding-right:14px}
+header img{display:block;width:96px;height:96px;margin-bottom:28px}
+h1{margin:0;color:${color.title};font-size:70px;font-weight:650;line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+p{margin:22px 0 0;color:${color.text};font-size:34px;line-height:1.28;text-wrap:pretty}
 ${panelStyle(color)}
+section{zoom:${panelZoom}}
 .fade::after{content:'';position:absolute;inset:auto 0 0;height:56px;background:linear-gradient(transparent,${color.panel})}
 </style><main><header>${badge}<h1>${title}</h1><p>${text}</p></header>${panels.map(draw).join('')}</main>`
 }
