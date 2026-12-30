@@ -172,25 +172,20 @@ const pictures = {
  * `src/panel.check.ts`, and `images` as above. One that goes on below the window's edge fades out there (`fade`), so
  * no line of text is cut in half.
  *
+ * The cover has the plugin's icon large, in front of one panel (`drawListedCover()`), as Orca's list of plugins shows
+ * it only about 280px wide, where little of a panel can be read. It puts an "Installed" badge over the top left corner,
+ * about 430 by 140 of the canvas's pixels. The panel is the first of the README's `cover` in dark, so this picture
+ * needs no shot, but has to be made again after that one.
+ *
  * All are in one theme, as the directory is dark and shows every screenshot whatever its `theme` in the manifest, but
  * for the last, which shows that the panel has a light one.
  */
 const listing = {
   cover: {
     pixels: 1600,
-    icon: true,
     title: 'OpenSpec Logbook',
     text: 'What each change is for, how far along it is, and what it took, in Orca’s right sidebar.',
-    panels: [
-      {
-        state: 'costs',
-        images: [
-          [...dot, 143.5, 285.2],
-          [...dot, 310.3, 407.6],
-        ],
-      },
-      { state: 'change', images: [[...dot, 310.3, 569.4]] },
-    ],
+    panels: [],
   },
   'compare-changes': {
     title: 'Compare your changes',
@@ -288,6 +283,43 @@ const listing = {
 }
 /** The canvas of those pictures in its own pixels, and how many pixels wide one is, unless it says otherwise. */
 const canvas = { width: 1200, height: 750, pixels: 1920 }
+/**
+ * The icon on the cover, on that canvas: at this size, each pixel of its file is one of the picture's, and it starts at
+ * a whole one, so it stays sharp.
+ */
+const coverIcon = { size: 384, left: 777, top: 318 }
+/** The four colors of the book in `images/icon.svg`, and where each stands on the covers' canvas, in percent. */
+const book = [
+  ['#6ee7b7', 32],
+  ['#7dd3fc', 54],
+  ['#c4b5fd', 78],
+  ['#f5b8f0', 100],
+]
+/**
+ * The canvas of the two covers, the directory's, which is dark, and the README's, by theme: the indigo of the icon's
+ * square in the top left `corner`, then the colors of its book. Each has its share of the color, in percent, and the
+ * rest is the `base`, which mutes it: that indigo, or in light nearly white. `light` lies behind the icon and sets its
+ * dark square off from the canvas, `edge` is the line around a panel, and `text` the directory's sentence.
+ */
+const coverBack = {
+  dark: {
+    corner: '#1e1b4b',
+    base: '#1e1b4b',
+    shares: [28, 36, 42, 46],
+    light: '#c4b5fd4d',
+    edge: '#c4b5fd80',
+    text: '#e6e6f2',
+  },
+  light: {
+    corner: 'color-mix(in oklab,#1e1b4b 14%,#f3f2fb)',
+    base: '#f3f2fb',
+    shares: [34, 34, 42, 42],
+    light: '#ffffff80',
+    edge: '#1e1b4b26',
+  },
+}
+/** Where the panel behind the cover's icon stands, how much it is enlarged, and its height in its own pixels. */
+const coverPanel = { left: 620, top: 72, zoom: 1.4, height: 430 }
 /** How large a panel is on that canvas, 1 being its own size: a bit smaller, to leave the texts more room. */
 const panelZoom = 0.9
 /**
@@ -299,7 +331,7 @@ const panelHeight = 678
 const heaviestListed = 1024 * 1024
 /**
  * The colors around the panels, by theme: the canvas, its glow, the title, the text, a panel's own and its border. The
- * canvas and its glow follow the plugin's icon, which the cover shows.
+ * canvas and its glow follow the plugin's icon, which the directory's cover shows.
  */
 const canvases = {
   dark: {
@@ -322,22 +354,24 @@ const canvases = {
   },
 }
 /**
- * The picture that the README opens with, `images/manual/cover-<theme>.png`: the panels of the directory's cover, on
- * its canvas's colors, but as wide as in the README's other pictures, and without the icon, the title and the sentence,
- * as the README has the last two right above it. It is about as wide as GitHub shows a README, so the panels' text
- * keeps its size there. The second panel goes on below the picture's edge, which falls between two of its rows.
- * `left`, `top` and `gap` say where the panels stand.
+ * The picture that the README opens with, `images/manual/cover-<theme>.png`: the panels of the directory's picture
+ * "light-theme", in either theme, on the canvas of the directory's cover, with the icon in front of the second panel's
+ * lower right corner. It has no title and no sentence, as the README has its own right above it, and is as wide as the
+ * README's other pictures, about as wide as GitHub shows a README, so the panels' text keeps its size there. The second
+ * panel goes on below the picture's edge, which falls between two of its rows. `left`, `top` and `gap` say where the
+ * panels stand. The first one stays whole, as the directory's cover is cut from it.
  */
 const cover = {
   width: 840,
   height: 500,
-  left: 56,
+  left: 40,
   top: 34,
-  gap: 28,
-  panels: listing.cover.panels,
+  gap: 22,
+  icon: { size: 204, left: 612, top: 268 },
+  panels: listing['light-theme'].panels,
 }
-/** The most that picture may weigh, in bytes: twice the others' most, for two panels. */
-const heaviestCover = 2 * heaviest
+/** The most that picture may weigh, in bytes: more than the others, for two panels on a canvas of many colors. */
+const heaviestCover = 2.5 * heaviest
 /** Orca's own font, which the titles are set in. Its file's name has a hash that differs by release. */
 const fonts =
   process.env.ORCA_FONTS
@@ -415,17 +449,24 @@ async function makeListed(name) {
   const shots = await shootPanels(panels, theme)
   await save({
     file: `images/listing/${name}.png`,
-    html: drawListed(name, theme, shots),
+    html:
+      name === 'cover'
+        ? drawListedCover(theme)
+        : drawListed(name, theme, shots),
     size: [canvas.width, canvas.height],
     scale: pixels / canvas.width,
-    sharpness: Math.min(...shots.map((shot) => shot.width / width)),
+    sharpness:
+      shots.length > 0
+        ? Math.min(...shots.map((shot) => shot.width / width))
+        : undefined,
     most: heaviestListed,
   })
 }
 
 /**
  * Has Chrome take a picture of the page `html`, `scale` pixels for each of its own, and says how large the `file` is.
- * `sharpness` is how many pixels Orca's shot had for each of the panel's, and `most` the bytes the file may have.
+ * `sharpness` is how many pixels Orca's shot had for each of the panel's, none for a picture without a panel, and
+ * `most` the bytes the file may have.
  */
 async function save({ file, html, size, scale, sharpness, most }) {
   const page = join(folder, `${file.replaceAll('/', '-')}.html`)
@@ -445,9 +486,10 @@ async function save({ file, html, size, scale, sharpness, most }) {
     sharpness < sharp
       ? ", too soft: set Orca's UI zoom to 158% and make it again"
       : ''
-  process.stdout.write(
-    `${file}: ${Math.round(bytes / 1024)} KB, ${sharpness.toFixed(2)} pixels for each of the panel's${soft}\n`
-  )
+  const panel = sharpness
+    ? `, ${sharpness.toFixed(2)} pixels for each of the panel's${soft}`
+    : ''
+  process.stdout.write(`${file}: ${Math.round(bytes / 1024)} KB${panel}\n`)
   if (bytes > most) heavy.push(`${file} (over ${most / 1024} KB)`)
 }
 
@@ -567,23 +609,42 @@ section:first-of-type{z-index:1}
 section>*{position:absolute}`
 }
 
+/** The canvas of a cover, as CSS: its colors, and the light behind the icon, whose `middle` is given, `reach` wide. */
+function coverCanvas(theme, middle, reach) {
+  const { corner, base, shares, light } = coverBack[theme]
+  const muted = book.map(
+    ([hue, at], n) => `color-mix(in oklab,${hue} ${shares[n]}%,${base}) ${at}%`
+  )
+  return `radial-gradient(circle ${reach}px at ${middle},${light} 30%,transparent),linear-gradient(120deg,${corner} 4%,${muted.join(',')})`
+}
+
 /**
- * The page that Chrome takes a picture of for the README's cover: the whole panels alone, each from a whole pixel of
- * the picture on, or all of it would be blurred. The corners are round, as those of the README's other pictures are.
+ * The page that Chrome takes a picture of for the README's cover: the whole panels, each from a whole pixel of the
+ * picture on, or all of it would be blurred, and the icon. The second panel's color lies over its words around the
+ * icon, so that it cuts none of them. The corners are round, as those of the README's other pictures are.
  */
 function drawCover(theme, shots, scale) {
-  const { left, top, gap, panels } = cover
+  const { left, top, gap, panels, icon: at } = cover
   const color = canvases[theme]
   const whole = (n) => Math.round(n * scale) / scale
-  const draw = (panel, n) => {
-    const at = `position:absolute;left:${whole(left + n * (width + gap))}px;top:${whole(top)}px`
-    return drawPanel({ panel, shot: shots[n], theme, at })
-  }
+  const x = (n) => whole(left + n * (width + gap))
+  const draw = (panel, n) =>
+    drawPanel({
+      panel,
+      shot: shots[n],
+      theme,
+      at: `position:absolute;left:${x(n)}px;top:${whole(top)}px`,
+    })
+  const middle = at.left + at.size / 2
+  const center = at.top + at.size / 2
   return `<!doctype html><meta charset="utf-8"><style>
 body{margin:0}
-main{position:relative;width:${cover.width}px;height:${cover.height}px;overflow:hidden;border-radius:12px;background:radial-gradient(640px 460px at 0 100%,${color.glow}66,transparent),radial-gradient(520px 320px at 100% 0,${color.glow}33,transparent),${color.back}}
+main{position:relative;width:${cover.width}px;height:${cover.height}px;overflow:hidden;border-radius:12px;background:${coverCanvas(theme, `${middle}px ${center}px`, 420)}}
 ${panelStyle(color)}
-</style><main>${panels.map(draw).join('')}</main>`
+section{box-shadow:0 0 0 1px ${coverBack[theme].edge},0 20px 50px ${color.shadow}}
+i{position:absolute;left:${x(1)}px;top:${whole(top)}px;width:${width}px;height:${cover.height}px;border-radius:12px;background:radial-gradient(circle at ${middle - x(1)}px ${center - whole(top)}px,${color.panel} 108px,transparent 160px)}
+main>img{position:absolute;left:${at.left}px;top:${at.top}px;width:${at.size}px;height:${at.size}px;border-radius:22.66%;box-shadow:0 20px 50px ${color.shadow}}
+</style><main>${panels.map(draw).join('')}<i></i><img src="${data(join(root, icon[0]))}"></main>`
 }
 
 /**
@@ -591,23 +652,50 @@ ${panelStyle(color)}
  * whole panels.
  */
 function drawListed(name, theme, shots) {
-  const { icon: withIcon, title, text, panels } = listing[name]
+  const { title, text, panels } = listing[name]
   const color = canvases[theme]
   const draw = (panel, n) =>
     drawPanel({ panel, shot: shots[n], theme, most: panelHeight })
-  const badge = withIcon ? `<img src="${data(join(root, icon[0]))}">` : ''
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Geist;font-weight:100 900;src:url(${font()})}
 body{margin:0;font-family:Geist,sans-serif}
 main{display:flex;align-items:center;gap:18px;box-sizing:border-box;width:${canvas.width}px;height:${canvas.height}px;padding:0 36px 0 52px;overflow:hidden;background:radial-gradient(900px 620px at 0 100%,${color.glow}66,transparent),${color.back}}
 header{flex:1;padding-right:14px}
-header img{display:block;width:96px;height:96px;margin-bottom:28px}
 h1{margin:0;color:${color.title};font-size:70px;font-weight:650;line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
 p{margin:22px 0 0;color:${color.text};font-size:34px;line-height:1.28;text-wrap:pretty}
 ${panelStyle(color)}
 section{zoom:${panelZoom}}
 .fade::after{content:'';position:absolute;inset:auto 0 0;height:56px;background:linear-gradient(transparent,${color.panel})}
-</style><main><header>${badge}<h1>${title}</h1><p>${text}</p></header>${panels.map(draw).join('')}</main>`
+</style><main><header><h1>${title}</h1><p>${text}</p></header>${panels.map(draw).join('')}</main>`
+}
+
+/**
+ * The page that Chrome takes a picture of for the directory's cover: the plugin's name and its sentence, larger than the
+ * other pictures' and below the "Installed" badge, and the icon in front of the panel's lower right corner. The panel
+ * fades out toward the texts, and its words alone, not its surface, toward the icon, so that it cuts none of them.
+ */
+function drawListedCover(theme) {
+  const { title, text } = listing.cover
+  const { size, left, top } = coverIcon
+  const color = canvases[theme]
+  const middle = `${left + size / 2}px ${top + size / 2}px`
+  const { edge, text: textColor } = coverBack[theme]
+  const shot = data(join(root, `images/manual/cover-${theme}.png`))
+  return `<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Geist;font-weight:100 900;src:url(${font()})}
+body{margin:0;font-family:Geist,sans-serif}
+main{position:relative;display:flex;align-items:center;box-sizing:border-box;width:${canvas.width}px;height:${canvas.height}px;padding:40px 0 0 64px;overflow:hidden;background:${coverCanvas(theme, middle, 560)}}
+header{position:absolute;width:500px}
+h1{margin:0;color:${color.title};font-size:92px;font-weight:650;line-height:1.02;letter-spacing:-.035em}
+p{margin:26px 0 0;color:${textColor};font-size:36px;line-height:1.28;text-wrap:pretty}
+img{position:absolute;left:${left}px;top:${top}px;width:${size}px;height:${size}px;border-radius:22.66%;box-shadow:0 30px 70px ${color.shadow}}
+.panel,.words{position:absolute;inset:0}
+.panel{mask:linear-gradient(90deg,transparent 47%,#000 60%)}
+.words{mask:radial-gradient(circle at ${middle},transparent 205px,#000 290px)}
+b{position:absolute;left:${coverPanel.left}px;top:${coverPanel.top}px;width:${width}px;height:${coverPanel.height}px;transform-origin:0 0;transform:scale(${coverPanel.zoom});border-radius:12px}
+.panel>b{background:${color.panel};box-shadow:0 0 0 1px ${edge},0 20px 50px ${color.shadow}}
+.words>b{background:${-cover.left}px ${-cover.top}px/${cover.width}px ${cover.height}px no-repeat url(${shot})}
+</style><main><div class="panel"><b></b><div class="words"><b></b></div></div><header><h1>${title}</h1><p>${text}</p></header><img src="${data(join(root, icon[0]))}"></main>`
 }
 
 /** Orca's font as a URL that holds it. */

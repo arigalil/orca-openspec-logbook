@@ -7,7 +7,7 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/listing/cover.png",
-    "alt": "OpenSpec Logbook in Orca's right sidebar: the active changes with their costs, beside one change's goal, progress and tasks."
+    "alt": "OpenSpec Logbook: what each change is for, how far along it is, and what it took. The plugin's icon, a book with a tick, in front of its panel."
   },
   "screenshots": [
     {
