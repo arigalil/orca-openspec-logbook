@@ -115,7 +115,7 @@ const ready = [
 
 // About button
 
-test('shows the About page in place of the tabs and the list, and leaves it for what was there', async () => {
+test('[ABOUT-015] [ABOUT-017] shows the About page in place of the tabs and the list, and leaves it for what was there', async () => {
   const view = await openAbout(versions('0.5.0'))
   assert.deepEqual(
     [rootKeys(view), aboutButton(view)],
@@ -137,7 +137,7 @@ test('shows the About page in place of the tabs and the list, and leaves it for 
   await done(view)
 })
 
-test("goes back to the change's page it was opened from", async () => {
+test("[ABOUT-016] [PANEL-014] goes back to the change's page it was opened from", async () => {
   const view = await mountWith([change('add-data-worker')])
   await openPage(view, 'add-data-worker')
   await pressAbout(view)
@@ -150,7 +150,7 @@ test("goes back to the change's page it was opened from", async () => {
   await done(view)
 })
 
-test('takes the place of the component gallery, and the gallery its', async () => {
+test('[ABOUT-018] takes the place of the component gallery, and the gallery its', async () => {
   const view = await panelOver({ 'openspec.versions': versions('0.5.0') })
   await openGallery(view)
   assert.deepEqual(
@@ -171,25 +171,37 @@ test('takes the place of the component gallery, and the gallery its', async () =
   await done(view)
 })
 
-test('opens on what was under the page once the panel is shown again', async () => {
+test('[ABOUT-019] opens on what was under the page once the panel is shown again', async () => {
   const view = await openAbout(versions('0.5.0'))
   const again = await remount(view)
   assert.deepEqual(
     [tabs(again), aboutButton(again)[1]],
     [tabsOn('active'), 'plain']
   )
-  await done(again)
+  // Under it a change's page, which shows again too.
+  await openPage(again, 'add-data-worker')
+  await pressAbout(again)
+  const onPage = await remount(again)
+  assert.deepEqual(
+    [pageTitle(onPage), aboutButton(onPage)[1]],
+    ['add-data-worker', 'plain']
+  )
+  await done(onPage)
 })
 
 // The plugin on the About page
 
-test('names the plugin, its version and what it does, and links to its repository', async () => {
+test('[ABOUT-020] [ABOUT-021] [ABOUT-024] names the plugin, its version and what it does, and links to its repository', async () => {
   const view = await openAbout(versions('0.5.0'))
   assert.equal(
     text(view, 'about-title'),
     'About',
     'in the header, and the name on the line under it'
   )
+  await view.press({ type: 'Link' })
+  assert.deepEqual(view.host.callsOf('shell.openExternal'), [
+    { url: `https://${link}` },
+  ])
   const shown = view.find({ type: 'Link' })
   assert.deepEqual([shown?.text, shown?.props.href], [link, `https://${link}`])
   assert.deepEqual(part(view, 'plugin'), [
@@ -202,7 +214,7 @@ test('names the plugin, its version and what it does, and links to its repositor
   await done(view)
 })
 
-test("starts with the plugin's icon, in a place of its own above the name, whatever is known of the versions", async () => {
+test("[ABOUT-020] [ABOUT-022] [ABOUT-023] [ABOUT-024] starts with the plugin's icon, in a place of its own above the name, whatever is known of the versions", async () => {
   const firstRows = (view: TestPanel) =>
     nodes(view)
       .filter(({ key }) => key === 'about-plugin')
@@ -239,7 +251,7 @@ test("starts with the plugin's icon, in a place of its own above the name, whate
   }
 })
 
-test("moves a part's version under its name where it doesn't fit beside it, so the name stays whole", async () => {
+test("[ABOUT-022] moves a part's version under its name where it doesn't fit beside it, so the name stays whole", async () => {
   const view = await openAbout(versions('0.16.10', { hook: hookAt('0.16.10') }))
   const wraps = ['plugin', 'hook'].map(
     (what) => view.find({ testId: `about-${what}-title` })?.props.wrap
@@ -294,7 +306,7 @@ test('draws nothing that comes and goes above the link, which Orca ignores press
 
 // The timing hook on the About page
 
-test("shows the hook's state: its version, or why there is none to show", async () => {
+test("[ABOUT-025] [ABOUT-026] [ABOUT-027] [ABOUT-028] [ABOUT-029] [ABOUT-032] [ABOUT-038] [ABOUT-045] [ABOUT-051] shows the hook's state: its version, or why there is none to show", async () => {
   const states: [HookState, string[]][] = [
     [hookAt('0.5.0'), ['v0.5.0', hookAbout, 'Up to date.']],
     [
@@ -340,7 +352,7 @@ test("shows the hook's state: its version, or why there is none to show", async 
 
 // Copies that Orca doesn't update from Git
 
-test("offers no update for a copy that wasn't installed from its Git URL, and says where it comes from", async () => {
+test("[ABOUT-035] [ABOUT-036] offers no update for a copy that wasn't installed from its Git URL, and says where it comes from", async () => {
   const origins = [
     ['catalog', 'Installed from a catalog. Orca keeps this copy up to date.'],
     ['folder', 'Installed from a folder, so it has no updates here.'],
@@ -401,7 +413,7 @@ async function start(
   await Promise.race([pressing, drawn()])
 }
 
-test('installs the hook on a press, with a busy indicator meanwhile, and then says what open chats need', async () => {
+test('[ABOUT-030] [ABOUT-039] installs the hook on a press, with a busy indicator meanwhile, and then says what open chats need', async () => {
   const { view, end } = await mountInstalling(
     versions('0.5.0', { hook: { kind: 'missing' } }),
     versions('0.5.0')
@@ -441,7 +453,7 @@ test('installs the hook on a press, with a busy indicator meanwhile, and then sa
   await done(view)
 })
 
-test('updates an outdated hook, and takes the warning away with it', async () => {
+test('[ABOUT-031] [ABOUT-049] [ABOUT-050] updates an outdated hook, and takes the warning away with it', async () => {
   const { view, end } = await mountInstalling(
     versions('0.5.0', { hook: hookAt('0.4.4') }),
     versions('0.5.0', { hook: hookAt('0.5.0') })
@@ -473,7 +485,7 @@ test('updates an outdated hook, and takes the warning away with it', async () =>
   await done(view)
 })
 
-test("holds the other button while one of the two updates, and offers a failed one again with the command's reason", async () => {
+test("[ABOUT-040] [ABOUT-041] holds the other button while one of the two updates, and offers a failed one again with the command's reason", async () => {
   const { view, end } = await mountInstalling(versions('0.5.1'))
   const outdated = [
     ...plugin,
@@ -507,7 +519,7 @@ test("holds the other button while one of the two updates, and offers a failed o
   await done(view)
 })
 
-test('leaves an update of the plugin that asks for more access to the person', async () => {
+test('[ABOUT-037] leaves an update of the plugin that asks for more access to the person', async () => {
   const { view, end } = await mountInstalling(
     versions('0.5.1', { hook: hookAt('0.5.1') })
   )
@@ -525,7 +537,7 @@ test('leaves an update of the plugin that asks for more access to the person', a
 
 // Checking for a new release
 
-test('checks each time the page opens and on Refresh there, showing what is known until the answer', async () => {
+test('[ABOUT-043] [ABOUT-044] checks each time the page opens and on Refresh there, showing what is known until the answer', async () => {
   let gate = deferred<VersionsAnswer>()
   const view = await panelOver({
     'openspec.versions': () => {
@@ -559,7 +571,7 @@ test('checks each time the page opens and on Refresh there, showing what is know
   await done(view)
 })
 
-test("says that it couldn't check, and keeps the release found before", async () => {
+test("[ABOUT-046] says that it couldn't check, and keeps the release found before", async () => {
   const answers = [versions('0.5.1'), versions(null)]
   const view = await panelOver({
     'openspec.versions': () => answers.shift() ?? versions('0.5.1'),
@@ -577,7 +589,7 @@ test("says that it couldn't check, and keeps the release found before", async ()
   await done(view)
 })
 
-test('shows a warning found before from the first draw, on every page', async () => {
+test('[ABOUT-048] shows a warning found before from the first draw, on every page', async () => {
   const view = await openAbout(versions('0.5.1'))
   await pressAbout(view)
   const again = await remount(view)

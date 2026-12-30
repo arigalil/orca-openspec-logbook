@@ -16,7 +16,7 @@ const finished = change('tidy-up', [group('1. Work', task('1.1', true))])
 
 const time = (item: Change) => changeTime(item, today)
 
-test('spans the days from the creation date to today for a change with tasks left, or none', () => {
+test('[DATA-107] spans the days from the creation date to today for a change with tasks left, or none', () => {
   // "An open change".
   assert.deepEqual(time({ ...open, created: '2026-12-16' }), { days: 3 })
   assert.deepEqual(
@@ -29,7 +29,7 @@ test('spans the days from the creation date to today for a change with tasks lef
   )
 })
 
-test("spans the days to an archived change's archive date, whatever its files' times", () => {
+test("[DATA-108] spans the days to an archived change's archive date, whatever its files' times", () => {
   // "An archived change".
   const item = {
     ...archived('2026-12-17-show-actual-changes'),
@@ -44,7 +44,7 @@ test("spans the days to an archived change's archive date, whatever its files' t
   )
 })
 
-test('spans the days to the last change to a file for a finished change, or an archived one without a real date', () => {
+test('[DATA-109] spans the days to the last change to a file for a finished change, or an archived one without a real date', () => {
   // "A finished change not yet archived".
   assert.deepEqual(
     time({ ...finished, created: '2026-12-14', lastModified: on(18) }),
@@ -67,13 +67,13 @@ test('counts a span that ends before it starts as no days', () => {
   )
 })
 
-test('gives no time without a busy time or a creation date', () => {
+test('[DATA-110] gives no time without a busy time or a creation date', () => {
   // "No creation date".
   assert.equal(time(open), undefined)
   assert.equal(time(archived('2026-12-17-show-actual-changes')), undefined)
 })
 
-test('takes the busy time over any span', () => {
+test('[DATA-111] takes the busy time over any span', () => {
   // "A log takes precedence".
   assert.deepEqual(
     time({ ...open, created: '2026-12-10', busyMs: 13 * 60_000 }),
@@ -86,7 +86,7 @@ test('takes the busy time over any span', () => {
   )
 })
 
-test('writes a busy time in whole minutes, and marks a span as rough', () => {
+test('[LIST-138] [LIST-139] writes a busy time in whole minutes, and marks a span as rough', () => {
   assert.equal(changeTimeLabel({ busyMs: 73 * 60_000 }), '1h 13m')
   assert.equal(changeTimeLabel({ busyMs: 125_000 }), '2m')
   assert.equal(changeTimeLabel({ busyMs: 520_000 }), '9m')

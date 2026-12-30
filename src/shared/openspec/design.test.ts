@@ -20,7 +20,7 @@ const sectionsOf = (text: string) =>
 
 // change-page, "Design view"
 
-test("splits a design at its sections, in the file's order, without the file's title", () => {
+test("[PAGE-350] [PAGE-351] [PAGE-352] splits a design at its sections, in the file's order, without the file's title", () => {
   const text =
     '# Design\n\n## Context\n\nSo far.\n\n## Goals / Non-Goals\n\n**Goals:**\n- One.\n\n## Decisions\n\n### A\n\nWhy.\n\n## Risks / Trade-offs\n\n- [Slow] → Fine.\n\n## Migration Plan\n\nNone.\n'
   assert.deepEqual(sectionsOf(text), [
@@ -43,7 +43,7 @@ test("splits a design at its sections, in the file's order, without the file's t
 
 // change-page, "Decisions in a design"
 
-test("reads each `###` heading under Decisions as a decision, in the file's order", () => {
+test("[PAGE-353] [PAGE-355] [PAGE-358] reads each `###` heading under Decisions as a decision, in the file's order", () => {
   const text =
     '## Decisions\n\nTwo hold.\n\n### The worker reads the file\n\nOne.\n\nTwo.\n\n### One request for `both`\n\nThree.\n\n#### Rejected\n\n- *Alternative:* two.\n'
   assert.deepEqual(sectionsOf(text), [
@@ -72,7 +72,7 @@ test("reads each `###` heading under Decisions as a decision, in the file's orde
   ])
 })
 
-test('reads no decision from a list, a code block or another section', () => {
+test('[PAGE-354] [PAGE-356] reads no decision from a list, a code block or another section', () => {
   // "Decisions without headings"
   assert.deepEqual(sectionsOf('## Decisions\n\n- One.\n- Two.\n'), [
     { title: 'Decisions', blocks: [{ list: ['One.', 'Two.'] }] },

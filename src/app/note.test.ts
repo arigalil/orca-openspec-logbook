@@ -2,6 +2,7 @@ import { read } from 'orca'
 import type { TestPanel, TreeSnapshot } from 'orca/testing'
 import { assert, mockHost, test } from 'orca/testing'
 import { workspaceNote } from '../entities/workspace'
+import { readNote } from '../installer'
 import { refreshing } from '../shared/lib'
 import type {
   ChangesAnswer,
@@ -18,6 +19,7 @@ import {
   deferred,
   drawn,
   emptyState,
+  ended,
   focus,
   goBack,
   group,
@@ -25,6 +27,7 @@ import {
   mountPanel,
   nodes,
   noteRequests,
+  onMachine,
   openGallery,
   openPage,
   pressAbout,
@@ -124,7 +127,7 @@ async function withNote(
 /** Whether a busy indicator shows anywhere. */
 const isBusy = (view: TestPanel) => view.find({ type: 'Spinner' }) !== null
 
-test('reads the note every five heartbeats, and draws nothing while it stays the same', async () => {
+test('[DATA-175] [DATA-176] reads the note every five heartbeats, and draws nothing while it stays the same', async () => {
   let note = 'Payment retries'
   await withNote(
     () => ({ note }),
@@ -156,7 +159,25 @@ test('reads the note every five heartbeats, and draws nothing while it stays the
   )
 })
 
-test('shows the new note as Refresh ends, whose spinner stays until it was read', async () => {
+// "Length of a note": "A long first paragraph".
+test('[DATA-174] shows the cut note of a first paragraph of 20,000 characters, and goes on updating', async () => {
+  let comment = 'word '.repeat(4000)
+  const answer = () =>
+    ended(JSON.stringify({ result: { worktree: { comment } } }))
+  await onMachine({ answer }, (machine) =>
+    withNote(
+      async () => ({ note: await readNote(machine, main) }),
+      async ({ view, beat }) => {
+        assert.equal(shown(view), `${comment.slice(0, 299)}…`)
+        comment = 'Payment retries'
+        await beat(5)
+        assert.equal(shown(view), 'Payment retries')
+      }
+    )
+  )
+})
+
+test('[DATA-177] shows the new note as Refresh ends, whose spinner stays until it was read', async () => {
   const slow = deferred<Answer>()
   let reads = 0
   await withNote(
@@ -172,7 +193,7 @@ test('shows the new note as Refresh ends, whose spinner stays until it was read'
   )
 })
 
-test('gives the Refresh button back within 2 seconds while Orca is slow, and shows the note once it is there', async () => {
+test('[DATA-178] gives the Refresh button back within 2 seconds while Orca is slow, and shows the note once it is there', async () => {
   const slow = deferred<Answer>()
   let reads = 0
   await withNote(
@@ -197,7 +218,7 @@ test('gives the Refresh button back within 2 seconds while Orca is slow, and sho
   )
 })
 
-test('reads the note on the first heartbeat after it can show, however soon that is after it was asked for', async () => {
+test('[DATA-180] reads the note on the first heartbeat after it can show, however soon that is after it was asked for', async () => {
   // The panel opens hidden, and shows before any heartbeat.
   await withHeartbeats(async (step) => {
     const host = mockHost({
@@ -243,7 +264,7 @@ test('reads the note on the first heartbeat after it can show, however soon that
   )
 })
 
-test('reads no note while the panel is hidden, and reads it on the first heartbeat after', async () => {
+test('[DATA-179] reads no note while the panel is hidden, and reads it on the first heartbeat after', async () => {
   let note = 'old'
   await withNote(
     () => ({ note }),
@@ -264,7 +285,7 @@ test('reads no note while the panel is hidden, and reads it on the first heartbe
   )
 })
 
-test("reads no note while a change's page, the About page, the gallery or the sample changes show, and reads it within a second of the tabs' return", async () => {
+test("[DATA-181] reads no note while a change's page, the About page, the gallery or the sample changes show, and reads it within a second of the tabs' return", async () => {
   let note = 'Payment retries'
   await withNote(
     () => ({ note }),
@@ -308,7 +329,7 @@ test("reads no note while a change's page, the About page, the gallery or the sa
   )
 })
 
-test("drops the note with its workspace's name as Orca focuses another, and an answer that comes late for it", async () => {
+test("[DATA-182] [DATA-183] drops the note with its workspace's name as Orca focuses another, and an answer that comes late for it", async () => {
   const [late, next] = [deferred<Answer>(), deferred<Answer>()]
   const answers = [
     { note: 'Payment retries', workspaceId: main },
@@ -341,7 +362,7 @@ test("drops the note with its workspace's name as Orca focuses another, and an a
   )
 })
 
-test('keeps the note as the same workspace changes its branch or its name, also where the next read fails', async () => {
+test('[DATA-184] keeps the note as the same workspace changes its branch or its name, also where the next read fails', async () => {
   let fails = false
   await withNote(
     () =>
@@ -383,7 +404,7 @@ test('changes nothing for a note read for a workspace the panel does not follow 
   )
 })
 
-test("shows everything as for a workspace without a note, with no warning, where the note can't be read", async () => {
+test("[DATA-185] shows everything as for a workspace without a note, with no warning, where the note can't be read", async () => {
   await withNote(
     () => Promise.reject(new Error("Orca's command wasn't found.")),
     async ({ view, draws, asked, beat }) => {
@@ -396,7 +417,7 @@ test("shows everything as for a workspace without a note, with no warning, where
   )
 })
 
-test('keeps the note through a read that fails', async () => {
+test('[DATA-186] keeps the note through a read that fails', async () => {
   let fails = false
   await withNote(
     () =>
@@ -412,7 +433,7 @@ test('keeps the note through a read that fails', async () => {
   )
 })
 
-test('shows the changes before a note that takes long, reads them on meanwhile, and asks for no second note', async () => {
+test('[DATA-187] shows the changes before a note that takes long, reads them on meanwhile, and asks for no second note', async () => {
   const slow = deferred<Answer>()
   let notes = 0
   let lists = 0
@@ -513,7 +534,7 @@ function underTitle(view: TestPanel) {
 const words = (view: TestPanel) =>
   text(view, 'worktree-title-description')?.replace(/\d{2}:\d{2}$/, '14:32')
 
-test("shows the workspace's note under its name, in full color, and the facts right after it, muted", async () => {
+test("[PAGE-031] [PANEL-020] [PANEL-021] [PANEL-022] [PANEL-025] [PANEL-026] [PANEL-027] [PANEL-032] [PANEL-035] shows the workspace's note under its name, in full color, and the facts right after it, muted", async () => {
   // "A note longer than a line": 80 characters.
   const note =
     'Retry the payments that failed, with a growing delay, and log each retry we make'
@@ -582,7 +603,7 @@ test("shows the workspace's note under its name, in full color, and the facts ri
   await view.unmount()
 })
 
-test('shows the facts right under the name of a workspace without a note, starting with a capital', async () => {
+test('[DATA-176] [PANEL-023] shows the facts right under the name of a workspace without a note, starting with a capital', async () => {
   const view = await mountNoted('')
   assert.equal(words(view), 'Branch aleksei/OSLB-6 · 2 active · synced 14:32')
   const { paragraph } = underTitle(view)
@@ -593,7 +614,7 @@ test('shows the facts right under the name of a workspace without a note, starti
   await view.unmount()
 })
 
-test('shows the note as it is written, signs of Markdown and all', async () => {
+test('[DATA-170] shows the note as it is written, signs of Markdown and all', async () => {
   const note =
     '- [ ] Retry **failed** payments, see [the issue](https://example.com/12)'
   const view = await mountNoted(note)
@@ -601,7 +622,7 @@ test('shows the note as it is written, signs of Markdown and all', async () => {
   await view.unmount()
 })
 
-test("shows the note over the tab's empty state where there is nowhere to read changes from", async () => {
+test("[PANEL-024] shows the note over the tab's empty state where there is nowhere to read changes from", async () => {
   const view = await mountNoted('Payment retries', { kind: 'no-openspec' })
   assert.match(words(view) ?? '', /^Payment retries · branch aleksei\/OSLB-6/)
   assert.ok(emptyState(view))

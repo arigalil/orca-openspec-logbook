@@ -97,7 +97,7 @@ test('shows the chats a read found, and sets nothing for an equal answer', async
   )
 })
 
-test('shows nothing without a chat to list, or with nowhere to read from', async () => {
+test('[SESSION-008] [SESSION-009] shows nothing without a chat to list, or with nowhere to read from', async () => {
   const nowhere = ['no-worktree', 'no-openspec', 'remote'] as const
   const answers = [
     () => chatsAnswer([]),
@@ -116,7 +116,7 @@ test('shows nothing without a chat to list, or with nowhere to read from', async
   })
 })
 
-test('tells how the chat on a change is doing: on the one it logged on last, the most urgent chat', async () => {
+test('[PAGE-401] [PAGE-402] tells how the chat on a change is doing: on the one it logged on last, the most urgent chat', async () => {
   const answers: Answer[] = [
     () =>
       chatsAnswer(
@@ -191,7 +191,7 @@ test('reads one at a time, and once more for any number of reads asked for meanw
   )
 })
 
-test('reads nothing while the panel is hidden, and is due once it shows', async () => {
+test('[SESSION-058] reads nothing while the panel is hidden, and is due once it shows', async () => {
   let visible = false
   const running = deferred<ChatsAnswer>()
   const answers = [() => running.promise, () => chatsAnswer([openChat('b')])]
@@ -226,7 +226,7 @@ test('reads nothing while the panel is hidden, and is due once it shows', async 
   )
 })
 
-test('keeps the last chats when a read fails, with the reason, until one works again', async () => {
+test('[SESSION-061] [SESSION-062] keeps the last chats when a read fails, with the reason, until one works again', async () => {
   const fail = (message: string) => () => {
     throw hostError('action_failed', message)
   }
@@ -255,7 +255,7 @@ test('keeps the last chats when a read fails, with the reason, until one works a
   )
 })
 
-test('drops an answer for another worktree, and a read still running as the chats are forgotten', async () => {
+test('[SESSION-060] drops an answer for another worktree, and a read still running as the chats are forgotten', async () => {
   const late = deferred<ChatsAnswer>()
   await withReads(
     [
@@ -330,7 +330,7 @@ test("tells an agent's news from the state the footer shows already", async () =
   )
 })
 
-test('shows the sample chats with the sample changes, and keeps what the person chose for the footer', async () => {
+test('[SESSION-063] shows the sample chats with the sample changes, and keeps what the person chose for the footer', async () => {
   await withReads([() => chatsAnswer([openChat('a')])], async ({ view }) => {
     await readChats()
     assert.equal(shownChats(true)?.chats, sampleChats)
@@ -401,7 +401,7 @@ test("says why a chat wasn't shown until the chats change, or the person goes to
   )
 })
 
-test("says why a chat wasn't shown once the reads under way have landed, as one may find it closed", async () => {
+test("[SESSION-041] says why a chat wasn't shown once the reads under way have landed, as one may find it closed", async () => {
   const older = deferred<ChatsAnswer>()
   const closed = chatsAnswer([openChat('b')])
   await withReads(

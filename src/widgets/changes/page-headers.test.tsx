@@ -106,7 +106,7 @@ const countsOnly = [
 ]
 
 // "Header of the Tasks view": "Over the groups"
-test("stands over a page's groups, its button over their chevrons, its text over their titles and its entries at the right edge, with a line under it", async () => {
+test("[PAGE-205] [PAGE-437] [PAGE-438] stands over a page's groups, its button over their chevrons, its text over their titles and its entries at the right edge, with a line under it", async () => {
   const view = await mountWith([paid('add-data-worker')])
   await openPage(view, 'add-data-worker')
   assert.deepEqual(rootKeys(view).slice(-4), [
@@ -156,7 +156,7 @@ test("stands over a page's groups, its button over their chevrons, its text over
 })
 
 // "Header of the Tasks view": "No tasks yet", and "Changes without artifacts": "Without tasks either"
-test('shows no header without task groups, with artifacts or without', async () => {
+test('[PAGE-131] [PAGE-439] shows no header without task groups, with artifacts or without', async () => {
   const view = await mountWith([
     { ...change('planned'), busyMs: 780_000, cost: 6.2 },
     { ...change('try-notes'), artifacts: [] },
@@ -181,7 +181,7 @@ test('shows no header without task groups, with artifacts or without', async () 
 })
 
 // "Changes without artifacts": "A change on another schema", and "Expanding the change's groups": "No artifacts"
-test('comes right under the dashboard of a change without artifacts, starting with the groups button', async () => {
+test('[PAGE-053] [PAGE-130] comes right under the dashboard of a change without artifacts, starting with the groups button', async () => {
   const research = change(
     'try-research',
     [group('Tasks', task('1', true), task('2', false), task('3', false))],
@@ -203,7 +203,7 @@ test('comes right under the dashboard of a change without artifacts, starting wi
 })
 
 // "Expanding the change's groups": "At the end of the artifacts"
-test('takes the groups button from the end of the strip', async () => {
+test('[PAGE-052] takes the groups button from the end of the strip', async () => {
   const view = await mountWith([paid('one')])
   await openPage(view, 'one')
   assert.equal(text(view, 'change-page-artifacts-one'), 'Tasks Log Artifacts')
@@ -213,7 +213,7 @@ test('takes the groups button from the end of the strip', async () => {
 
 // "Choosing what a page's rows show": "Straight to the costs" and "Back to the tasks", and "What a full bar stands for
 // on a page": "Over the groups"
-test("has a page's groups and tasks show what the pressed entry names, and says what a full bar of the groups stands for", async () => {
+test("[PAGE-132] [PAGE-440] [PAGE-441] [PAGE-454] has a page's groups and tasks show what the pressed entry names, and says what a full bar of the groups stands for", async () => {
   const view = await mountWith([paid('one')])
   await openPage(view, 'one')
   const shown = () => [
@@ -238,7 +238,7 @@ test("has a page's groups and tasks show what the pressed entry names, and says 
 })
 
 // "Choosing what a page's rows show": "The same choice as the list's"
-test("makes the choice of the change's own list, and leaves the other list's", async () => {
+test("[PAGE-442] makes the choice of the change's own list, and leaves the other list's", async () => {
   const old = '2026-12-17-two'
   const view = await mountWith(
     [paid('one')],
@@ -258,7 +258,7 @@ test("makes the choice of the change's own list, and leaves the other list's", a
 })
 
 // "Choosing what a page's rows show": "From one view to the other"
-test('has the Spent view show what was chosen over the groups, and the groups what was chosen there', async () => {
+test('[PAGE-443] [PAGE-455] has the Spent view show what was chosen over the groups, and the groups what was chosen there', async () => {
   // A sample change, whose breakdown the panel holds (see `sampleTimings`).
   const key = 'show-change-time'
   const view = await mountWith([paid(key)])
@@ -280,7 +280,7 @@ test('has the Spent view show what was chosen over the groups, and the groups wh
 })
 
 // change-list, "Remembered times", and "Current entry of a list header": "After a choice on a change's page"
-test('starts on what an earlier version saved, and keeps what a page has rows show after the panel was hidden', async () => {
+test('[LIST-092] starts on what an earlier version saved, and keeps what a page has rows show after the panel was hidden', async () => {
   const key = 'show-change-time'
   /** The current entry of the list's header, of the Tasks view's and of the Spent view's, in turn. */
   const current = async (view: TestPanel) => {
@@ -318,7 +318,7 @@ test('starts on what an earlier version saved, and keeps what a page has rows sh
 })
 
 // "Tasks without the chosen time or cost": "No log"
-test("has no entries over the groups of a change without a log, whose rows show their counts, whatever was chosen for the change's list", async () => {
+test("[PAGE-447] has no entries over the groups of a change without a log, whose rows show their counts, whatever was chosen for the change's list", async () => {
   const view = await mountWith(
     [
       change(
@@ -351,7 +351,7 @@ test("has no entries over the groups of a change without a log, whose rows show 
 })
 
 // "Tasks without the chosen time or cost": "No task ticked in the log"
-test('gets its entries once a task with a time is ticked, whatever the change itself took', async () => {
+test('[PAGE-448] gets its entries once a task with a time is ticked, whatever the change itself took', async () => {
   const started = (busyMs?: number): Change => ({
     ...change('started', [
       group(
@@ -378,7 +378,7 @@ test('gets its entries once a task with a time is ticked, whatever the change it
 })
 
 // "Tasks without the chosen time or cost": "No cost"
-test('shows the tasks of a change without costs in place of the costs chosen, which its list keeps until "Tasks" is pressed', async () => {
+test('[PAGE-449] shows the tasks of a change without costs in place of the costs chosen, which its list keeps until "Tasks" is pressed', async () => {
   const view = await mountWith(
     [unpriced('no-cost'), paid('one')],
     [],
@@ -401,7 +401,7 @@ test('shows the tasks of a change without costs in place of the costs chosen, wh
 })
 
 // "Expanding the change's groups": "Another view"
-test('gives way with the Tasks view', async () => {
+test('[PAGE-055] gives way with the Tasks view', async () => {
   const view = await mountWith([paid('one')])
   await openPage(view, 'one')
   await pressEntry(view, 'one', 'artifacts')
@@ -411,7 +411,7 @@ test('gives way with the Tasks view', async () => {
 })
 
 // "Groups with times or costs"
-test("ends a page's groups with their muted counts, their times or costs in a count's colors, and bars filled to their shares of the largest", async () => {
+test("[LIST-107] [LIST-140] [PAGE-440] [PAGE-444] [PAGE-445] [PAGE-446] ends a page's groups with their muted counts, their times or costs in a count's colors, and bars filled to their shares of the largest", async () => {
   const view = await mountWith([paid('one')], [], chosen('time'))
   await openPage(view, 'one')
   // "A group not started": its count alone, muted, whose place for a bar stays empty, so it ends where the others do.

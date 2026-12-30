@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { Box } from 'orca'
 import type { TreeSnapshot } from 'orca/testing'
 import { assert, mount, test } from 'orca/testing'
-import { boxes, nodes } from '../../testing'
+import { boxes, doneMark, nodes } from '../../testing'
 import { childInset, type LeafMark, treeNode } from './tree'
 
 test("starts a child's lead under its parent's label: a chevron 10px before it, a mark 1px, never before the edge", () => {
@@ -71,7 +71,7 @@ async function imageMark(
   return boxes(box?.children)[0]
 }
 
-test("draws a task's mark as text: a dot in the success tone when done, a muted circle when not", async () => {
+test("[PAGE-145] [PAGE-150] [PAGE-263] draws a task's mark as text: a dot in the success tone when done, a muted circle when not", async () => {
   assert.deepEqual(await markOf({ done: true }), [
     { text: '●', muted: undefined, tone: 'success' },
   ])
@@ -83,9 +83,14 @@ test("draws a task's mark as text: a dot in the success tone when done, a muted 
     assert.deepEqual(view.findAll({ type: 'Image' }), [], `${done}: no image`)
     await view.unmount()
   }
+  // "Another theme": still text in that tone, which Orca draws in the new theme's color.
+  const view = await mountLeaf({ done: true })
+  await view.emit('theme', { colorScheme: 'light' })
+  assert.deepEqual(view.find({ text: '●' })?.props, doneMark)
+  await view.unmount()
 })
 
-test('draws the dot that pulses, full or small, as one image around the same middle, in the yellow of the theme', async () => {
+test('[LIST-153] [SESSION-020] draws the dot that pulses, full or small, as one image around the same middle, in the yellow of the theme', async () => {
   // One file for both sizes: Orca would load a second one at every other beat.
   const file = (theme: 'dark' | 'light') =>
     `src/shared/ui/yellow-dot-${theme}.png`
@@ -206,7 +211,7 @@ test("draws a branch's text a little bolder than a leaf's, open, closed or empty
   }
 })
 
-test('puts a tail right after the text, which is shortened before it, in a box that keeps its width', async () => {
+test('[LIST-167] puts a tail right after the text, which is shortened before it, in a box that keeps its width', async () => {
   /** What the row's label draws, with `tail` for its mark or without one. */
   const labelOf = async (tail?: LeafMark, prefix?: string) => {
     const row = treeNode({
@@ -303,7 +308,7 @@ test("draws a leaf's text in medium weight only where that is asked for", async 
   ])
 })
 
-test('ends a line at its prefix where it has no text, or at what comes after it', async () => {
+test('[PAGE-264] ends a line at its prefix where it has no text, or at what comes after it', async () => {
   const words = async (after?: string) => {
     const view = await mount(() => (
       <Box>

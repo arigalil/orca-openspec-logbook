@@ -11,7 +11,7 @@
 
 ## 2. The Archive tab goes
 
-- [x] 2.1 In `src/panel.tsx`, remove `archive` from `View`, `views` and `viewContent`, and with it `archiveTable` and the `listRowTable` import. Keep `panelData.archive`, which the list uses from task 4.2 on, and `src/list-row-table.tsx`, which the gallery draws. Change the tests that press `top-view-archive` or expect three views, in `src/panel.test.tsx` and `src/change-list.test.tsx`, to cover the `sidebar-panel` scenarios "Views on first show", "Switching views", "Marking the selected view" and "Empty state for each view". In `CLAUDE.md`, say that only Specs has no data yet. Verify that `orca plugin test .` and `npx -p typescript tsc -p .` pass, and that `grep -rn "top-view-archive" src` finds nothing.
+- [x] 2.1 In `src/panel.tsx`, remove `archive` from `View`, `views` and `viewContent`, and with it `archiveTable` and the `listRowTable` import. Keep `panelData.archive`, which the list uses from task 4.2 on, and `src/list-row-table.tsx`, which the gallery draws. Change the tests that press `top-view-archive` or expect three views, in `src/panel.test.tsx` and `src/change-list.test.tsx`, to cover the `sidebar-panel` scenarios "Views on first show" (PANEL-050), "Switching views" (PANEL-051), "Marking the selected view" (PANEL-061) and "Empty state for each view" (PANEL-068). In `CLAUDE.md`, say that only Specs has no data yet. Verify that `orca plugin test .` and `npx -p typescript tsc -p .` pass, and that `grep -rn "top-view-archive" src` finds nothing. Also covers PANEL-062.
 
 ## 3. Reading the archive
 
@@ -20,7 +20,7 @@
   - a name with a date, one without, and names that only look dated: `2026-12-17-`, `2026-1-7-foo` and `20261217-foo`.
 
   Verify with `orca plugin test .`.
-- [x] 3.2 Add `readArchive(changesDir)` to `src/scan.ts` (design: "The newest 100, within Orca's limits"), sharing the link check and the folder listing with `readChanges`. Test on temporary folders, with the `panel-data` scenarios of "Reading the archived changes" and "Order of archived changes", and the `change-list` scenarios of "Limit on archived changes":
+- [x] 3.2 Add `readArchive(changesDir)` to `src/scan.ts` (design: "The newest 100, within Orca's limits"), sharing the link check and the folder listing with `readChanges`. Test on temporary folders, with the `panel-data` scenarios of "Reading the archived changes" (DATA-055, DATA-056, DATA-057) and "Order of archived changes" (DATA-058, DATA-059, DATA-062, DATA-063), and the `change-list` scenarios of "Limit on archived changes" (LIST-057, LIST-058, LIST-059, LIST-060):
   - dot-named folders and plain files are left out, and every change has `archived: true`, which those from `readChanges` lack;
   - the order: by date, by name on the same date, undated ones last, and unmoved by a file changed later (`utimes`);
   - a missing `archive` gives none, and so does a link in place of `archive` or of `changes`; a link inside an archived change is passed over;
@@ -36,38 +36,38 @@
 ## 4. The Archive button and the archived rows
 
 - [x] 4.1 Key everything by `changeKey` instead of the change's name: the elements and the remembered choices in `src/change-list.tsx` and `src/change-page.tsx`, and `openChange` in `src/panel.tsx`. Nothing changes on screen, and an active change's keys stay as they are. Verify that `orca plugin test .` passes with no test changed.
-- [x] 4.2 In `src/panel.tsx`, add the `showArchive` atom and the "Archive" `Button`, keyed `archive-switch`, before the changes button in the Changes view's title row (design: "The Archive button is a text button before the changes button"). Put `sampleArchivedChanges` in `panelData.archive` wherever `sampleChanges` goes into `panelData.changes`. While the button is on, pass the archived changes to `changeList`, which draws their rows after the active ones, or alone when there are none. Test the `change-list` scenarios of "Archive button", and "First show" and "After a restart" of "Remembered Archive choice", and the `panel-data` scenario "Showing them":
+- [x] 4.2 In `src/panel.tsx`, add the `showArchive` atom and the "Archive" `Button`, keyed `archive-switch`, before the changes button in the Changes view's title row (design: "The Archive button is a text button before the changes button"). Put `sampleArchivedChanges` in `panelData.archive` wherever `sampleChanges` goes into `panelData.changes`. While the button is on, pass the archived changes to `changeList`, which draws their rows after the active ones, or alone when there are none. Test the `change-list` scenarios of "Archive button" (LIST-225, LIST-226, LIST-227, LIST-228, LIST-229), and "First show" (LIST-230) and "After a restart" (LIST-231) of "Remembered Archive choice", and the `panel-data` scenario "Showing them" (DATA-086):
   - the button's place, with and without a changes button, and its size, variant and tooltip, on and off;
   - that it shows in the Changes view only, and on no page;
   - the rows a press adds and takes away;
   - a panel mounted with `persisted: { plugin: { showArchive: true } }`.
 
-  The test that expects no `Button` in the panel now allows this one. Verify with `orca plugin test .`.
+  The test that expects no `Button` in the panel now allows this one. Verify with `orca plugin test .`. Also covers DATA-021.
 - [x] 4.3 In `src/change-list.tsx`, complete the archived part of the list (design: "Archived changes are a list of their own, beside the active ones"): the date before the name, the whole folder name in the details button's accessible name, the lines for no archived change and for older ones, the `note` above the rows, and the empty state only when nothing else shows. Test:
-  - the `change-list` scenarios of "Archived change rows" except "Opening its page", and those of "Archived changes start closed" and "No archived changes";
-  - the older line of "Limit on archived changes" and the `note`'s place, on a `changeList` mounted by itself, since the panel passes them only from group 6 on;
-  - the `sidebar-panel` scenario "Empty state with the Archive button on";
+  - the `change-list` scenarios of "Archived change rows" (LIST-045, LIST-046, LIST-047, LIST-048, LIST-049, LIST-051) except "Opening its page", and those of "Archived changes start closed" (LIST-052) and "No archived changes" (LIST-233, LIST-234);
+  - the older line of "Limit on archived changes" (LIST-057, LIST-058, LIST-059, LIST-060) and the `note`'s place, on a `changeList` mounted by itself, since the panel passes them only from group 6 on;
+  - the `sidebar-panel` scenario "Empty state with the Archive button on" (PANEL-070);
   - 100 archived changes the size of this repository's, which Orca wouldn't refuse (`view.errors`, where the test kit reports a refused layout, stays empty).
 
-  Verify with `orca plugin test .`.
-- [x] 4.4 In `changesToggle`, close the archived changes and say "Expand all active" while they show (design: the decision on "Expand all"). Test the `change-list` scenarios of "Changes button" and "Changes button and archived changes", and a single active change, whose "Expand all active" press leaves an archived change's details showing. Verify with `orca plugin test .`.
+  Verify with `orca plugin test .`. Also covers PANEL-066.
+- [x] 4.4 In `changesToggle`, close the archived changes and say "Expand all active" while they show (design: the decision on "Expand all"). Test the `change-list` scenarios of "Changes button" (LIST-061, LIST-062, LIST-064) and "Changes button and archived changes" (LIST-235, LIST-236, LIST-237), and a single active change, whose "Expand all active" press leaves an archived change's details showing. Verify with `orca plugin test .`.
 
 ## 5. An archived change's page
 
-- [x] 5.1 Look the open change up by its key in both lists, show the archive date in the page's title row, and give an archived change that is gone a warning of its own (design: "A change's key is its folder's path under `openspec/changes`" and "The date is split off where it is drawn"). In `src/change-page.test.tsx`, test the scenarios of "An archived change's page" and "A change no longer in the archive", and the `change-list` scenario "Opening its page"; the tests of "A change no longer active" stay as they are. Verify with `orca plugin test .`.
+- [x] 5.1 Look the open change up by its key in both lists, show the archive date in the page's title row, and give an archived change that is gone a warning of its own (design: "A change's key is its folder's path under `openspec/changes`" and "The date is split off where it is drawn"). In `src/change-page.test.tsx`, test the scenarios of "An archived change's page" (PAGE-090, PAGE-091, PAGE-092, PAGE-093) and "A change no longer in the archive" (PAGE-103, PAGE-104), and the `change-list` scenario "Opening its page" (LIST-050); the tests of "A change no longer active" stay as they are. Verify with `orca plugin test .`.
 
 ## 6. Reading the archive in the panel
 
 - [x] 6.1 In `src/panel.tsx`, add `archiveData` and the numbered read of `openspec.archive` (design: "The archive is read when the active changes are, with a state of its own" and "What the Changes view shows while the button is on"). A press on "Archive", the panel opening on the worktree's changes, the data switch and another focused worktree each start it at once. Until a first answer, `note` is a `Spinner` labeled "Reading archived changes". Test with deferred answers:
-  - the `panel-data` scenarios of "First read of the archived changes" and "Switching to the worktree's changes", and the `change-list` scenario "Switching the data";
+  - the `panel-data` scenarios of "First read of the archived changes" (DATA-081, DATA-190, DATA-191, DATA-192, DATA-193) and "Switching to the worktree's changes" (DATA-087), and the `change-list` scenario "Switching the data" (LIST-232);
   - "Reading changes" alone until the active changes are read, even when the archive's answer is there first;
   - the older line, from the answer's `older`;
   - no `openspec.archive` request while the button is off or the sample changes show;
   - an answer for a worktree no longer focused, which is dropped.
 
-  Verify with `orca plugin test .`.
-- [x] 6.2 Show a failed read of the archive in `note`: a warning `Callout` titled "Couldn't read archived changes" that holds the reason. Test the `panel-data` scenarios of "Archive read failures", and both requests failing on the first read. Verify with `orca plugin test .`.
-- [x] 6.3 Read the archive again on Refresh, whose spinner waits for both reads, and on each heartbeat that reads the active changes, unless the archive's last read still runs. Test the `panel-data` scenarios of "Keeping the archived changes current", that a slow archive doesn't hold back the next read of the active changes, and that a hidden panel reads neither. Verify with `orca plugin test .`.
+  Verify with `orca plugin test .`. Also covers DATA-021.
+- [x] 6.2 Show a failed read of the archive in `note`: a warning `Callout` titled "Couldn't read archived changes" that holds the reason. Test the `panel-data` scenarios of "Archive read failures" (DATA-082, DATA-083, DATA-084, DATA-085), and both requests failing on the first read. Verify with `orca plugin test .`.
+- [x] 6.3 Read the archive again on Refresh, whose spinner waits for both reads, and on each heartbeat that reads the active changes, unless the archive's last read still runs. Test the `panel-data` scenarios of "Keeping the archived changes current" (DATA-070, DATA-071, DATA-074, DATA-189), that a slow archive doesn't hold back the next read of the active changes, and that a hidden panel reads neither. Verify with `orca plugin test .`.
 - [x] 6.4 In `CLAUDE.md`, describe the Archive button and `showArchive`, when the archive is read, `changeKey`, and why the list stops at 100 and "Expand all" leaves archived changes closed. In `README.md`, say that the Archive button adds the worktree's archived changes to the list. Verify by checking each statement against `src/panel.tsx`, `src/change-list.tsx` and `src/scan.ts`.
 
 ## 7. Integration checks
@@ -79,6 +79,8 @@
   - an archived change's page shows its date before its name;
   - with the button on, a throwaway `openspec/changes/archive/node_modules/tasks.md` (Orca's reload ignores folders of that name) shows as a row within about 5 seconds, and goes once it is deleted;
   - hidden and shown again, the panel opens with the button as it was left.
+
+  Covers LIST-007.
 
 ## Workflow follow-up
 

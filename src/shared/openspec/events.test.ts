@@ -10,7 +10,7 @@ const eventsOf = (...lines: string[]) =>
   changeEvents(readTimingLog(lines.join('\n')))
 
 // panel-data, "A change's events"
-test("gives each line of a change's log as an event, the latest first, repeats too", () => {
+test("[DATA-123] gives each line of a change's log as an event, the latest first, repeats too", () => {
   assert.deepEqual(
     eventsOf(
       line('09:00', 'prompt', { ms: 5 }),
@@ -39,7 +39,7 @@ test("gives each line of a change's log as an event, the latest first, repeats t
   assert.deepEqual(eventsOf(''), [])
 })
 
-test('says what started a turn where the line of its prompt does', () => {
+test('[DATA-126] says what started a turn where the line of its prompt does', () => {
   // "What started a turn"
   assert.deepEqual(
     eventsOf(
@@ -69,7 +69,7 @@ test('takes a prompt for a plain one where its line names nothing that it knows'
     ])
 })
 
-test('places lines added later, from a transcript, among the others by their times', () => {
+test('[DATA-124] places lines added later, from a transcript, among the others by their times', () => {
   // "Lines rebuilt from a transcript"
   assert.deepEqual(
     eventsOf(
@@ -82,7 +82,29 @@ test('places lines added later, from a transcript, among the others by their tim
   )
 })
 
-test('passes over a line that it has no event for, and keeps the others', () => {
+test('[PAGE-257] gives the events of two sessions that worked at once in one list, by their times', () => {
+  const other = { s: 'session-b' }
+  assert.deepEqual(
+    eventsOf(
+      line('09:00', 'prompt'),
+      line('09:02', 'prompt', other),
+      line('09:04', 'task', { id: '1.1', done: true }),
+      line('09:05', 'task', { ...other, id: '2.1', done: true }),
+      line('09:07', 'stop'),
+      line('09:08', 'stop', other)
+    ),
+    [
+      { at: at('09:08'), kind: 'stop' },
+      { at: at('09:07'), kind: 'stop' },
+      { at: at('09:05'), kind: 'task', id: '2.1', done: true },
+      { at: at('09:04'), kind: 'task', id: '1.1', done: true },
+      { at: at('09:02'), kind: 'prompt' },
+      { at: at('09:00'), kind: 'prompt' },
+    ]
+  )
+})
+
+test('[DATA-125] passes over a line that it has no event for, and keeps the others', () => {
   // "A line the panel can't use"
   assert.deepEqual(
     eventsOf(

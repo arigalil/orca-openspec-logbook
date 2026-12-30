@@ -86,7 +86,7 @@ async function mountUnchanged(listed: Change) {
   }
 }
 
-test('draws the panel once when the local day changes, while its reads find nothing new', async () => {
+test('[DATA-037] draws the panel once when the local day changes, while its reads find nothing new', async () => {
   // Eight seconds before midnight: `Date` is faked with the heartbeat's timer, and moves with its beats.
   mock.timers.enable({
     apis: ['setInterval', 'Date'],
@@ -243,7 +243,7 @@ async function withFooter(
   })
 }
 
-test("reads the chats at once when Orca tells of an agent's new status, for the focused worktree alone", async () => {
+test("[SESSION-018] [SESSION-056] reads the chats at once when Orca tells of an agent's new status, for the focused worktree alone", async () => {
   let status: 'working' | 'needs-you' | 'idle' = 'idle'
   await withFooter(
     () => chatsAnswer([openChat('a', { status })]),
@@ -274,7 +274,7 @@ test("reads the chats at once when Orca tells of an agent's new status, for the 
   )
 })
 
-test("reads the chats alike while a change's page shows: none as it opens, and nothing about other worktrees", async () => {
+test("[SESSION-065] reads the chats alike while a change's page shows: none as it opens, and nothing about other worktrees", async () => {
   // sessions, "What is read of a session"
   await withFooter(
     () => chatsAnswer([openChat('a', { changes: ['add-scan'] })]),
@@ -316,7 +316,7 @@ const placeOf = (view: TestPanel, id: string) => {
 }
 
 // sessions, "Pulsing mark"
-test('has the marks of a chat that works pulse each second, never out, and nothing else draws the panel', async () => {
+test('[SESSION-017] [SESSION-023] [SESSION-024] [SESSION-025] has the marks of a chat that works pulse each second, never out, and nothing else draws the panel', async () => {
   let status: 'idle' | 'working' = 'working'
   await withFooter(
     () => chatsAnswer([openChat('a', { status }), openChat('b')]),
@@ -369,7 +369,7 @@ test('has the marks of a chat that works pulse each second, never out, and nothi
 })
 
 // sessions, "Blinking mark", and "Pulsing mark" for the chat beside it
-test('has the marks of a chat that needs the person blink each second, on the step of one that works, in one draw', async () => {
+test('[SESSION-010] [SESSION-018] [SESSION-019] [SESSION-021] [SESSION-022] [SESSION-023] [SESSION-026] [SESSION-027] has the marks of a chat that needs the person blink each second, on the step of one that works, in one draw', async () => {
   let status: 'needs-you' | 'working' = 'needs-you'
   await withFooter(
     () =>
@@ -407,11 +407,22 @@ test('has the marks of a chat that needs the person blink each second, on the st
       status = 'needs-you'
       await view.emit('agent.status.changed', agentEvent('a', 'waiting'))
       assert.deepEqual([marks(), footer()[0], places()], [...there, before])
+      // The heading's marks go on over a collapsed footer, each in a box that stays as it was.
+      const heading = () =>
+        boxes(
+          nodes(view).find(({ key }) => key === 'sessions-status')?.children
+        ).map(({ key, props }) => [key, props])
+      const kept = heading()
+      await view.press({ testId: 'sessions-toggle' })
+      for (const [look] of [out, there, out, there]) {
+        await beat()
+        assert.deepEqual([marks(), heading(), footer()], [look, kept, []])
+      }
     }
   )
 })
 
-test('moves the mark of a chat that needs the person alone too, and none while all are idle', async () => {
+test('[SESSION-025] moves the mark of a chat that needs the person alone too, and none while all are idle', async () => {
   let status: 'needs-you' | 'idle' = 'needs-you'
   await withFooter(
     () => chatsAnswer([openChat('a', { status }), openChat('b')]),
@@ -434,7 +445,7 @@ test('moves the mark of a chat that needs the person alone too, and none while a
   )
 })
 
-test('reads the chats with the changes, every five heartbeats, and draws nothing while they stay the same', async () => {
+test('[SESSION-030] [SESSION-057] reads the chats with the changes, every five heartbeats, and draws nothing while they stay the same', async () => {
   let title = 'Before'
   await withFooter(
     () => chatsAnswer([openChat('a', { title })]),
@@ -452,7 +463,7 @@ test('reads the chats with the changes, every five heartbeats, and draws nothing
   )
 })
 
-test('reads no chats while the panel is hidden, and reads them on the first heartbeat after', async () => {
+test('[SESSION-058] reads no chats while the panel is hidden, and reads them on the first heartbeat after', async () => {
   let title = 'Before'
   await withFooter(
     () => chatsAnswer([openChat('a', { title })]),
@@ -507,7 +518,7 @@ test('leaves the read that an event asked for during another for when the panel 
   )
 })
 
-test('drops the chats of the last worktree as Orca focuses another, and an answer that comes late for it', async () => {
+test('[SESSION-016] [SESSION-059] [SESSION-060] drops the chats of the last worktree as Orca focuses another, and an answer that comes late for it', async () => {
   const [late, next] = [
     deferred<ChatsAnswer & ForWorkspace>(),
     deferred<ChatsAnswer & ForWorkspace>(),

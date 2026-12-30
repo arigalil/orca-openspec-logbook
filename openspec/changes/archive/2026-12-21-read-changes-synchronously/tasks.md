@@ -18,7 +18,7 @@
   - `grep -n "fs/promises\|await \|Promise" src/openspec-reader/scan.ts` finds nothing. Two assertions changed form only: `assert.rejects` on the read became `assert.throws`, with the same `EACCES` message.
 - [x] 2.2 Have `readChange()` read `tasks.md`, `.openspec.yaml` and `timing.jsonl` only when the walk listed them as regular files at the folder's top level, with `readFileSync` and no `lstat` of their own, a missing file (`ENOENT`) reading as absent (design: "The three files are read only where the walk found them"). `readTiming()` keeps its link check. Verify:
   - a new test in `scan.test.ts`: a change whose `tasks.md`, `.openspec.yaml` and `timing.jsonl` are folders reads with no tasks, the default metadata and no busy time, and the read doesn't fail;
-  - the tests of "Symbolic links" and of entries that go away during a read pass as they are;
+  - the tests of "Symbolic links" (DATA-027) and of entries that go away during a read pass as they are;
   - `pnpm run typecheck`, `pnpm run lint` and `pnpm test` pass.
 - [x] 2.3 Check the worker on Orca's own runtime, in one command that saves nothing in the plugin's folder. Verify:
   - `openspec.changes`, `openspec.archive` and `openspec.timing` (the same key) give the saved baseline answers, but for `version` (`diff` after taking the field out);

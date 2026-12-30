@@ -29,7 +29,7 @@ async function mountHeader(button: OrcaNode) {
 }
 
 // change-page, "Place of the buttons that expand all": "Phases without items"
-test("keeps the place of a header's button without one, so its caption stays over the rows' names", async () => {
+test("[PAGE-459] keeps the place of a header's button without one, so its caption stays over the rows' names", async () => {
   const button = (
     <IconButton key="button" icon="expand" label="Expand" size="xs" />
   )

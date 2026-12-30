@@ -145,7 +145,7 @@ const decisions = [
 
 // change-page, "Design view", "Decisions in a design" and "Opening and closing a design's rows"
 
-test("shows a design's sections as open rows with their text, and its decisions as closed ones, in the file's order", async () => {
+test("[PAGE-125] [PAGE-350] [PAGE-353] [PAGE-355] [PAGE-358] [PAGE-360] [PAGE-362] shows a design's sections as open rows with their text, and its decisions as closed ones, in the file's order", async () => {
   await withDocuments(async (beat) => {
     const { view, host } = await mountShown(spec, beat)
     assert.deepEqual(rowsUnder(view), [
@@ -208,7 +208,7 @@ test("shows a design's sections as open rows with their text, and its decisions 
   })
 })
 
-test('shows a design without sections, or without decisions, and a heading of another section as it is', async () => {
+test('[PAGE-351] [PAGE-352] [PAGE-354] [PAGE-356] shows a design without sections, or without decisions, and a heading of another section as it is', async () => {
   await withDocuments(async (beat) => {
     const { view, worktree } = await mountShown(
       '# Design\n\nFirst.\n\nSecond.\n',
@@ -245,7 +245,7 @@ test('shows a design without sections, or without decisions, and a heading of an
 
 // change-page, "A decision's title"
 
-test("shows a decision's whole title, on lines of its own, one step in from its section's", async () => {
+test("[PAGE-357] shows a decision's whole title, on lines of its own, one step in from its section's", async () => {
   await withDocuments(async (beat) => {
     const title =
       "The dashboard is under the tabs on the lists, and above them on a change's page"
@@ -314,7 +314,7 @@ test('takes a title of any length and form', async () => {
 
 // change-page, "Item count of a design's section"
 
-test("ends the Decisions row with the number of its decisions, and the others with their lists' items, muted", async () => {
+test("[PAGE-359] ends the Decisions row with the number of its decisions, and the others with their lists' items, muted", async () => {
   await withDocuments(async (beat) => {
     const seven = Array.from(
       { length: 7 },
@@ -346,7 +346,7 @@ const outline = ['expand', 'Expand the sections alone', 'Expand sections']
 const expand = ['expand', 'Expand all sections and decisions', 'Expand all']
 const collapse = ['collapse', 'Collapse all sections', 'Collapse all']
 
-test("steps the design's rows from the button that starts the Artifacts row: everything open, everything closed, the sections alone", async () => {
+test("[PAGE-363] [PAGE-365] [PAGE-366] [PAGE-367] [PAGE-368] steps the design's rows from the button that starts the Artifacts row: everything open, everything closed, the sections alone", async () => {
   await withDocuments(async (beat) => {
     const { view } = await mountDocuments(oneChange(spec))
     await openPage(view, 'first')
@@ -394,7 +394,7 @@ test("steps the design's rows from the button that starts the Artifacts row: eve
   })
 })
 
-test('steps a design without decisions between all of its sections and none, and shows no button with nothing to open', async () => {
+test('[PAGE-364] [PAGE-365] steps a design without decisions between all of its sections and none, and shows no button with nothing to open', async () => {
   await withDocuments(async (beat) => {
     const { view } = await mountShown(
       '## Context\n\nText.\n\n## Decisions\n\n- One.\n',
@@ -436,7 +436,7 @@ test('steps a design without decisions between all of its sections and none, and
 
 // change-page, "Remembered design choices" and "Opening and closing a design's rows": "The design changes"
 
-test('keeps the rows the person opened or closed over an edit, a hidden panel and a restart, for that change alone', async () => {
+test('[PAGE-176] [PAGE-361] [PAGE-369] [PAGE-370] [PAGE-371] keeps the rows the person opened or closed over an edit, a hidden panel and a restart, for that change alone', async () => {
   await withDocuments(async (beat) => {
     const worktree: DocumentsWorktree = {
       changes: [change('first'), change('second')],
@@ -501,7 +501,7 @@ test('keeps the rows the person opened or closed over an edit, a hidden panel an
   })
 })
 
-test('tells rows of the same name apart', async () => {
+test('[PAGE-353] tells rows of the same name apart', async () => {
   await withDocuments(async (beat) => {
     const { view } = await mountShown(
       '## Decisions\n\n### A\n\none\n\n### A\n\ntwo\n\n## Decisions\n\n### A\n\nthree\n',
@@ -521,7 +521,7 @@ test('tells rows of the same name apart', async () => {
 
 // change-page, "Reading a change's design"
 
-test('reads a design once its view shows, and again when its change was modified, drawing nothing for the same text', async () => {
+test('[PAGE-372] [PAGE-373] [PAGE-374] reads a design once its view shows, and again when its change was modified, drawing nothing for the same text', async () => {
   await withDocuments(async (beat) => {
     const later = deferred<string>()
     const worktree = oneChange(() => later.promise)
@@ -584,6 +584,7 @@ test('reads a design once its view shows, and again when its change was modified
       rowsUnder(view).includes('The panel names the file.'),
       'kept meanwhile'
     )
+    assert.equal(view.find({ text: 'Reading the design…' }), null)
     edited.resolve(
       spec.replace('The panel names the file.', 'The worker does.')
     )
@@ -596,7 +597,7 @@ test('reads a design once its view shows, and again when its change was modified
 
 // change-page, "A design that can't be read"
 
-test('says why a read of a design failed, over what an earlier one found, and reads it again by itself', async () => {
+test('[PAGE-375] [PAGE-376] says why a read of a design failed, over what an earlier one found, and reads it again by itself', async () => {
   await withDocuments(async (beat) => {
     const denied =
       "EACCES: permission denied, open '/repo/openspec/changes/first/design.md'"
@@ -627,12 +628,29 @@ test('says why a read of a design failed, over what an earlier one found, and re
     await nextRead(view, beat)
     await nextRead(view, beat)
     assert.equal(rowsUnder(view)[0], 'Context')
+    // Once more, with the design edited before it can be read again.
+    worktree.designs.first = fails
+    worktree.changes = [
+      {
+        ...worktree.changes[0],
+        lastModified: '2027-01-02T00:00:00.000Z',
+      } as Change,
+    ]
+    await nextRead(view, beat)
+    assert.equal(rowsUnder(view)[0], again)
+    worktree.designs.first = spec.replace('One file shows', 'Both show')
+    await nextRead(view, beat)
+    await nextRead(view, beat)
+    assert.deepEqual(rowsUnder(view).slice(0, 2), [
+      'Context',
+      'Both show, where two are written.',
+    ])
   })
 })
 
 // change-page, "A change without a design", and panel-data, "Length of a design"
 
-test('says that a change has no design yet, until one is written, or that it is too long', async () => {
+test('[PAGE-377] [PAGE-378] [DATA-164] says that a change has no design yet, until one is written, or that it is too long', async () => {
   await withDocuments(async (beat) => {
     const worktree = oneChange()
     const states = artifacts({
@@ -669,7 +687,7 @@ test('says that a change has no design yet, until one is written, or that it is 
 
 // panel-data, "Reading one change's design": "Another worktree focused"
 
-test("shows another worktree's own design once Orca focuses it", async () => {
+test("[DATA-162] shows another worktree's own design once Orca focuses it", async () => {
   await withDocuments(async (beat) => {
     const { view, worktree } = await mountShown(spec, beat)
     worktree.readFor = 'workspace-other'
@@ -684,7 +702,7 @@ test("shows another worktree's own design once Orca focuses it", async () => {
 
 // change-page, "Opening a design's file"
 
-test("ends the Artifacts row with a button that opens the change's design, in the place of the proposal's", async () => {
+test("[PAGE-379] [PAGE-380] [PAGE-381] ends the Artifacts row with a button that opens the change's design, in the place of the proposal's", async () => {
   await withDocuments(async (beat) => {
     const folder = '2026-12-20-add-change-views'
     const worktree = { ...oneChange(spec), archive: [archived(folder)] }
@@ -747,9 +765,35 @@ test("ends the Artifacts row with a button that opens the change's design, in th
   })
 })
 
+test('[PAGE-380] shows no failure of a press made in another worktree', async () => {
+  await withDocuments(async (beat) => {
+    const { view, worktree } = await mountShown(spec, beat)
+    // Both worktrees have a change "first" on its Design view.
+    await view.emit('workspace.changed', focus('workspace-other'))
+    await showDesign(view, 'first', beat)
+    await view.emit('workspace.changed', focus('workspace-main'))
+    beat()
+    await landed(view)
+    // The worker answers once Orca shows the other one. An act awaited before that would wait for it.
+    const later = deferred<unknown>()
+    worktree.opens = () => later.promise
+    const pressed = view.press({ testId: 'change-page-open-design-first' })
+    await drawn()
+    const focused = view.emit('workspace.changed', focus('workspace-other'))
+    await drawn()
+    beat()
+    await drawn()
+    later.reject(hostError('not_found', 'Orca no longer shows this worktree'))
+    await pressed
+    await focused
+    await landed(view)
+    assert.equal(rowsUnder(view)[0], 'Context')
+  })
+})
+
 // change-page, "A design's file that can't be opened"
 
-test("says under the Artifacts row why a design couldn't be opened, until the next press or until the view is left", async () => {
+test("[PAGE-382] [PAGE-383] says under the Artifacts row why a design couldn't be opened, until the next press or until the view is left", async () => {
   await withDocuments(async (beat) => {
     const { view, worktree } = await mountShown(spec, beat)
     const reason = 'the change has no design.md'
@@ -781,7 +825,7 @@ test("says under the Artifacts row why a design couldn't be opened, until the ne
 
 // panel-data, "Sample changes' designs"
 
-test("shows a sample change's own design at once, its button disabled, asking the worker for nothing", async () => {
+test("[DATA-165] [DATA-166] shows a sample change's own design at once, its button disabled, asking the worker for nothing", async () => {
   await withDocuments(async (beat) => {
     const { view, host } = await mountDocuments(oneChange(), {})
     let withDesign = 0

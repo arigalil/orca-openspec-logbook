@@ -2,13 +2,13 @@
 
 ## 1. The current part
 
-- [x] 1.1 Add `currentPart()` to `src/entities/change/progress.ts` and export it from the slice's `index.ts` (design: "The current part comes from the artifacts and the tasks"). Verify with tests in `progress.test.ts` for the state that each scenario of change-page's "Current part of a progress line" starts or ends with, and for a change without any artifact yet, whose current part is the proposal's.
+- [x] 1.1 Add `currentPart()` to `src/entities/change/progress.ts` and export it from the slice's `index.ts` (design: "The current part comes from the artifacts and the tasks"). Verify with tests in `progress.test.ts` for the state that each scenario of change-page's "Current part of a progress line" (PAGE-423, PAGE-424, PAGE-425, PAGE-426, PAGE-428, PAGE-429, PAGE-510, PAGE-511) starts or ends with, and for a change without any artifact yet, whose current part is the proposal's.
 - [x] 1.2 Name `currentPart()` in `CLAUDE.md`, where it says what `progress.ts` works out, under `src/entities/change/`. Verify that it says when there is none.
 
 ## 2. The wide part on a change's page
 
-- [x] 2.1 Let `progressRow()` in `src/shared/ui/progress.tsx` take `wide`, the key of a part or `'tasks'`, and hand it on in `dashboard()` (design: "`progressRow()` takes the key of the wide part"). Verify with tests in `progress.test.tsx` for the parts' widths with a planning part wide, with the tasks' part wide and with none, and that a row without `parts` draws as before.
-- [x] 2.2 Pass `currentPart()` from `src/pages/active-change/page.tsx` and `src/pages/archived-change/page.tsx`. Verify with tests in both pages' `page.test.tsx` for the scenarios of "Current part of a progress line", those with a reload included, and that the test "draws no more than `pageNodes` around the rows of a page" passes with `pageNodes` unchanged.
+- [x] 2.1 Let `progressRow()` in `src/shared/ui/progress.tsx` take `wide`, the key of a part or `'tasks'`, and hand it on in `dashboard()` (design: "`progressRow()` takes the key of the wide part"). Verify with tests in `progress.test.tsx` for the parts' widths with a planning part wide, with the tasks' part wide and with none, and that a row without `parts` draws as before. Covers PAGE-431.
+- [x] 2.2 Pass `currentPart()` from `src/pages/active-change/page.tsx` and `src/pages/archived-change/page.tsx`. Verify with tests in both pages' `page.test.tsx` for the scenarios of "Current part of a progress line" (PAGE-423, PAGE-424, PAGE-425, PAGE-426, PAGE-428, PAGE-429, PAGE-510, PAGE-511), those with a reload included, and that the test "draws no more than `pageNodes` around the rows of a page" passes with `pageNodes` unchanged.
 - [x] 2.3 Update what `CLAUDE.md` says of the progress row, under `src/widgets/changes/`: its parts are no longer all equally wide. Verify that no sentence there, nor a comment in `src/`, still says that they are.
 - [x] 2.4 Add the page of a change without any artifact and that of one archived with tasks left to the scenarios in `src/panel.check.ts`. Verify that `pnpm run check` draws them.
 - [x] 2.5 Take shots of the scenarios of a change's page that show a step of its progress, at `--width 220`, `280` and `340`, in light and dark, from a copy of the plugin, with Orca's window hidden by the person. Verify by looking at them that:
@@ -16,6 +16,8 @@
   - the current part's name shows whole at every width, and of the others only "Proposal" is cut at 340px, and only it and "Design" at 280px;
   - the parts of a finished change and of an archived one are equal;
   - what is under the line is at the same height whichever part is the current one, on pages with the same rows of text there.
+
+  Covers PAGE-431, PAGE-512.
 
 ## 3. What people read
 

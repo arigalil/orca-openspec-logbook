@@ -42,7 +42,7 @@ async function noteFrom(
   return read
 }
 
-test("gives the first paragraph of a workspace's notes, as it is written", async () => {
+test("[DATA-168] [DATA-169] [DATA-170] [DATA-171] [DATA-172] [DATA-173] gives the first paragraph of a workspace's notes, as it is written", async () => {
   const link =
     'Retry **failed** payments, see [the issue](https://example.com/12)'
   for (const [notes, note] of [
@@ -70,7 +70,7 @@ test("gives the first paragraph of a workspace's notes, as it is written", async
   }
 })
 
-test('cuts a note over 300 characters, so that Orca takes the layout', async () => {
+test('[DATA-174] cuts a note over 300 characters, so that Orca takes the layout', async () => {
   const whole = 'a'.repeat(300)
   assert.equal((await noteFrom(shown(whole))).note, whole)
   const { note } = await noteFrom(shown('b'.repeat(20_000)))
@@ -80,7 +80,7 @@ test('cuts a note over 300 characters, so that Orca takes the layout', async () 
   assert.equal(spaced.note, `${'c'.repeat(298)}…`)
 })
 
-test('asks Orca for the one workspace, by a selector its command takes', async () => {
+test('[PANEL-049] asks Orca for the one workspace, by a selector its command takes', async () => {
   for (const [workspaceId, selector] of [
     [id, id],
     ['folder:0b1c', 'folder:0b1c'],

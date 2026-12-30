@@ -54,7 +54,7 @@ const workspace = (name: string) => ({
   },
 })
 
-test('checks for a new release once the last check is a day old, and then not for another day', async () => {
+test('[ABOUT-039] [ABOUT-042] [ABOUT-048] checks for a new release once the last check is a day old, and then not for another day', async () => {
   await withHeartbeats(async (beat) => {
     const host = hostOver({ 'openspec.versions': versions('0.5.1') })
     const view = await mountPanel({
@@ -121,7 +121,7 @@ test('counts a check that failed as the one of its day, with no warning and the 
   })
 })
 
-test('never checks while the panel is hidden, but on the first heartbeat after it shows', async () => {
+test('[ABOUT-042] never checks while the panel is hidden, but on the first heartbeat after it shows', async () => {
   await withHeartbeats(async (beat) => {
     const host = hostOver({ 'openspec.versions': versions('0.5.0') })
     const view = await mountPanel({
@@ -158,7 +158,7 @@ test('draws nothing on heartbeats with no check due', async () => {
   })
 })
 
-test('reads the versions again when Orca focuses another worktree under the About page, whose hook may be another', async () => {
+test('[ABOUT-045] reads the versions again when Orca focuses another worktree under the About page, whose hook may be another', async () => {
   await withHeartbeats(async (beat) => {
     const here = versions('0.5.0')
     const elsewhere = versions('0.5.0', { hook: { kind: 'missing' } })
@@ -209,7 +209,7 @@ async function leaveOnAbout() {
   return view
 }
 
-test('opens the About page again on the new version once the plugin was updated under it', async () => {
+test('[ABOUT-033] [ABOUT-034] opens the About page again on the new version once the plugin was updated under it', async () => {
   await withHeartbeats(async (beat) => {
     const host = hostOver({ 'openspec.versions': versions('0.5.1') }, '0.5.1')
     const view = await remount(await leaveOnAbout(), { options: { host } })
@@ -240,7 +240,7 @@ test('opens the About page again on the new version once the plugin was updated 
   })
 })
 
-test('stays off the About page when the panel was only hidden on it', async () => {
+test('[ABOUT-019] stays off the About page when the panel was only hidden on it', async () => {
   const view = await remount(await leaveOnAbout(), {
     options: { host: hostOver({}) },
   })
@@ -254,7 +254,7 @@ test('stays off the About page when the panel was only hidden on it', async () =
   await done(view)
 })
 
-test('opens the page again only once the worker says the version', async () => {
+test('[ABOUT-033] opens the page again only once the worker says the version', async () => {
   await withHeartbeats(async (beat) => {
     let starting = true
     const mode = () => {

@@ -34,7 +34,7 @@ const spent = (count: number) => ({ ms: minutes(count) })
 
 // panel-data, "A change's busy time"
 
-test("prices a log's requests, or gives no cost without one, or with one the rates can't price", () => {
+test("[DATA-134] prices a log's requests, or gives no cost without one, or with one the rates can't price", () => {
   // 1M output tokens at $20 and 1M read from the cache at $0.20, over two lines.
   const opus = (out: number, read = 0) => ({
     use: [{ model: 'claude-opus-5-5', req: 1, out, read }],
@@ -63,7 +63,7 @@ test("prices a log's requests, or gives no cost without one, or with one the rat
   )
 })
 
-test("adds up the working time that two turns' lines record", () => {
+test("[DATA-088] adds up the working time that two turns' lines record", () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['10:30', 'a', 'artifact', spent(12)],
@@ -74,7 +74,7 @@ test("adds up the working time that two turns' lines record", () => {
   assert.equal(busyTime(readTimingLog(text)), minutes(25))
 })
 
-test("counts a line's own time, not the clock's", () => {
+test("[DATA-089] counts a line's own time, not the clock's", () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['10:20', 'a', 'task', spent(12)],
@@ -83,7 +83,7 @@ test("counts a line's own time, not the clock's", () => {
   assert.equal(busyTime(readTimingLog(text)), minutes(15))
 })
 
-test("counts the time on a prompt's line, the end of a turn that the person interrupted", () => {
+test("[DATA-090] counts the time on a prompt's line, the end of a turn that the person interrupted", () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['10:20', 'a', 'task', spent(10)],
@@ -92,7 +92,7 @@ test("counts the time on a prompt's line, the end of a turn that the person inte
   assert.equal(busyTime(readTimingLog(text)), minutes(12))
 })
 
-test('counts each of two sessions that work at the same time', () => {
+test('[DATA-091] counts each of two sessions that work at the same time', () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['10:20', 'b', 'prompt', spent(0)],
@@ -102,7 +102,7 @@ test('counts each of two sessions that work at the same time', () => {
   assert.equal(busyTime(readTimingLog(text)), minutes(50))
 })
 
-test('counts a turn under way up to its last line', () => {
+test('[DATA-092] counts a turn under way up to its last line', () => {
   assert.equal(
     busyTime(
       readTimingLog(
@@ -116,7 +116,7 @@ test('counts a turn under way up to its last line', () => {
   )
 })
 
-test('gives no busy time for a log without turns, and passes over lines that are not timed events', () => {
+test('[DATA-093] gives no busy time for a log without turns, and passes over lines that are not timed events', () => {
   const text = [
     'not json',
     JSON.stringify({ t: 'yesterday', s: 'a', e: 'prompt' }),
@@ -132,7 +132,7 @@ test('gives no busy time for a log without turns, and passes over lines that are
   )
 })
 
-test("adds up an archived change's lines the same way", () => {
+test("[DATA-094] adds up an archived change's lines the same way", () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['11:40', 'a', 'archived', spent(70)],
@@ -143,7 +143,7 @@ test("adds up an archived change's lines the same way", () => {
 
 // panel-data, "A line that records no working time"
 
-test('counts two turns by the clock, each from its prompt to the last event its session logs', () => {
+test('[DATA-102] counts two turns by the clock, each from its prompt to the last event its session logs', () => {
   const text = log(
     ['10:00', 'a', 'prompt'],
     ['10:05', 'a', 'artifact'],
@@ -161,7 +161,7 @@ test('counts two turns by the clock, each from its prompt to the last event its 
   ])
 })
 
-test('counts a turn under way by the clock up to its last event', () => {
+test('[DATA-103] counts a turn under way by the clock up to its last event', () => {
   assert.equal(
     busyTime(
       readTimingLog(log(['10:00', 'a', 'prompt'], ['10:12', 'a', 'task']))
@@ -175,7 +175,7 @@ test('counts a turn under way by the clock up to its last event', () => {
   )
 })
 
-test('counts lines of both kinds, each by its own rule', () => {
+test('[DATA-104] counts lines of both kinds, each by its own rule', () => {
   const text = log(
     ['10:00', 'a', 'prompt'],
     ['10:10', 'a', 'artifact'],
@@ -184,7 +184,7 @@ test('counts lines of both kinds, each by its own rule', () => {
   assert.equal(busyTime(readTimingLog(text)), minutes(15))
 })
 
-test('counts each of two sessions that work at the same time by the clock', () => {
+test('[DATA-105] counts each of two sessions that work at the same time by the clock', () => {
   const text = log(
     ['10:00', 'a', 'prompt'],
     ['10:20', 'b', 'prompt'],
@@ -194,7 +194,7 @@ test('counts each of two sessions that work at the same time by the clock', () =
   assert.equal(busyTime(readTimingLog(text)), minutes(50))
 })
 
-test("counts nothing by the clock for a session's events before its first prompt", () => {
+test("[DATA-106] counts nothing by the clock for a session's events before its first prompt", () => {
   const text = log(
     ['10:00', 'a', 'artifact'],
     ['10:10', 'a', 'task'],
@@ -269,7 +269,7 @@ test('writes a time as the report does', () => {
   assert.equal(formatDuration(3_600_000), '1h 00m')
 })
 
-test('writes a time in whole minutes, as rows end in one', () => {
+test('[LIST-138] writes a time in whole minutes, as rows end in one', () => {
   assert.equal(minuteDuration(0), '0m')
   assert.equal(minuteDuration(4_000), '<1m')
   assert.equal(minuteDuration(29_499), '<1m')
@@ -328,7 +328,7 @@ test('splits the busy time between the tasks ticked done, each getting the time 
   assert.deepEqual(taskTimes(readTimingLog('')), {}, 'no log, no times')
 })
 
-test("prices each ticked task's requests by the same split as its time, and leaves out those without a price", () => {
+test("[DATA-133] [DATA-134] prices each ticked task's requests by the same split as its time, and leaves out those without a price", () => {
   // A million output tokens at $20 a million, so each request's price is its `out` in dollars over a million.
   const opus = (out: number) => ({
     use: [{ model: 'claude-opus-5-5', req: 1, out: out * 50_000 }],
@@ -364,7 +364,7 @@ test("prices each ticked task's requests by the same split as its time, and leav
   assert.deepEqual(taskCosts(readTimingLog(''), costOf), {}, 'no log, no costs')
 })
 
-test("gives a task the working time its item's lines record, not the clock's", () => {
+test("[DATA-095] [DATA-096] [DATA-097] [DATA-099] gives a task the working time its item's lines record, not the clock's", () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['10:01', 'a', 'phase', { phase: 'apply', ...spent(1) }],
@@ -394,7 +394,7 @@ test("gives a task the working time its item's lines record, not the clock's", (
   )
 })
 
-test("adds another session's lines to the task ticked next", () => {
+test("[DATA-101] adds another session's lines to the task ticked next", () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['10:05', 'a', 'task', { id: '1.1', done: true, ...spent(5) }],
@@ -468,7 +468,7 @@ function archivePhase(time: string): string {
 
 const at = (time: string) => Date.parse(`2026-12-19T${time}:00.000Z`)
 
-test('gives the start of the archive phase as the archive time, not the events after it', () => {
+test('[DATA-065] gives the start of the archive phase as the archive time, not the events after it', () => {
   const text = [
     log(['13:40', 'a', 'prompt']),
     archivePhase('13:57'),
@@ -477,7 +477,7 @@ test('gives the start of the archive phase as the archive time, not the events a
   assert.equal(archiveTime(readTimingLog(text)), at('13:57'))
 })
 
-test('gives the latest start of the archive phase of a change archived twice', () => {
+test('[DATA-066] gives the latest start of the archive phase of a change archived twice', () => {
   const text = [
     archivePhase('13:57'),
     log(['10:20', 'a', 'stop']),
@@ -486,7 +486,7 @@ test('gives the latest start of the archive phase of a change archived twice', (
   assert.equal(archiveTime(readTimingLog(text)), at('13:57'))
 })
 
-test('gives the last event as the archive time of a log without an archive phase', () => {
+test('[DATA-067] gives the last event as the archive time of a log without an archive phase', () => {
   const apply = JSON.stringify({
     t: '2026-12-19T15:00:00.000Z',
     s: 'a',
@@ -500,7 +500,7 @@ test('gives the last event as the archive time of a log without an archive phase
   assert.equal(archiveTime(readTimingLog(text)), at('16:40'))
 })
 
-test('gives no archive time for a log without a timed event, passing over lines that are not one', () => {
+test('[DATA-068] gives no archive time for a log without a timed event, passing over lines that are not one', () => {
   assert.equal(archiveTime(readTimingLog('')), undefined)
   assert.equal(
     archiveTime(
@@ -537,7 +537,7 @@ const tokens = (
   use: [{ model, req: 1, out: count, ...more }],
 })
 
-test('splits a change by phase and item', () => {
+test('[DATA-112] splits a change by phase and item', () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['10:01', 'a', 'phase', { phase: 'explore', ...spent(0) }],
@@ -589,7 +589,7 @@ test('leaves out the phase before the first when the log starts with a phase lin
   )
 })
 
-test('adds a phase started again to its first span, in its first place', () => {
+test('[DATA-113] [DATA-139] adds a phase started again to its first span, in its first place', () => {
   const text = log(
     ['10:00', 'a', 'phase', { phase: 'apply', ...spent(0) }],
     ['10:01', 'a', 'prompt', spent(0)],
@@ -613,7 +613,7 @@ test('adds a phase started again to its first span, in its first place', () => {
   assert.equal(breakdown(text)?.current, 'apply')
 })
 
-test('keeps the lines before the first phase in a phase without a name', () => {
+test('[DATA-114] keeps the lines before the first phase in a phase without a name', () => {
   const text = log(
     ['10:00', 'a', 'prompt', spent(0)],
     ['10:02', 'a', 'stop', spent(2)],
@@ -629,7 +629,7 @@ test('keeps the lines before the first phase in a phase without a name', () => {
   )
 })
 
-test('names the task ticked in the same edit before a task with no time of its own', () => {
+test('[DATA-097] [DATA-115] names the task ticked in the same edit before a task with no time of its own', () => {
   const text = log(
     ['10:00', 'a', 'phase', { phase: 'apply', ...spent(0) }],
     ['10:01', 'a', 'prompt', spent(0)],
@@ -663,7 +663,7 @@ test('shows no rest under a second, nor in a phase without items', () => {
   )
 })
 
-test("gives each phase the wall time from its line to the next phase's, adding up to the change's", () => {
+test("[DATA-138] gives each phase the wall time from its line to the next phase's, adding up to the change's", () => {
   const text = log(
     ['10:00', 'a', 'phase', { phase: 'explore', ...spent(0) }],
     ['10:22', 'a', 'stop', spent(22)],
@@ -690,7 +690,7 @@ test("gives each phase the wall time from its line to the next phase's, adding u
   assert.equal(early?.wallMs, minutes(90))
 })
 
-test("gives a change's wall time from its log's first line to its last", () => {
+test("[DATA-116] gives a change's wall time from its log's first line to its last", () => {
   const text = log(
     ['12:24', 'a', 'prompt', spent(0)],
     ['13:23', 'a', 'stop', spent(30)]
@@ -698,7 +698,7 @@ test("gives a change's wall time from its log's first line to its last", () => {
   assert.equal(breakdown(text)?.wallMs, minutes(59))
 })
 
-test('prices the tokens its lines record', () => {
+test('[DATA-117] prices the tokens its lines record', () => {
   const text = log(
     ['10:00', 'a', 'phase', { phase: 'apply', ...spent(0) }],
     ['10:01', 'a', 'prompt', spent(0)],
@@ -711,7 +711,7 @@ test('prices the tokens its lines record', () => {
   assert.equal(result?.anyPriced, true)
 })
 
-test('gives no cost to a part, nor to the change, with a request on a model the rates do not list', () => {
+test('[DATA-118] gives no cost to a part, nor to the change, with a request on a model the rates do not list', () => {
   const text = log(
     ['10:00', 'a', 'phase', { phase: 'explore', ...spent(0) }],
     ['10:01', 'a', 'prompt', spent(0)],
@@ -731,7 +731,7 @@ test('gives no cost to a part, nor to the change, with a request on a model the 
   assert.equal(result?.pricedCost, 20)
 })
 
-test('gives no cost to an item with a request in fast mode', () => {
+test('[PAGE-225] [DATA-119] gives no cost to an item with a request in fast mode', () => {
   const text = log(
     ['10:00', 'a', 'phase', { phase: 'apply', ...spent(0) }],
     ['10:01', 'a', 'prompt', spent(0)],
@@ -774,14 +774,14 @@ test('gives no breakdown for a log without events', () => {
   assert.equal(breakdown('not json'), undefined)
 })
 
-test('writes a cost in whole dollars from $1 on, and in cents under it', () => {
+test('[LIST-125] writes a cost in whole dollars from $1 on, and in cents under it', () => {
   assert.deepEqual(
     [0, 0.004, 0.5, 0.994, 0.995, 1, 1.49, 1.5, 12.345, 340.86].map(costText),
     ['$0.00', '$0.00', '$0.50', '$0.99', '$1', '$1', '$1', '$2', '$12', '$341']
   )
 })
 
-test('writes tokens in at most three digits, in thousands and millions', () => {
+test('[PAGE-248] writes tokens in at most three digits, in thousands and millions', () => {
   assert.deepEqual(
     [
       0, 940, 999, 1000, 34_259, 422_853, 999_499, 999_600, 1_492_100,

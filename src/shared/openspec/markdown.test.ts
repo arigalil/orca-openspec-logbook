@@ -26,7 +26,7 @@ const sectionsOf = (text: string) =>
 
 // change-page, "Proposal view"
 
-test("splits a proposal at its sections, in the file's order, without the file's title", () => {
+test("[PAGE-284] [PAGE-285] splits a proposal at its sections, in the file's order, without the file's title", () => {
   const text =
     '# Proposal\n\n## Why\n\nA reason.\n\n## What Changes\n\n- One.\n\n## Impact\n\nNone.\n\n## Rollout\n\nLater.\n'
   assert.deepEqual(sectionsOf(text), [
@@ -43,7 +43,7 @@ test("splits a proposal at its sections, in the file's order, without the file's
   )
 })
 
-test('keeps what comes before the first section, or all of a proposal without one', () => {
+test('[PAGE-286] keeps what comes before the first section, or all of a proposal without one', () => {
   assert.deepEqual(parse('# Proposal\n\nFirst.\n\nSecond.\n'), {
     intro: [
       { kind: 'text', spans: [{ text: 'First.' }] },
@@ -77,7 +77,7 @@ test('gives the whole text too, without its title and its comments', () => {
   )
 })
 
-test('takes no line of a code block for a heading, a comment or an item', () => {
+test('[PAGE-287] takes no line of a code block for a heading, a comment or an item', () => {
   for (const fence of ['```', '````', '~~~']) {
     const code = '## Not a section\n<!-- kept -->\n- not an item'
     assert.deepEqual(
@@ -110,7 +110,7 @@ test('takes no line of a code block for a heading, a comment or an item', () => 
 
 // change-page, "Code blocks in a proposal or a design"
 
-test('reads a code block without its fences, its lines and their indents as they are', () => {
+test('[PAGE-309] [PAGE-310] reads a code block without its fences, its lines and their indents as they are', () => {
   // "Types in a decision", with the language that the fence names, and what else it says left out.
   const types =
     "type Block =\n  | { kind: 'text' }\n  | { kind: 'list' }\n\n\ttab\ntype Other = never  "
@@ -167,7 +167,7 @@ test('ends a code block at its own closing fence, so one right after it is anoth
   ])
 })
 
-test('reads a code block under an item, without the indent of the item', () => {
+test('[PAGE-312] reads a code block under an item, without the indent of the item', () => {
   // "A code block under an item"
   const list =
     '1. One.\n2. Two:\n\n   ```ts\n   const a = {\n     b: 1,\n   }\n   ```\n\n   More.\n3. Three.'
@@ -201,7 +201,7 @@ test('reads a code block under an item, without the indent of the item', () => {
   )
 })
 
-test("leaves HTML comments out, over several lines too, and keeps an empty section's title", () => {
+test("[PAGE-288] [PAGE-299] leaves HTML comments out, over several lines too, and keeps an empty section's title", () => {
   const text =
     '## Why\n\n<!-- Explain\n\n## the motivation\n-->\n\n## Impact\n\nA <!-- quiet --> word.<!-- b --> <!-- c -->\n'
   assert.deepEqual(sectionsOf(text), [['Why'], ['Impact', 'text: A  word.']])
@@ -216,11 +216,19 @@ test("leaves HTML comments out, over several lines too, and keeps an empty secti
   ])
 })
 
-test("ends a comment that starts inside a paragraph with the paragraph, so a sentence's sign takes nothing else away", () => {
+test("[PAGE-298] ends a comment that starts inside a paragraph with the paragraph, so a sentence's sign takes nothing else away", () => {
   const arrow = '\n\n## Impact\n\nA --> B\n'
   const impact = ['Impact', 'text: A --> B']
   assert.deepEqual(sectionsOf(`## A\n\nEach <!-- marker${arrow}`), [
     ['A', 'text: Each <!-- marker'],
+    impact,
+  ])
+  // Sections between the two signs show whole.
+  const between = '\n\n## Between\n\nOne.\n\n- Two\n\n## Next\n\nThree.'
+  assert.deepEqual(sectionsOf(`## A\n\nEach <!-- marker${between}${arrow}`), [
+    ['A', 'text: Each <!-- marker'],
+    ['Between', 'text: One.', { list: ['Two'] }],
+    ['Next', 'text: Three.'],
     impact,
   ])
   const diagram = '```mermaid\nA --> B\n```'
@@ -305,7 +313,7 @@ test("gives a section's title without marks, and takes no other line for one", (
 
 // change-page, "A proposal's text"
 
-test('reads bold text and inline code, without their marks', () => {
+test('[PAGE-292] reads bold text and inline code, without their marks', () => {
   assert.deepEqual(
     blocksOf('- **Reading.** The worker reads `proposal.md` on its own.'),
     [
@@ -328,7 +336,7 @@ test('reads bold text and inline code, without their marks', () => {
 
 // change-page, "Italics in a proposal or a design"
 
-test('reads italics, by either sign, beside, around and inside bold text and code', () => {
+test('[PAGE-304] [PAGE-305] reads italics, by either sign, beside, around and inside bold text and code', () => {
   assert.deepEqual(blocksOf('*Alternative:* one request for everything.'), [
     'text: <i>Alternative:</i> one request for everything.',
   ])
@@ -357,7 +365,7 @@ test('reads italics, by either sign, beside, around and inside bold text and cod
 
 // change-page, "Numbered lists in a proposal or a design"
 
-test('reads numbered lists, with the number they start at, in and around bulleted ones', () => {
+test('[PAGE-306] [PAGE-308] reads numbered lists, with the number they start at, in and around bulleted ones', () => {
   assert.deepEqual(
     blocksOf('1. One.\n2. Two:\n   - a;\n   - b.\n\n3. Three.'),
     [{ list: ['One.', ['Two:', { list: ['a;', 'b.'] }], 'Three.'], start: 1 }]
@@ -412,7 +420,7 @@ test("ends a list at another list's item, whatever its number, so each step keep
   assert.deepEqual(blocksOf('- One\ngoes on.'), [{ list: ['One goes on.'] }])
 })
 
-test('joins the lines of a paragraph and of an item', () => {
+test('[PAGE-295] joins the lines of a paragraph and of an item', () => {
   assert.deepEqual(blocksOf('One\n  two\nthree.\n\nFour.'), [
     'text: One two three.',
     'text: Four.',
@@ -426,7 +434,7 @@ test('joins the lines of a paragraph and of an item', () => {
   ])
 })
 
-test('reads nested lists, by any bullet and indent, and the paragraphs of an item', () => {
+test('[PAGE-293] [PAGE-294] reads nested lists, by any bullet and indent, and the paragraphs of an item', () => {
   assert.deepEqual(
     blocksOf('- One.\n- **Not covered:**\n  - This.\n  - That.\n    - Deeper.'),
     [
@@ -493,7 +501,7 @@ test('reads a heading inside a section', () => {
 
 // change-page, "Other Markdown in a proposal"
 
-test('keeps a block with any other sign as it is written, and the blocks around it as they were', () => {
+test('[PAGE-301] keeps a block with any other sign as it is written, and the blocks around it as they were', () => {
   const others = {
     table: '| File | Change |\n| --- | --- |\n| `a.ts` | new |',
     'table without outer lines': 'File | Change\n--- | ---\na.ts | new',
@@ -526,7 +534,7 @@ test('keeps a block with any other sign as it is written, and the blocks around 
     )
 })
 
-test('keeps a whole list as it is written when one of its items holds something else, and counts its items', () => {
+test('[PAGE-302] keeps a whole list as it is written when one of its items holds something else, and counts its items', () => {
   const lists = {
     link: '- One.\n- See [the issue](https://example.com/issues/12).\n  - Under it.\n- Three.',
     checkbox: '- [ ] One.\n- [x] Two.\n- Three.',
@@ -557,7 +565,7 @@ test('keeps a whole list as it is written when one of its items holds something 
   )
 })
 
-test("takes signs that aren't Markdown for text", () => {
+test("[PAGE-303] takes signs that aren't Markdown for text", () => {
   for (const text of [
     'So 2 * 3 is 6, as snake_case_name and archive/<name> and `x` say.',
     'A <change>, a <time> and </month>, a < b > c.',
@@ -587,7 +595,7 @@ test('gives links that name their address the address, and keeps a note as text'
   ])
 })
 
-test("takes a line for a link's address only where it is one and a link names it", () => {
+test("[PAGE-297] takes a line for a link's address only where it is one and a link names it", () => {
   // Labels in brackets, which are text.
   for (const label of [
     '[BREAKING]: The old API goes away in this release.',
@@ -624,7 +632,7 @@ test("takes a line for a link's address only where it is one and a link names it
 })
 
 // panel-data, "Length of a proposal"
-test('says that a proposal is to be drawn whole where its addresses, each put in place, make it too long', () => {
+test('[DATA-155] says that a proposal is to be drawn whole where its addresses, each put in place, make it too long', () => {
   const linking = (address: string) => {
     const items = Array.from(
       { length: 900 },

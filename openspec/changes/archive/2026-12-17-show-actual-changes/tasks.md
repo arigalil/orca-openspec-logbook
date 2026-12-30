@@ -6,6 +6,8 @@
   - `orca plugin validate .` exits 0.
   - `orca plugin dev watch .` stops with `approval_required`. Show the person what the approval grants, and re-run with `--approve <fingerprint>` only after they agree, changing nothing in between.
   - `orca plugin dev request . openspec.changes` answers, and `orca plugin logs` lists this worktree's change folders.
+
+  Covers PANEL-046.
 - [x] 1.2 In `CLAUDE.md`, replace the paragraph on the planned worker:
   - `src/worker.ts` answers `openspec.changes`;
   - `src/protocol.ts` types the request for both sides;
@@ -29,22 +31,22 @@
   - where continuation lines stop;
   - numbers with and without a trailing dot, and tasks without a number.
 
-  Verify with `orca plugin test .`. Then check parity once by hand: run `parseTasks` over each `tasks.md` under `openspec/changes/archive/`, and compare its counts with `openspec list --archived --json`.
-- [x] 2.2 Add `artifactStates` and the line-by-line `.openspec.yaml` reading to `src/scan.ts` (design: "Artifact states for spec-driven only, from `.openspec.yaml` read by line"). Test, with the `panel-data` scenarios "Artifacts still to write" and "Specs skipped":
+  Verify with `orca plugin test .`. Then check parity once by hand: run `parseTasks` over each `tasks.md` under `openspec/changes/archive/`, and compare its counts with `openspec list --archived --json`. Covers DATA-022, DATA-023.
+- [x] 2.2 Add `artifactStates` and the line-by-line `.openspec.yaml` reading to `src/scan.ts` (design: "Artifact states for spec-driven only, from `.openspec.yaml` read by line"). Test, with the `panel-data` scenarios "Artifacts still to write" (DATA-024) and "Specs skipped" (DATA-025):
   - each artifact done or not;
   - a ready specs entry, and a blocked tasks entry;
   - `skip_specs: true` with no spec files (specs `skipped`, tasks `ready`), and with spec files (specs `done`);
   - a missing `.openspec.yaml`;
   - a schema other than spec-driven giving no artifacts.
 
-  Verify with `orca plugin test .`.
+  Verify with `orca plugin test .`. Also covers DATA-029.
 - [x] 2.3 Add `readChanges(changesDir)` to `src/scan.ts`. It gives one `Change` per folder except `archive`, takes `lastModified` from the newest file at any depth (or the folder's own when it holds none), and lists the changes newest first, then by name. A missing folder gives `[]`, and a file gone mid-read (`ENOENT`) counts as absent. Test on temporary folders (`fs.mkdtemp`, with times set by `fs.utimes`):
   - `archive` and plain files are left out;
   - a nested file's time counts;
   - the order, ties included;
   - a missing `changes/`.
 
-  In `src/changes.ts`, say that the fields now come from the worker's read, matching the CLI's JSON. Verify with `orca plugin test .`.
+  In `src/changes.ts`, say that the fields now come from the worker's read, matching the CLI's JSON. Verify with `orca plugin test .`. Covers DATA-021, DATA-026, DATA-028.
 
 ## 3. The worker's answer
 
@@ -65,11 +67,11 @@
   - `changePageArtifacts` draws nothing;
   - `src/panel.tsx` leaves it out of the page's rows.
 
-  Test the `change-list` scenarios of "Changes without artifacts":
+  Test the `change-list` scenarios of "Changes without artifacts" (LIST-218, LIST-219, LIST-220):
   - in `src/change-list.test.tsx`, the list's details start with the progress row, or show only "No tasks yet.";
   - in `src/change-page.test.tsx`, the page has no strip row under the title row.
 
-  Verify with `orca plugin test .`.
+  Verify with `orca plugin test .`. Also covers DATA-029.
 
 ## 5. The data switch
 
@@ -85,15 +87,15 @@
   - that a panel mounted with `persisted: { plugin: { dataSource: 'worktree' } }` opens on the worktree's changes;
   - that a press on a change's page closes the page.
 
-  Verify with `orca plugin test .`.
-- [x] 5.2 Mark the sample changes: "Sample" in the header's section label, and a title row reading "Sample changes" with `changesToggle` at its end in the Changes view. Worktree mode keeps "Worktree" and the worktree's name. Test the `panel-data` scenarios of "Marking the sample changes", with and without a focused worktree, and that the views row comes right under the title row ("Views": "Under a title row"). Move the test "names the focused worktree on the main layout…" into worktree mode. Verify with `orca plugin test .`.
+  Verify with `orca plugin test .`. Covers DATA-006, DATA-007, DATA-008, DATA-009, DATA-014, DATA-015, DATA-016, DATA-054.
+- [x] 5.2 Mark the sample changes: "Sample" in the header's section label, and a title row reading "Sample changes" with `changesToggle` at its end in the Changes view. Worktree mode keeps "Worktree" and the worktree's name. Test the `panel-data` scenarios of "Marking the sample changes" (DATA-018, DATA-019, DATA-020), with and without a focused worktree, and that the views row comes right under the title row ("Views": "Under a title row" (PANEL-053)). Move the test "names the focused worktree on the main layout…" into worktree mode. Verify with `orca plugin test .`.
 
 ## 6. Reading in the panel
 
 - [x] 6.1 Add `worktreeData` and the numbered `readWorktree()` (design: "One read function, numbered, the newest wins"). It runs at once on a press toward the worktree's changes, and in `setup` when `dataSource` is already `worktree`. Show:
   - a `Spinner` labeled "Reading changes" until the first answer;
   - the answer's changes in `panelData.changes`;
-  - each kind's empty-state description, per the `sidebar-panel` "Empty state" scenarios.
+  - each kind's empty-state description, per the `sidebar-panel` "Empty state" (PANEL-043, PANEL-044, PANEL-045, PANEL-066, PANEL-067, PANEL-068, PANEL-069) scenarios.
 
   Refresh in worktree mode reads through `refresh()`; in sample mode it resolves at once. Test with a deferred mock answer:
   - the spinner, with no empty state meanwhile;
@@ -101,10 +103,10 @@
   - Refresh's busy indicator and its request;
   - that Refresh in sample mode makes no request (`host.callsOf('plugin.request')`).
 
-  Verify with `orca plugin test .`.
-- [x] 6.2 Show read failures: a warning `Callout` titled "Couldn't read changes", holding the error message, above the last changes. It stays until a read works, and shows alone when the first read fails. Test with a mock answer that throws `hostError('action_failed', …)`, covering the "Read failures" scenarios. Verify with `orca plugin test .`.
-- [x] 6.3 Follow the focused worktree: compare `workspaceId`, branch and name, and ignore events where only the terminals changed. In worktree mode a change of worktree closes the page, clears `worktreeData` and reads at once; an older answer that lands later is dropped. Sample mode ignores it. Test with `view.emit('workspace.changed', …)` and deferred answers, covering the "Following the focused worktree" scenarios. Verify with `orca plugin test .`.
-- [x] 6.4 Add the one-second heartbeat in `setup`, cleared through `ctx.subscriptions` (design: "A one-second heartbeat drives polling and visibility"). It polls after five heartbeats since the last read finished, and on the first heartbeat after the panel was hidden. It never polls while a read runs, while the panel is hidden or in sample mode. It shows no busy indicator. Count heartbeats rather than reading the clock, so tests only mock `setInterval` (`mock.timers` from `node:test`). Test the "Keeping the worktree's changes current" scenarios, using `view.setVisible`, and that unmounting stops the heartbeat. Verify with `orca plugin test .`.
+  Verify with `orca plugin test .`. Also covers DATA-030, DATA-031.
+- [x] 6.2 Show read failures: a warning `Callout` titled "Couldn't read changes", holding the error message, above the last changes. It stays until a read works, and shows alone when the first read fails. Test with a mock answer that throws `hostError('action_failed', …)`, covering the "Read failures" (DATA-052, DATA-053) scenarios. Verify with `orca plugin test .`.
+- [x] 6.3 Follow the focused worktree: compare `workspaceId`, branch and name, and ignore events where only the terminals changed. In worktree mode a change of worktree closes the page, clears `worktreeData` and reads at once; an older answer that lands later is dropped. Sample mode ignores it. Test with `view.emit('workspace.changed', …)` and deferred answers, covering the "Following the focused worktree" (DATA-044, DATA-045, DATA-046, DATA-048) scenarios. Verify with `orca plugin test .`.
+- [x] 6.4 Add the one-second heartbeat in `setup`, cleared through `ctx.subscriptions` (design: "A one-second heartbeat drives polling and visibility"). It polls after five heartbeats since the last read finished, and on the first heartbeat after the panel was hidden. It never polls while a read runs, while the panel is hidden or in sample mode. It shows no busy indicator. Count heartbeats rather than reading the clock, so tests only mock `setInterval` (`mock.timers` from `node:test`). Test the "Keeping the worktree's changes current" (DATA-033, DATA-034, DATA-035, DATA-036) scenarios, using `view.setVisible`, and that unmounting stops the heartbeat. Verify with `orca plugin test .`.
 - [x] 6.5 In `CLAUDE.md`, rewrite the paragraphs on `src/refresh.ts`, `loadNothing` and `panelData` to cover the data switch, `dataSource`, reads and polling. In `README.md`, say that the panel reads the focused worktree's `openspec` folder and that Orca asks for approval of a worker. Verify by checking each statement against `src/panel.tsx` and `orca-plugin.json`.
 
 ## 7. Integration checks
@@ -116,6 +118,8 @@
   - hide and show the panel;
   - restart Orca and see the panel open on the worktree's changes;
   - look at the shots in both modes.
+
+  Covers DATA-015.
 
 ## Workflow follow-up
 

@@ -15,8 +15,8 @@
 
 ## 2. Views and per-view empty states
 
-- [x] 2.1 Check the views row already in `src/panel.tsx` against the `sidebar-panel` delta's Views, Selected view marking and Fixed views requirements. Add panel tests for any scenario not yet covered, including that the header and views row have no scrolling ancestor. Verify that `orca plugin test . --json` passes with no errors or warnings.
-- [x] 2.2 Cover the modified Empty state requirement in the panel tests:
+- [x] 2.1 Check the views row already in `src/panel.tsx` against the `sidebar-panel` delta's Views (PANEL-050, PANEL-051), Selected view marking (PANEL-061, PANEL-062) and Fixed views (PANEL-064) requirements. Add panel tests for any scenario not yet covered, including that the header and views row have no scrolling ancestor. Verify that `orca plugin test . --json` passes with no errors or warnings.
+- [x] 2.2 Cover the modified Empty state requirement (PANEL-066, PANEL-067, PANEL-068, PANEL-069) in the panel tests:
   - the first show with no active changes shows "Active changes will show up here.";
   - each view's description is correct;
   - the empty state is the same after a reload;
@@ -26,16 +26,16 @@
 
 ## 3. Expandable change list
 
-- [x] 3.1 Move `src/link-list.tsx` to `src/change-list.tsx` as `changeList()`, which takes `Change` values (design decision 1). Keep the row's mark, name `Link`, count and details button, with the accessible names "Show details for <name>" and "Hide details for <name>". Update `src/panel.tsx` and the test ids. Add `src/change-list.test.tsx`, which mounts the panel with chosen `panelData` and covers the Change rows, Change done mark and Expanding a change scenarios, including a change with no tasks and two changes expanded at once. Verify that `orca plugin test . --json` passes.
-- [x] 3.2 Replace the "Details will show up here." placeholder with the artifact strip of design decision 4: a wrapping row with the artifacts in their given order, the marks for done, ready, blocked and skipped, and muted labels for blocked and skipped. Add tests for the Artifact strip scenarios. Verify that `orca plugin test . --json` passes.
+- [x] 3.1 Move `src/link-list.tsx` to `src/change-list.tsx` as `changeList()`, which takes `Change` values (design decision 1). Keep the row's mark, name `Link`, count and details button, with the accessible names "Show details for <name>" and "Hide details for <name>". Update `src/panel.tsx` and the test ids. Add `src/change-list.test.tsx`, which mounts the panel with chosen `panelData` and covers the Change rows (LIST-001, LIST-003, LIST-007), Change done mark (LIST-020, LIST-190, LIST-191) and Expanding a change (LIST-009, LIST-010, LIST-013) scenarios, including a change with no tasks and two changes expanded at once. Verify that `orca plugin test . --json` passes.
+- [x] 3.2 Replace the "Details will show up here." placeholder with the artifact strip of design decision 4: a wrapping row with the artifacts in their given order, the marks for done, ready, blocked and skipped, and muted labels for blocked and skipped. Add tests for the Artifact strip (LIST-192, LIST-193) scenarios. Verify that `orca plugin test . --json` passes.
 - [x] 3.3 Add the group and task rows under the strip (design decision 1):
   - a group row has an `xs` chevron `IconButton` labeled "Expand <title>" or "Collapse <title>", then the title and the count;
   - groups without tasks are hidden;
   - a task row is plain text with a mark, the task number and the first line of its text with backticks removed, cut to one line;
   - a change without task groups shows "No tasks yet.".
 
-  Add tests for the Task groups, Task rows, Read-only checklist, Changes without tasks and Opening and closing groups scenarios. Include a check that task rows hold no controls. Verify that `orca plugin test . --json` passes.
-- [x] 3.4 Add the open-group state of design decision 3: a `groupChoices` atom keyed by change and group title, with the current group derived on render. Add tests for the Current group open and Remembered group choices scenarios. Simulate a reload by setting `panelData` to the change with group 2 complete. Verify that `orca plugin test . --json` passes.
+  Add tests for the Task groups (LIST-194, LIST-195), Task rows (LIST-196, LIST-197), Read-only checklist (LIST-198), Changes without tasks (LIST-017) and Opening and closing groups (LIST-201, LIST-202) scenarios. Include a check that task rows hold no controls. Verify that `orca plugin test . --json` passes.
+- [x] 3.4 Add the open-group state of design decision 3: a `groupChoices` atom keyed by change and group title, with the current group derived on render. Add tests for the Current group open (LIST-199, LIST-200) and Remembered group choices (LIST-203, LIST-204, LIST-205) scenarios. Simulate a reload by setting `panelData` to the change with group 2 complete. Verify that `orca plugin test . --json` passes.
 - [x] 3.5 Check the panel's render with the sample changes, both collapsed and expanded:
   - Run `orca plugin check . --json` in its default state, with every change collapsed. `check` can only seed keyed atoms and host storage, and the details state is unkeyed, so it cannot start expanded.
   - In `src/change-list.test.tsx`, expand all four sample changes in a test that asserts no errors and no warnings, which are the same refused layouts and dropped props.

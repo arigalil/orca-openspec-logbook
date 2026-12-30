@@ -32,7 +32,7 @@ async function mountStrip() {
   return { view, pressed }
 }
 
-test('starts a strip for a list with its button the caption right after it, and ends it with its entries, as wide as their names', async () => {
+test('[LIST-088] [LIST-089] [PAGE-438] starts a strip for a list with its button the caption right after it, and ends it with its entries, as wide as their names', async () => {
   const { view } = await mountStrip()
   const strip = nodes(view).find(({ key }) => key === 'strip')
   assert.equal(strip?.props?.gap, 'xs')
@@ -105,7 +105,7 @@ async function stripBoxes(more: { start?: OrcaNode }) {
   return boxes(strip?.children)
 }
 
-test('starts a strip with a button in a place of its own, 4px before the tabs, which stays there without the button', async () => {
+test('[PAGE-458] starts a strip with a button in a place of its own, 4px before the tabs, which stays there without the button', async () => {
   const button = (
     <IconButton key="start" icon="expand" label="Expand" size="xs" />
   )

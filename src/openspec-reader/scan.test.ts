@@ -34,7 +34,7 @@ function outline(text: string): string[][] {
   ])
 }
 
-test('counts the task lines the CLI counts, and only `x` or `X` as checked', () => {
+test('[DATA-022] counts the task lines the CLI counts, and only `x` or `X` as checked', () => {
   const progress = parseTasks(
     [
       '## 1. Marks',
@@ -99,7 +99,7 @@ test('reads CRLF line endings as LF ones', () => {
   ])
 })
 
-test('groups tasks under `## ` headings, keeps notes-only groups, and puts earlier tasks in "Tasks"', () => {
+test('[DATA-023] groups tasks under `## ` headings, keeps notes-only groups, and puts earlier tasks in "Tasks"', () => {
   const text = [
     '# Tasks',
     '- [ ] 0.1 Before any group',
@@ -276,7 +276,7 @@ test('counts any `*.md` under `specs/` as the specs, outside dot-named folders a
   }
 })
 
-test('makes an artifact ready once what it requires is done, and blocked until then', () => {
+test('[DATA-024] makes an artifact ready once what it requires is done, and blocked until then', () => {
   // "Artifacts still to write": the specs entry is ready and the tasks entry blocked.
   assert.deepEqual(states(['proposal.md', 'design.md']), [
     'proposal done',
@@ -298,7 +298,7 @@ test('makes an artifact ready once what it requires is done, and blocked until t
   ])
 })
 
-test('skips the specs with `skip_specs: true`, unless spec files exist', () => {
+test('[DATA-025] skips the specs with `skip_specs: true`, unless spec files exist', () => {
   // "Specs skipped": the specs entry is skipped, and the tasks entry ready, since it blocks nothing.
   const yaml = 'schema: spec-driven\ncreated: 2026-12-16\nskip_specs: true\n'
   assert.deepEqual(states(['proposal.md', 'design.md'], yaml), [
@@ -361,7 +361,7 @@ test('reads `.openspec.yaml` line by line, as spec-driven when it is missing', (
   )
 })
 
-test('reads `created:` only as a `YYYY-MM-DD` date, quoted or not', () => {
+test('[DATA-110] reads `created:` only as a `YYYY-MM-DD` date, quoted or not', () => {
   const created = (text: string | undefined) => readMetadata(text).created
   assert.equal(
     created('schema: spec-driven\ncreated: 2026-12-16\n'),
@@ -392,7 +392,7 @@ test('reads `created:` only as a `YYYY-MM-DD` date, quoted or not', () => {
   )
 })
 
-test('reads `goal:` in each form that `openspec new change --goal` writes', () => {
+test('[DATA-142] [DATA-143] [DATA-144] [DATA-145] reads `goal:` in each form that `openspec new change --goal` writes', () => {
   const goal = (text: string | undefined) => readMetadata(text).goal
   // Each text as OpenSpec CLI 2.4.1 wrote it, under the two keys that it writes first.
   const written = (lines: string) =>
@@ -447,7 +447,7 @@ test('reads `goal:` in each form that `openspec new change --goal` writes', () =
   assert.equal(goal(undefined), undefined, 'no `.openspec.yaml`')
 })
 
-test('reads a `goal:` written by hand, and the keys around it as before', () => {
+test('[DATA-140] [DATA-141] reads a `goal:` written by hand, and the keys around it as before', () => {
   const goal = (text: string) => readMetadata(text).goal
   assert.equal(
     goal('goal: Read changes in the worker # short'),
@@ -535,7 +535,7 @@ test('reads a `goal:` with the special characters that a pasted text can hold', 
   assert.equal(goal('goal: Close it\n  now\t# later'), 'Close it now')
 })
 
-test('cuts a goal over 300 characters, so that Orca takes the layout', () => {
+test('[DATA-148] cuts a goal over 300 characters, so that Orca takes the layout', () => {
   const goal = (text: string) => readMetadata(`goal: ${text}\n`).goal
   assert.equal(goal('a'.repeat(300)), 'a'.repeat(300))
   assert.equal(goal('a'.repeat(301)), `${'a'.repeat(299)}…`)
@@ -551,7 +551,7 @@ test('cuts a goal over 300 characters, so that Orca takes the layout', () => {
   )
 })
 
-test('gives a change its goal, active or archived, and nothing from its proposal without one', async () => {
+test('[DATA-145] gives a change its goal, active or archived, and nothing from its proposal without one', async () => {
   await withChanges(
     {
       'add-scan/.openspec.yaml': [
@@ -639,7 +639,7 @@ async function withChanges(
   }
 }
 
-test('reads one change per folder, leaving out `archive` and plain files', async () => {
+test('[DATA-021] [DATA-029] reads one change per folder, leaving out `archive` and plain files', async () => {
   await withChanges(
     {
       'archive/2026-01-01-old/tasks.md': ['- [ ] 1.1 Archived', 1],
@@ -757,7 +757,7 @@ test("rounds a file's time to the nearest millisecond, as `openspec list` does",
   )
 })
 
-test('lists the changes newest first, then by name', async () => {
+test('[DATA-028] lists the changes newest first, then by name', async () => {
   await withChanges(
     {
       'b-second/proposal.md': ['', 10],
@@ -774,7 +774,7 @@ test('lists the changes newest first, then by name', async () => {
   )
 })
 
-test('follows no link, wherever it points, so it reads nothing outside the `openspec` folder', async () => {
+test('[DATA-027] [PANEL-047] follows no link, wherever it points, so it reads nothing outside the `openspec` folder', async () => {
   await withChanges(
     { 'linked/proposal.md': ['# Proposal', 50] },
     async (changesDir) => {
@@ -826,7 +826,7 @@ function timingLog(...turns: [number, number][]): string {
     .join('\n')
 }
 
-test("reads a change's busy time from its `timing.jsonl`, active or archived", async () => {
+test("[DATA-088] [DATA-093] [DATA-094] [DATA-135] [TIMING-003] reads a change's busy time from its `timing.jsonl`, active or archived", async () => {
   await withChanges(
     {
       'logged/timing.jsonl': [timingLog([0, 20], [60, 65]), 1],
@@ -872,7 +872,7 @@ function logLine(
   })
 }
 
-test("reads an archived change's archive time from its `timing.jsonl`, and none for an active change", async () => {
+test("[DATA-065] [DATA-067] [DATA-068] [DATA-069] reads an archived change's archive time from its `timing.jsonl`, and none for an active change", async () => {
   const archived = [
     logLine('13:40', 'prompt'),
     logLine('13:57', 'phase', { phase: 'archive' }),
@@ -915,7 +915,7 @@ test("reads an archived change's archive time from its `timing.jsonl`, and none 
   )
 })
 
-test("gives each task ticked in a change's `timing.jsonl` its cost", async () => {
+test("[DATA-133] gives each task ticked in a change's `timing.jsonl` its cost", async () => {
   const at = (minutes: number) =>
     new Date(Date.UTC(2026, 11, 19, 10, minutes)).toISOString()
   // Two million output tokens at $20 a million in 1.1's item.
@@ -931,7 +931,7 @@ test("gives each task ticked in a change's `timing.jsonl` its cost", async () =>
     {
       'logged/timing.jsonl': [log, 1],
       'logged/tasks.md': [
-        '## 1. Work\n\n- [x] 1.1 First\n- [x] 1.2 Second\n',
+        '## 1. Work\n\n- [x] 1.1 First\n- [x] 1.2 Second\n- [ ] 1.3 Third\n',
         1,
       ],
     },
@@ -943,13 +943,14 @@ test("gives each task ticked in a change's `timing.jsonl` its cost", async () =>
         [
           ['1.1', 40],
           ['1.2', undefined],
+          ['1.3', undefined],
         ]
       )
     }
   )
 })
 
-test("gives each task ticked in a change's `timing.jsonl` its busy time", async () => {
+test("[DATA-095] [DATA-098] [DATA-100] gives each task ticked in a change's `timing.jsonl` its busy time", async () => {
   const at = (minutes: number) =>
     new Date(Date.UTC(2026, 11, 19, 10, minutes)).toISOString()
   const log = [
@@ -993,7 +994,7 @@ test("gives each task ticked in a change's `timing.jsonl` its busy time", async 
   )
 })
 
-test("reads a change's cost from the requests its `timing.jsonl` records", async () => {
+test("[DATA-133] [DATA-135] [DATA-136] reads a change's cost from the requests its `timing.jsonl` records, active or archived", async () => {
   const line = (time: string, use?: unknown) =>
     JSON.stringify({
       t: `2026-12-19T${time}:00.000Z`,
@@ -1013,6 +1014,15 @@ test("reads a change's cost from the requests its `timing.jsonl` records", async
         1,
       ],
       'unrecorded/timing.jsonl': [timingLog([0, 20]), 1],
+      // $10 and $2.35.
+      'archive/2026-12-18-done/timing.jsonl': [
+        [500_000, 117_500]
+          .map((out) =>
+            line('10:00', [{ model: 'claude-opus-5-5', req: 1, out }])
+          )
+          .join('\n'),
+        1,
+      ],
     },
     async (changesDir) => {
       // Two million output tokens at $20 a million.
@@ -1024,6 +1034,7 @@ test("reads a change's cost from the requests its `timing.jsonl` records", async
           ['unrecorded', undefined],
         ]
       )
+      assert.equal(readArchive(changesDir).changes[0]?.cost, 12.35)
     }
   )
 })
@@ -1158,7 +1169,7 @@ test('gives no changes when the `changes` folder is missing', async () => {
 
 // The archive.
 
-test('reads one archived change per folder in `archive`, leaving out dot-named folders and plain files', async () => {
+test('[DATA-055] [DATA-056] reads one archived change per folder in `archive`, leaving out dot-named folders and plain files', async () => {
   await withChanges(
     {
       'add-scan/tasks.md': ['- [ ] 1.1 Not archived', 1],
@@ -1241,7 +1252,7 @@ test('reads one archived change per folder in `archive`, leaving out dot-named f
   )
 })
 
-test("lists archived changes newest first by their names' dates, then by name, undated ones last, whatever their files' times", async () => {
+test("[DATA-058] [DATA-059] [DATA-062] [DATA-063] lists archived changes newest first by their names' dates, then by name, undated ones last, whatever their files' times", async () => {
   // The oldest file in the newest change, and so on up: the reverse of the order wanted.
   const ordered = [
     '2026-12-17-show-actual-changes',
@@ -1279,7 +1290,7 @@ const archivedLog = (time: string) =>
     '\n'
   )
 
-test('lists archived changes of the same date by when they were archived, those without a log after them by name', async () => {
+test('[DATA-060] [DATA-061] lists archived changes of the same date by when they were archived, those without a log after them by name', async () => {
   // In name order, the reverse of the order wanted within each date.
   const files: Record<string, [string, number]> = {
     'archive/2026-12-19-add-notes/proposal.md': ['', 1],
@@ -1312,7 +1323,7 @@ test('lists archived changes of the same date by when they were archived, those 
   })
 })
 
-test('reads the whole day of the 100th archived change, and keeps the ones of it archived last', async () => {
+test('[DATA-064] reads the whole day of the 100th archived change, and keeps the ones of it archived last', async () => {
   // 99 newer changes, then three of one day: in name order the cut would keep "a-early".
   const newer = archivedNames(99)
   const files: Record<string, [string, number]> = {
@@ -1339,7 +1350,7 @@ test('reads the whole day of the 100th archived change, and keeps the ones of it
   })
 })
 
-test('gives no archived changes when `archive` is missing, or when it or `changes` is a link', async () => {
+test('[DATA-057] gives no archived changes when `archive` is missing, or when it or `changes` is a link', async () => {
   const none = { changes: [], older: 0 }
   await withChanges({ 'add-scan/proposal.md': ['', 1] }, async (changesDir) => {
     assert.deepEqual(readArchive(changesDir), none)
@@ -1401,7 +1412,7 @@ const archiveOf = (names: readonly string[], tasks: string) =>
     ])
   )
 
-test('reads the 100 newest archived changes, and only counts the older ones', async () => {
+test('[LIST-057] [LIST-058] reads the 100 newest archived changes, and only counts the older ones', async () => {
   const names = archivedNames(112)
   await withChanges(
     archiveOf(names, '- [x] 1.1 Done\n'),
@@ -1471,7 +1482,7 @@ function countedByOrca(answer: unknown): { bytes: number; objects: number } {
   return counted
 }
 
-test('keeps the archived changes within what Orca lets a worker answer, and counts the rest as older', async () => {
+test('[LIST-060] keeps the archived changes within what Orca lets a worker answer, and counts the rest as older', async () => {
   const names = archivedNames(40)
   /** Reads an archive of 40 changes with this `tasks.md`, and checks what comes back. */
   const readFull = async (tasks: string) => {
@@ -1532,7 +1543,7 @@ function phasesOf(answer: Awaited<ReturnType<typeof readTiming>>): unknown {
     : answer.kind
 }
 
-test("reads an active or an archived change's time breakdown by its key", async () => {
+test("[DATA-120] reads an active or an archived change's time breakdown by its key", async () => {
   const log = [
     logLine('10:00', 'prompt', { ms: 0 }),
     logLine('10:01', 'phase', { phase: 'apply', ms: 0 }),
@@ -1568,7 +1579,7 @@ test("reads an active or an archived change's time breakdown by its key", async 
   )
 })
 
-test('reads nothing outside the changes for a key that names no change folder', async () => {
+test('[DATA-121] [DATA-128] reads nothing outside the changes for a key that names no change folder', async () => {
   await withChanges(
     { 'active/proposal.md': ['# Proposal', 1] },
     async (changesDir) => {
@@ -1621,7 +1632,7 @@ test('follows no link to a change folder or its log', async () => {
 
 // panel-data, "Reading one change's events" and "Number of a change's events"
 
-test("reads an active or an archived change's events by its key", async () => {
+test("[DATA-127] reads an active or an archived change's events by its key", async () => {
   const log = [
     // The log's first line gives the start, also when it is of a kind the panel doesn't know.
     logLine('09:59', 'later-kind'),
@@ -1661,7 +1672,7 @@ test("reads an active or an archived change's events by its key", async () => {
   )
 })
 
-test('gives the latest events of a long log, and counts the older ones, within what Orca takes', async () => {
+test('[DATA-130] gives the latest events of a long log, and counts the older ones, within what Orca takes', async () => {
   // "A log of 20,000 lines", each with a name of 300 characters that take 3 bytes.
   const first = Date.parse('2026-12-01T00:00:00Z')
   const long = '任'.repeat(300)
@@ -1872,7 +1883,7 @@ test('reads a longer log, and a file added or removed, while the newest file sta
   )
 })
 
-test("reads a change's new time when a file of it was only touched", async () => {
+test("[DATA-028] reads a change's new time when a file of it was only touched", async () => {
   await withChanges(
     {
       'add-scan/proposal.md': ['# Proposal', 30],
@@ -2017,7 +2028,7 @@ const documents = [
   ['design', 'design.md', 'proposal.md'],
 ] as const
 
-test("reads an active or an archived change's document by its key, and finds its file", async () => {
+test("[DATA-149] [DATA-150] [DATA-158] [DATA-159] reads an active or an archived change's document by its key, and finds its file", async () => {
   for (const [document, file, other] of documents)
     await withChanges(
       {
@@ -2062,7 +2073,7 @@ test("reads an active or an archived change's document by its key, and finds its
     )
 })
 
-test('reads and finds no document outside the changes, nor through a link', async () => {
+test('[DATA-151] [DATA-152] [DATA-160] [DATA-161] reads and finds no document outside the changes, nor through a link', async () => {
   for (const [document, file] of documents)
     await withChanges(
       { 'real/tasks.md': ['', 1], [`folder/${file}/a.md`]: ['', 1] },
@@ -2101,7 +2112,7 @@ test('reads and finds no document outside the changes, nor through a link', asyn
 
 // panel-data, "Length of a proposal" and "Length of a design"
 
-test('reads a document of up to 65,536 characters, and finds the file of a longer one', async () => {
+test('[DATA-154] [DATA-164] reads a document of up to 65,536 characters, and finds the file of a longer one', async () => {
   // Characters, not bytes: each of these takes two.
   const text = 'é'.repeat(65_536)
   for (const [document, file] of documents)

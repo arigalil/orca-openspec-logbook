@@ -54,7 +54,7 @@ const plain = (text: string) => ({ spans: [{ text }], under: [] })
 
 // change-page, "A proposal's text"
 
-test('draws paragraphs and headings as rows of 12px text, with bold text and code', async () => {
+test('[PAGE-292] [PAGE-301] [PAGE-303] [PAGE-304] [PAGE-356] draws paragraphs and headings as rows of 12px text, with bold text and code', async () => {
   const { view, rows } = await draw([
     {
       kind: 'text',
@@ -93,7 +93,7 @@ test('draws paragraphs and headings as rows of 12px text, with bold text and cod
   await view.unmount()
 })
 
-test("starts an item with a gray bullet, and what is under it where the item's text starts", async () => {
+test("[PAGE-292] [PAGE-293] [PAGE-294] starts an item with a gray bullet, and what is under it where the item's text starts", async () => {
   const { view, rows } = await draw([
     {
       kind: 'list',
@@ -152,9 +152,35 @@ test("starts an item with a gray bullet, and what is under it where the item's t
   await view.unmount()
 })
 
+test('[PAGE-296] draws a long item whole, its lines in the room that its bullet leaves', async () => {
+  // 300 characters, with a path longer than a line of a panel 280px wide.
+  const path = `openspec/changes/${'a-folder-with-a-long-name/'.repeat(4)}design.md`
+  const rest = `${' and so on'.repeat(16)}.`
+  const spans = [
+    { text: 'It names ' },
+    { text: path, code: true },
+    { text: rest },
+  ]
+  const { view, rows } = await draw([
+    { kind: 'list', items: [{ spans, under: [] }] },
+  ])
+  const [, bullet, room, ...others] = boxes(rows.get('p:1:1')?.children)
+  assert.deepEqual(
+    [bullet?.props?.width, room?.props, others],
+    [markWidth, { grow: true, width: 0 }, []]
+  )
+  const [item] = boxes(room?.children)
+  assert.deepEqual(
+    [item?.props, short(item)],
+    [{ size: 'xs' }, `It names <c>${path}</c>${rest}`],
+    'not shortened'
+  )
+  await view.unmount()
+})
+
 // change-page, "Italics in a proposal or a design"
 
-test('draws italics in medium weight, and bold text as bold with italics in it too', async () => {
+test('[PAGE-304] [PAGE-305] draws italics in medium weight, and bold text as bold with italics in it too', async () => {
   const { view, rows } = await draw([
     {
       kind: 'text',
@@ -190,7 +216,7 @@ test('draws italics in medium weight, and bold text as bold with italics in it t
 
 // change-page, "Numbered lists in a proposal or a design"
 
-test("starts a numbered list's items with their numbers, muted, in one width, as its last number needs", async () => {
+test("[PAGE-306] [PAGE-307] [PAGE-308] starts a numbered list's items with their numbers, muted, in one width, as its last number needs", async () => {
   const items = (count: number) =>
     Array.from({ length: count }, (_, n) => plain(`Item ${n}`))
   const { view, rows } = await draw([
@@ -244,7 +270,7 @@ test("starts a numbered list's items with their numbers, muted, in one width, as
 
 // change-page, "Code blocks in a proposal or a design"
 
-test("draws a code block with its lines and indents, from where its item's text starts", async () => {
+test("[PAGE-309] [PAGE-310] [PAGE-311] [PAGE-312] draws a code block with its lines and indents, from where its item's text starts", async () => {
   const code = "type Block =\n  | { kind: 'text' }\n\n  | { kind: 'list' }"
   const { view, rows } = await draw([
     { kind: 'code', content: code, language: 'ts' },
@@ -287,12 +313,24 @@ test("draws a code block with its lines and indents, from where its item's text 
       [undefined, false, 'lg'],
     ]
   )
+  // Each in the room that is left, so a wide line of code widens no row and the text around it wraps.
+  for (const [key, row] of rows)
+    assert.deepEqual(
+      boxes(row.children).at(-1)?.props,
+      { grow: true, width: 0 },
+      key
+    )
+  // The item in the size of the panel's rows, and whole.
+  assert.deepEqual(
+    view.findAll({ type: 'Text' }).map(({ text, props }) => [text, props]),
+    [['Types:', { size: 'xs' }]]
+  )
   await view.unmount()
 })
 
 // change-page, "Breaking changes in a proposal"
 
-test('draws a bold BREAKING in the danger tone, with the words bold with it', async () => {
+test('[PAGE-300] draws a bold BREAKING in the danger tone, with the words bold with it', async () => {
   const breaking = async (...spans: ProseSpan[]) => {
     const { view, rows } = await draw([{ kind: 'text', spans }])
     const [row] = [...rows.values()].map(rowShort)
@@ -306,6 +344,12 @@ test('draws a bold BREAKING in the danger tone, with the words bold with it', as
     ),
     '<danger>BREAKING</danger> (for the spec): the button is gone.'
   )
+  // Bold too, which the short form of a text in that tone doesn't say.
+  const { view } = await draw([
+    { kind: 'text', spans: [{ text: 'BREAKING', bold: true }] },
+  ])
+  assert.equal(view.find({ text: 'BREAKING' })?.props.weight, 'semibold')
+  await view.unmount()
   assert.equal(
     await breaking(
       { text: 'BREAKING: no ', bold: true },
@@ -334,7 +378,7 @@ test('draws a bold BREAKING in the danger tone, with the words bold with it', as
 
 // change-page, "Other Markdown in a proposal"
 
-test("hands Markdown to Orca's component, between the rows around it", async () => {
+test("[PAGE-301] [PAGE-302] hands Markdown to Orca's component, between the rows around it", async () => {
   const table = '| a | b |\n| - | - |\n| 1 | 2 |'
   const { view, rows } = await draw([
     { kind: 'text', spans: [{ text: 'Before' }] },
