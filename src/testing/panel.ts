@@ -346,14 +346,17 @@ export async function done(view: TestPanel) {
   await view.unmount()
 }
 
-/** Every drawn node, depth first. Unlike find and findAll, the drawn tree also holds layout boxes. */
-export function nodes(view: TestPanel): TreeSnapshot[] {
-  const walk = (node: TreeSnapshot | string | null): TreeSnapshot[] =>
-    node === null || typeof node === 'string'
-      ? []
-      : [node, ...(node.children ?? []).flatMap(walk)]
-  return walk(view.tree())
-}
+/**
+ * Every drawn node, depth first. Unlike find and findAll, the drawn tree also holds layout boxes. In a large layout,
+ * looking through these once is also much faster than a find for each row, as each find works out every node's text.
+ */
+export const nodes = (view: TestPanel): TreeSnapshot[] => nodesIn(view.tree())
+
+/** `node` and every node in it, depth first. */
+export const nodesIn = (node: TreeSnapshot | string | null): TreeSnapshot[] =>
+  node === null || typeof node === 'string'
+    ? []
+    : [node, ...(node.children ?? []).flatMap(nodesIn)]
 
 /** How many elements and texts `node` and all it holds count for, as Orca counts a layout. */
 export const sizeOf = (node: TreeSnapshot): number =>
@@ -837,13 +840,14 @@ export const openGroups = (view: TestPanel, name: string) =>
 
 /** The numbers (from 1) of the open branches whose chevrons are keyed `<prefix>:<n>`, such as a change's phases. */
 export function openBranches(view: TestPanel, prefix: string): number[] {
-  return view
-    .findAll({ type: 'IconButton' })
+  return nodes(view)
     .filter(
-      (button) =>
-        button.key?.startsWith(`${prefix}:`) && button.props.icon === 'expand'
+      ({ type, key, props }) =>
+        type === 'IconButton'
+        && key?.startsWith(`${prefix}:`)
+        && props?.icon === 'expand'
     )
-    .map((button) => Number(button.key?.slice(prefix.length + 1)))
+    .map(({ key }) => Number(key?.slice(prefix.length + 1)))
 }
 
 /** Presses the entry `entry` of the strip of the change whose page shows: `tasks`, `log` or `artifacts`. */

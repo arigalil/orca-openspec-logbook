@@ -1,9 +1,10 @@
-// Tests for the timing hook, which `pnpm run test:hooks` runs. Each one runs openspec-timing.mjs as Claude
-// Code does, with an event as JSON on stdin, in a scratch worktree with a transcript that the test writes,
-// and checks the events that the hook logs for the change and what they say the session spent.
+// Tests for the timing hook, which `pnpm run test:hooks` runs. Each one gives openspec-timing.mjs the events that
+// Claude Code would, in a scratch worktree with a transcript that the test writes, and checks the events that the hook
+// logs for the change and what they say the session spent. Claude Code starts a process for each event. Here the hook
+// runs in the tests' own (`runHook()`), as these are over a thousand runs, and a few tests start it as Claude Code does.
 import assert from 'node:assert/strict'
-import { execFile, spawn, spawnSync } from 'node:child_process'
-import {
+import { execFile, execFileSync, spawn, spawnSync } from 'node:child_process'
+import fs, {
   appendFileSync,
   chmodSync,
   existsSync,
@@ -18,10 +19,11 @@ import {
   utimesSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { after, test } from 'node:test'
+import { homedir, tmpdir } from 'node:os'
+import { delimiter, dirname, join } from 'node:path'
+import { after, mock, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { compileFunction } from 'node:vm'
 
 const hookPath = fileURLToPath(new URL('openspec-timing.mjs', import.meta.url))
 const scratch = mkdtempSync(join(tmpdir(), 'openspec-timing-'))
@@ -78,6 +80,81 @@ const ownHooks = {
 }
 
 after(() => rmSync(scratch, { recursive: true, force: true }))
+
+// Has `git` be Git itself: on macOS, /usr/bin/git looks for it on each call, which takes longer than most calls do.
+const gitFolder = execFileSync('git', ['--exec-path'], { encoding: 'utf8' })
+process.env.PATH = [gitFolder.trim(), process.env.PATH].join(delimiter)
+
+// The hook as a function, made from its file: each import becomes a line that takes the same names from `modules`.
+const source = readFileSync(hookPath, 'utf8')
+const imports = /^import \{([^}]*)\} from '([^']+)'$/gm
+const hookFunction = compileFunction(
+  `'use strict'; ${source.replace(imports, "const {$1} = modules['$2']")}`,
+  ['modules', 'process', 'performance', 'Date'],
+  { filename: hookPath }
+)
+const hookModules = {}
+for (const [, , from] of source.matchAll(imports))
+  hookModules[from] = await import(
+    from.startsWith('.') ? new URL(from, import.meta.url).href : from
+  )
+// What a process of the hook takes, in ms, as measured: to start, how much of that its own `performance` counts, and
+// to do its work and end.
+const starting = 85
+const counted = 19
+const ending = 10
+
+/**
+ * Runs the hook in this process as `startHook()` does in one of its own, with nothing left of the run before it, and
+ * returns what it prints. Starting Node takes several times as long as what the hook does. Where the hook waits,
+ * `pass(ms)` lets the time pass.
+ */
+function runHook({ input, env, args, ahead, pass }) {
+  let printed = ''
+  const modules = {
+    ...hookModules,
+    'node:child_process': {
+      execFileSync: (file, args, options) =>
+        execFileSync(file, args, { env, ...options }),
+    },
+    'node:fs': {
+      ...fs,
+      readFileSync: (path, options) =>
+        path === 0 ? input : readFileSync(path, options),
+    },
+    'node:os': { homedir: () => env.HOME ?? homedir() },
+  }
+  const stdout = {
+    write: (text) => {
+      printed += text
+    },
+  }
+  const waits = mock.method(Atomics, 'wait', (_cells, _at, _value, ms) =>
+    pass(ms)
+  )
+  try {
+    hookFunction(
+      modules,
+      { env, argv: [process.execPath, hookPath, ...args], stdout },
+      { now: () => counted },
+      clock(ahead)
+    )
+  } finally {
+    waits.mock.restore()
+  }
+  return printed
+}
+
+/** Runs the hook as Claude Code does, in a process of its own, and returns what it prints. */
+function startHook({ input, env, args, ahead }) {
+  const { status, stdout, stderr } = spawnSync(
+    process.execPath,
+    ['--import', clockModule(ahead), hookPath, ...args],
+    { input, env, encoding: 'utf8' }
+  )
+  assert.deepEqual([status, stderr], [0, ''])
+  return stdout
+}
 
 test('logs a turn: its prompt, the phase that a slash command starts and its stop', () => {
   const worktree = scratchWorktree('turn')
@@ -4519,6 +4596,44 @@ test('[9NLPa3hjalyg6TmcgoDbWo] writes nothing in a project without OpenSpec', ()
   assert.deepEqual(readdirSync(root), [])
 })
 
+test('does in a process of its own, as Claude Code runs it, what it does in this one', () => {
+  // Each run gets something else that a process has: its input alone, the clock, an argument, what it prints, a wait,
+  // the environment, and Git.
+  const home = join(scratch, 'compared-home')
+  mkdirSync(join(home, '.claude', 'commands'), { recursive: true })
+  writeFileSync(join(home, '.claude', 'commands', 'dev.md'), '')
+  const env = { HOME: home, CLAUDE_CONFIG_DIR: '' }
+  const [here, there] = [false, true].map((asProcess) => {
+    const name = asProcess ? 'compared-there' : 'compared-here'
+    const worktree = scratchWorktree(name, { env, asProcess })
+    worktree.tasks('demo')
+    worktree.commit()
+    worktree.prompt(apply)
+    worktree.wait(10_000)
+    worktree.bash(() => worktree.tasks('demo', '1.1'))
+    const told = worktree.told('PostToolUse', ran(proposing), ['--plugin'])
+    worktree.wait(5000)
+    worktree.answer({ id: 'r1', in: 200 })
+    worktree.hook('Stop')
+    worktree.wait(60_000)
+    worktree.prompt('/dev now')
+    const folder = worktree.bash(() => worktree.archive())
+    worktree.stop()
+    worktree.settings(ownHooks)
+    worktree.hook('UserPromptSubmit', { prompt: apply }, ['--plugin'])
+    return { told, events: worktree.events(folder), log: worktree.log(folder) }
+  })
+  assert.equal(here.events, 'prompt phase:apply task stop prompt archived')
+  assert.notEqual(here.told, '')
+  assert.equal(there.told, here.told)
+  const timeless = ({ t, ms, ...rest }) => rest
+  assert.deepEqual(there.log.map(timeless), here.log.map(timeless))
+  there.log.forEach(({ ms }, n) => {
+    const apart = Math.abs(ms - here.log[n].ms)
+    assert.ok(apart < 2000, `${ms} ms, and ${here.log[n].ms} ms here`)
+  })
+})
+
 /** Checks a time that the real clock stretches by the hook's own runs: `expected` ms, or up to 2 s more. */
 function near(actual, expected) {
   assert.ok(
@@ -4531,11 +4646,19 @@ function near(actual, expected) {
  * A worktree in the scratch folder, with the change `change` and an empty transcript (none with
  * `transcript: false`). Its clock, the hook's included, runs ahead of the real one after `wait()`. With
  * `errors`, the hook may log to errors.log, which `errors()` gives. `env` changes the hook's environment. `of`,
- * a worktree with a commit, makes this one a linked worktree of its repository, on that commit.
+ * a worktree with a commit, makes this one a linked worktree of its repository, on that commit. With `asProcess`, each run
+ * of the hook is a process of its own (see `startHook`).
  */
 function scratchWorktree(
   name,
-  { change = 'demo', transcript = true, errors = false, env = {}, of } = {}
+  {
+    change = 'demo',
+    transcript = true,
+    errors = false,
+    env = {},
+    of,
+    asProcess = false,
+  } = {}
 ) {
   const root = join(scratch, name)
   // Two tests in one folder would read each other's log.
@@ -4545,6 +4668,16 @@ function scratchWorktree(
   const errorsPath = join(stateDir, 'errors.log')
   let ahead = 0
   let made = 0
+  // What is still to be written, and when.
+  let due = []
+  // Lets `ms` pass, and writes what is due by then.
+  const pass = (ms) => {
+    ahead += ms
+    const isDue = ({ at }) => at <= Date.now() + ahead
+    const ready = due.filter(isDue)
+    due = due.filter((each) => !isDue(each))
+    for (const each of ready) each.write()
+  }
   // The files and folders that the test changed since the last call, which the next call's input names.
   let changed = []
   const now = () => new Date(Date.now() + ahead).toISOString()
@@ -4582,7 +4715,8 @@ function scratchWorktree(
     )
     writeFileSync(changing(folder, 'tasks.md'), lines.join(''))
   }
-  // Runs Git without the settings of whoever runs the tests, such as one that signs each commit.
+  // Runs Git without the settings of whoever runs the tests, such as one that signs each commit, and without the upkeep
+  // that it starts after a commit or a merge.
   const git = (...args) => {
     const [name, email, date] = [
       'Test',
@@ -4601,6 +4735,9 @@ function scratchWorktree(
       ...process.env,
       GIT_CONFIG_GLOBAL: '/dev/null',
       GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_COUNT: '1',
+      GIT_CONFIG_KEY_0: 'maintenance.auto',
+      GIT_CONFIG_VALUE_0: 'false',
       ...author,
     }
     const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', env })
@@ -4652,10 +4789,15 @@ function scratchWorktree(
     const entry = (fields) =>
       `${JSON.stringify({ sessionId: id, timestamp: now(), ...fields })}\n`
     const add = (fields) => appendFileSync(transcriptPath, entry(fields))
-    // Writes entries now, or `delay` ms from now from another process, as the hook blocks this one.
+    // Writes entries now, or once `delay` ms have passed: for a process of the hook, which blocks this one, from another.
     const write = (entries, delay) => {
       const text = entries.map(entry).join('')
       if (delay === undefined) return appendFileSync(transcriptPath, text)
+      if (!asProcess)
+        return due.push({
+          at: Date.now() + ahead + delay,
+          write: () => appendFileSync(transcriptPath, text),
+        })
       const append = `require('node:fs').appendFileSync(${JSON.stringify(transcriptPath)}, ${JSON.stringify(text)})`
       spawn(process.execPath, ['-e', `setTimeout(() => ${append}, ${delay})`], {
         stdio: 'ignore',
@@ -4690,18 +4832,12 @@ function scratchWorktree(
       env: { ...process.env, CLAUDE_PROJECT_DIR: root, ...env },
     })
     const told = (event, fields = {}, args = []) => {
-      const moved = ahead > 0 ? ['--import', clock(ahead)] : []
-      const result = spawnSync(
-        process.execPath,
-        [...moved, hookPath, ...args],
-        {
-          ...given(event, fields),
-          encoding: 'utf8',
-        }
-      )
-      assert.deepEqual([result.status, result.stderr], [0, ''])
+      const run = { ...given(event, fields), args, ahead: () => ahead }
+      if (!asProcess) pass(starting)
+      const printed = asProcess ? startHook(run) : runHook({ ...run, pass })
+      if (!asProcess) pass(ending)
       if (!errors) assert.deepEqual(logged(), [])
-      return result.stdout
+      return printed
     }
     const hook = (event, fields, args) =>
       assert.equal(told(event, fields, args), '')
@@ -4741,7 +4877,7 @@ function scratchWorktree(
         { event = 'PostToolUse', folder = '' } = {}
       ) {
         // The answer that makes the call takes a moment.
-        ahead += 100
+        pass(100)
         const id = call('Bash')
         const began = Date.now() + ahead
         const before = changed
@@ -4786,7 +4922,9 @@ function scratchWorktree(
        * logged an error. A run that renames a folder does so a second on, when all of them have looked for it.
        */
       async hooksAtOnce(event, runs) {
-        const args = ['--import', renamesAt(Date.now() + 1000), hookPath]
+        const at = Date.now() + ahead + 1000
+        const moved = [clockModule(() => ahead), renamesAt(at)]
+        const args = [...moved.flatMap((url) => ['--import', url]), hookPath]
         const results = runs.map((fields) => {
           const { input, env } = given(event, fields)
           return new Promise((resolve) => {
@@ -4940,9 +5078,7 @@ function scratchWorktree(
     /** The clock's time. */
     now,
     /** Moves the clock `ms` ahead, as if that much time had passed. */
-    wait(ms) {
-      ahead += ms
-    },
+    wait: pass,
     /** Adds a change, with its proposal, or gives the one it has another. */
     newChange,
     /** Makes the folder of a new change, as `openspec new change` does. */
@@ -5060,15 +5196,22 @@ function scratchWorktree(
   }
 }
 
-/** A module for the hook to load first that moves its clock `ahead` ms, as `wait()` does the test's. */
+/** The `Date` of a clock that runs `ahead()` ms ahead of the real one, as the test's does. */
 function clock(ahead) {
-  const code = `const Real = Date
-globalThis.Date = class extends Real {
-  constructor(...args) { super(...(args.length > 0 ? args : [Real.now() + ${ahead}])) }
-  static now() { return Real.now() + ${ahead} }
-}`
-  return `data:text/javascript,${encodeURIComponent(code)}`
+  const Real = Date
+  return class extends Real {
+    constructor(...args) {
+      super(...(args.length > 0 ? args : [Real.now() + ahead()]))
+    }
+    static now() {
+      return Real.now() + ahead()
+    }
+  }
 }
+
+/** A module for a process of the hook to load first that gives it that clock. */
+const clockModule = (ahead) =>
+  `data:text/javascript,${encodeURIComponent(`globalThis.Date = (${clock})(() => ${ahead()})`)}`
 
 /** A module for the hook to load first that has it wait until `at`, in ms, before it renames anything. */
 function renamesAt(at) {

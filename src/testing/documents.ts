@@ -13,6 +13,7 @@ import {
   goBack,
   landed,
   mountCounting,
+  nodes,
   openPage,
   pressArtifact,
   pressEntry,
@@ -160,5 +161,5 @@ export const words = (node: TreeSnapshot | string): string => {
 
 /** Whether the text `shown` shows muted. */
 export const isMuted = (view: TestPanel, shown: string) =>
-  view.findAll({ type: 'Text' }).find((item) => item.text === shown)?.props
-    .muted === true
+  nodes(view).find((node) => node.type === 'Text' && words(node) === shown)
+    ?.props?.muted === true

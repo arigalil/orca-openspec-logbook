@@ -44,6 +44,7 @@ import {
   text,
   weightOf,
   withHeartbeats,
+  words,
 } from '../../testing'
 import { taskLine } from './details'
 import { eventNodes, sinceStart, wordsOf } from './events-view'
@@ -210,9 +211,7 @@ const looksIn = (node: TreeSnapshot): unknown[][] => [
 
 /** Each of those rows as its words, spaces that don't break as plain ones. */
 const said = (view: TestPanel, key: string) =>
-  eventRows(view, key).map((row) =>
-    text(view, row.key ?? '')?.replaceAll('\u00a0', ' ')
-  )
+  eventRows(view, key).map((row) => words(row).replaceAll('\u00a0', ' '))
 
 // change-page, "Time of an event"
 test("[NEJAaQt0nhpGZiOcf05612] [BOO7QmP3cQ1dX5obHtPBtv] counts whole minutes since the log's first line, and days from the first one on", () => {
