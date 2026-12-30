@@ -24,7 +24,9 @@ An [Orca](https://github.com/stablyai/orca) plugin that follows [OpenSpec](https
 
 You need Orca 1.4.260 or later and a worktree with an `openspec/` folder, as the OpenSpec CLI 2.x writes it.
 
-In Orca, open **Settings → Plugins → Add plugin → From a Git URL…** and paste this URL:
+On [the plugin's page](https://orca.dev/plugins/arigalil/orca-openspec-logbook) in Orca's directory, press **Open in Orca**, then **Install** in Orca. If you haven't added Orca's community catalog yet, Orca asks to add it first.
+
+Or install it from its Git URL: in Orca, open **Settings → Plugins → Add plugin → From a Git URL…** and paste this URL:
 
 ```text
 https://github.com/arigalil/orca-openspec-logbook
