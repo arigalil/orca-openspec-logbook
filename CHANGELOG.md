@@ -1,5 +1,11 @@
 # openspec-logbook
 
+## 0.29.1
+
+### Patch Changes
+
+- a2a9bb2: The pictures on the plugin's page in Orca's directory have larger titles and texts, so you can read them without opening each picture.
+
 ## 0.29.0
 
 ### Minor Changes
