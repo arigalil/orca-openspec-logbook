@@ -1,5 +1,5 @@
 // Tests for what Orca shows of the plugin around its panel: its tab, and its icon, images/icon.png, which is made by
-// hand from its drawing, images/icon.svg.
+// hand from its drawing, images/icon.svg; and todos for what only a person can check, in the panel too.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -57,8 +57,8 @@ test('[f6d7ZnqHIsZ5vCQ1n1BC6k] has as much space beside the book as above and be
   assert.deepEqual([right, top, bottom], [left, left, left])
 })
 
-// What Orca itself does, and how the icon reads there, takes a person's eyes. The tests in TypeScript can't hold these:
-// Orca's typings don't have `test.todo`.
+// What Orca itself does, how the icon reads there, and whether a text fits in the panel, whose layout no test sees,
+// take a person's eyes. The tests in TypeScript can't hold these: Orca's typings don't have `test.todo`.
 test.todo(
   "[n79HMCBQTQLf7iCp4516Vg] shows the panel in the right sidebar once the plugin's tab is selected"
 )
@@ -70,4 +70,7 @@ test.todo(
 )
 test.todo(
   '[NdVwVgnHxcMzYl0aYiyv27] tells the book, its tick and the gap of its pages apart at 24px'
+)
+test.todo(
+  '[bDeJe6eyeTt9iS6bOpi1b2] shows "Tasks" whole over its part of the progress line in a 220px panel, with tasks under way'
 )

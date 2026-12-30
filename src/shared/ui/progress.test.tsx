@@ -298,7 +298,7 @@ test("[RdbQibHBmJ38wp1xjgkgyK] [pNQHIobSYAPLLjtPQS0g8p] [fdVJbR2Vn7sjNEKVb0JM32]
 })
 
 // change-page, "Widths of a progress line's parts"
-test("[tzWtn1EoxLo2NVhfuHRRZk] [bDeJe6eyeTt9iS6bOpi1b2] gives half of the line to the tasks' part while it is wide, and equal shares of the rest to the others", async () => {
+test("[tzWtn1EoxLo2NVhfuHRRZk] gives half of the line to the tasks' part while it is wide, and equal shares of the rest to the others", async () => {
   const parts = ['a', 'b', 'c'].map((key) => ({
     key,
     title: key,
