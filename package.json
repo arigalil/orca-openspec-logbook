@@ -3,7 +3,7 @@
   "version": "0.29.2",
   "private": true,
   "license": "MIT",
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "types": "orca plugin types .",
@@ -23,9 +23,9 @@
     "release:check": "node scripts/sync-version.mjs --check"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@changesets/cli": "3.2.0",
-    "@dvashim/biome-config": "1.23.0",
+    "@dvashim/biome-config": "1.26.0",
     "typescript": "7.1.2"
   }
 }
