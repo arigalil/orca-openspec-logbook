@@ -5,13 +5,25 @@ import {
   changeKey,
   changeTimeText,
   currentGroup,
+  noteScenariosView,
   planningParts,
   rowAmountText,
+  scenarioTitles,
   shownGroups,
 } from '../../entities/change'
 import type { Change, Task, TaskGroup } from '../../shared/openspec'
-import { costText, isDocumentId, roundedHours } from '../../shared/openspec'
-import type { DashboardCell, LeafMark, ProgressPart } from '../../shared/ui'
+import {
+  costText,
+  isDocumentId,
+  roundedHours,
+  withoutIds,
+} from '../../shared/openspec'
+import type {
+  DashboardCell,
+  LeafMark,
+  NameTones,
+  ProgressPart,
+} from '../../shared/ui'
 import {
   cellAddition,
   childInset,
@@ -19,6 +31,8 @@ import {
   expanderTooltip,
   markWidth,
   mutedLine,
+  nameNodes,
+  quotedNames,
   slot,
   tabStrip,
   treeNode,
@@ -40,6 +54,7 @@ import {
   tasksAmount,
   toggleTaskDetails,
 } from './state'
+import { namesUnder, scenarioNodes, taskScenarios } from './task-scenarios'
 
 /**
  * A change's time, without a label (see `changeTimeText`), then, when it has one, its cost (see `costText`), a dot
@@ -173,9 +188,15 @@ function chooseGroups(
   )
 }
 
-/** A task's full text, without Markdown code marks: its lines kept, joined by line breaks. */
-export function taskText(task: Task): string {
-  return task.text.replace(/`/g, '')
+/** The titles of the scenarios that a change's tasks name, by their IDs (see `scenarioTitles`). */
+type Titles = ReadonlyMap<string, string>
+
+/**
+ * A task's full text, without Markdown code marks and without the IDs of the scenarios whose `titles` are given (see
+ * `withoutIds`): its lines kept, joined by line breaks.
+ */
+export function taskText(task: Task, titles: Titles): string {
+  return withoutIds(task.text.replace(/`/g, ''), titles)
 }
 
 /**
@@ -183,9 +204,9 @@ export function taskText(task: Task): string {
  */
 const longestLine = 300
 
-/** A task's first line, without Markdown code marks, cut after `longestLine`. */
-export function taskLine(task: Task): string {
-  return oneLine(taskText(task).split('\n')[0] ?? '', longestLine)
+/** The first line of a task's text (see `taskText`), cut after `longestLine`. */
+export function taskLine(task: Task, titles: Titles): string {
+  return oneLine(taskText(task, titles).split('\n')[0] ?? '', longestLine)
 }
 
 /** A group's title as its row has it, cut after `longestLine`. */
@@ -198,8 +219,8 @@ const groupTitle = (group: TaskGroup) => oneLine(group.title, longestLine)
 const longestDetails = { characters: 10_000, lines: 200 }
 
 /** A task's full text as its details show it (see `taskText`), cut after `longestDetails`. */
-function detailsText(task: Task): string {
-  const text = taskText(task)
+function detailsText(task: Task, titles: Titles): string {
+  const text = taskText(task, titles)
   const shown = text
     .slice(0, longestDetails.characters)
     .split('\n')
@@ -209,29 +230,70 @@ function detailsText(task: Task): string {
 }
 
 /**
+ * The most names that stand out in a task's full text, so that they alone can't fill a layout. The most that a
+ * text has in this repository's archive is 20.
+ */
+const mostNames = 100
+
+/**
+ * How a task's details show its full `text` (see `detailsText`): with those of `names` standing out that it has in quotes,
+ * the names of what shows under it (see `namesUnder`), and how many `marks` that makes, or none with more than
+ * `mostNames`.
+ */
+function openText(
+  task: Task,
+  titles: Titles,
+  names: NameTones | undefined
+): { text: string; names?: NameTones; marks: number } {
+  const text = detailsText(task, titles)
+  const marks = names ? quotedNames(text, names).length : 0
+  return marks > mostNames ? { text, marks: 0 } : { text, names, marks }
+}
+
+/**
  * What a task's row counts for at most in a layout (see `rowNodes`), in the change keyed `key`, with its details `open`
  * or not and, where rows show it, its busy time or cost (`timed`). It draws 11 nodes, and 5 more for a time at its end;
- * or with open details 9, 2 more for each line, and 2 for a time after the last. Its number is in its button's name
- * too. `most` is the larger of the two counts, as a press on its expander turns one into the other.
+ * or with open details 9, 2 more for each line, `nameNodes` for each of the `names` in it (see `openText`), 2 for a time
+ * after the last, and what shows `under` it, its scenarios (see `scenarioNodes`). Its number is in its button's name too.
+ * `most` is the larger of the two counts, with all that may ever show under it, as a press on its expander turns one into
+ * the other: no press on the row or on what is under it changes that.
  */
 export function taskNodes(
   task: Task,
-  { key, open, timed }: { key: string; open: boolean; timed: boolean }
+  {
+    key,
+    open,
+    timed,
+    titles,
+    names,
+    under = { nodes: 0, most: 0 },
+  }: {
+    key: string
+    open: boolean
+    timed: boolean
+    titles: Titles
+    names?: NameTones
+    under?: { nodes: number; most: number }
+  }
 ): { nodes: number; most: number } {
-  const details = detailsText(task)
+  const { text, marks } = openText(task, titles, names)
   const closed = rowNodes({
     row: 'leaf',
     nodes: timed ? 16 : 11,
-    texts: [task.id, taskLine(task), task.id],
+    texts: [task.id, taskLine(task, titles), task.id],
     key,
   })
   const opened = rowNodes({
     row: 'leaf',
-    nodes: 9 + 2 * details.split('\n').length + (timed ? 2 : 0),
-    texts: [task.id, details, task.id],
+    nodes:
+      9 + 2 * text.split('\n').length + nameNodes * marks + (timed ? 2 : 0),
+    texts: [task.id, text, task.id],
     key,
   })
-  return { nodes: open ? opened : closed, most: Math.max(opened, closed) }
+  return {
+    nodes: open ? opened + under.nodes : closed,
+    most: Math.max(opened + under.most, closed),
+  }
 }
 
 /**
@@ -596,10 +658,14 @@ export function logRow({
  *   its tasks' times or costs added up, and a bar filled to its share of the largest group's (see `countAndAmount`);
  * - under an open group, its tasks, with a guide, a line down from the middle of the group's chevron,
  *   beside them: each a mark, the number, the first line of the text and a details expander, which
- *   shows the task's full text in its row while its details show. The expander is the only control:
+ *   shows the task's full text in its row while its details show, and under it the scenarios that the text names (see
+ *   `taskScenarios`), whose titles, and those of their requirements, stand out where the text has them in quotes (see
+ *   `namesUnder`). The expander is the row's only control:
  *   the mark and the text don't react to the pointer, so nothing can check or uncheck a task.
  * The group with the first unchecked task starts open and the others collapsed; a group the person
- * opens or collapses stays that way. The groups and their tasks are the branches and leaves of a tree (see
+ * opens or collapses stays that way. In all of these views, and in those of the Log row, the tasks' texts show without
+ * the IDs of the scenarios that they name, once these are read, which drawing any of them asks for (see `taskText` and
+ * `noteScenariosView`). The groups and their tasks are the branches and leaves of a tree (see
  * `treeNode`): a group's chevron starts at the page's left edge, and a task's mark under its group's title,
  * its left edge under the title's first letter (see `childInset`). "No tasks yet." starts where a
  * group's title would. The groups' counts end at the right edge.
@@ -637,29 +703,34 @@ export function changeDetails({
   // The busy times or costs of the groups and tasks, while the person shows them and a group has one.
   const amount = tasksAmount(change)
   const largest = amount === 'none' ? 0 : largestGroup(change, amount)
+  const titles = scenarioTitles(key)
 
-  // A task keyed `taskKey`, a leaf of its group, `inset` in: its mark, the number, the first line of
-  // the text, shortened to fit, and at the right edge a details expander. While its details show, the
-  // row shows the task's full text instead, each line on its own and wrapped to fit, with the mark,
-  // the number and the expander level with its first line. The expander shows a plus while they
-  // are hidden and a minus while they show, so it reads apart from the chevrons on the left. Its name says when the task
-  // is done, for screen readers: the mark, being text, takes no name. While
-  // rows show times or costs, the task's comes before the expander, muted, when it has one; while
-  // its details show, at the end of its full text instead, after a dot.
+  // A task keyed `taskKey`, a leaf of its group, `inset` in: its mark, the number, the first line of the text,
+  // shortened to fit, and at the right edge a details expander. While its details show, the row shows the task's full
+  // text instead, each line on its own and wrapped to fit, with the mark, the number and the expander level with its
+  // first line, and under it come the scenarios that the text names. The expander shows a plus while they are hidden
+  // and a minus while they show, so it reads apart from the chevrons on the left. Its name says when the task is done,
+  // for screen readers: the mark, being text, takes no name. While rows show times or costs, the task's comes before
+  // the expander, muted, when it has one; while its details show, at the end of its full text instead, after a dot.
   const taskNode = (task: Task, taskKey: string, inset: number): OrcaNode[] => {
     const open = taskDetails.includes(taskKey)
     const time = rowAmountText(amount, [task])
-    return treeNode({
+    const at = taskKey.slice(key.length + 1)
+    const { text, names } = open
+      ? openText(task, titles, namesUnder(key, task))
+      : { text: taskLine(task, titles) }
+    const row = treeNode({
       key: `${id}-task-${taskKey}`,
       inset,
       lead: { mark: { done: task.done } },
       prefix: task.id,
       inlinePrefix: true,
-      text: open ? detailsText(task) : taskLine(task),
+      text,
       ...(open
         ? {
             wrap: {
               key: `${id}-task-details-${taskKey}`,
+              names,
               ...(time === undefined ? {} : { after: time }),
             },
           }
@@ -683,10 +754,16 @@ export function changeDetails({
           tooltip={expanderTooltip(open)}
           size="xs"
           variant="ghost"
-          onPress={() => toggleTaskDetails(key, taskKey.slice(key.length + 1))}
+          onPress={() => toggleTaskDetails(key, at)}
         />,
       ],
     })
+    if (!open) return row
+    const under = inset + markWidth
+    return [
+      ...row,
+      ...taskScenarios({ id, key, at, task, inset: under, state }),
+    ]
   }
 
   // The nth group, a branch whose children are its tasks: its chevron, then its title, its number
@@ -759,6 +836,7 @@ export function changeDetails({
   }
 
   const { view, artifact, logView } = shownOf(change, state)
+  if (view !== 'artifacts') noteScenariosView(change)
   if (view === 'log') {
     const tasks = new Map(
       change.taskGroups.flatMap((group) =>
@@ -767,7 +845,7 @@ export function changeDetails({
     )
     const taskTitle = (taskId: string) => {
       const task = tasks.get(taskId)
-      return task ? taskLine(task) : ''
+      return task ? taskLine(task, titles) : ''
     }
     return logView === 'spent'
       ? spentView({ id, change, state, taskTitle })
@@ -792,13 +870,17 @@ export function changeDetails({
   const branches = groups.map((group, index) => ({
     own: groupNodes(group, { key, amount }),
     rows: isOpen(choices, change, group)
-      ? group.tasks.map((task, i) =>
-          taskNodes(task, {
+      ? group.tasks.map((task, i) => {
+          const at = `${index + 1}:${i + 1}`
+          return taskNodes(task, {
             key,
-            open: taskDetails.includes(`${key}:${index + 1}:${i + 1}`),
+            open: taskDetails.includes(`${key}:${at}`),
             timed: rowAmountText(amount, [task]) !== undefined,
+            titles,
+            names: namesUnder(key, task),
+            under: scenarioNodes({ key, at, task, state }),
           })
-        )
+        })
       : [],
     first: group === first,
   }))

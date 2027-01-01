@@ -46,6 +46,9 @@ import {
 import { groupNodes, taskNodes } from './details'
 import { mostInLayout, pageNodes } from './room'
 
+/** For tasks that name no scenario (see `taskText`). */
+const noTitles = new Map<string, string>()
+
 // change-page, "Tasks that don't fit", "Which tasks show first", "A task list of any length" and "Groups that don't
 // fit"
 
@@ -479,6 +482,7 @@ test('counts what the row of a group and of a task uses up of a layout, whatever
               key: name,
               open,
               timed,
+              titles: noTitles,
             })
             holds(
               `change-page-task-${name}:${g + 1}:1`,
@@ -489,6 +493,7 @@ test('counts what the row of a group and of a task uses up of a layout, whatever
               key: name,
               open: !open,
               timed,
+              titles: noTitles,
             })
             assert.equal(
               most,
@@ -526,7 +531,12 @@ test('counts a task for no less than its row uses up, also with a text just shor
           const key = `change-page-task-long:${g + 1}:${i + 1}`
           const row = drawn.find((node) => node.key === key)
           const uses = row ? weightOf(row) : Number.POSITIVE_INFINITY
-          const count = taskNodes(it, { key: 'long', open, timed }).nodes
+          const count = taskNodes(it, {
+            key: 'long',
+            open,
+            timed,
+            titles: noTitles,
+          }).nodes
           return count < uses ? [`${key}: ${count} for ${uses}`] : []
         })
       )

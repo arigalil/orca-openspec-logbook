@@ -975,6 +975,7 @@ test('names the workspace it read for in every answer, and null when Orca focuse
           await worker.request('openspec.timing', { key: 'gone' }),
           await worker.request('openspec.events', { key: 'add-scan' }),
           await worker.request('openspec.events', { key: 'gone' }),
+          await worker.request('openspec.scenarios', { key: 'add-scan' }),
           await worker.request('openspec.document', {
             key: 'gone',
             document: 'proposal',
@@ -991,6 +992,7 @@ test('names the workspace it read for in every answer, and null when Orca focuse
         ['no-log', wt],
         ['events', wt],
         ['no-log', wt],
+        ['scenarios', wt],
         ['no-document', wt],
       ])
       // Nowhere to read from, for each reason: every request names what it found focused.
@@ -1009,6 +1011,7 @@ test('names the workspace it read for in every answer, and null when Orca focuse
         const ofChange = [
           await worker.request('openspec.timing', { key: 'add-scan' }),
           await worker.request('openspec.events', { key: 'add-scan' }),
+          await worker.request('openspec.scenarios', { key: 'add-scan' }),
           await worker.request('openspec.document', {
             key: 'add-scan',
             document: 'design',
@@ -1625,6 +1628,7 @@ test('[X7PtLPQra7udZk05hjhyMq] [e1dOzb1MLHMzOHFYAVC4Zl] [FfpsHb7AaKAKBabgAXxP4x]
       for (const request of [
         'openspec.timing',
         'openspec.events',
+        'openspec.scenarios',
         'openspec.document',
         'openspec.openDocument',
       ] as const)
@@ -1715,12 +1719,65 @@ async function pathsUsed(use: () => Promise<void>): Promise<string[]> {
   return paths
 }
 
+// panel-data, "Reading one change's scenarios"
+
+test('[5BdjDmx6rvUhl9OCT9cyB0] answers openspec.scenarios for a name outside the changes with none, and reads no file', async () => {
+  const spec =
+    '## Requirements\n### Requirement: Scan\n#### Scenario: [SCAN-1] One\n- **WHEN** a'
+  const tasks = '- [ ] 1.1 Test it ([SCAN-1]).'
+  await withWorktree(
+    {
+      'openspec/changes/add-scan/tasks.md': tasks,
+      // What a key could reach if it were joined into a path.
+      'openspec/changes/archive/tasks.md': tasks,
+      'openspec/specs/tasks.md': tasks,
+      'openspec/specs/scan/spec.md': spec,
+    },
+    async (path) => {
+      const worker = await mountOn(path)
+      const read = async (key: string) => {
+        let answer: unknown
+        const used = await pathsUsed(async () => {
+          answer = await worker.request('openspec.scenarios', { key })
+        })
+        return { answer, files: used.filter((file) => file.endsWith('.md')) }
+      }
+      const found = await read('add-scan')
+      assert.deepEqual(found.answer, {
+        kind: 'scenarios',
+        scenarios: [
+          {
+            id: 'SCAN-1',
+            capability: 'scan',
+            requirement: 'Scan',
+            title: 'One',
+            text: '- **WHEN** a',
+          },
+        ],
+        workspaceId: wt,
+      })
+      assert.ok(found.files.length > 0, 'the calls are seen')
+      for (const key of ['../specs', 'archive', 'archive/..', '.', ''])
+        assert.deepEqual(
+          await read(key),
+          {
+            answer: { kind: 'scenarios', scenarios: [], workspaceId: wt },
+            files: [],
+          },
+          key
+        )
+      await worker.deactivate()
+    }
+  )
+})
+
 // sessions, "A session's messages", and sidebar-panel, "Reading the worktree"
 test("[VSG8baAn62mlPmpMvEfiI8] [DPtXGm13lIPjNSHsdmJHB1] reads nothing outside the worktree's `openspec` folder, such as a chat's saved transcript, and changes no file", async () => {
   const log = 'openspec/changes/add-scan/timing.jsonl'
   const files = {
     ...withDocuments,
     [log]: logOf(10, 'aaaaaaaa'),
+    'openspec/changes/add-scan/tasks.md': '- [ ] 1.1 Test it ([SCAN-1]).',
     'README.md': '# App',
   }
   await withWorktree(files, async (path) => {
@@ -1738,6 +1795,7 @@ test("[VSG8baAn62mlPmpMvEfiI8] [DPtXGm13lIPjNSHsdmJHB1] reads nothing outside th
       await worker.request('openspec.chats')
       await worker.request('openspec.timing', { key })
       await worker.request('openspec.events', { key })
+      await worker.request('openspec.scenarios', { key })
       for (const [document] of documents)
         await worker.request('openspec.document', { key, document })
     })

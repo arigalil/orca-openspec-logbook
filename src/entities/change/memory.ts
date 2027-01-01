@@ -7,7 +7,8 @@ import { dataSource } from './source'
  * What the panel remembers of one change, from the person's own presses alone: whether they showed
  * (true) or hid (false) its details, the groups they opened (true) or collapsed (false), by
  * `<title>\n<index>` (the index among the groups of that title, from 0), the tasks showing their
- * details, by `<n>:<i>`, the ith task of the nth shown group, from 1, the view chosen in its artifact
+ * details, by `<n>:<i>`, the ith task of the nth shown group, from 1, the scenarios they opened under a task, by
+ * `<n>:<i>:<id>`, the task's place and the scenario's ID, the view chosen in its artifact
  * strip, by the entry's id (`tasks`, `log` or `artifacts`), the artifact chosen in its Artifacts row,
  * by its id, such as `design`, the entry chosen in its Log row (`log`), the phases of its Spent view they opened (true) or collapsed
  * (false), by name, '' for the lines before its first phase, the branches of that view's footer they
@@ -16,7 +17,8 @@ import { dataSource } from './source'
  * the same, and its decisions, by their section's `<title>\n<index>`, then `\n` and their own, which no title can be
  * taken for, as none holds a line break.
  * A choice the person never made has no
- * entry, so the change and its groups follow the current change and the current group, its view is
+ * entry, so the change and its groups follow the current change and the current group, its tasks' scenarios are
+ * collapsed, its view is
  * Tasks, its artifact the first it can show, its Log row's entry Spent, its phases follow the phase that started last, its
  * footer's branches are collapsed, and its proposal's and its design's sections open, and
  * the design's decisions collapsed. A
@@ -26,6 +28,7 @@ export type ChangeMemory = {
   details?: boolean
   groups?: Readonly<Record<string, boolean>>
   tasks?: readonly string[]
+  scenarios?: readonly string[]
   view?: string
   artifact?: string
   log?: LogView
@@ -158,6 +161,7 @@ function compact({
   details,
   groups,
   tasks,
+  scenarios,
   view,
   artifact,
   log,
@@ -170,6 +174,7 @@ function compact({
     ...(details === undefined ? {} : { details }),
     ...(groups && Object.keys(groups).length > 0 ? { groups } : {}),
     ...(tasks && tasks.length > 0 ? { tasks } : {}),
+    ...(scenarios && scenarios.length > 0 ? { scenarios } : {}),
     ...(view ? { view } : {}),
     ...(artifact ? { artifact } : {}),
     ...(log ? { log } : {}),

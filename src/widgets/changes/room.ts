@@ -17,20 +17,27 @@ export const mostInLayout = 5000
 export const pageNodes = 200
 
 /**
- * What a row may say before it counts for more than its nodes, and what counts for a node past that. Orca also limits a
- * layout's size: to 512 KiB, with a byte for each character of a text or a property, and to 640 KiB in UTF-8, with the
- * elements' keys. That is 104 characters and 131 bytes for each of `mostInLayout` nodes, and what a row's elements are
- * made of leaves at least this much of it to what the row says. The second limit is on the message that brings Orca the
- * layout. The test kit and `orca plugin check` don't know it, so tests measure it with `weightOf` (src/testing/).
+ * What a row may say before it counts for more than its nodes, by the kind of row, and what counts for a node past that.
+ * Orca also limits a layout's size: to 512 KiB, with a byte for each character of a text or a property, and to 640 KiB
+ * in UTF-8, with the elements' keys. That is 104 characters and 131 bytes for each of `mostInLayout` nodes, and what a
+ * row's elements are made of leaves at least this much of it to what the row says: less in a `line`, a muted one alone
+ * (see `mutedLine`), and in a `title`, a branch with nothing after its title, such as a scenario's, as these have fewer.
+ * The second limit is on the message that brings Orca the layout. The test kit and `orca plugin check` don't know it, so
+ * tests measure it with `weightOf` (src/testing/).
  */
-const freeLength = { characters: 400, bytes: 490 }
+const freeLength = {
+  leaf: { characters: 400, bytes: 490 },
+  branch: { characters: 400, bytes: 490 },
+  line: { characters: 200, bytes: 220 },
+  title: { characters: 180, bytes: 140 },
+}
 const nodeLength = { characters: 100, bytes: 128 }
 
 /**
  * How often the change's key stands in the keys of a row's elements, at most: of a leaf's, and of a branch's with those
  * of what it draws around the rows under it while it is open.
  */
-const keysPerRow = { leaf: 3, branch: 9 }
+const keysPerRow = { leaf: 3, branch: 9, line: 1, title: 5 }
 
 const utf8 = new TextEncoder()
 
@@ -55,9 +62,10 @@ export function rowNodes({
     (sum, text) => sum + utf8.encode(text).length,
     keysPerRow[row] * utf8.encode(key).length
   )
+  const free = freeLength[row]
   const over = Math.max(
-    (characters - freeLength.characters) / nodeLength.characters,
-    (bytes - freeLength.bytes) / nodeLength.bytes
+    (characters - free.characters) / nodeLength.characters,
+    (bytes - free.bytes) / nodeLength.bytes
   )
   return nodes + Math.max(0, Math.ceil(over))
 }
@@ -99,8 +107,9 @@ export const pageRoom = (): number =>
 
 /**
  * A branch of a view's tree (see `treeNode`), in the nodes it takes at most: its `own` row, and each of the `rows`
- * under it, none while it is collapsed. `most` is what a row may take after one press on it, as with its details shown,
- * if more than now. A branch that is `first` gets its room before the others.
+ * under it, none while it is collapsed. `most` is what a row may ever take, as with its details shown and all under them
+ * open, if more than now: no press on the row changes it, or the next one could take the row away. A branch that is
+ * `first` gets its room before the others.
  */
 export type Branch = {
   own: number

@@ -14,6 +14,7 @@ import type {
   DocumentId,
   HookState,
   PluginOrigin,
+  ScenariosAnswer,
   TaskGroup,
   VersionsAnswer,
 } from './shared/openspec'
@@ -578,13 +579,21 @@ const unreadDocument = (document: DocumentId): CheckScenario => ({
 
 /**
  * A view of the sample change keyed `key`, on its page, which shows at once (see `sampleDocument`): its `log` view, or,
- * without one, its tasks. With `rowAmount`, once the person had rows show that.
+ * without one, its tasks, with the details of `tasks` shown and `scenarios` open under them (see `ChangeMemory`). With
+ * `rowAmount`, once the person had rows show that.
  */
 const samplePage = (
   key: string,
-  { log, rowAmount }: { log?: LogView; rowAmount?: RowAmount }
+  {
+    log,
+    rowAmount,
+    ...opened
+  }: {
+    log?: LogView
+    rowAmount?: RowAmount
+  } & Pick<ChangeMemory, 'tasks' | 'scenarios'>
 ): CheckScenario => {
-  const changes = { [key]: log ? { view: 'log', log } : {} }
+  const changes = { [key]: { ...(log ? { view: 'log', log } : {}), ...opened } }
   const tab = key.startsWith('archive/') ? 'archived' : 'active'
   const scope = { changes, tab, page: key }
   const memory = { scopes: { sample: scope }, recent: ['sample'] }
@@ -598,9 +607,20 @@ const samplePage = (
 }
 
 /**
+ * The event that focuses the workspace "main" on `branch`. Another one, for a page that shows already, has the panel
+ * read the worktree again, and with it what that page shows, as a check has no heartbeat.
+ */
+const onBranch = (branch: string) => {
+  const payload = focus('workspace-main')
+  return {
+    event: 'workspace.changed' as const,
+    payload: { context: payload.context && { ...payload.context, branch } },
+  }
+}
+
+/**
  * The Events view of a worktree's change with a log of 1,000 lines, over the longest footer: the worker sends the 500
- * latest, and the page shows as many of them as a layout takes. Its branch changes once it shows, which has the panel
- * read the worktree again, and with it the events, as a check has no heartbeat.
+ * latest, and the page shows as many of them as a layout takes, once they are read (see `onBranch`).
  */
 const longEvents = (): CheckScenario => {
   const name = 'rewrite-the-importer'
@@ -624,13 +644,6 @@ const longEvents = (): CheckScenario => {
     changes: { [name]: { view: 'log', log: 'events' } },
     page: name,
   }
-  const on = (branch: string) => {
-    const payload = focus('workspace-main')
-    return {
-      event: 'workspace.changed' as const,
-      payload: { context: payload.context && { ...payload.context, branch } },
-    }
-  }
   return {
     persisted: {
       plugin: {
@@ -642,7 +655,7 @@ const longEvents = (): CheckScenario => {
         },
       },
     },
-    events: [on('main'), on('importer')],
+    events: [onBranch('main'), onBranch('importer')],
     requests: {
       'openspec.mode': { dev: true, version: '0.5.0' },
       'openspec.versions': versions('0.5.0'),
@@ -664,6 +677,94 @@ const longEvents = (): CheckScenario => {
       'openspec.chats': longest,
     },
   }
+}
+
+/**
+ * The Tasks view of a worktree's change, the details of its first task shown, whose `text` names scenarios, those with
+ * the IDs `open` open. The panel asks for them as the page opens: with an `answer`, it was given or thrown, and without
+ * one, they are still being read.
+ */
+const scenariosPage = ({
+  text,
+  answer,
+  open = [],
+  chats = chatsAnswer([]),
+}: {
+  text: string
+  answer?: () => ScenariosAnswer
+  open?: readonly string[]
+  chats?: ChatsAnswer
+}): CheckScenario => {
+  const name = 'read-the-specs'
+  const left = { tasks: ['1:1'], scenarios: open.map((id) => `1:1:${id}`) }
+  const tasks = [task('1.1', false, text), task('1.2', false)]
+  return {
+    persisted: {
+      plugin: {
+        dataSource: 'worktree',
+        sessions: { open: true, earlier: true },
+        memory: {
+          scopes: {
+            'worktree:workspace-main': {
+              changes: { [name]: left },
+              page: name,
+            },
+          },
+          recent: ['worktree:workspace-main'],
+        },
+      },
+    },
+    events: [onBranch('main')],
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0'),
+      'openspec.changes': {
+        kind: 'changes',
+        changes: [change(name, [group('1. Specs', ...tasks)])],
+      },
+      'openspec.chats': chats,
+      // The panel drops an answer for another worktree and goes on waiting for its own, which the check would wait for.
+      'openspec.scenarios': answer ?? {
+        kind: 'scenarios',
+        scenarios: [],
+        workspaceId: 'workspace-other',
+      },
+    },
+  }
+}
+
+/** That page for a task that names two scenarios: until they are read, or, with `error`, once they couldn't be for that. */
+const unreadScenarios = (error?: string): CheckScenario =>
+  scenariosPage({
+    text: 'Parse a spec into its requirements and their scenarios.\nVerify with tests on [SPEC-1] and [SPEC-2].',
+    ...(error
+      ? {
+          answer: () => {
+            throw new Error(error)
+          },
+        }
+      : {}),
+  })
+
+/**
+ * That page for a task that names 1,000 scenarios, two of them open, over the longest footer: as many show as a layout
+ * takes under one task, and a line counts the others.
+ */
+const manyScenarios = (): CheckScenario => {
+  const scenarios = Array.from({ length: 1000 }, (_, i) => ({
+    id: `SPEC-${i + 1}`,
+    capability: 'specs',
+    requirement: `Step ${Math.floor(i / 20) + 1} of the plan`,
+    title: `Part ${i + 1} of a spec`,
+    text: '- **GIVEN** a spec with that part\n- **WHEN** the panel reads it\n- **THEN** the part shows',
+  }))
+  const ids = scenarios.map(({ id }) => id)
+  return scenariosPage({
+    text: `Read every part of a spec (${ids.map((id) => `[${id}]`).join(', ')}).`,
+    answer: () => ({ kind: 'scenarios', scenarios }),
+    open: ids.slice(0, 2),
+    chats: longest,
+  })
 }
 
 /**
@@ -779,6 +880,22 @@ export default defineCheck({
   'tasks on a page, no log': samplePage('add-data-worker', {
     rowAmount: 'time',
   }),
+  // Two requirements, and among their scenarios one whose title takes two lines at 280px.
+  'scenarios of a task': samplePage('add-data-worker', { tasks: ['2:4'] }),
+  // The one open has a code block among its steps.
+  'scenarios of a task, one open': samplePage('add-data-worker', {
+    tasks: ['2:4'],
+    scenarios: ['2:4:FAIL-1'],
+  }),
+  // Its text has the title of its scenario in place of an ID, in yellow.
+  'scenarios of a task, named in its text': samplePage('add-data-worker', {
+    tasks: ['3:5'],
+  }),
+  'scenarios of a task, not read yet': unreadScenarios(),
+  'scenarios of a task, read failed': unreadScenarios(
+    "EACCES: permission denied, open 'openspec/specs/change-page/spec.md'"
+  ),
+  'scenarios of a task, more than fit': manyScenarios(),
   'time on a page, busy times': samplePage('show-change-time', {
     log: 'spent',
     rowAmount: 'time',
@@ -842,6 +959,13 @@ export default defineCheck({
     page: 'show-change-time',
     rowAmount: 'time',
   }),
+  'readme, scenarios': picture({
+    page: 'add-data-worker',
+    changes: {
+      'add-data-worker': { tasks: ['2:1'], scenarios: ['2:1:READ-1'] },
+    },
+    open: false,
+  }),
   'readme, spent': picture({
     page: 'show-change-time',
     changes: { 'show-change-time': { view: 'log', log: 'spent' } },
@@ -902,6 +1026,18 @@ export default defineCheck({
   'listing, design': picture({
     page: 'add-data-worker',
     changes: { 'add-data-worker': { view: 'artifacts', artifact: 'design' } },
+    open: false,
+  }),
+  'listing, requirements': picture({
+    page: 'add-data-worker',
+    changes: { 'add-data-worker': { tasks: ['2:4'] } },
+    open: false,
+  }),
+  'listing, scenarios': picture({
+    page: 'add-data-worker',
+    changes: {
+      'add-data-worker': { tasks: ['2:1'], scenarios: ['2:1:READ-1'] },
+    },
     open: false,
   }),
   'listing, sessions': picture({ earlier: true }),

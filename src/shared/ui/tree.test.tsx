@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
+import type { Tone } from 'orca'
 import { Box } from 'orca'
 import type { TreeSnapshot } from 'orca/testing'
 import { assert, mount, test } from 'orca/testing'
-import { boxes, doneMark, nodes } from '../../testing'
-import { childInset, type LeafMark, treeNode } from './tree'
+import { boxes, doneMark, nodes, sizeOf } from '../../testing'
+import { childInset, type LeafMark, nameNodes, treeNode } from './tree'
 
 test("starts a child's lead under its parent's label: a chevron 10px before it, a mark 1px, never before the edge", () => {
   assert.equal(
@@ -306,6 +307,90 @@ test("draws a leaf's text in medium weight only where that is asked for", async 
     [false, 'medium'],
     [true, 'regular'],
   ])
+})
+
+test('draws the names that a wrapped text has in quotes in medium weight, one with a tone in that and with its quotes, each for 3 nodes more, and all else as it was', async () => {
+  const names = new Map<string, Tone>([
+    ['Over costs', 'neutral'],
+    ['Over costs (old)', 'neutral'],
+    ['"a" first', 'neutral'],
+    ['a.b', 'neutral'],
+    ['', 'warning'],
+    ['No list', 'warning'],
+  ])
+  /**
+   * The lines that the leaf draws for `text`, with medium text in `<m>`, or in the name of its tone, such as `<warning>`,
+   * and muted text in `<muted>`, and its nodes.
+   */
+  const draw = async (text: string, standOut?: ReadonlyMap<string, Tone>) => {
+    const view = await mount(() => (
+      <Box>
+        {treeNode({
+          key: 'leaf',
+          lead: { mark: { kind: 'blank' } },
+          prefix: '1.1',
+          inlinePrefix: true,
+          text,
+          wrap: { key: 'wrap', after: '6m', names: standOut },
+        })}
+      </Box>
+    ))
+    assert.deepEqual([view.errors, view.warnings], [[], []])
+    const short = (node: TreeSnapshot | string): string => {
+      if (typeof node === 'string') return node
+      const inner = (node.children ?? []).map(short).join('')
+      const { weight, tone = 'm', muted } = node.props ?? {}
+      if (weight === 'medium') return `<${tone}>${inner}</${tone}>`
+      return muted ? `<muted>${inner}</muted>` : inner
+    }
+    const column = nodes(view).find(({ key }) => key === 'wrap')
+    const lines = boxes(column?.children).map(short)
+    const row = nodes(view).find(({ key }) => key === 'leaf')
+    const count = row ? sizeOf(row) : 0
+    await view.unmount()
+    return { lines, count }
+  }
+  for (const [text, bold] of [
+    // Between marks of any kind, one after another too.
+    ['See "Over costs".', 'See "<m>Over costs</m>".'],
+    [
+      `“Over costs”, «Over costs», 「Over costs」 and 'Over costs'`,
+      `“<m>Over costs</m>”, «<m>Over costs</m>», 「<m>Over costs</m>」 and '<m>Over costs</m>'`,
+    ],
+    ['"Over costs""Over costs"', '"<m>Over costs</m>""<m>Over costs</m>"'],
+    // All of a name, with any sign in it.
+    ['"Over costs (old)"', '"<m>Over costs (old)</m>"'],
+    ['""a" first"', '"<m>"a" first</m>"'],
+    ['"a.b" or "axb"', '"<m>a.b</m>" or "axb"'],
+    // Nothing without quotes on both sides, or that goes on.
+    ['Over costs", "Over costs', 'Over costs", "Over costs'],
+    ['"Over costs and more", ""', '"Over costs and more", ""'],
+    // One with a tone takes its quotes along, but none that the name before it took.
+    [
+      'See "No list", “No list”',
+      'See <warning>"No list"</warning>, <warning>“No list”</warning>',
+    ],
+    [
+      '"No list""Over costs"',
+      '<warning>"No list"</warning>"<m>Over costs</m>"',
+    ],
+    ['"Over costs"No list"', '"<m>Over costs</m><warning>"No list"</warning>'],
+    [
+      '"No list"No list"',
+      '<warning>"No list"</warning><warning>No list"</warning>',
+    ],
+    ['No list", "No list', 'No list", "No list'],
+    // In any line.
+    ['One\n\n  "a.b"\n"a.b"', 'One\n  "<m>a.b</m>"\n"<m>a.b</m>"'],
+  ]) {
+    const { lines, count } = await draw(text, names)
+    const drawn = `<muted>1.1</muted> ${bold}<muted>\u00a0·\u00a06m</muted>`
+    assert.deepEqual(lines, drawn.split('\n'))
+    const plain = await draw(text)
+    assert.equal(/<(m|warning)>/.test(plain.lines.join()), false)
+    const marks = bold.split(/<(?:m|warning)>/).length - 1
+    assert.equal(count, plain.count + nameNodes * marks, text)
+  }
 })
 
 test('[mEZTOUzyTM4zQyPkB7do6i] ends a line at its prefix where it has no text, or at what comes after it', async () => {

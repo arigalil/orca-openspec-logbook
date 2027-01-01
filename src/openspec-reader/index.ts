@@ -6,6 +6,7 @@ export {
   readDocument,
   readEvents,
   readerMemory,
+  readScenarios,
   readTiming,
 } from './scan'
 export type { SessionsMemory } from './sessions'

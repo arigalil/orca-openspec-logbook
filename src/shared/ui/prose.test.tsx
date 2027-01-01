@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import type { Tone } from 'orca'
 import { Box } from 'orca'
 import type { TestPanel, TreeSnapshot } from 'orca/testing'
 import { assert, mount, test } from 'orca/testing'
@@ -9,10 +10,10 @@ import { markWidth } from './tree'
 
 type Drawn = TreeSnapshot | string
 
-/** Mounts `blocks` alone, `inset` in, and gives their rows. */
-async function draw(blocks: readonly ProseBlock[]) {
+/** Mounts `blocks` alone, 10px in, their keywords in `keywordTone`, and gives their rows. */
+async function draw(blocks: readonly ProseBlock[], keywordTone?: Tone) {
   const view = await mount(() => (
-    <Box gap="none">{prose({ key: 'p', blocks, inset: 10 })}</Box>
+    <Box gap="none">{prose({ key: 'p', blocks, inset: 10, keywordTone })}</Box>
   ))
   assert.deepEqual([view.errors, view.warnings], [[], []])
   return { view, rows: rowsOf(view) }
@@ -30,8 +31,8 @@ function rowsOf(view: TestPanel): Map<string, TreeSnapshot> {
 }
 
 /**
- * A drawn text in short: bold text in `<b>`, in the danger tone in `<danger>`, medium text in `<i>`, code in `<c>`, a code
- * block in `<pre>`, and a bullet, an image, as •.
+ * A drawn text in short: bold text in `<b>`, text in a tone in that one's name, such as `<danger>`, medium text in `<i>`,
+ * code in `<c>`, a code block in `<pre>`, and a bullet, an image, as •.
  */
 function short(node: Drawn | undefined): string {
   if (node === undefined || typeof node === 'string') return node ?? ''
@@ -39,7 +40,8 @@ function short(node: Drawn | undefined): string {
   if (node.type === 'Image') return '•'
   if (node.type === 'Code') return `<c>${inner}</c>`
   if (node.type === 'CodeView') return `<pre>${node.props?.code}</pre>`
-  if (node.props?.tone === 'danger') return `<danger>${inner}</danger>`
+  const tone = node.props?.tone
+  if (tone) return `<${tone}>${inner}</${tone}>`
   if (node.props?.weight === 'medium') return `<i>${inner}</i>`
   return node.props?.weight === 'semibold' ? `<b>${inner}</b>` : inner
 }
@@ -377,6 +379,61 @@ test('[RgWHRe9WkfSZyaUF66rdiL] draws a bold BREAKING in the danger tone, with th
 })
 
 // change-page, "Other Markdown in a proposal"
+
+test('draws the bold text that an item starts with in the tone for keywords, and no other', async () => {
+  const blocks: ProseBlock[] = [
+    { kind: 'text', spans: [{ text: 'Note', bold: true }] },
+    { kind: 'heading', spans: [{ text: 'Steps' }] },
+    {
+      kind: 'list',
+      items: [
+        {
+          spans: [
+            { text: 'WHEN', bold: true },
+            { text: ' it ' },
+            { text: 'shows', bold: true },
+          ],
+          under: [
+            {
+              kind: 'list',
+              items: [{ spans: [{ text: 'First', bold: true }], under: [] }],
+            },
+          ],
+        },
+        {
+          spans: [{ text: 'then', em: true }, { text: ' it ends' }],
+          under: [],
+        },
+        { spans: [{ text: 'BREAKING', bold: true }], under: [] },
+      ],
+    },
+  ]
+  const drawn = async (tone?: Tone) => {
+    const { view, rows } = await draw(blocks, tone)
+    const texts = [...rows.values()].map((row) => rowShort(row).at(-1))
+    // Bold too, which the short form of a text in a tone doesn't say.
+    assert.equal(view.find({ text: 'WHEN' })?.props.weight, 'semibold')
+    await view.unmount()
+    return texts
+  }
+  const others = [
+    '<b>First</b>',
+    '<i>then</i> it ends',
+    '<danger>BREAKING</danger>',
+  ]
+  assert.deepEqual(await drawn('warning'), [
+    '<b>Note</b>',
+    '<b>Steps</b>',
+    '<warning>WHEN</warning> it <b>shows</b>',
+    ...others,
+  ])
+  assert.deepEqual(await drawn(), [
+    '<b>Note</b>',
+    '<b>Steps</b>',
+    '<b>WHEN</b> it <b>shows</b>',
+    ...others,
+  ])
+})
 
 test("[hVdLnpZoh2oDuDTfbT9Ji4] [tmaPfCHFKA8MPIDD8jPOJp] hands Markdown to Orca's component, between the rows around it", async () => {
   const table = '| a | b |\n| - | - |\n| 1 | 2 |'

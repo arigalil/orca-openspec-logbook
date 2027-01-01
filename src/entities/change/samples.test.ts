@@ -2,9 +2,11 @@ import { assert, test } from 'orca/testing'
 import {
   type Change,
   costOf,
+  idsIn,
   parseDesign,
   parseProposal,
   splitArchiveName,
+  withoutIds,
 } from '../../shared/openspec'
 import { pinTimeZone } from '../../testing'
 import { changeKey } from './keys'
@@ -12,6 +14,7 @@ import { archivedDayText, changeTimeText } from './labels'
 import { sampleDesigns } from './sample-designs'
 import { sampleEvents } from './sample-events'
 import { sampleProposals } from './sample-proposals'
+import { sampleScenarios } from './sample-scenarios'
 import {
   sampleArchivedChanges,
   sampleChanges,
@@ -257,6 +260,62 @@ test('[CMleGSCcUuxH3jMgsxfvVN] [lCtHLOmG4Ha5C8vBCyjKMz] every sample change whos
       titles.some((title) => title.startsWith(`${number}. `)),
       `${name}: decision ${number}`
     )
+  }
+})
+
+// panel-data, "Sample changes' scenarios"
+
+test("[aRQ31hnoNhpRS8njM4zmom] the sample changes' tasks and scenarios hold each way in which IDs and scenarios show", () => {
+  const tasks = sampleChanges.flatMap((change) => {
+    const scenarios = sampleScenarios[changeKey(change)] ?? []
+    const byId = new Map(scenarios.map((it) => [it.id, it]))
+    const titles = new Map(scenarios.map(({ id, title }) => [id, title]))
+    return change.taskGroups.flatMap((group) =>
+      group.tasks.map(({ text }) => {
+        const ids = idsIn(text)
+        const named = ids.flatMap((id) => byId.get(id) ?? [])
+        return { ids, named, shown: withoutIds(text, titles) }
+      })
+    )
+  })
+  const all = Object.values(sampleScenarios).flat()
+  const looks = {
+    'a task that names scenarios of two requirements': tasks.some(
+      ({ named }) => new Set(named.map((it) => it.requirement)).size === 2
+    ),
+    'a task with an ID inside a sentence': tasks.some(({ named, shown }) =>
+      named.some(({ title }) => shown.includes(` "${title}"`))
+    ),
+    'a task with an ID of no scenario': tasks.some(({ ids, named, shown }) =>
+      ids.some(
+        (id) =>
+          /^[A-Z]+-\d+$/.test(id)
+          && !named.some((it) => it.id === id)
+          && shown.includes(`[${id}]`)
+      )
+    ),
+    'a task that names none': tasks.some(({ ids }) => ids.length === 0),
+    'a scenario with code in its steps': all.some(({ text }) =>
+      /^- .*[^`]`[^`]+`/m.test(text)
+    ),
+    // About 35 characters fit on a line at 280px.
+    'a title of two lines': all.some(({ title }) => title.length > 45),
+    'a scenario without steps': all.some(({ text }) => text === ''),
+  }
+  for (const [look, shows] of Object.entries(looks)) assert.ok(shows, look)
+})
+
+test('each sample scenario is one that a task of its change names, by an ID of its own', () => {
+  for (const [key, scenarios] of Object.entries(sampleScenarios)) {
+    const change = sampleChanges.find((it) => changeKey(it) === key)
+    const named = new Set(
+      change?.taskGroups.flatMap(({ tasks }) =>
+        tasks.flatMap(({ text }) => idsIn(text))
+      )
+    )
+    const ids = scenarios.map(({ id }) => id)
+    assert.equal(new Set(ids).size, ids.length, `${key}: each ID once`)
+    for (const id of ids) assert.ok(named.has(id), `${key}: ${id}`)
   }
 })
 

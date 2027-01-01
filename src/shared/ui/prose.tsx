@@ -1,4 +1,4 @@
-import type { OrcaNode } from 'orca'
+import type { OrcaNode, Tone } from 'orca'
 import { Box, Code, CodeView, env, Image, Markdown, Text } from 'orca'
 import { indent } from './layout'
 import { childInset, markWidth } from './tree'
@@ -104,10 +104,13 @@ function spanNodes(spans: readonly ProseSpan[]): OrcaNode[] {
 const isBreaking = (spans: readonly ProseSpan[]) =>
   spans.some(({ text, code }) => !code && /\bBREAKING\b/.test(text))
 
-/** One 12px text of `spans`, whole, which wraps; `bold` all through for a heading. */
+/**
+ * One 12px text of `spans`, whole, which wraps; `bold` all through for a heading. Bold text that it starts with is in
+ * `keywordTone`, when given.
+ */
 function spansText(
   spans: readonly ProseSpan[],
-  { bold }: { bold: boolean }
+  { bold = false, keywordTone }: { bold?: boolean; keywordTone?: Tone }
 ): OrcaNode {
   if (bold) {
     return (
@@ -118,14 +121,13 @@ function spansText(
   }
   return (
     <Text size="xs">
-      {runs(spans).flatMap((run) => {
+      {runs(spans).flatMap((run, index) => {
         if (run.weight === undefined) return spanNodes(run.spans)
-        const tone =
-          run.weight === 'semibold' && isBreaking(run.spans)
-            ? { tone: 'danger' as const }
-            : {}
+        const isBold = run.weight === 'semibold'
+        const keyword = isBold && index === 0 ? keywordTone : undefined
+        const tone = isBold && isBreaking(run.spans) ? 'danger' : keyword
         return [
-          <Text size="xs" weight={run.weight} {...tone}>
+          <Text size="xs" weight={run.weight} {...(tone ? { tone } : {})}>
             {spanNodes(run.spans)}
           </Text>,
         ]
@@ -189,6 +191,9 @@ function proseRow({
  * - a code block, as Orca draws code (see `codeView`);
  * - anything else as Orca's Markdown draws it, in 14px text, a size that Orca lets nobody change.
  *
+ * With `keywordTone`, bold text that an item starts with is in that tone, such as the "WHEN" of a scenario's step, but not
+ * in the lists under an item.
+ *
  * Keys: `<key>:<n>` for the row of the nth block, from 1, `<key>:<n>:<i>` for that of the ith item of a list, and
  * `<key>:<n>:<i>:<m>`, and so on, for the mth block under that item.
  */
@@ -196,10 +201,12 @@ export function prose({
   key,
   blocks,
   inset,
+  keywordTone,
 }: {
   key: string
   blocks: readonly ProseBlock[]
   inset: number
+  keywordTone?: Tone
 }): OrcaNode[] {
   return blocks.flatMap((block, index) => {
     const at = `${key}:${index + 1}`
@@ -237,7 +244,7 @@ export function prose({
         key: `${at}:${i + 1}`,
         inset: markInset,
         lead: start === undefined ? bullet() : number(start + i, leadWidth),
-        body: spansText(spans, { bold: false }),
+        body: spansText(spans, { keywordTone }),
       }),
       ...prose({
         key: `${at}:${i + 1}`,

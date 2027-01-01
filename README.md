@@ -103,6 +103,25 @@ How far along is it, and what comes next?
 
 [More details](docs/manual.md#follow-one-change)
 
+### Check a task against your specs
+
+What does this task have to get right?
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/manual/scenarios-light.png">
+  <img src="images/manual/scenarios-dark.png" width="350" alt="A task in full on a change's page, and under its text the title of a requirement and two of its scenarios, one of them open to its steps">
+</picture>
+</p>
+
+1. A task in full, once you pressed its **+**.
+2. The requirement that the scenarios under it belong to.
+3. The scenarios that the task names. Open one to read its steps.
+
+For this, your scenarios need IDs, such as `[PAGE-1]`, and your tasks have to name them. OpenSpec does neither by itself, but [three rules](docs/manual.md#give-your-scenarios-ids) have your agent do both.
+
+[More details](docs/manual.md#the-scenarios-a-task-names)
+
 ### See where time and money went
 
 Which phase or task was the expensive one?

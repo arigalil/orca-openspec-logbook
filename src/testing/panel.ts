@@ -19,6 +19,7 @@ import type {
   ChatsAnswer,
   DocumentId,
   ListInput,
+  NamedScenario,
   TimingBreakdown,
   Unchanged,
 } from '../shared/openspec'
@@ -88,8 +89,8 @@ export async function mountCounting(
 /**
  * The requests for changes, their archive or their time that the panel sent the worker, in order: all but
  * `openspec.mode`, which each panel run sends (see `learnMode`), the About page's (see `aboutRequests`), the
- * footer's (see `chatRequests`), the documents' (see `documentRequests`), the events' (see `eventRequests`) and the
- * workspace's note's (see `noteRequests`).
+ * footer's (see `chatRequests`), the documents' (see `documentRequests`), the events' (see `eventRequests`), the
+ * scenarios' (see `scenarioRequests`) and the workspace's note's (see `noteRequests`).
  */
 export function changeRequests(
   host: MockHost
@@ -101,6 +102,7 @@ export function changeRequests(
     'openspec.chats',
     'openspec.document',
     'openspec.events',
+    'openspec.scenarios',
     'openspec.note',
   ]
   return (
@@ -140,6 +142,13 @@ export function chatRequests(host: MockHost): number {
 export function eventRequests(host: MockHost): string[] {
   return (host.callsOf('plugin.request') as { name: string; input?: unknown }[])
     .filter((call) => call.name === 'openspec.events')
+    .map((call) => (call.input as { key: string }).key)
+}
+
+/** The keys of the changes whose tasks' scenarios the panel asked the worker for, in order. */
+export function scenarioRequests(host: MockHost): string[] {
+  return (host.callsOf('plugin.request') as { name: string; input?: unknown }[])
+    .filter((call) => call.name === 'openspec.scenarios')
     .map((call) => (call.input as { key: string }).key)
 }
 
@@ -207,7 +216,8 @@ export async function mountChats(
  * again after the person left it there: `left` is what they chose for the change, `amount` what rows show at their end,
  * and `sessions` what of the Sessions footer shows, all of it unless given. The worktree has two more changes, "second"
  * and "third", and its `chats`, none unless given. The worker answers with `breakdown` for the change's time, which the
- * panel asks for on a heartbeat (see `withHeartbeats`).
+ * panel asks for on a heartbeat (see `withHeartbeats`), and with `scenarios` for those that its tasks name, or fails with
+ * that error.
  */
 export async function mountPage({
   item,
@@ -216,6 +226,7 @@ export async function mountPage({
   chats = chatsAnswer([]),
   sessions = { open: true, earlier: true },
   breakdown,
+  scenarios = [],
 }: {
   item: Change
   left?: ChangeMemory
@@ -223,6 +234,7 @@ export async function mountPage({
   chats?: ChatsAnswer
   sessions?: FooterChoice
   breakdown?: TimingBreakdown
+  scenarios?: NamedScenario[] | Error
 }): Promise<TestPanel> {
   const more = ['second', 'third'].map((name) => ({
     ...change(name, [group('1. Work', task('1.1', true), task('1.2', false))]),
@@ -237,6 +249,10 @@ export async function mountPage({
       'openspec.timing': breakdown
         ? { kind: 'timing', breakdown }
         : { kind: 'no-log' },
+      'openspec.scenarios': () => {
+        if (scenarios instanceof Error) throw scenarios
+        return { kind: 'scenarios', scenarios }
+      },
     },
   })
   const [key, scope] = [changeKey(item), 'worktree:workspace-main']
@@ -256,16 +272,24 @@ export async function mountPage({
 }
 
 /**
- * What the panel persists once the person chose the tab `tab`, or left open the page of the change
- * keyed `page`, among the changes of each of `scopes` (see `shownScope`): `'sample'`, or
+ * What the panel persists once the person chose the tab `tab`, left open the page of the change keyed `page`, or made
+ * the choices `changes`, by the change's key, among the changes of each of `scopes` (see `shownScope`): `'sample'`, or
  * `worktree:<workspaceId>`. Spread it into `persisted.plugin`.
  */
 export function scopeMemory(
-  { tab, page }: { tab?: 'active' | 'archived' | 'specs'; page?: string },
+  {
+    tab,
+    page,
+    changes = {},
+  }: {
+    tab?: 'active' | 'archived' | 'specs'
+    page?: string
+    changes?: Readonly<Record<string, ChangeMemory>>
+  },
   ...scopes: string[]
 ) {
   const scope = {
-    changes: {},
+    changes,
     ...(tab ? { tab } : {}),
     ...(page ? { page } : {}),
   }
@@ -467,6 +491,15 @@ export const look = (item: TreeSnapshot): unknown => {
 
 export const text = (view: TestPanel, testId: string) =>
   view.find({ testId })?.text
+
+/**
+ * Whether `item` is inside the element keyed `key`, by its path, which names all that it is in. An archived change's key
+ * has a slash, which the test kit writes in a path as `~1` since Orca 1.4.328, and before that as it is.
+ */
+export const isInside = (item: { path: string }, key: string): boolean =>
+  [key, key.replaceAll('~', '~0').replaceAll('/', '~1')].some((part) =>
+    item.path.includes(`/${part}/`)
+  )
 
 /**
  * What a change's page says that it is: its change's name, and after an archived change's the badge that follows it
@@ -966,7 +999,7 @@ export function count(view: TestPanel, testId: string) {
     box && [box.type, box.props.background, box.props.border, box.props.shrink],
     ...view
       .findAll({ type: 'Text' })
-      .filter((item) => item.path.includes(`/${testId}/`))
+      .filter((item) => isInside(item, testId))
       .map((item) => [
         item.text,
         item.props.size,
