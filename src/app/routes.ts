@@ -13,6 +13,7 @@ import { bareLayout, changeLayout, tabsLayout } from './layouts'
 import type { Tab } from './navigation'
 import {
   back,
+  goToAbout,
   open,
   openChange,
   showAbout,
@@ -61,6 +62,7 @@ export const routeTable: {
         state: changesList,
         onOpen: open,
         onShowArchived: () => showTab('archived'),
+        onShowAbout: goToAbout,
       }),
     }),
   archived: () =>
@@ -70,6 +72,7 @@ export const routeTable: {
         state: changesList,
         onOpen: open,
         onShowActive: () => showTab('active'),
+        onShowAbout: goToAbout,
       }),
     }),
   specs: () => tabsLayout({ tab: 'specs', ...specsPage() }),

@@ -1,5 +1,6 @@
 // Runs src/worker.ts's activate(orca) with the orca object Orca passes, over a mock host whose
 // focused workspace and workspace list each test sets, and folders made for the test.
+import { realpathSync, statSync } from 'node:fs'
 import {
   chmod,
   mkdir,
@@ -8,12 +9,18 @@ import {
   rm,
   stat,
   symlink,
+  utimes,
   writeFile,
 } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { env } from 'node:process'
+import { mock } from 'node:test'
+import { setImmediate } from 'node:timers/promises'
+import type { TestPanel } from 'orca/testing'
 import { assert, hostError, mockHost, mountWorker, test } from 'orca/testing'
+import type { Entry } from './session-timing'
+import type { Bookmark } from './session-timing/bookmark'
 import type {
   ArchiveAnswer,
   ChangesAnswer,
@@ -21,7 +28,31 @@ import type {
   ListInput,
   Unchanged,
 } from './shared/openspec'
-import { withWorktree } from './testing'
+import {
+  agentEvent,
+  answerTokens,
+  bash,
+  command,
+  ends,
+  focus,
+  headerEntries,
+  logLines,
+  minute,
+  mountPanel,
+  openPage,
+  pressAbout,
+  pressHeader,
+  runs,
+  save,
+  sent,
+  sessionFile,
+  sessionStart,
+  tasksText,
+  typed,
+  versions,
+  withWorktree,
+  writeEntries,
+} from './testing'
 import * as main from './worker'
 import { readMode, readOwnVersion } from './worker'
 
@@ -50,6 +81,24 @@ function row(id: string, path: string, hostId: string | null = 'local') {
 
 /** The id of the worktree most tests focus, which every answer about it names. */
 const wt = 'identity:app::wt'
+
+/**
+ * What `request` answers for a workspace, beside the changes it may hold. For one on this computer, the answer about the
+ * active changes says too that the plugin's own logging is off there.
+ */
+const bare = (
+  request: string,
+  kind: string,
+  workspaceId: string | null = wt
+) => ({
+  kind,
+  workspaceId,
+  ...(request === 'openspec.changes'
+  && kind !== 'no-worktree'
+  && kind !== 'remote'
+    ? { logging: 'off' }
+    : {}),
+})
 
 /** The worker over a host focused on `context`, listing `rows`. */
 function mountOver(context: unknown, rows: unknown[] = [], truncated = false) {
@@ -145,10 +194,10 @@ test('answers no-openspec when the worktree has no `openspec` folder', async () 
       row('identity:app::wt', path),
     ])
     for (const request of requests)
-      assert.deepEqual(await worker.request(request), {
-        kind: 'no-openspec',
-        workspaceId: wt,
-      })
+      assert.deepEqual(
+        await worker.request(request),
+        bare(request, 'no-openspec')
+      )
     await worker.deactivate()
   })
   // A file of that name is no folder either.
@@ -157,10 +206,10 @@ test('answers no-openspec when the worktree has no `openspec` folder', async () 
       row('identity:app::wt', path),
     ])
     for (const request of requests)
-      assert.deepEqual(await worker.request(request), {
-        kind: 'no-openspec',
-        workspaceId: wt,
-      })
+      assert.deepEqual(
+        await worker.request(request),
+        bare(request, 'no-openspec')
+      )
     await worker.deactivate()
   })
 })
@@ -205,9 +254,8 @@ test('[17a4ZmopwYHIMSpkspsWji] answers the changes of a worktree on this machine
         row('identity:app::wt', path),
       ])
       assert.deepEqual(unversioned(await worker.request('openspec.changes')), {
-        kind: 'changes',
+        ...bare('openspec.changes', 'changes'),
         changes: [],
-        workspaceId: wt,
       })
       await worker.deactivate()
     }
@@ -640,7 +688,7 @@ test('names each list it answers with a version, the same one while its folders 
         const have = versionOf(await worker.request(request))
         assert.deepEqual(
           await worker.request(request, { have }),
-          { kind: 'unchanged', workspaceId: wt },
+          bare(request, 'unchanged'),
           request
         )
       }
@@ -659,7 +707,7 @@ test('answers `unchanged` to the version of the list it would send again, and th
     for (const request of requests) {
       assert.deepEqual(
         await worker.request(request, { have: held[request] }),
-        { kind: 'unchanged', workspaceId: wt },
+        bare(request, 'unchanged'),
         request
       )
       // The other list's version, and texts that name no list.
@@ -707,10 +755,7 @@ test('answers the whole list under a new version once a folder of it reads diffe
     assert.notEqual(versionOf(after), before)
     assert.deepEqual(
       await worker.request('openspec.changes', { have: versionOf(after) }),
-      {
-        kind: 'unchanged',
-        workspaceId: wt,
-      }
+      bare('openspec.changes', 'unchanged')
     )
     assert.deepEqual(
       await worker.request('openspec.archive', { have: archive }),
@@ -732,9 +777,8 @@ test('answers the whole list under a new version once a folder of it reads diffe
       have: versionOf(after),
     })
     assert.deepEqual(unversioned(none), {
-      kind: 'changes',
+      ...bare('openspec.changes', 'changes'),
       changes: [],
-      workspaceId: wt,
     })
     assert.notEqual(versionOf(none), versionOf(after))
     await worker.deactivate()
@@ -760,7 +804,7 @@ test('[g0xOF13M7EefD5wHpfewYB] answers the list under a new version once an agen
     assert.notEqual(versionOf(after), before)
     assert.deepEqual(
       await worker.request('openspec.changes', { have: versionOf(after) }),
-      { kind: 'unchanged', workspaceId: wt },
+      bare('openspec.changes', 'unchanged'),
       'nothing new while the goal stays'
     )
     await worker.deactivate()
@@ -821,12 +865,12 @@ test('reads a list afresh when asked to, under a new version, and not the other 
       )
       assert.deepEqual(
         await worker.request(request, { have: versionOf(again) }),
-        { kind: 'unchanged', workspaceId: wt },
+        bare(request, 'unchanged'),
         request
       )
       assert.deepEqual(
         await worker.request(otherOf(request), { have: other }),
-        { kind: 'unchanged', workspaceId: wt },
+        bare(otherOf(request), 'unchanged'),
         `${otherOf(request)} is as it was remembered`
       )
     }
@@ -858,7 +902,7 @@ test('gives no version where there is nothing to read, and never answers `unchan
           const answer = await worker.request(request, input)
           assert.deepEqual(
             answer,
-            { kind, workspaceId },
+            bare(request, kind, workspaceId),
             `${request} ${JSON.stringify(input)}`
           )
         }
@@ -885,7 +929,7 @@ test('gives no version where there is nothing to read, and never answers `unchan
         const answer = await worker.request(request, {
           have: versions.get(request) ?? '',
         })
-        assert.deepEqual(answer, { kind, workspaceId }, request)
+        assert.deepEqual(answer, bare(request, kind, workspaceId), request)
       }
     }
     await expectKind('unchanged')
@@ -1083,10 +1127,10 @@ test('remembers the four worktrees read last, and reads an earlier one anew', as
     const first = versionOf(await ask('first'))
     // Three others since: the first is still one of the four.
     for (const name of ['second', 'third', 'fourth']) await ask(name)
-    assert.deepEqual(await ask('first', first), {
-      kind: 'unchanged',
-      workspaceId: 'identity:app::first',
-    })
+    assert.deepEqual(
+      await ask('first', first),
+      bare('openspec.changes', 'unchanged', 'identity:app::first')
+    )
     // Now the second was read longest ago: a fifth pushes it out, and its changes are read anew.
     const second = versionOf(await ask('second'))
     for (const name of ['third', 'fourth', 'first', 'fifth']) await ask(name)
@@ -1771,41 +1815,801 @@ test('[5BdjDmx6rvUhl9OCT9cyB0] answers openspec.scenarios for a name outside the
   )
 })
 
-// sessions, "A session's messages", and sidebar-panel, "Reading the worktree"
-test("[VSG8baAn62mlPmpMvEfiI8] [DPtXGm13lIPjNSHsdmJHB1] reads nothing outside the worktree's `openspec` folder, such as a chat's saved transcript, and changes no file", async () => {
-  const log = 'openspec/changes/add-scan/timing.jsonl'
-  const files = {
-    ...withDocuments,
-    [log]: logOf(10, 'aaaaaaaa'),
-    'openspec/changes/add-scan/tasks.md': '- [ ] 1.1 Test it ([SCAN-1]).',
-    'README.md': '# App',
+// The plugin's own logging (see src/session-timing/): a session writes its file as Claude Code does, and Orca tells of its
+// agent. The clock stands still but for what a test has it go on.
+
+/** The whole ids of two sessions. */
+const a1 = 'a1a1a1a1-0000-4000-8000-000000000001'
+const b2 = 'b2b2b2b2-0000-4000-8000-000000000002'
+
+/** The time now, in the minutes of the made-up sessions. */
+const clock = (): number => (Date.now() - sessionStart) / 60_000
+
+/**
+ * Runs `use` in a home folder of its own, where the worker looks for Claude Code's files. The clock starts a minute ahead, as
+ * the disk dates a new file by the real one: what is in a session's file is never older than the file, unless copied.
+ */
+const atHome = (use: (home: string) => Promise<void>): Promise<void> =>
+  withWorktree({}, async (folder) => {
+    const { HOME } = env
+    const home = realpathSync(folder)
+    env.HOME = home
+    mock.timers.enable({
+      apis: ['Date', 'setTimeout'],
+      now: Date.now() + 60_000,
+    })
+    try {
+      await use(home)
+    } finally {
+      mock.timers.reset()
+      env.HOME = HOME
+    }
+  })
+
+/** A worktree of a project in Orca, with the change "add-notes", where a session works. */
+type Desk = {
+  id: string
+  root: string
+  /** Its row in Orca's list. */
+  row: ReturnType<typeof row>
+  writes: (...entries: Entry[][]) => Promise<void>
+  /** Has the tasks with these numbers ticked, by a save at that minute. */
+  tick: (at: number, ...ids: string[]) => Promise<void>
+  /** The lines of the change's log (see `logLines`). */
+  log: () => Promise<string[]>
+}
+
+async function deskIn(
+  home: string,
+  name: string,
+  { projectId = 'app-1', session = a1 } = {}
+): Promise<Desk> {
+  const id = `identity:app::${name}`
+  const root = `${home}/${name}`
+  const change = `${root}/openspec/changes/add-notes`
+  const file = sessionFile(`${home}/.claude/projects`, root, session)
+  const tick: Desk['tick'] = (at, ...ids) =>
+    save(`${change}/tasks.md`, tasksText(...ids), minute(at))
+  await tick(0)
+  return {
+    id,
+    root,
+    row: { ...row(id, root), ...{ projectId } },
+    writes: async (...entries) => {
+      await writeEntries(file, ...entries)
+      await utimes(file, new Date(), new Date())
+    },
+    tick,
+    log: () => logLines(`${change}/timing.jsonl`),
   }
-  await withWorktree(files, async (path) => {
-    const long = { running: true, messageCount: 4000 }
-    const worker = await mountChats(
-      path,
-      [agent('aaaaaaaa-1')],
-      [past('aaaaaaaa-1', 0, long)]
+}
+
+/**
+ * The worker where Orca has these worktrees and focuses the first, with what the plugin stored in an earlier run. A panel
+ * on its host asks this very worker, but for what the worker would start programs to find out: the host answers that
+ * itself, with a workspace without a note and no timing hook.
+ */
+const mountDesks = (desks: Desk[], storage = {}) =>
+  mountWorker(main, {
+    host: mockHost({
+      requests: {
+        'openspec.note': { note: '' },
+        'openspec.versions': withoutHook,
+      },
+      results: {
+        'workspace.readContext': focused(desks[0]?.id),
+        'workspace.list': {
+          workspaces: desks.map((desk) => desk.row),
+          truncated: false,
+        },
+      },
+      storage,
+    }),
+  })
+
+type Worker = Awaited<ReturnType<typeof mountDesks>>
+
+const withoutHook = versions('0.5.0', { hook: { kind: 'missing' } })
+
+/** The panel over the worktree of `desk`, with that worker behind it, once a check found no hook. */
+async function mountPanelAt({ host }: Worker, desk: Desk): Promise<TestPanel> {
+  const found = { askedAt: Date.now(), latest: '0.5.0', failed: false }
+  const view = await mountPanel({
+    host,
+    persisted: {
+      plugin: {
+        dataSource: 'worktree',
+        versions: { ...found, installed: withoutHook },
+      },
+    },
+  })
+  await view.emit('workspace.changed', focus(desk.id))
+  return view
+}
+
+/** Lets time pass, in milliseconds, with the passes that are due by then. */
+async function goOn(milliseconds: number): Promise<void> {
+  mock.timers.tick(milliseconds)
+  await setImmediate()
+}
+
+/** Turns logging on or off, as a press on the About page does, a second before anything else happens. */
+async function turn(worker: Worker, logging: 'on' | 'off') {
+  const answer = await worker.request('openspec.setLogging', { logging })
+  await goOn(1000)
+  return answer
+}
+
+/** Orca tells of the agent in a workspace, and of nothing more until a second after the last pass. */
+async function agentWorks(worker: Worker, { id }: Desk): Promise<void> {
+  await worker.emit('agent.status.changed', agentEvent(a1, 'working', id))
+  await goOn(3000)
+  await goOn(1000)
+}
+
+/** Has Orca list these chats as open, and none as closed. */
+function opens({ host }: Worker, ...agents: unknown[]): void {
+  host.respond('agents.list', { agents })
+  host.respond('agent.listSessions', { sessions: [], truncated: false })
+}
+
+/** What the footer is told of each open chat: its title, how it is doing and the changes under it. */
+async function openIn(worker: Worker): Promise<unknown[]> {
+  const { open } = chatsOf(await worker.request('openspec.chats'))
+  return open.map(({ title, status, changes }) => [title, status, changes])
+}
+
+/** The start of a turn that applies "add-notes" and has a script tick task 1.1 in it, 4 minutes of work. */
+async function appliesIn({ writes, tick }: Desk): Promise<void> {
+  const start = clock()
+  await writes(
+    command(start, 'openspec-apply-change', 'add-notes'),
+    bash(start + 1, start + 4, 'node finish.mjs')
+  )
+  await tick(start + 3, '1.1')
+}
+
+/** What the log has of that. */
+const applied = ['a1 prompt +0', 'a1 phase apply +0', 'a1 task 1.1 +4']
+
+/** What the lines of the change's log used, line by line. */
+async function usedIn({ root }: Desk): Promise<unknown[]> {
+  const log = `${root}/openspec/changes/add-notes/timing.jsonl`
+  const lines = (await readFile(log, 'utf8')).trim().split('\n')
+  return lines.map((line) => JSON.parse(line).use)
+}
+
+/** What one made-up answer used, as a line of a log has it. */
+const oneAnswer = {
+  model: 'claude-opus-5-6',
+  effort: 'high',
+  req: 1,
+  ...answerTokens,
+}
+
+test("[bwFDPwKDsjzlaLhACFVTB1] logs a tick with its turn's prompt and phase once Orca tells of the agent, with the time and tokens up to there", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    assert.deepEqual(await turn(worker, 'on'), { logging: 'on' })
+    await appliesIn(desk)
+    await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), applied)
+    assert.deepEqual(await usedIn(desk), [undefined, undefined, [oneAnswer]])
+    assert.deepEqual(worker.logs, [])
+    await worker.deactivate()
+  }))
+
+test("[bwFDPwKDsjzlaLhACFVTB1] shows the time that the plugin logged, and its cost, on the change's page", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await turn(worker, 'on')
+    await appliesIn(desk)
+    await agentWorks(worker, desk)
+    const view = await mountPanelAt(worker, desk)
+    await openPage(view, 'add-notes')
+    const texts = view
+      .findAll({ type: 'Text' })
+      .filter(({ path }) => path.includes('/change-page-progress-add-notes/'))
+    assert.ok(texts.some(({ text }) => text === '4m · $0.01'))
+    assert.deepEqual(worker.logs, [])
+    await view.unmount()
+    await worker.deactivate()
+  }))
+
+// The README's "Time and cost", step by step, with the panel and the worker together and no hook
+test('[rJ4NIMjR3O0h1PFC5vIoTy] goes from a list without times to one with them by the two presses that the README names', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    const view = await mountPanelAt(worker, desk)
+    const button = (text: string) => ({ type: 'Button', text }) as const
+    await view.press(button('Turn on times'))
+    await view.press(button('Turn on'))
+    await goOn(1000)
+    await pressAbout(view)
+    assert.deepEqual(headerEntries(view), [], 'no time yet')
+    assert.equal(view.find(button('Turn on times')), null)
+    await appliesIn(desk)
+    await agentWorks(worker, desk)
+    await view.press({ role: 'button', label: 'Refresh' })
+    assert.deepEqual(headerEntries(view), [
+      ['Tasks', 'current'],
+      ['Busy'],
+      ['Cost'],
+    ])
+    await pressHeader(view, 'busy')
+    assert.ok(
+      view.findAll({ type: 'Text' }).some(({ text }) => text === '4m'),
+      'the time of the change, in its row'
     )
-    const before = await filesIn(path)
+    assert.deepEqual(await desk.log(), applied)
+    assert.deepEqual(worker.logs, [])
+    await view.unmount()
+    await worker.deactivate()
+  }))
+
+test("[1hefZKQVCeKKwV2c050JDw] logs a document and the turn's end for a session in Orca's own chat, the whole turn in all", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await turn(worker, 'on')
+    const start = clock()
+    const path = `${desk.root}/openspec/changes/add-notes/design.md`
+    await desk.writes(
+      sent(start, '/openspec-continue-change add-notes'),
+      ends(start + 1),
+      sent(start + 3, 'Go on with the design'),
+      runs(start + 4, start + 6, { name: 'Write', input: { file_path: path } })
+    )
+    await save(path, '# Design', minute(start + 5))
+    await agentWorks(worker, desk)
+    await desk.writes(ends(start + 8))
+    await agentWorks(worker, desk)
+    const [, , , ...lines] = await desk.log()
+    assert.deepEqual(lines, [
+      'a1 prompt +0',
+      'a1 artifact design.md +3',
+      'a1 stop +2',
+    ])
+    const [, , , ...used] = await usedIn(desk)
+    assert.deepEqual(used, [undefined, [oneAnswer], [oneAnswer]])
+    await worker.deactivate()
+  }))
+
+test('[GQMMDNcOT3DhPoSr3j6Lvo] logs a tick in a project that Orca does not show, with no request of the panel', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const shown = await deskIn(home, 'site', { projectId: 'site-1' })
+    const worker = await mountDesks([desk, shown])
+    await turn(worker, 'on')
+    worker.host.respond('workspace.readContext', focused(shown.id))
+    await appliesIn(desk)
+    await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), applied)
+    await worker.deactivate()
+  }))
+
+test('[dh4rEkv7lsU3QNdM1ooCef] logs the start of a phase before a file changes, so the footer lists the session under its change', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    opens(worker, agent(a1, 'working'))
+    await turn(worker, 'on')
+    await desk.writes(command(clock(), 'openspec-apply-change', 'add-notes'))
+    await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), ['a1 prompt +0', 'a1 phase apply +0'])
+    assert.deepEqual(await openIn(worker), [
+      [`Chat ${a1}`, 'working', ['add-notes']],
+    ])
+    await worker.deactivate()
+  }))
+
+test('[fhOuGshv9wLV2EcHrDIVt6] lists a session without its change in a project where nothing logs times', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    opens(worker, agent(a1, 'working'))
+    // Were it on after all, it would count from its first look.
+    await agentWorks(worker, desk)
+    await appliesIn(desk)
+    await agentWorks(worker, desk)
+    assert.deepEqual(await openIn(worker), [[`Chat ${a1}`, 'working', []]])
+    await worker.deactivate()
+  }))
+
+test('[fhOuGshv9wLV2EcHrDIVt6] lists a session with another agent than Claude Code without the change it works on, also where the plugin logs', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    opens(worker, agent(a1), agent(b2, 'working', 0, { agent: 'codex' }))
+    await turn(worker, 'on')
+    await appliesIn(desk)
+    await desk.writes(ends(clock() + 5))
+    await agentWorks(worker, desk)
+    // Claude Code is done. A minute later, the other agent ticks the next task of the same change.
+    await goOn(6 * 60_000)
+    await desk.tick(clock(), '1.1', '1.2')
+    await agentWorks(worker, desk)
+    assert.deepEqual(await openIn(worker), [
+      [`Chat ${b2}`, 'working', []],
+      [`Chat ${a1}`, 'idle', ['add-notes']],
+    ])
+    await worker.deactivate()
+  }))
+
+test('[2CZAsznAuhslFnOPf2r3RM] logs in a worktree made after the press and a restart of Orca', () =>
+  atHome(async (home) => {
+    const first = await deskIn(home, 'first')
+    const worker = await mountDesks([first])
+    await turn(worker, 'on')
+    await worker.deactivate()
+    const second = await deskIn(home, 'second')
+    const next = await mountDesks([first, second], worker.host.data().storage)
+    const start = clock()
+    await second.writes(command(start, 'openspec-apply-change', 'add-notes'))
+    await agentWorks(next, second)
+    await second.writes(bash(start + 1, start + 4, 'node finish.mjs'))
+    await second.tick(start + 3, '1.1')
+    await agentWorks(next, second)
+    assert.deepEqual(await second.log(), applied)
+    await next.deactivate()
+  }))
+
+test('[rcrRx7FxdJaevrGuHf0rSY] writes no log in a project where logging is off, while it is on in another', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const other = await deskIn(home, 'site', { projectId: 'site-1' })
+    const worker = await mountDesks([desk, other])
+    await turn(worker, 'on')
+    for (const each of [desk, other]) {
+      // Were it on there after all, it would count from its first look.
+      await agentWorks(worker, each)
+      await appliesIn(each)
+      await agentWorks(worker, each)
+    }
+    assert.deepEqual([await desk.log(), await other.log()], [applied, []])
+    await worker.deactivate()
+  }))
+
+test("[ABSIIDuUBKH7fFMGR8opAx] opens none of Claude Code's files, and changes none of the project's, before the first press", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await appliesIn(desk)
+    const before = await filesIn(desk.root)
+    const used = await pathsUsed(async () => {
+      await agentWorks(worker, desk)
+      await worker.request('openspec.changes')
+      await goOn(3000)
+    })
+    assert.ok(used.length > 0, 'the calls are seen')
+    assert.deepEqual(
+      used.filter((path) => !path.startsWith(desk.root)),
+      []
+    )
+    assert.deepEqual(await filesIn(desk.root), before)
+    await worker.deactivate()
+  }))
+
+// sessions, "A session's messages", and sidebar-panel, "Reading the worktree"
+test("[VSG8baAn62mlPmpMvEfiI8] [DPtXGm13lIPjNSHsdmJHB1] reads nothing outside the worktree's `openspec` folder where logging is off, such as a chat's saved messages, and changes no file", () =>
+  atHome(async (home) => {
+    const on = await deskIn(home, 'site', { projectId: 'site-1', session: b2 })
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([on, desk])
+    // So the worker logs, but in another project.
+    await turn(worker, 'on')
+    worker.host.respond('workspace.readContext', focused(desk.id))
+    const log = 'openspec/changes/add-scan/timing.jsonl'
+    const files = {
+      ...withDocuments,
+      [log]: logOf(10, 'a1a1a1a1'),
+      'openspec/changes/add-scan/tasks.md': '- [ ] 1.1 Test it ([SCAN-1]).',
+      'README.md': '# App',
+    }
+    for (const [path, text] of Object.entries(files))
+      await save(`${desk.root}/${path}`, text, minute(0))
+    await appliesIn(desk)
+    opens(worker, agent(a1, 'working'))
+    const long = { running: true, messageCount: 4000, workspaceId: desk.id }
+    worker.host.respond('agent.listSessions', {
+      sessions: [past(a1, 0, long)],
+      truncated: false,
+    })
+    const before = await filesIn(desk.root)
     const key = 'add-scan'
     const used = await pathsUsed(async () => {
       await worker.request('openspec.changes')
       await worker.request('openspec.archive')
-      await worker.request('openspec.chats')
+      const chats = await openIn(worker)
+      assert.deepEqual(chats, [[`Chat ${a1}`, 'working', [key]]])
       await worker.request('openspec.timing', { key })
       await worker.request('openspec.events', { key })
       await worker.request('openspec.scenarios', { key })
       for (const [document] of documents)
         await worker.request('openspec.document', { key, document })
+      // By then, a pass over this worktree would have come.
+      await goOn(3000)
+      await goOn(1000)
     })
-    assert.ok(used.includes(join(path, log)), 'the calls are seen')
-    const openspec = join(path, 'openspec/')
+    assert.ok(used.includes(join(desk.root, log)), 'the calls are seen')
+    const openspec = join(desk.root, 'openspec/')
     assert.deepEqual(
       used.filter((file) => !`${file}/`.startsWith(openspec)),
       []
     )
-    assert.deepEqual(await filesIn(path), before)
+    assert.deepEqual(await filesIn(desk.root), before)
     await worker.deactivate()
+  }))
+
+test('[SwrmzkSLKeaHxk4gTMTO9P] starts with the next prompt when it is turned on in the middle of a turn', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    const start = clock()
+    await desk.writes(
+      command(start, 'openspec-apply-change', 'add-notes'),
+      bash(start + 1, start + 9, 'pnpm test')
+    )
+    await goOn(10 * 60_000)
+    await turn(worker, 'on')
+    await desk.writes(ends(start + 12))
+    await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), [])
+    await desk.writes(typed(start + 15, 'Go on'), ends(start + 18))
+    await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), ['a1 prompt +0', 'a1 stop +3'])
+    await worker.deactivate()
+  }))
+
+test('[kfN6cb9OiC5Ra2t1ybIrT1] [FFlnuXP2sr8xaMhOQlFiVO] leaves a log as it is once logging is off, with its time and cost', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await turn(worker, 'on')
+    await appliesIn(desk)
+    await agentWorks(worker, desk)
+    assert.deepEqual(await turn(worker, 'off'), { logging: 'off' })
+    const end = clock() + 10
+    await desk.writes(bash(end - 5, end, 'node finish.mjs'), ends(end))
+    await desk.tick(end - 1, '1.1', '1.2')
+    await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), applied)
+    const answer = await worker.request('openspec.changes')
+    assert.deepEqual(
+      answer.kind === 'changes'
+        ? answer.changes.map(({ busyMs, cost }) => [busyMs, cost?.toFixed(5)])
+        : answer,
+      [[4 * 60_000, '0.00744']]
+    )
+    await worker.deactivate()
+  }))
+
+test('[KJ9c1yffpSVPncGvDAKMVL] stores the project, the time of the press and how far it read, and neither text nor what it logged', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    const press = Date.now()
+    await turn(worker, 'on')
+    await appliesIn(desk)
+    await desk.writes(ends(clock() + 5, 'All of it is done.'))
+    await agentWorks(worker, desk)
+    const { storage } = worker.host.data()
+    assert.deepEqual(Object.keys(storage), ['app-1'])
+    const { since, sessions, worktrees } = storage['app-1'] as Bookmark
+    assert.equal(since, press)
+    const file = sessionFile(`${home}/.claude/projects`, desk.root, a1)
+    assert.equal(sessions[a1]?.offset, statSync(file).size)
+    const { changes } = worktrees[desk.root]?.seen ?? {}
+    assert.deepEqual(changes?.['add-notes']?.documents['tasks.md']?.ticks, [
+      '1.1',
+    ])
+    // What the log has isn't here: neither the time and the tokens nor a line.
+    const { ms, use, waiting } = sessions[a1]?.state ?? {}
+    assert.deepEqual([ms, use, waiting], [0, [], []])
+    const text = JSON.stringify(storage)
+    for (const said of ['finish.mjs', 'All of it', 'Do a part'])
+      assert.equal(text.includes(said), false, said)
+    await worker.deactivate()
+  }))
+
+test('[OHMYjZn6W79KPXiRFywySR] keeps no word of an idea in the log, in the storage or in what it prints', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await turn(worker, 'on')
+    const start = clock()
+    const kept: string[] = []
+    const keep = async () => {
+      const files = await filesIn(desk.root)
+      kept.push(
+        JSON.stringify([files, worker.host.data().storage, worker.logs])
+      )
+    }
+    await desk.writes(
+      command(start, 'openspec-explore', 'Count the giraffes'),
+      bash(start + 1, start + 2, 'grep -r giraffes src')
+    )
+    await agentWorks(worker, desk)
+    await keep()
+    await desk.writes(
+      bash(start + 3, start + 4, 'openspec status --change add-notes'),
+      runs(start + 5, start + 6, {
+        name: 'Skill',
+        input: {
+          skill: 'openspec-propose',
+          args: 'add-notes: count the giraffes',
+        },
+      }),
+      ends(start + 7, 'It counts the giraffes.')
+    )
+    await agentWorks(worker, desk)
+    await keep()
+    assert.equal((await desk.log())[1], 'a1 phase explore +0')
+    assert.deepEqual(
+      kept.map((text) => text.includes('giraffe')),
+      [false, false]
+    )
+    await worker.deactivate()
+  }))
+
+test("[uHWAtpeUQbtJaZYYYKs0Jf] shows the changes as ever while Claude Code's folder can't be opened, and prints the reason once", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await appliesIn(desk)
+    const projects = `${home}/.claude/projects`
+    await chmod(projects, 0o000)
+    try {
+      await turn(worker, 'on')
+      await agentWorks(worker, desk)
+      await agentWorks(worker, desk)
+      assert.deepEqual(await desk.log(), [])
+      assert.equal(worker.logs.length, 1)
+      assert.match(worker.logs[0] ?? '', /^logging times: EACCES: .*projects/)
+      const answer = await worker.request('openspec.changes')
+      assert.deepEqual(
+        answer.kind === 'changes'
+          ? [answer.changes.map(({ name }) => name), answer.logging]
+          : answer,
+        [['add-notes'], 'on']
+      )
+    } finally {
+      await chmod(projects, 0o755)
+    }
+    await worker.deactivate()
+  }))
+
+test('looks a second after Orca first told of an agent, with all that came since, and once more three seconds after the last time', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await turn(worker, 'on')
+    // Each pass asks Orca for its workspaces once.
+    const passes = () => worker.host.callsOf('workspace.list').length
+    const before = passes()
+    const tell = () =>
+      worker.emit('agent.status.changed', agentEvent(a1, 'working', desk.id))
+    const counts: number[] = []
+    const wait = async (milliseconds: number) => {
+      await goOn(milliseconds)
+      counts.push(passes() - before)
+    }
+    await tell()
+    await wait(600)
+    await tell()
+    await wait(399)
+    await wait(1)
+    // The second event was 400 ms ago.
+    await wait(2599)
+    await wait(1)
+    await wait(60_000)
+    assert.deepEqual(counts, [0, 0, 1, 1, 2, 2])
+    await worker.deactivate()
+  }))
+
+test('logs what no event told of a second after the panel reads the changes', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await turn(worker, 'on')
+    await appliesIn(desk)
+    await worker.request('openspec.changes')
+    await goOn(999)
+    assert.deepEqual(await desk.log(), [])
+    await goOn(1)
+    assert.deepEqual(await desk.log(), applied)
+    await worker.deactivate()
+  }))
+
+test('says with the changes whether it logs, but not where no worktree on this computer is focused', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    const asked = async (have?: string) => {
+      const { kind, logging } = await worker.request(
+        'openspec.changes',
+        have === undefined ? undefined : { have }
+      )
+      return `${kind}: ${logging}`
+    }
+    const have = versionOf(await worker.request('openspec.changes'))
+    assert.deepEqual(
+      [await asked(), await asked(have)],
+      ['changes: off', 'unchanged: off']
+    )
+    await turn(worker, 'on')
+    assert.deepEqual(
+      [await asked(), await asked(have)],
+      ['changes: on', 'unchanged: on']
+    )
+    worker.host.respond('workspace.list', {
+      workspaces: [{ ...desk.row, path: home }],
+      truncated: false,
+    })
+    assert.equal(await asked(), 'no-openspec: on')
+    worker.host.respond('workspace.list', {
+      workspaces: [{ ...desk.row, hostId: 'ssh:build-box' }],
+      truncated: false,
+    })
+    assert.equal(await asked(), 'remote: undefined')
+    worker.host.respond('workspace.readContext', null)
+    assert.equal(await asked(), 'no-worktree: undefined')
+    await worker.deactivate()
+  }))
+
+test('looks at no workspace on another computer, whose folder may be here too', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const far = await deskIn(home, 'far', { session: b2 })
+    far.row.hostId = 'ssh:build-box'
+    const worker = await mountDesks([desk, far])
+    await turn(worker, 'on')
+    for (const each of [desk, far]) {
+      await appliesIn(each)
+      await agentWorks(worker, each)
+    }
+    assert.deepEqual([await desk.log(), await far.log()], [applied, []])
+    await worker.deactivate()
+  }))
+
+test('knows a folder without a project in Orca by its path', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const other = await deskIn(home, 'site', { session: b2 })
+    for (const each of [desk, other])
+      each.row = { ...each.row, ...{ projectId: null } }
+    const worker = await mountDesks([desk, other])
+    await turn(worker, 'on')
+    for (const each of [desk, other]) {
+      await appliesIn(each)
+      await agentWorks(worker, each)
+    }
+    assert.deepEqual([await desk.log(), await other.log()], [applied, []])
+    assert.deepEqual(Object.keys(worker.host.data().storage), [desk.root])
+    await worker.deactivate()
+  }))
+
+test('keeps what it read when it is turned on once more', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await turn(worker, 'on')
+    await appliesIn(desk)
+    await goOn(60_000)
+    assert.deepEqual(await turn(worker, 'on'), { logging: 'on' })
+    await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), applied)
+    await worker.deactivate()
+  }))
+
+test('refuses to turn logging on or off for anything but a press in the worktree that shows', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    const refusal = async (input: unknown) => {
+      try {
+        await worker.request('openspec.setLogging', input as { logging: 'on' })
+        return 'none'
+      } catch (error) {
+        const { code, message } = error as { code?: string; message?: string }
+        return `${code}: ${message}`
+      }
+    }
+    const badInput =
+      'invalid_params: openspec.setLogging needs logging: "on" or "off"'
+    for (const input of [undefined, null, 'on', {}, { logging: true }])
+      assert.equal(await refusal(input), badInput, `${JSON.stringify(input)}`)
+    assert.equal(
+      await refusal({ logging: 'on', workspaceId: 'identity:app::gone' }),
+      'not_found: Orca no longer shows this worktree'
+    )
+    worker.host.respond('workspace.readContext', null)
+    assert.equal(
+      await refusal({ logging: 'on' }),
+      'not_found: Orca shows no worktree on this computer'
+    )
+    assert.deepEqual(worker.host.data().storage, {})
+    worker.host.respond('workspace.readContext', focused(desk.id))
+    assert.equal(await refusal({ logging: 'on', workspaceId: desk.id }), 'none')
+    await worker.deactivate()
+  }))
+
+/** Has Orca refuse to store anything. */
+const refuseToStore = (worker: Worker): void =>
+  worker.host.respond('storage.set', () => {
+    throw hostError('action_failed', 'the disk is full')
   })
-})
+
+test("stays off when Orca can't store that it was turned on", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    refuseToStore(worker)
+    await assert.rejects(turn(worker, 'on'), /the disk is full/)
+    const { logging } = await worker.request('openspec.changes')
+    assert.equal(logging, 'off')
+    await appliesIn(desk)
+    await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), [])
+    await worker.deactivate()
+  }))
+
+test('asks Orca for what it stored only once in a run, as Orca reads the whole file each time', () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const first = await mountDesks([desk])
+    await turn(first, 'on')
+    await first.deactivate()
+    const worker = await mountDesks([desk], first.host.data().storage)
+    await appliesIn(desk)
+    for (let n = 0; n < 3; n += 1) {
+      await worker.request('openspec.changes')
+      await agentWorks(worker, desk)
+    }
+    assert.deepEqual(await desk.log(), applied)
+    assert.deepEqual(
+      ['storage.keys', 'storage.get'].map(
+        (call) => worker.host.callsOf(call).length
+      ),
+      [1, 1]
+    )
+    await worker.deactivate()
+  }))
+
+test("goes on where it was when Orca can't store how far it read, and prints the reason once", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    await turn(worker, 'on')
+    refuseToStore(worker)
+    await appliesIn(desk)
+    await agentWorks(worker, desk)
+    await desk.writes(ends(clock() + 5))
+    await agentWorks(worker, desk)
+    const lines = await desk.log()
+    assert.deepEqual(lines.slice(0, 3), applied)
+    assert.equal(lines.length, 4)
+    assert.deepEqual(worker.logs, ['logging times: the disk is full'])
+    await worker.deactivate()
+  }))
+
+test("says nothing of logging while Orca can't read the storage, and asks again", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const worker = await mountDesks([desk])
+    let isBroken = true
+    worker.host.respond('storage.keys', () => {
+      if (isBroken) throw hostError('action_failed', 'the file is broken')
+      return { keys: ['app-1'] }
+    })
+    const logging = async () =>
+      (await worker.request('openspec.changes')).logging
+    assert.deepEqual([await logging(), await logging()], [undefined, undefined])
+    assert.deepEqual(worker.logs, ['logging times: the file is broken'])
+    isBroken = false
+    assert.equal(await logging(), 'on')
+    await worker.deactivate()
+  }))

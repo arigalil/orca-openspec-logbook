@@ -49,13 +49,17 @@ test("[k4O9ZqSKQxCsx6np55mU9k] [nF3IIy8x2heP8ED5S5ApLV] [A38HecxpcbgIYXMCrJQyoE]
   assert.deepEqual([panel.title, panel.icon], ['OpenSpec Logbook', 'book'])
 })
 
-test("[4NoHQ8FGlOezBsgE6vcMAS] [zXcYcU6O7hQYjo3nCci7JS] runs the plugin's code in a process of its own, and asks for these four capabilities alone, none for a note", () => {
+test("[4NoHQ8FGlOezBsgE6vcMAS] [zXcYcU6O7hQYjo3nCci7JS] runs the plugin's code in a process of its own, and asks for these five capabilities and one event alone, none for a note", () => {
   assert.equal(manifest.execution, 'trusted-worker')
   assert.deepEqual(manifest.capabilities, [
     { kind: 'workspace:read' },
     { kind: 'workspace:write' },
     { kind: 'agent:read' },
     { kind: 'history:read' },
+    { kind: 'storage:own' },
+  ])
+  assert.deepEqual(manifest.contributes.events, [
+    { on: 'agent.status.changed' },
   ])
 })
 

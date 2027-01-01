@@ -478,8 +478,8 @@ function changeOf({
 }): Change {
   const tasks = parseTasks(read.tasks ?? '')
   const metadata = readMetadata(read.metadata)
-  // The hook's log of the agent's turns: a change worked on without it has none. It is parsed once,
-  // for all that is read from it.
+  // The log of the agent's turns on the change: none where nothing logged them. It is parsed once, for all
+  // that is read from it.
   const events = read.log === undefined ? undefined : readTimingLog(read.log)
   const busyMs = events === undefined ? undefined : busyTime(events)
   const cost = events === undefined ? undefined : logCost(events, costOf)

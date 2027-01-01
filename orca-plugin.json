@@ -52,6 +52,11 @@
         "entry": "src/panel.tsx",
         "ui": "components"
       }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      }
     ]
   },
   "capabilities": [
@@ -66,6 +71,9 @@
     },
     {
       "kind": "history:read"
+    },
+    {
+      "kind": "storage:own"
     }
   ]
 }

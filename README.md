@@ -46,7 +46,7 @@ To update, press the (i) button at the top of the panel, then the plugin's **Upd
 The panel shows the changes of the worktree you have focused in Orca, and keeps itself up to date. The numbers in each picture are those of the list under it. The [manual](docs/manual.md) has the details. The **Specs** tab is a placeholder for now.
 
 > [!NOTE]
-> Times, costs and which change a session is on come from the [timing hook](#time-and-cost), a separate install: press the (i) button, then **Install**. Everything else works without it.
+> Times, costs and which change a session is on are off at first. To turn them on for a project, press the (i) button, then **Turn on** (see [Time and cost](#time-and-cost)). Everything else works without them.
 
 ### Compare your changes
 
@@ -196,37 +196,45 @@ Which agent is working, and which one waits for you?
 
 [More details](docs/manual.md#keep-an-eye-on-your-sessions)
 
-### Update the plugin and its hook
+### Turn on times, and update
 
-Are you on the latest version?
+Does the plugin log times in this project, and is it up to date?
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/manual/about-light.png">
-  <img src="images/manual/about-dark.png" width="350" alt="The About page: the plugin and the timing hook, each with its version, a newer one, the command and an Update button">
+  <img src="images/manual/about-dark.png" width="350" alt="The About page: the plugin with its version, a newer one, the command and an Update button, and under it the part on times and costs, which are off, with a Turn on button">
 </picture>
 </p>
 
 1. Press the (i) button. It gets a yellow frame when a newer release is out.
 2. The exact command that the button under it runs.
 3. Press **Update** to update the plugin.
-4. The [timing hook](#time-and-cost) has a button of its own, which installs it the first time.
+4. What the plugin reads and writes once times are on.
+5. Press **Turn on** to have it log [times and costs](#time-and-cost) in all worktrees of this project.
 
-[More details](docs/manual.md#update-the-plugin-and-its-hook)
+Under these, the [timing hook](#time-and-cost) has a part of its own, with a button that installs or updates it.
+
+[More details](docs/manual.md#turn-on-times-and-update)
 
 ## Time and cost
 
-The busy times and costs come from `timing.jsonl`, a log in each change's folder. Claude Code hooks write it: a plugin of their own, `openspec-timing`, which needs Claude Code 2.1.335 or later and `node` on your `PATH`. To install it, press the (i) button at the top of the panel, then **Install**, or send this in a Claude Code chat:
+The busy times and costs come from `timing.jsonl`, a log in each change's folder. The plugin writes it once you turn that on:
+
+1. Focus a worktree of your project in Orca, and press the (i) button at the top of the panel.
+2. Under **Times and costs**, press **Turn on**. That holds for all worktrees of the project on your computer, also while the panel is closed.
+3. Work on a change with Claude Code, in one of Orca's terminals or in its chat. The panel shows the change's time and cost as they grow.
+4. Commit each change's `timing.jsonl` along with the change.
+
+This needs Claude Code 2.1.350 or later and installs nothing there. The plugin reads the files that Claude Code keeps of your sessions in that project (see [the full account](docs/permissions.md#times-and-costs)). Of what you type, the log holds only the names of commands, such as `/code-review`. The costs are the API's list prices for the tokens used: an estimate, not a bill. [The manual](docs/manual.md#turn-on-times-and-update) says what isn't logged.
+
+The [timing hook](docs/timing-hook.md) is another way to write these logs, as a plugin of Claude Code's own. You need it only to have Claude write each change's [goal](#goals). With both on, nothing counts twice, but the costs of work in Orca's own chat come out too low, as the hook misses much of it. To install the hook, press the (i) button, then **Install**, or send this in a Claude Code chat:
 
 ```text
 /plugin install openspec-timing --marketplace arigalil/orca-openspec-logbook
 ```
 
-Then run `/reload-plugins`, or start a new session. Commit each change's `timing.jsonl` along with the change.
-
-The costs are the API's list prices for the tokens used: an estimate, not a bill. Of what you type, the log holds only the names of commands, such as `/code-review`.
-
-[The timing hook](docs/timing-hook.md) says how to update it, what it logs and which change a chat's time goes to.
+Then run `/reload-plugins`, or start a new session. It needs Claude Code 2.1.335 or later and `node` on your `PATH`.
 
 ## Goals
 
@@ -240,8 +248,9 @@ The plugin's worker runs with your account's access, so Orca asks you to approve
 - `workspace:write`, to show a session in Orca or open a proposal or design in an editor tab, when you press the button for it.
 - `agent:read`, to list the open sessions and hear how they are doing.
 - `history:read`, to list the closed ones.
+- `storage:own`, to remember where you turned on times and costs, and how far it has read there.
 
-In your projects, it reads only the `openspec/` folder of the worktree you have focused. It installs or updates something only when you press a button for it, and it collects no data. [The full account](docs/permissions.md) names every command it runs and the one request it sends.
+In your projects, it reads only the `openspec/` folder of the worktree you have focused, and writes nothing. Only where you turn on times and costs, it also reads the files that Claude Code keeps of its sessions in that project, and writes times, token counts and names to the changes' logs, never text. It installs or updates something only when you press a button for it, and it collects no data. [The full account](docs/permissions.md) names every file it reads and writes, every command it runs and the one request it sends.
 
 ## Develop
 

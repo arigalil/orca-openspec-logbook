@@ -56,17 +56,20 @@ function activeDashboard(changes: readonly Change[]): OrcaNode {
 /**
  * The Active tab's page, for the tabs layout: the active changes' dashboard, once a read of them works
  * (see `activeDashboard`), and under it the list's header, which expands or collapses their details and sets what the
- * rows end with (see `listHeader`); and the list of them all, done or not, in the worker's order, or what takes its place (see `changesContent`). `onOpen` opens a change's page, and `onShowArchived` shows the archived
- * changes, from the button of an empty list.
+ * rows end with (see `listHeader`); and the list of them all, done or not, in the worker's order, or what takes its
+ * place (see `changesContent`). `onOpen` opens a change's page, `onShowArchived` shows the archived changes, from the
+ * button of an empty list, and `onShowAbout` the About page, from the header's "Turn on times".
  */
 export function activePage({
   state,
   onOpen,
   onShowArchived,
+  onShowAbout,
 }: {
   state: ChangeListState
   onOpen: (key: string) => void
   onShowArchived: () => void
+  onShowAbout: () => void
 }): { dashboard: OrcaNode[]; body: OrcaNode } {
   const { changes } = read(panelData)
   const list = activeListState()
@@ -75,7 +78,13 @@ export function activePage({
       list.kind === 'changes'
         ? [
             activeDashboard(changes),
-            ...listHeader({ id: 'changes', changes, state, divider: true }),
+            ...listHeader({
+              id: 'changes',
+              changes,
+              state,
+              onShowAbout,
+              divider: true,
+            }),
           ]
         : [],
     body: changesContent({

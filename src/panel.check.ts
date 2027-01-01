@@ -9,10 +9,13 @@ import type { ChangeMemory, LogView, RowAmount } from './entities/change'
 import { sampleDesigns } from './entities/change'
 import type {
   ChangeEvent,
+  ChangesAnswer,
   ChatStatus,
   ChatsAnswer,
   DocumentId,
+  ForProject,
   HookState,
+  Logging,
   PluginOrigin,
   ScenariosAnswer,
   TaskGroup,
@@ -34,23 +37,66 @@ import {
   worker,
 } from './testing/fixtures'
 
+/** The worker's answer for a worktree without changes, in whose project the plugin itself logs as `logging` says. */
+const logs = (logging: Logging): ChangesAnswer & ForProject => ({
+  kind: 'changes',
+  changes: [],
+  logging,
+})
+
 /**
- * The About page over a worker that found `answer`, with version 0.5.0 of the plugin running. A check can't press
- * the (i) button, but the page also opens by itself once the plugin was updated under it (see `resumeAbout`).
+ * The About page over a worker that found `answer`, with version 0.5.0 of the plugin running, and that answers for the
+ * focused worktree with `changes`, where the plugin itself logs nothing unless given. A check can't press the (i) button,
+ * but the page also opens by itself once the plugin was updated under it (see `resumeAbout`).
  */
-const about = (answer: VersionsAnswer): CheckScenario => ({
+const about = (
+  answer: VersionsAnswer,
+  changes: ChangesAnswer & ForProject = logs('off')
+): CheckScenario => ({
   persisted: { plugin: { aboutVersion: '0.4.4' } },
   requests: {
     'openspec.mode': { dev: false, version: '0.5.0' },
     'openspec.versions': answer,
+    'openspec.changes': changes,
   },
 })
+
+/** What a check of the versions finds right after the plugin's installation: the plugin up to date, and no hook. */
+const withoutHook = versions('0.5.0', { hook: { kind: 'missing' } })
+
+/** The same after such a check. */
+const aboutTimes = (changes: ChangesAnswer & ForProject) =>
+  about(withoutHook, changes)
 
 /** The same, with the hook in the state `hook` and the plugin from its Git URL, up to date. */
 const aboutHook = (hook: HookState) => about(versions('0.5.0', { hook }))
 
 /** The same, with the hook up to date and a copy of the plugin from elsewhere. */
 const aboutCopy = (origin: PluginOrigin) => about(versions('0.5.0', { origin }))
+
+/** The Active tab over changes without a log, where nothing logs times, so that its header leads to where that can change. */
+const unlogged: CheckScenario = {
+  persisted: {
+    plugin: {
+      dataSource: 'worktree',
+      versions: {
+        askedAt: Date.now(),
+        latest: '0.5.0',
+        failed: false,
+        installed: withoutHook,
+      },
+    },
+  },
+  requests: {
+    'openspec.mode': { dev: false, version: '0.5.0' },
+    'openspec.versions': withoutHook,
+    'openspec.changes': {
+      kind: 'changes',
+      changes: [worker(3), { ...worker(6), name: 'a-finished-change' }],
+      logging: 'off',
+    },
+  },
+}
 
 /** The Sessions footer over the sample changes and chats, open or collapsed, its earlier chats shown or not. */
 const footer = (sessions: {
@@ -928,13 +974,17 @@ export default defineCheck({
     { log: 'events' }
   ),
   'events, more than fit': longEvents(),
+  'list, nothing logs times': unlogged,
   'sessions, earlier chats shown': footer({ open: true, earlier: true }),
   'sessions, collapsed': footer({ open: false, earlier: false }),
   'sessions, longest': worktreeFooter(longest),
   'sessions, no chat': worktreeFooter(chatsAnswer([])),
   'about, up to date': aboutHook(hookAt('0.5.0')),
   'about, both outdated': about(versions('0.5.1', { hook: hookAt('0.4.4') })),
-  'about, no hook': aboutHook({ kind: 'missing' }),
+  'about, times off': aboutTimes(logs('off')),
+  'about, times on': aboutTimes(logs('on')),
+  'about, times next to the hook': about(versions('0.5.0'), logs('on')),
+  'about, times without a worktree': aboutTimes({ kind: 'remote' }),
   'about, hook turned off': aboutHook({ kind: 'off', version: '0.4.4' }),
   'about, no Claude Code': aboutHook({ kind: 'no-claude' }),
   'about, hook unknown': aboutHook({

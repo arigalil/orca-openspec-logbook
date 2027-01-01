@@ -61,16 +61,19 @@ function archivedDashboard(changes: readonly Change[]): OrcaNode {
  * The Archived tab's page, for the tabs layout: the archived changes' dashboard, once a read of them
  * works, and under it the list's header, which expands or collapses their details and sets what the rows end with (see
  * `listHeader`); and their list, or what takes its place (see `changesContent`). `onOpen` opens a change's
- * page, and `onShowActive` shows the active changes, from the button of an empty list.
+ * page, `onShowActive` shows the active changes, from the button of an empty list, and `onShowAbout` the About page, from
+ * the header's "Turn on times".
  */
 export function archivedPage({
   state,
   onOpen,
   onShowActive,
+  onShowAbout,
 }: {
   state: ChangeListState
   onOpen: (key: string) => void
   onShowActive: () => void
+  onShowAbout: () => void
 }): { dashboard: OrcaNode[]; body: OrcaNode } {
   const { archive } = read(panelData)
   const list = archiveListState()
@@ -79,7 +82,12 @@ export function archivedPage({
       list.kind === 'changes'
         ? [
             archivedDashboard(archive),
-            ...listHeader({ id: 'changes', changes: archive, state }),
+            ...listHeader({
+              id: 'changes',
+              changes: archive,
+              state,
+              onShowAbout,
+            }),
           ]
         : [],
     body: changesContent({

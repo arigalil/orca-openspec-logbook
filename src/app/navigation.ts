@@ -1,6 +1,7 @@
 import { atom, derived, read, set } from 'orca'
 import {
   dataSource,
+  forgetLoggingFailure,
   forgetWorktree,
   noteSamplesLoaded,
   panelData,
@@ -113,6 +114,7 @@ function openAbout(): void {
   set(showAbout, true)
   set(aboutVersion, read(pluginVersion))
   set(outcomes, {})
+  forgetLoggingFailure()
 }
 
 /** Leaves the About page, for what was under it. */
@@ -121,13 +123,16 @@ function closeAbout(): void {
   set(aboutVersion, '')
 }
 
-/** The (i) button's press: shows the About page, which checks for a new release, or leaves it. */
+/** Shows the About page, which checks for a new release: for the (i) button, and for "Turn on times" over a list. */
+export function goToAbout(): void {
+  openAbout()
+  void checkVersions()
+}
+
+/** The (i) button's press: shows the About page, or leaves it. */
 export function switchAbout(): void {
   if (read(showAbout)) closeAbout()
-  else {
-    openAbout()
-    void checkVersions()
-  }
+  else goToAbout()
 }
 
 /**

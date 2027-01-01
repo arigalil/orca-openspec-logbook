@@ -16,6 +16,12 @@ import {
   Text,
 } from 'orca'
 import {
+  dataSource,
+  logging,
+  loggingPress,
+  turnLogging,
+} from '../../entities/change'
+import {
   checking,
   install,
   installing,
@@ -31,6 +37,7 @@ import {
 import type {
   HookState,
   Installable,
+  Logging,
   PluginOrigin,
 } from '../../shared/openspec'
 import type { PageTitle } from '../../shared/ui'
@@ -52,8 +59,11 @@ const note = (key: string, text: string): OrcaNode => (
   </Text>
 )
 
-/** One of the page's two parts, its `rows` 8px apart: one array, as a nested one would change its rows' keys. */
-const part = (what: Installable, rows: OrcaNode[]): OrcaNode => (
+/** What each of the page's three parts is about: the plugin, its own logging of times and costs, or the timing hook. */
+type Part = Installable | 'times'
+
+/** One of the page's parts, its `rows` 8px apart: one array, as a nested one would change its rows' keys. */
+const part = (what: Part, rows: OrcaNode[]): OrcaNode => (
   <Stack key={`about-${what}`} gap="sm">
     {rows}
   </Stack>
@@ -65,7 +75,7 @@ const part = (what: Installable, rows: OrcaNode[]): OrcaNode => (
  * beside it, as the name would break otherwise: in the narrowest panel, 220px, "OpenSpec Logbook" and "v0.16.0"
  * need 1px more than there is.
  */
-function partTitle(what: Installable, name: string, version: string): OrcaNode {
+function partTitle(what: Part, name: string, version: string): OrcaNode {
   return (
     <Box
       key={`about-${what}-title`}
@@ -262,6 +272,117 @@ function pluginPart(): OrcaNode {
   ])
 }
 
+/**
+ * The button that turns the plugin's own logging on or off, as `to` says, in the focused worktree's project, or a busy
+ * indicator in its place while the last press runs.
+ *
+ * Keys: `about-times-button` for the button and `about-times-busy` for the indicator.
+ */
+function loggingButton(to: Logging): OrcaNode {
+  const press = read(loggingPress)
+  if (press !== null && press.failed === undefined) {
+    const label = press.to === 'on' ? 'Turning on' : 'Turning off'
+    return <Spinner key="about-times-busy" label={label} />
+  }
+  return (
+    <Button
+      key="about-times-button"
+      size="sm"
+      variant={to === 'on' ? 'solid' : 'outline'}
+      onPress={() => turnLogging(to)}
+    >
+      {to === 'on' ? 'Turn on' : 'Turn off'}
+    </Button>
+  )
+}
+
+/**
+ * Whether the plugin itself logs in the focused worktree's project, and what can be done about it. Off, a callout says
+ * what it reads and writes once it is on, over the button; on, one line does, and where the timing hook logs too, whose
+ * lines the panel then shows. Nothing until a read of the changes has said which it is.
+ */
+function timesState(): OrcaNode {
+  const key = 'about-times-state'
+  switch (read(logging)) {
+    case 'on': {
+      const { installed } = read(knownVersions)
+      return (
+        <Stack key={key} gap="sm">
+          {[
+            note('on', 'On in all worktrees of this project.'),
+            installed?.hook.kind === 'installed'
+              ? note(
+                  'hook',
+                  'The timing hook logs here too. The panel shows what the hook logs, and the plugin writes its own lines to openspec/.local/timing/plugin/, which Git ignores.'
+                )
+              : null,
+            loggingButton('off'),
+          ]}
+        </Stack>
+      )
+    }
+    case 'off': {
+      const text = (
+        <>
+          Once it is on, the plugin reads the files that Claude Code keeps of
+          its sessions in this project, and writes times, token counts and
+          names, never text, to a <Code>timing.jsonl</Code> in each change's
+          folder.
+        </>
+      )
+      return callout({
+        key,
+        tone: 'neutral',
+        icon: 'info',
+        title: 'Off in this project',
+        rows: [calloutText('what', text), loggingButton('on')],
+      })
+    }
+    case 'nowhere':
+      return note(key, 'Focus a worktree on this computer to turn this on.')
+    case 'unknown': {
+      const text =
+        "Orca couldn't read what the plugin has stored. The panel asks again by itself."
+      return callout({
+        key,
+        tone: 'warning',
+        icon: 'warning',
+        title: "Couldn't read whether this is on",
+        rows: [calloutText('reason', text)],
+      })
+    }
+    default:
+      return read(dataSource) === 'sample'
+        ? note(key, "Show the worktree's changes to turn this on.")
+        : null
+  }
+}
+
+/**
+ * The part on the times and costs that the plugin logs by itself (see src/session-timing/): what that is, its state, and
+ * why the last press on its button failed, until the next one.
+ */
+function timesPart(): OrcaNode {
+  const press = read(loggingPress)
+  return part('times', [
+    partTitle('times', 'Times and costs', ''),
+    note(
+      'about-times-about',
+      'The plugin itself can log the time and tokens that Claude Code spends on each change, with nothing to install. The panel shows them.'
+    ),
+    timesState(),
+    press?.failed === undefined
+      ? null
+      : callout({
+          key: 'about-times-outcome',
+          tone: 'danger',
+          icon: 'error',
+          title: `Couldn't turn this ${press.to}`,
+          rows: [calloutText('reason', press.failed)],
+        }),
+  ])
+}
+
 /** The hook's state, and what can be done about it: keyed `about-hook-action` where that is a callout. */
 function hookState(hook: HookState): OrcaNode {
   const key = 'about-hook-action'
@@ -273,7 +394,7 @@ function hookState(hook: HookState): OrcaNode {
     case 'missing': {
       const text = calloutText(
         'why',
-        'Without it, the panel shows no times or costs for new work.'
+        "Times and costs don't need it, as the plugin can log them by itself. The hook also asks Claude to write each change's goal."
       )
       const rows = [text, ...commandsAndButton('hook', 'Install')]
       return callout({
@@ -328,12 +449,13 @@ function hookPart(): OrcaNode {
 }
 
 /**
- * The About page, for the bare layout: "About" in the header (see `badgedTitle`); then the plugin's part and
- * the timing hook's, and whether the last check for a new release failed. What a new check finds out replaces
- * what is shown, which stays until then; before the first answer ever, a busy indicator stands for it.
+ * The About page, for the bare layout: "About" in the header (see `badgedTitle`); then the plugin's part, that on the
+ * times and costs it logs by itself and the timing hook's, and whether the last check for a new release failed. What a
+ * new check finds out replaces what is shown, which stays until then; before the first answer ever, a busy indicator
+ * stands for it.
  *
- * Keys: `about-title`, `about-plugin`, `about-plugin-icon` for the icon's box, `about-hook`, `about-reading` and
- * `about-check-failed`.
+ * Keys: `about-title`, `about-plugin`, `about-plugin-icon` for the icon's box, `about-times`, `about-hook`,
+ * `about-reading` and `about-check-failed`.
  */
 export function aboutPage(): { title: PageTitle; body: OrcaNode } {
   const { failed, installed } = read(knownVersions)
@@ -356,6 +478,8 @@ export function aboutPage(): { title: PageTitle; body: OrcaNode } {
     body: (
       <Stack gap="md">
         {pluginPart()}
+        <Separator />
+        {timesPart()}
         <Separator />
         {hookPart()}
         {installed === null && read(checking) ? (

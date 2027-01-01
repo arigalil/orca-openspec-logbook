@@ -165,7 +165,7 @@ Under a session's row, the footer SHALL show a row for each change whose timing 
 - **THEN** within 5 seconds a row under the session reads "add-session-footer"
 
 #### Scenario: [fhOuGshv9wLV2EcHrDIVt6] Without the timing hook
-- **GIVEN** the timing hook isn't installed, or the session is with an agent other than Claude Code
+- **GIVEN** nothing logs times in the worktree's project, neither the plugin nor the timing hook, or the session is with an agent other than Claude Code
 - **WHEN** the footer shows
 - **THEN** the session's row shows with its title and status, and no change under it
 
@@ -376,10 +376,10 @@ While the sample changes show, the footer SHALL list sample sessions that worked
 - **THEN** the footer lists the sample sessions, and none of the worktree's
 
 ### Requirement: What is read of a session
-Of a session, the plugin SHALL read only what Orca lists of it: its title, agent, status, id and times. It SHALL ask Orca for the sessions of the focused worktree alone, also while a change's page shows. It SHALL never read a session's messages. What it reads SHALL stay on the person's machine, and the plugin SHALL write none of it to a file of the project.
+For the footer, the plugin SHALL read of a session only what Orca lists of it: its title, agent, status, id and times. It SHALL ask Orca for the sessions of the focused worktree alone, also while a change's page shows. It SHALL read a session's messages only to log times where the person turned that on (see `session-timing`). What it reads SHALL stay on the person's machine, and the plugin SHALL write none of it to a file of the project but that log's lines.
 
 #### Scenario: [VSG8baAn62mlPmpMvEfiI8] A session's messages
-- **GIVEN** a session in the focused worktree with a long conversation
+- **GIVEN** a session in the focused worktree with a long conversation, in a project where logging is off
 - **WHEN** the panel reads the worktree's sessions
 - **THEN** no file outside the worktree's `openspec` folder is read, the session's saved transcript included
 - **AND** no file in the worktree changes

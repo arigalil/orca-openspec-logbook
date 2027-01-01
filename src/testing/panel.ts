@@ -88,9 +88,9 @@ export async function mountCounting(
 
 /**
  * The requests for changes, their archive or their time that the panel sent the worker, in order: all but
- * `openspec.mode`, which each panel run sends (see `learnMode`), the About page's (see `aboutRequests`), the
- * footer's (see `chatRequests`), the documents' (see `documentRequests`), the events' (see `eventRequests`), the
- * scenarios' (see `scenarioRequests`) and the workspace's note's (see `noteRequests`).
+ * `openspec.mode`, which each panel run sends (see `learnMode`), the About page's (see `aboutRequests` and
+ * `loggingRequests`), the footer's (see `chatRequests`), the documents' (see `documentRequests`), the events' (see
+ * `eventRequests`), the scenarios' (see `scenarioRequests`) and the workspace's note's (see `noteRequests`).
  */
 export function changeRequests(
   host: MockHost
@@ -99,6 +99,7 @@ export function changeRequests(
     'openspec.mode',
     'openspec.versions',
     'openspec.install',
+    'openspec.setLogging',
     'openspec.chats',
     'openspec.document',
     'openspec.events',
@@ -170,6 +171,13 @@ export function aboutRequests(host: MockHost): string[] {
         .filter(Boolean)
         .join(' ')
     )
+}
+
+/** What the panel asked the worker to turn the plugin's own logging to, and for which worktree, in order. */
+export function loggingRequests(host: MockHost): unknown[] {
+  return (host.callsOf('plugin.request') as { name: string; input?: unknown }[])
+    .filter((call) => call.name === 'openspec.setLogging')
+    .map((call) => call.input)
 }
 
 /** Mounts the panel (see `mountPanel`) and replaces its changes, and its archived ones, as a reload would. */
