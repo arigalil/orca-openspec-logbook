@@ -38,9 +38,10 @@
                       "!orca/worker",
                       "!./installer",
                       "!./openspec-reader",
+                      "!./session-timing",
                       "!./shared/openspec"
                     ],
-                    "message": "src/worker.ts imports node:*, orca/worker, ./installer, ./openspec-reader and ./shared/openspec."
+                    "message": "src/worker.ts imports node:*, orca/worker, ./installer, ./openspec-reader, ./session-timing and ./shared/openspec."
                   }
                 ]
               }
@@ -377,6 +378,33 @@
                       "!../shared/openspec"
                     ],
                     "message": "The worker's installer imports its own files, node:* and ../shared/openspec."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/session-timing/**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!./**",
+                      "!node:*",
+                      "!node:*/*",
+                      "!../openspec-reader",
+                      "!../shared/openspec"
+                    ],
+                    "message": "The worker's session timing imports its own files, node:*, ../openspec-reader and ../shared/openspec."
                   }
                 ]
               }

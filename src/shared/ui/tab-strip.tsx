@@ -147,21 +147,23 @@ export function tabStrip({
 /**
  * A strip for the head of a list: `start`, an `xs` icon button over those that start its rows, and right after it, over
  * the rows' names, `caption`, muted and shortened with an ellipsis where it doesn't fit; then, at the strip's right edge,
- * its entries (see `stripEntry`), over what the rows end with, 4px apart and each as wide as its name needs. Without
- * entries, the caption has the rest of the strip.
+ * its entries (see `stripEntry`), over what the rows end with, 4px apart and each as wide as its name needs, and after
+ * them `end`, an `xs` button, where there is one. Without either, the caption has the rest of the strip.
  *
- * Keys: `key` for the strip, `<key>-caption` for the caption's box, and each tab's own.
+ * Keys: `key` for the strip, `<key>-caption` for the caption's box, `<key>-end` for that of `end`, and each tab's own.
  */
 export function endStrip({
   key,
   start,
   caption,
   tabs,
+  end = null,
 }: {
   key: string
   start: OrcaNode
   caption: string
   tabs: readonly StripTab[]
+  end?: OrcaNode
 }): OrcaNode {
   return (
     <Box key={key} direction="row" align="center" gap="xs">
@@ -182,6 +184,11 @@ export function endStrip({
             {stripEntry(tab)}
           </Box>
         )),
+        end ? (
+          <Box key={`${key}-end`} shrink={false}>
+            {end}
+          </Box>
+        ) : null,
       ]}
     </Box>
   )

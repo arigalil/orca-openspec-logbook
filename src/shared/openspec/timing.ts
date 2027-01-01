@@ -1,10 +1,10 @@
 /**
- * The agent's time on a change, from the `timing.jsonl` that the hook in `claude-plugin/hooks/openspec-timing.mjs`
- * writes in the change's folder: one JSON event a line, each with its time `t`, its session `s` and its
- * kind `e`, and what its session spent since its previous line: its working time `ms` and its requests'
- * tokens `use`. The worker reads a change's busy time and its tasks' with it, and `scripts/openspec-timing.mjs` imports it
- * from this file for `pnpm run timing`, so the two never disagree. Node runs the script by stripping this
- * file's types, so it keeps to erasable TypeScript and imports nothing.
+ * The agent's time on a change, from the `timing.jsonl` in the change's folder, which the plugin itself writes
+ * (`src/session-timing/`), or the hook in `claude-plugin/hooks/openspec-timing.mjs`: one JSON event a line, each with its
+ * time `t`, its session `s` and its kind `e`, and what its session spent since its previous line: its working time `ms`
+ * and its requests' tokens `use`. The worker reads a change's busy time and its tasks' with it, and
+ * `scripts/openspec-timing.mjs` imports it from this file for `pnpm run timing`, so the two never disagree. Node runs the
+ * script by stripping this file's types, so it keeps to erasable TypeScript and imports nothing.
  *
  * `readTimingLog` parses a log's text into its events, and everything else here takes those events, so
  * a reader that wants several things of one log parses it once.

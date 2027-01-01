@@ -1,12 +1,24 @@
 # The timing hook
 
-The busy times and costs in the panel come from `openspec/changes/<name>/timing.jsonl`, a log that Claude Code hooks write as an agent works on a change. The hooks are a Claude Code plugin of their own, `openspec-timing`, which this repository also holds. Orca doesn't install it along with the panel.
+The busy times and costs in the panel come from `openspec/changes/<name>/timing.jsonl`, a log of an agent's work on a change. The panel can write it by itself, with nothing to install in Claude Code: see [Turn on times, and update](manual.md#turn-on-times-and-update).
 
-Without the hooks, the panel shows everything but times, costs and which changes a session worked on.
+This file is about another way, Claude Code hooks that write the same log. They are a Claude Code plugin of their own, `openspec-timing`, which this repository also holds. Orca doesn't install it along with the panel. How the hooks differ from the panel's own logging:
+
+- They have Claude write each change's [goal](#goals).
+- Their lines come at once, so a commit right after a tick has that tick's line.
+- In Orca's own chat, they miss much of the work and its tokens, so the costs there are too low.
+
+With both on, nothing counts twice: the panel shows what the hooks log, and its own logging adds only the turns that they miss altogether. So to see the full costs of work in Orca's chat, turn the hooks off:
+
+```sh
+claude plugin disable openspec-timing@openspec-logbook
+```
+
+An open session keeps them until you run `/reload-plugins` in it.
 
 ## Install
 
-The hooks need Claude Code 2.1.335 or later and `node` on your `PATH`. To log your own projects, press the (i) button at the top of the panel, then **Install**, or send this in a Claude Code chat:
+The hooks need Claude Code 2.1.335 or later and `node` on your `PATH`. To install them, press the (i) button at the top of the panel, then **Install**, or send this in a Claude Code chat:
 
 ```text
 /plugin install openspec-timing --marketplace arigalil/orca-openspec-logbook
@@ -31,7 +43,7 @@ The log records the phases (explore, propose, apply, verify, archive), the artif
 
 The panel prices the tokens at the API's list prices for the models in [`rates.ts`](../src/shared/openspec/rates.ts). That is an estimate, not a bill.
 
-The plugin logs every project that has an `openspec/changes/` folder and writes nothing in the others. Commit each change's `timing.jsonl` along with the change. Archiving moves the log with it and ends it, so one prompt can archive a change and commit it. The plugin keeps its own files in `openspec/.local/timing/`, which Git ignores.
+The hooks log every project that has an `openspec/changes/` folder and write nothing in the others. Commit each change's `timing.jsonl` along with the change. Archiving moves the log with it and ends it, so one prompt can archive a change and commit it. The hooks keep their own files in `openspec/.local/timing/`, which Git ignores.
 
 ## Which change a chat's time goes to
 

@@ -1,6 +1,12 @@
-// The plugin's worker. Orca starts it on the panel's first `plugin.request`, transpiling this file
-// as it loads, and runs it in a Node.js process of its own with the person's access. It writes no file,
-// and reads only the focused worktree's `openspec` folder and the plugin's own.
+// The plugin's worker. Orca starts it on the panel's first `plugin.request` and when an agent's status changes,
+// transpiling this file as it loads, and runs it in a Node.js process of its own with the person's access. Until the
+// person turns on times and costs in a project, it writes no file, and reads only the focused worktree's `openspec`
+// folder and the plugin's own.
+//
+// Where they did (see src/session-timing/), it logs what Claude Code's sessions spend on the changes, in all worktrees of
+// that project, also while the panel is closed. For this alone it reads the files that Claude Code keeps of those
+// sessions, which hold all that was said there, and writes times, token counts and names to the changes' `timing.jsonl`.
+// How far it has read is in the plugin's storage in Orca. No text of a session goes into either, or into what it prints.
 //
 // For the Sessions footer it asks Orca which chats with coding agents the focused worktree has, open and
 // closed: their titles, agents, states, ids and times, never what was said in them. It neither logs nor keeps them.
@@ -36,6 +42,7 @@ import {
   readTiming,
   sessionsMemory,
 } from './openspec-reader'
+import { sessionLogger } from './session-timing'
 import type {
   ArchiveAnswer,
   Change,
@@ -45,8 +52,10 @@ import type {
   DocumentAnswer,
   DocumentId,
   EventsAnswer,
+  ForProject,
   ForWorkspace,
   InstallAnswer,
+  Logging,
   ModeAnswer,
   NoteAnswer,
   ScenariosAnswer,
@@ -178,6 +187,34 @@ function documentInput(
     }
   )
 }
+
+/**
+ * Refuses a press that the person made for another workspace than the one Orca focuses, `workspaceId`: the panel names the
+ * one it showed, where it knows that one's id.
+ */
+function checkShown(input: unknown, workspaceId: string | null): void {
+  const { workspaceId: shown } = (input ?? {}) as { workspaceId?: unknown }
+  if (shown !== undefined && shown !== workspaceId)
+    throw Object.assign(new Error('Orca no longer shows this worktree'), {
+      code: 'not_found',
+    })
+}
+
+/** A row of Orca's `workspace.list`. */
+type WorkspaceRow = {
+  id: string
+  path: string
+  projectId?: string | null
+  hostId: string | null
+}
+
+/** Whether a workspace is on this machine's disk: one on another host (`ssh:…`, `runtime:…`) isn't. */
+const isHere = ({ hostId }: WorkspaceRow): boolean =>
+  hostId === null || hostId === 'local'
+
+/** What names a workspace's project in the plugin's storage: its id, or the workspace's folder where Orca has none. */
+const projectOf = ({ projectId, path }: WorkspaceRow): string =>
+  projectId ?? path
 
 /** Whether two lists hold the same changes, the very same objects, in the same order. */
 function isSameList(a: readonly Change[], b: readonly Change[]): boolean {
@@ -340,12 +377,17 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   /**
    * The workspace focused in Orca as the request arrives, by its id (`null` for none, or one without an
-   * id), with its folder's path or, when that isn't on this machine, the answer that says why. `request`
-   * names the request it is for in the log.
+   * id), with its folder's path or, when that isn't on this machine, the answer that says why. One on this
+   * machine has a `project` too (see `projectOf`).
    */
-  async function findWorktree(
-    request: string
-  ): Promise<{ workspaceId: string | null; found: string | Nowhere }> {
+  type Focused = {
+    workspaceId: string | null
+    found: string | Nowhere
+    project?: string
+  }
+
+  /** Finds that workspace. `request` names the request it is for in the log. */
+  async function findWorktree(request: string): Promise<Focused> {
     // Orca's context names the focused workspace but not its folder; `workspace.list` has both,
     // under the same id.
     const context = await orca.host.call('workspace.readContext')
@@ -359,23 +401,73 @@ export default function activate(orca: OrcaWorkerApi): void {
       )
       return { workspaceId: id, found: { kind: 'no-worktree' } }
     }
-    // A worktree on another host (`ssh:…`, `runtime:…`) isn't on this machine's disk.
-    if (row.hostId !== null && row.hostId !== 'local')
-      return { workspaceId: id, found: { kind: 'remote' } }
-    return { workspaceId: id, found: row.path }
+    if (!isHere(row)) return { workspaceId: id, found: { kind: 'remote' } }
+    return { workspaceId: id, found: row.path, project: projectOf(row) }
   }
 
   /** The same, with the path of the workspace's `openspec` folder, or the answer that says why there is none to read. */
-  async function findOpenspec(
-    request: string
-  ): Promise<{ workspaceId: string | null; found: string | Nowhere }> {
-    const { workspaceId, found: worktree } = await findWorktree(request)
-    if (typeof worktree !== 'string') return { workspaceId, found: worktree }
-    const openspec = `${worktree}/openspec`
+  async function findOpenspec(request: string): Promise<Focused> {
+    const focused = await findWorktree(request)
+    if (typeof focused.found !== 'string') return focused
+    const openspec = `${focused.found}/openspec`
     return {
-      workspaceId,
+      ...focused,
       found: (await isFolder(openspec)) ? openspec : { kind: 'no-openspec' },
     }
+  }
+
+  // The plugin's own logging of what Claude Code's sessions spend on the changes, in the projects where the person turned
+  // it on (see src/session-timing/). Orca starts the worker for the event, so it logs with the panel closed too.
+  const logger = sessionLogger({
+    storage: {
+      ...orca.storage,
+      // Orca takes plain JSON alone, where nothing is undefined.
+      set: (key, value) =>
+        orca.storage.set(key, JSON.parse(JSON.stringify(value))),
+    },
+    listWorkspaces: async () =>
+      (await orca.host.call('workspace.list')).workspaces
+        .filter(isHere)
+        .map((row) => ({
+          id: row.id,
+          path: row.path,
+          project: projectOf(row),
+        })),
+    log: orca.log,
+  })
+  orca.events.on('agent.status.changed', ({ workspaceListId }) => {
+    if (workspaceListId !== undefined) logger.noteAgent(workspaceListId)
+  })
+  orca.panels.handle(
+    'openspec.setLogging',
+    async (input): Promise<{ logging: Logging }> => {
+      const { logging } = (input ?? {}) as { logging?: unknown }
+      if (logging !== 'on' && logging !== 'off')
+        throw Object.assign(
+          new Error('openspec.setLogging needs logging: "on" or "off"'),
+          { code: 'invalid_params' }
+        )
+      const { workspaceId, project } = await findWorktree('openspec.setLogging')
+      checkShown(input, workspaceId)
+      if (project === undefined)
+        throw Object.assign(
+          new Error('Orca shows no worktree on this computer'),
+          { code: 'not_found' }
+        )
+      await logger.turn(project, logging)
+      return { logging }
+    }
+  )
+
+  /** Whether the plugin logs in a `project` (see `ForProject`). If so, it looks what is new in the workspace just read. */
+  async function loggingIn({
+    workspaceId,
+    project,
+  }: Focused): Promise<ForProject> {
+    if (project === undefined || workspaceId === null) return {}
+    const logging = await logger.stateOf(project)
+    if (logging === 'on') logger.noteRead(workspaceId)
+    return logging === undefined ? {} : { logging }
   }
 
   // Whether the panel draws its developer tools, the component gallery's and the sample changes' switches, and
@@ -453,10 +545,13 @@ export default function activate(orca: OrcaWorkerApi): void {
   // for a workspace Orca focused before telling the panel.
   orca.panels.handle(
     'openspec.changes',
-    async (input): Promise<(ChangesAnswer | Unchanged) & ForWorkspace> => {
-      const { workspaceId, found: openspec } =
-        await findOpenspec('openspec.changes')
-      if (typeof openspec !== 'string') return { ...openspec, workspaceId }
+    async (
+      input
+    ): Promise<(ChangesAnswer | Unchanged) & ForWorkspace & ForProject> => {
+      const focused = await findOpenspec('openspec.changes')
+      const { workspaceId, found: openspec } = focused
+      const about = { workspaceId, ...(await loggingIn(focused)) }
+      if (typeof openspec !== 'string') return { ...openspec, ...about }
       const { have, fresh } = listInput(input)
       const changesDir = `${openspec}/changes`
       const worktree = remembered(changesDir)
@@ -465,8 +560,8 @@ export default function activate(orca: OrcaWorkerApi): void {
       const changes = readChanges(changesDir, list.reader)
       const version = versionOf(list, changes)
       return have === version
-        ? { kind: 'unchanged', workspaceId }
-        : { kind: 'changes', changes, version, workspaceId }
+        ? { kind: 'unchanged', ...about }
+        : { kind: 'changes', changes, version, ...about }
     }
   )
   orca.panels.handle(
@@ -540,12 +635,8 @@ export default function activate(orca: OrcaWorkerApi): void {
       const { workspaceId, found: worktree } = await findWorktree(
         'openspec.openDocument'
       )
-      // The person pressed the button of the worktree they saw: the same key may name another change in this one.
-      const { workspaceId: shown } = input as { workspaceId?: unknown }
-      if (shown !== undefined && shown !== workspaceId)
-        throw Object.assign(new Error('Orca no longer shows this worktree'), {
-          code: 'not_found',
-        })
+      // The same key may name another change in this worktree.
+      checkShown(input, workspaceId)
       const path =
         typeof worktree === 'string'
           ? findDocument(`${worktree}/openspec/changes`, key, document)

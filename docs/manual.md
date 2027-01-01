@@ -1,6 +1,6 @@
 # Manual
 
-The details behind the README's [Using the panel](../README.md#using-the-panel), under the same headings. Two more files go with it: [the timing hook](timing-hook.md), which logs the times and costs, and [what the plugin can access](permissions.md).
+The details behind the README's [Using the panel](../README.md#using-the-panel), under the same headings. Two more files go with it: [what the plugin can access](permissions.md), and [the timing hook](timing-hook.md), another way to log the times and costs.
 
 ## Compare your changes
 
@@ -15,15 +15,15 @@ The entries **Tasks**, **Busy** and **Cost** in the header over the list say wha
 - **Tasks:** how many of the change's tasks are done, and a progress bar, which is yellow while tasks are left. The bar counts the planning too: the proposal, the specs and the design fill 15% each, and the tasks the rest. So a change that is still being planned has a bar already, and one with 2 of its 11 tasks done is 55% full, not 18%.
 - **Busy** and **Cost:** the number of tasks in gray, then the time that the agent worked on the change or what that cost, and a bar for it. A full bar is the longest time or the highest cost of all active changes, or of the archived ones, and the header names it, such as "Full: $37". The time or cost is green for a finished change and yellow for any other.
 
-The entries show once a change in the list has a time or a cost, and one that no change has can't be pressed. Each tab keeps its own choice. A change without a log shows a rough span in days since it was created.
+The entries show once a change in the list has a time or a cost, and one that no change has can't be pressed. While nothing logs times in the project, a list without any has the button **Turn on times** in their place, which leads to [where you can](#turn-on-times-and-update). Each tab keeps its own choice. A change without a log shows a rough span in days since it was created.
 
 ### The circle after a name
 
-On the Active tab, a circle after a change's name means that an open session is on it. It is the same circle as in the [Sessions footer](#keep-an-eye-on-your-sessions), for the change that the session logged on last. It comes from the logs that the [timing hook](timing-hook.md) writes, so a change without one may still have a session at work, such as one of another agent.
+On the Active tab, a circle after a change's name means that an open session is on it. It is the same circle as in the [Sessions footer](#keep-an-eye-on-your-sessions), for the change that the session logged on last. It comes from the changes' [logs](#turn-on-times-and-update), so a change without one may still have a session at work, such as one of another agent.
 
 ### Goals
 
-A change's goal is one sentence that says what the change does. It shows in the change's expanded row and under its name on its page. The panel reads it from `goal` in the change's `.openspec.yaml`. The Claude Code plugin has Claude write it, and other agents can too: see [Goals](timing-hook.md#goals).
+A change's goal is one sentence that says what the change does. It shows in the change's expanded row and under its name on its page. The panel reads it from `goal` in the change's `.openspec.yaml`. The [timing hook](timing-hook.md) has Claude write it, and other agents can too: see [Goals](timing-hook.md#goals).
 
 ## Look back at the archive
 
@@ -37,7 +37,7 @@ Every change has a page, active or archived. From top to bottom, it shows:
 - **The change's name, its goal and a few facts:** its creation day, how many of its artifacts are done and, once it's archived, how many days it stayed open.
 - **A dashboard,** whose first cell shows the change's time and cost.
 - **Its progress,** as a line in four named parts for its proposal, specs, design and tasks, with the share of the tasks done under it. The four parts are equally wide, but while the change is on its tasks, theirs takes half of the line, so you see each task done move it.
-- **How its session is doing.** While an open session is on an active change, the row under the progress line starts with that session's circle and says whether it is working, needs you or is idle, as the Sessions footer does. Without one, the change's time and cost stand there. Like the circle in the list, this comes from the logs that the [timing hook](timing-hook.md) writes.
+- **How its session is doing.** While an open session is on an active change, the row under the progress line starts with that session's circle and says whether it is working, needs you or is idle, as the Sessions footer does. Without one, the change's time and cost stand there. Like the circle in the list, this comes from the changes' [logs](#turn-on-times-and-update).
 - **A switch between its tasks, its log and its artifacts.** The next three sections are about the log and the artifacts.
 - **Its tasks,** grouped as in its `tasks.md`. Press **+** to read one in full, with [the scenarios it names](#the-scenarios-a-task-names).
 
@@ -80,7 +80,7 @@ Press **Log** on a change's page. Its **Spent** view shows the time or the cost 
 
 Under the phases, three rows open to the sums of the whole change: the models it ran on, its cost by kind of token, and its wall time, with how much of that the agent was busy.
 
-All of it is read from the change's `timing.jsonl` log, which the [timing hook](timing-hook.md) writes.
+All of it is read from the change's [log](#turn-on-times-and-update), `timing.jsonl`.
 
 ## See what happened
 
@@ -89,7 +89,7 @@ Press **Log** on a change's page, then **Events**. One list, the latest first, h
 - A prompt's row names the command that you typed, such as "/code-review", or says "Background job ended" where that started the turn.
 - Each row ends with the time since the log's first line, such as "+1h 05m".
 
-The list comes from the same `timing.jsonl` log. That doesn't hold what else a prompt said, which code was edited or what was committed, so the list doesn't show these.
+The list comes from the same log. That doesn't hold what else a prompt said, which code was edited or what was committed, so the list doesn't show these.
 
 ## Review the proposal and design
 
@@ -112,11 +112,26 @@ The footer collapses to one line, with a circle for each open session:
 | Yellow, blinking | needs you   |
 | Gray             | is idle     |
 
-The footer needs no hooks to list your open sessions, but it takes a session's changes from the logs that the [timing hook](timing-hook.md) writes.
+The footer always lists your open sessions. Which changes a session worked on comes from the changes' [logs](#turn-on-times-and-update).
 
-## Update the plugin and its hook
+## Turn on times, and update
 
-The (i) button at the top of the panel opens the About page: which versions of the plugin and of its [timing hook](timing-hook.md) you have, and buttons that install and update them. Each shows the exact command it runs. The (i) button gets a yellow frame when a newer release is out.
+The (i) button at the top of the panel opens the About page. It has a part for the plugin, one for its times and costs, and one for its [timing hook](timing-hook.md).
+
+### Times and costs
+
+The plugin can log what Claude Code spends on each change. Press **Turn on**, and it does so in all worktrees that the project has on this computer, also while the panel is closed. **Turn off** ends that and leaves the logs as they are.
+
+- **It counts from your press on.** A turn that is under way at that moment isn't logged, but the next one is.
+- **It goes by the files that Claude Code keeps of your sessions,** those in Orca's terminals and in its chat. It needs Claude Code 2.1.350 or later. With an older one, the time that Claude waits for your approval counts as work.
+- **A line comes a few seconds after its step.** So a commit right after a tick can leave that tick's line for the next commit.
+- **It doesn't log** sessions that you start in a subfolder of the worktree or with a `CLAUDE_CONFIG_DIR` of your own, those on another computer, or those of other agents, such as Codex. Nor does it log anything where the `openspec/` folder is a link, though the panel shows the changes. The costs leave out the tokens of subagents.
+
+[What the log holds](timing-hook.md#what-the-log-holds) and [which change a chat's time goes to](timing-hook.md#which-change-a-chats-time-goes-to) are the same as with the timing hook. With both on, nothing counts twice: the panel shows what the hook logs, which is [too little for work in Orca's own chat](timing-hook.md). [The full account](permissions.md#times-and-costs) says what the plugin reads and writes for this.
+
+### Versions
+
+The page shows which versions of the plugin and of its timing hook you have, with buttons that install and update them. Each shows the exact command it runs. The (i) button gets a yellow frame when a newer release is out.
 
 ## How the panel behaves
 

@@ -44,7 +44,8 @@ export function countedEntries(
  * - over the rows' names, what a full bar stands for in them: `full`, such as "4h 26m" or "$37", the largest or the whole
  *   that their bars are shares of, as "Full: $37", or, without it, over the progress of tasks, "Full: all done";
  * - over the rows' ends, what these show, as `entries`: "Tasks" for `none`, "Busy" for `time` and "Cost" for `cost`. A
- *   press on one that isn't disabled calls `onChoose` with its amount, also on the current one.
+ *   press on one that isn't disabled calls `onChoose` with its amount, also on the current one;
+ * - `end`, an `xs` button, for a header without entries.
  *
  * Keys: `key` for the header, `<key>-no-button` for the empty place, `<key>-caption` for the caption, and
  * `<key>-slot-<entry>` and `<key>-<entry>` for each entry's box and its list row, with `tasks`, `busy` or `cost`.
@@ -55,12 +56,14 @@ export function amountHeader({
   full = 'all done',
   entries,
   onChoose,
+  end = null,
 }: {
   key: string
   button: OrcaNode
   full?: string | undefined
   entries: readonly AmountEntry[]
   onChoose: (amount: RowAmount) => void
+  end?: OrcaNode
 }): OrcaNode {
   return endStrip({
     key,
@@ -68,6 +71,7 @@ export function amountHeader({
       <Box key={`${key}-no-button`} width={slot} shrink={false} />
     ),
     caption: `Full: ${full}`,
+    end,
     tabs: entries.map(({ amount, current, disabled = false }) => {
       const { id, name } = entryOf[amount]
       return {

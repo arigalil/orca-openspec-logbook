@@ -1,21 +1,34 @@
 // The header over a list, which sets what its rows end with: change-list's requirements about it.
 
+import type { TestPanel } from 'orca/testing'
 import { assert, mockHost, test } from 'orca/testing'
-import type { Change, ChangesAnswer } from '../../shared/openspec'
+import type {
+  Change,
+  ChangesAnswer,
+  ForProject,
+  HookState,
+  Logging,
+} from '../../shared/openspec'
 import {
+  boxes,
   change,
   changeRow,
   deferred,
   done,
   drawn,
+  focus,
   goBack,
   group,
   headerCaption,
   headerEntries,
+  hookAt,
+  landed,
+  loggingRequests,
   mountPanel,
   mountWith,
   nodes,
   openPage,
+  pressAbout,
   pressDataSwitch,
   pressHeader,
   reload,
@@ -23,6 +36,9 @@ import {
   rowParts,
   showTab,
   task,
+  text,
+  versions,
+  withHeartbeats,
 } from '../../testing'
 
 const work = [group('1. Work', task('1.1', true), task('1.2', false))]
@@ -280,4 +296,161 @@ test('[n30gq0M1MEVcJ9rX20WN4T] [8udYCzMNVZtM2QHqkv6Dip] disables what no change 
     ['Cost'],
   ])
   await done(costs)
+})
+
+// "Way to the times while nothing logs them"
+
+/** What the last check of the versions found where the hook is in the state `hook`, or, for null, before any check. */
+const checked = (hook: HookState | null) => ({
+  askedAt: Date.now(),
+  latest: hook ? '0.5.0' : '',
+  failed: false,
+  installed: hook ? versions('0.5.0', { hook }) : null,
+})
+
+/**
+ * The panel over the worktree "workspace-main", whose changes are what `found` holds as it is read, in whose project the
+ * plugin itself logs as `found.logging` says, which a press changes, and where the hook isn't installed unless `hook`
+ * says otherwise (see `checked`).
+ */
+async function mountProject({
+  changes,
+  archive = [],
+  logging = 'off',
+  hook = { kind: 'missing' },
+}: {
+  changes: Change[]
+  archive?: Change[]
+  logging?: Logging
+  hook?: HookState | null
+}) {
+  const found = { changes, logging }
+  const host = mockHost({
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0', hook ? { hook } : {}),
+      'openspec.changes': (): ChangesAnswer & ForProject => ({
+        kind: 'changes',
+        ...found,
+      }),
+      'openspec.archive': { kind: 'changes', changes: archive, older: 0 },
+      'openspec.setLogging': (input) => {
+        found.logging = input.logging
+        return input
+      },
+    },
+  })
+  const plugin = { dataSource: 'worktree', versions: checked(hook) }
+  const view = await mountPanel({ host, persisted: { plugin } })
+  await view.emit('workspace.changed', focus('workspace-main'))
+  return { view, found }
+}
+
+/** What the header ends with in place of its entries, or null for nothing. */
+const headerEnd = (view: TestPanel) => {
+  const header = nodes(view).find(({ key }) => key === 'changes-header')
+  const last = boxes(header?.children).at(-1)
+  return last?.key === 'changes-header-end'
+    ? text(view, 'changes-header-end')
+    : null
+}
+
+const noLog = change('no-log', work)
+
+test('[WzYqCSQUp6ooL2xuLihHyb] leads from a list without times to the page where they can be turned on, while nothing logs them, and turns nothing on', async () => {
+  const { view } = await mountProject({ changes: [noLog] })
+  assert.deepEqual(
+    [headerEntries(view), headerEnd(view)],
+    [[], 'Turn on times']
+  )
+  await view.press({ testId: 'changes-turn-on' })
+  assert.deepEqual(
+    [rootKeys(view), text(view, 'about-times-button')],
+    [['header', 'about-body'], 'Turn on']
+  )
+  assert.deepEqual(loggingRequests(view.host), [], 'logging is still off')
+  await done(view)
+})
+
+test('[rJ4NIMjR3O0h1PFC5vIoTy] ends without that button once the plugin logs, and gets its entries with the first time', () =>
+  withHeartbeats(async (beat) => {
+    const { view, found } = await mountProject({ changes: [noLog] })
+    await view.press({ testId: 'changes-turn-on' })
+    await view.press({ testId: 'about-times-button' })
+    await pressAbout(view)
+    assert.deepEqual([headerEntries(view), headerEnd(view)], [[], null])
+    found.changes = [timed('no-log')]
+    beat(5)
+    await landed(view)
+    assert.deepEqual(headerEntries(view), [
+      ['Tasks', 'current'],
+      ['Busy'],
+      ['Cost', 'disabled'],
+    ])
+    await done(view)
+  }))
+
+test('[gNiYAxpsg7Uxliqa0paIhJ] has its entries and no such button over logs that are there already, as a coworker may have committed', async () => {
+  const { view } = await mountProject({ changes: [noLog, paid('theirs')] })
+  assert.deepEqual(
+    [headerEntries(view), headerEnd(view)],
+    [entries('Tasks'), null]
+  )
+  await done(view)
+})
+
+test('[abGkl4MpxkgpyDPN4LNbbv] has no such button where the timing hook logs, before its first log too', async () => {
+  const { view } = await mountProject({
+    changes: [noLog],
+    hook: hookAt('0.5.0'),
+  })
+  assert.deepEqual([headerEntries(view), headerEnd(view)], [[], null])
+  await done(view)
+})
+
+test("has no such button while the panel can't tell whether the hook logs: before a check, and after one that couldn't", async () => {
+  for (const hook of [null, { kind: 'unknown', message: 'No' }] as const) {
+    const { view } = await mountProject({ changes: [noLog], hook })
+    assert.deepEqual(
+      [headerEntries(view), headerEnd(view)],
+      [[], null],
+      hook?.kind ?? 'before a check'
+    )
+    await done(view)
+  }
+})
+
+test('has that button where the hook is turned off, or Claude Code not found', async () => {
+  const states: HookState[] = [
+    { kind: 'off', version: '0.5.0' },
+    { kind: 'no-claude' },
+  ]
+  for (const hook of states) {
+    const { view } = await mountProject({ changes: [noLog], hook })
+    assert.equal(headerEnd(view), 'Turn on times', hook.kind)
+    await done(view)
+  }
+})
+
+test('goes by the list of each tab: an archive without times has that button over active changes with some', async () => {
+  const { view } = await mountProject({
+    changes: [timed('with-a-log')],
+    archive: [inArchive(change('2026-12-17-without', work))],
+  })
+  assert.equal(headerEnd(view), null)
+  await showTab(view, 'archived')
+  await landed(view)
+  assert.deepEqual(
+    [headerEntries(view), headerEnd(view)],
+    [[], 'Turn on times']
+  )
+  await done(view)
+})
+
+test('has no such button over the sample changes, which nothing logs', async () => {
+  const view = await mountWith([noLog], [], {
+    persisted: { plugin: { versions: checked({ kind: 'missing' }) } },
+  })
+  assert.deepEqual([headerEntries(view), headerEnd(view)], [[], null])
+  await done(view)
 })

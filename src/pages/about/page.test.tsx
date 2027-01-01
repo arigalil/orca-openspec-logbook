@@ -2,8 +2,11 @@ import type { MockRequests, TestPanel, TreeSnapshot } from 'orca/testing'
 import { assert, mockHost, test } from 'orca/testing'
 import { pluginIcon } from '../../entities/release'
 import type {
+  ChangesAnswer,
+  ForProject,
   HookState,
   InstallAnswer,
+  Logging,
   VersionsAnswer,
 } from '../../shared/openspec'
 import {
@@ -13,8 +16,11 @@ import {
   deferred,
   done,
   drawn,
+  focus,
   hookAt,
+  landed,
   listed,
+  loggingRequests,
   mountPanel,
   mountWith,
   nodes,
@@ -29,6 +35,7 @@ import {
   tabsOn,
   text,
   versions,
+  withHeartbeats,
 } from '../../testing'
 
 // about-page: the page that the header's (i) button shows, in the mounted panel.
@@ -49,6 +56,48 @@ async function openAbout(answer: VersionsAnswer, own?: string) {
 }
 
 /**
+ * The panel on the About page over the worktree "workspace-main", in whose project the plugin itself logs as `logging`
+ * says until a press changes that, with the hook not installed unless `hook` says. `requests` answer in place of these.
+ */
+async function openTimes({
+  logging,
+  hook = { kind: 'missing' },
+  requests = {},
+}: {
+  logging: Logging
+  hook?: HookState
+  requests?: MockRequests
+}) {
+  let state = logging
+  const host = mockHost({
+    requests: {
+      'openspec.mode': { dev: true, version: '0.5.0' },
+      'openspec.versions': versions('0.5.0', { hook }),
+      'openspec.changes': () => changesWith(state),
+      'openspec.setLogging': (input) => {
+        state = input.logging
+        return { logging: state }
+      },
+      ...requests,
+    },
+  })
+  const view = await mountPanel({
+    host,
+    persisted: { plugin: { dataSource: 'worktree' } },
+  })
+  await view.emit('workspace.changed', focus('workspace-main'))
+  await pressAbout(view)
+  return view
+}
+
+/** The worker's answer for a worktree without changes, in a project where the plugin logs as `logging` says. */
+const changesWith = (logging: Logging): ChangesAnswer & ForProject => ({
+  kind: 'changes',
+  changes: [],
+  logging,
+})
+
+/**
  * The (i) button, as [its name, its look, its warning]: 'filled' or 'plain', and the colour of the frame that warns
  * around it, which then holds the fill.
  */
@@ -61,11 +110,11 @@ const aboutButton = (view: TestPanel) => {
 }
 
 /**
- * What one of the page's two parts reads, in order: a name, a badge, a line or a command each as it is, a
+ * What one of the page's three parts reads, in order: a name, a badge, a line or a command each as it is, a
  * callout's title after its colour, a busy indicator in round brackets, and a button in square ones. An image reads
  * as its `alt`, as a screen reader takes it, so as nothing where that is empty.
  */
-function part(view: TestPanel, what: 'plugin' | 'hook'): string[] {
+function part(view: TestPanel, what: 'plugin' | 'times' | 'hook'): string[] {
   const words = (node: TreeSnapshot | string | null): string =>
     node === null
       ? ''
@@ -112,6 +161,17 @@ const ready = [
   'success: The hook is ready',
   'In chats that are already open, run /reload-plugins to use it.',
 ]
+/** What the part on times and costs starts with, and what it goes on with for each state of the logging. */
+const times = [
+  'Times and costs',
+  'The plugin itself can log the time and tokens that Claude Code spends on each change, with nothing to install. The panel shows them.',
+]
+const timesOff = [
+  ...times,
+  'neutral: Off in this project',
+  "Once it is on, the plugin reads the files that Claude Code keeps of its sessions in this project, and writes times, token counts and names, never text, to a timing.jsonl in each change's folder.",
+]
+const timesOn = [...times, 'On in all worktrees of this project.']
 
 // About button
 
@@ -304,21 +364,217 @@ test('draws nothing that comes and goes above the link, which Orca ignores press
   }
 })
 
+// Times and costs on the About page
+
+test("[ATOEtVq25K86WtTGrhgEco] says between the plugin's part and the hook's that times are off in this project, and what the plugin does once they are on, over the button", async () => {
+  const view = await openTimes({ logging: 'off' })
+  assert.deepEqual(
+    nodes(view)
+      .map(({ key }) => key)
+      .filter((key) => /^about-(plugin|times|hook)$/.test(key ?? '')),
+    ['about-plugin', 'about-times', 'about-hook']
+  )
+  assert.deepEqual(part(view, 'times'), [...timesOff, '[Turn on]'])
+  assert.deepEqual(
+    loggingRequests(view.host),
+    [],
+    'nothing is turned on without a press'
+  )
+  await done(view)
+})
+
+test('[bmjdiKCgp7O5oNCZr68M2r] turns them on with a press, in all worktrees of the project, with a busy indicator meanwhile', async () => {
+  const gate = deferred<{ logging: Logging }>()
+  const view = await openTimes({
+    logging: 'off',
+    requests: { 'openspec.setLogging': () => gate.promise },
+  })
+  await start(view, 'about-times-button')
+  assert.deepEqual(part(view, 'times'), [...timesOff, '(Turning on)'])
+  gate.resolve({ logging: 'on' })
+  await view.settled()
+  assert.deepEqual(part(view, 'times'), [...timesOn, '[Turn off]'])
+  assert.deepEqual(loggingRequests(view.host), [
+    { logging: 'on', workspaceId: 'workspace-main' },
+  ])
+  await done(view)
+})
+
+test('[FFlnuXP2sr8xaMhOQlFiVO] turns them off again with a press', async () => {
+  const view = await openTimes({ logging: 'on' })
+  await view.press({ testId: 'about-times-button' })
+  assert.deepEqual(part(view, 'times'), [...timesOff, '[Turn on]'])
+  assert.deepEqual(loggingRequests(view.host), [
+    { logging: 'off', workspaceId: 'workspace-main' },
+  ])
+  await done(view)
+})
+
+test('[LQW5m7p8KNNjDQqAI1aybQ] says to focus a worktree on this computer where none is, with no button', async () => {
+  for (const kind of ['remote', 'no-worktree'] as const) {
+    const view = await openTimes({
+      logging: 'off',
+      requests: { 'openspec.changes': { kind } },
+    })
+    assert.deepEqual(
+      part(view, 'times'),
+      [...times, 'Focus a worktree on this computer to turn this on.'],
+      kind
+    )
+    await done(view)
+  }
+})
+
+test("[m1nhG6hrOd4IyFV5mmYqth] says of a hook that logs here too that the panel shows what it logs, and where the plugin's own lines go", async () => {
+  const view = await openTimes({ logging: 'on', hook: hookAt('0.5.0') })
+  assert.deepEqual(part(view, 'times'), [
+    ...timesOn,
+    'The timing hook logs here too. The panel shows what the hook logs, and the plugin writes its own lines to openspec/.local/timing/plugin/, which Git ignores.',
+    '[Turn off]',
+  ])
+  await done(view)
+})
+
+test('says nothing of a hook that is turned off, as it logs nothing', async () => {
+  const view = await openTimes({
+    logging: 'on',
+    hook: { kind: 'off', version: '0.5.0' },
+  })
+  assert.deepEqual(part(view, 'times'), [...timesOn, '[Turn off]'])
+  await done(view)
+})
+
+test("says why a press didn't go through, until the next one or until the page opens again, and keeps its button", async () => {
+  let gate = deferred<{ logging: Logging }>()
+  const view = await openTimes({
+    logging: 'on',
+    requests: {
+      'openspec.setLogging': () => {
+        gate = deferred<{ logging: Logging }>()
+        return gate.promise
+      },
+    },
+  })
+  const fail = async () => {
+    await start(view, 'about-times-button')
+    assert.deepEqual(part(view, 'times'), [...timesOn, '(Turning off)'])
+    gate.reject(new Error('The storage is full'))
+    await view.settled()
+  }
+  const failed = [
+    ...timesOn,
+    '[Turn off]',
+    "danger: Couldn't turn this off",
+    'The storage is full',
+  ]
+  await fail()
+  assert.deepEqual(part(view, 'times'), failed)
+  await fail()
+  assert.deepEqual(part(view, 'times'), failed)
+  await pressAbout(view)
+  await pressAbout(view)
+  assert.deepEqual(part(view, 'times'), [...timesOn, '[Turn off]'])
+  await done(view)
+})
+
+test("warns where Orca can't read what the plugin stored, with nothing to press", async () => {
+  const view = await openTimes({
+    logging: 'off',
+    requests: { 'openspec.changes': { kind: 'changes', changes: [] } },
+  })
+  assert.deepEqual(part(view, 'times'), [
+    ...times,
+    "warning: Couldn't read whether this is on",
+    "Orca couldn't read what the plugin has stored. The panel asks again by itself.",
+  ])
+  await done(view)
+})
+
+test("asks for the worktree's changes over the sample ones, which the plugin doesn't log", async () => {
+  const view = await openAbout(versions('0.5.0'))
+  assert.deepEqual(part(view, 'times'), [
+    ...times,
+    "Show the worktree's changes to turn this on.",
+  ])
+  await done(view)
+})
+
+test('keeps what a press changed over the answer to a read that began before it', () =>
+  withHeartbeats(async (beat) => {
+    const older = deferred<ChangesAnswer & ForProject>()
+    const answers = [changesWith('off'), older.promise]
+    const view = await openTimes({
+      logging: 'off',
+      requests: {
+        'openspec.changes': () => answers.shift() ?? changesWith('on'),
+      },
+    })
+    beat(5)
+    await drawn()
+    assert.equal(answers.length, 0, 'the older read runs')
+    await start(view, 'about-times-button')
+    assert.deepEqual(part(view, 'times'), [...timesOn, '[Turn off]'])
+    older.resolve(changesWith('off'))
+    await view.settled()
+    assert.deepEqual(part(view, 'times'), [...timesOn, '[Turn off]'])
+    await done(view)
+  }))
+
+test('follows what the reads say, as another panel may turn it on', () =>
+  withHeartbeats(async (beat) => {
+    const answers = [changesWith('off')]
+    const view = await openTimes({
+      logging: 'off',
+      requests: {
+        'openspec.changes': () => answers.shift() ?? changesWith('on'),
+      },
+    })
+    assert.deepEqual(part(view, 'times'), [...timesOff, '[Turn on]'])
+    beat(5)
+    await landed(view)
+    assert.deepEqual(part(view, 'times'), [...timesOn, '[Turn off]'])
+    await done(view)
+  }))
+
+test('drops a press that ends once Orca focuses another worktree, whose own read says how it is there', async () => {
+  const gate = deferred<{ logging: Logging }>()
+  const view = await openTimes({
+    logging: 'off',
+    requests: { 'openspec.setLogging': () => gate.promise },
+  })
+  await start(view, 'about-times-button')
+  const moving = view.emit('workspace.changed', focus('workspace-other'))
+  await Promise.race([moving, drawn()])
+  assert.deepEqual(part(view, 'times'), [...timesOff, '[Turn on]'])
+  gate.resolve({ logging: 'on' })
+  await view.settled()
+  assert.deepEqual(part(view, 'times'), [...timesOff, '[Turn on]'])
+  await done(view)
+})
+
 // The timing hook on the About page
 
-test("[iej6fLw2oomO6sJmfuf2hY] [DZNotTRIIXy0GXW5WfWb4X] [s5IbXY90gRyqFegTe3jLlq] [tT9OBBnoxIByLUCdrMBYBw] [7vt0k9iuKHrZjqFCIDbDkF] [lQvZ1FOKeIZCBgGiayeAN8] [aPsxwkV7q5RSuF4coffVYS] [S9T9rjhX1pIR5sub2zLStv] [IAt1hNLczoSZiv0CP1CAOk] shows the hook's state: its version, or why there is none to show", async () => {
+test("[DZNotTRIIXy0GXW5WfWb4X] [s5IbXY90gRyqFegTe3jLlq] [aPsxwkV7q5RSuF4coffVYS] [S9T9rjhX1pIR5sub2zLStv] [IAt1hNLczoSZiv0CP1CAOk] says of a hook that isn't installed there that times and costs don't need it, and what it adds, over the command that installs it", async () => {
+  const view = await openAbout(versions('0.5.0', { hook: { kind: 'missing' } }))
+  assert.deepEqual(part(view, 'hook'), [
+    'Timing hook',
+    hookAbout,
+    'neutral: Not installed',
+    "Times and costs don't need it, as the plugin can log them by itself. The hook also asks Claude to write each change's goal.",
+    installCommand,
+    '[Install]',
+  ])
+  assert.deepEqual(
+    aboutButton(view),
+    ['About', 'filled', undefined],
+    'no warning'
+  )
+  await done(view)
+})
+
+test("[iej6fLw2oomO6sJmfuf2hY] [tT9OBBnoxIByLUCdrMBYBw] [7vt0k9iuKHrZjqFCIDbDkF] [lQvZ1FOKeIZCBgGiayeAN8] shows the hook's state: its version, or why there is none to show", async () => {
   const states: [HookState, string[]][] = [
     [hookAt('0.5.0'), ['v0.5.0', hookAbout, 'Up to date.']],
-    [
-      { kind: 'missing' },
-      [
-        hookAbout,
-        'neutral: Not installed',
-        'Without it, the panel shows no times or costs for new work.',
-        installCommand,
-        '[Install]',
-      ],
-    ],
     [
       { kind: 'off', version: '0.4.4' },
       ['v0.4.4', hookAbout, 'Turned off in Claude Code.'],

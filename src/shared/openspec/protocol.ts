@@ -32,6 +32,15 @@ export type Unchanged = { kind: 'unchanged' }
  */
 export type ForWorkspace = { workspaceId?: string | null }
 
+/** Whether the plugin itself logs what Claude Code's sessions spend on the changes of a project (see src/session-timing/). */
+export type Logging = 'on' | 'off'
+
+/**
+ * What an answer of `openspec.changes` says of that for the focused worktree's project. It says nothing where no worktree on
+ * this computer is focused, and where the worker can't tell.
+ */
+export type ForProject = { logging?: Logging }
+
 /**
  * The focused workspace's note: the first paragraph of its Notes field in Orca, on one line, as it is written. Empty
  * for a workspace without one, and also where the worker can't ask: none focused, or one on another host.
@@ -260,7 +269,7 @@ declare module 'orca' {
      */
     'openspec.changes': {
       input: ListInput | undefined
-      output: (ChangesAnswer | Unchanged) & ForWorkspace
+      output: (ChangesAnswer | Unchanged) & ForWorkspace & ForProject
     }
     /**
      * Reads its archived changes, as `openspec.changes` reads the active ones. A request of its own,
@@ -329,6 +338,16 @@ declare module 'orca' {
      * takes, or fails with it. It fails, with a reason that holds nothing of the note, when the CLI can't give it.
      */
     'openspec.note': { output: NoteAnswer & ForWorkspace }
+    /**
+     * Turns the plugin's own logging on or off in the focused worktree's project, for all its worktrees, on the person's
+     * press. It fails, with a reason to show, when no worktree on this computer is focused, when Orca can't store the
+     * choice, and when Orca has focused another workspace than `workspaceId`, the one the panel shows, where it knows
+     * that one's id.
+     */
+    'openspec.setLogging': {
+      input: { logging: Logging; workspaceId?: string }
+      output: { logging: Logging }
+    }
     /** Whether the panel draws its developer tools: while `pnpm run dev` runs (see `readMode`), and the plugin's version. */
     'openspec.mode': { output: ModeAnswer }
     /** Finds out which versions are installed, and asks GitHub for the latest release. It changes nothing. */

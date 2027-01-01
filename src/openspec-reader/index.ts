@@ -1,11 +1,14 @@
 export type { ReaderMemory } from './scan'
 export {
   findDocument,
+  isGone,
+  listFolders,
   readArchive,
   readChanges,
   readDocument,
   readEvents,
   readerMemory,
+  readListed,
   readScenarios,
   readTiming,
 } from './scan'

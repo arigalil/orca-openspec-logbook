@@ -3,6 +3,7 @@ import type {
   ArchiveAnswer,
   Change,
   ChangesAnswer,
+  ForProject,
   ForWorkspace,
   ListInput,
   TimingAnswer,
@@ -22,6 +23,7 @@ import {
   startEventsViews,
 } from './events'
 import { changeKey, isArchiveOf, readChangeKey } from './keys'
+import { forgetLogging, loggingCount, noteLogging } from './logging'
 import { forgetGone, movePage, shownPage } from './memory'
 import { sampleArchivedChanges, sampleChanges, sampleTimings } from './samples'
 import {
@@ -180,7 +182,7 @@ type ReadOptions = { fresh?: boolean }
  * read's warning away, and `unchanged` forgets the choices about the changes the list held doesn't
  * have, as every read that works does: the change whose page showed at the last read is kept until a
  * read after its page closes. Every read that lands, `unchanged` too, notes when the list was synced
- * (see `syncedAt`).
+ * (see `syncedAt`), and whether the plugin itself logs in the worktree's project (see `noteLogging`).
  *
  * A `fresh` read, Refresh's, names no list and asks the worker to read past what it remembers, so its
  * answer is the whole list again.
@@ -197,9 +199,10 @@ export async function readWorktree({
   fresh = false,
 }: ReadOptions = {}): Promise<void> {
   const number = ++newestRead
+  const began = loggingCount()
   worktreeReading = true
   const input = listInput(read(worktreeData).answer, fresh)
-  let answer: (ChangesAnswer | Unchanged) & ForWorkspace
+  let answer: (ChangesAnswer | Unchanged) & ForWorkspace & ForProject
   try {
     answer = await (input
       ? plugin.request('openspec.changes', input)
@@ -217,6 +220,7 @@ export async function readWorktree({
   finishWorktreeRead()
   if (isForAnotherWorktree(answer)) return
   noteSynced('changes')
+  noteLogging(answer, began)
   const held = read(worktreeData)
   if (
     answer.kind === 'unchanged'
@@ -476,6 +480,7 @@ export function forgetWorktree(): void {
   forgetEvents()
   forgetDocuments()
   forgetScenarios()
+  forgetLogging()
   noteMissing('')
 }
 
