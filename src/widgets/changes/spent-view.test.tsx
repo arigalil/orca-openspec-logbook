@@ -22,6 +22,7 @@ import {
   guide,
   headerCaption,
   headerEntries,
+  isInside,
   isMuted,
   landed,
   layoutSize,
@@ -292,7 +293,7 @@ function amount(view: TestPanel, testId: string) {
   const inside = (type: 'Text' | 'Progress') =>
     view
       .findAll({ type })
-      .find((item) => item.path.includes(`/${testId}/`) || item.key === testId)
+      .find((item) => isInside(item, testId) || item.key === testId)
   const line = inside('Progress')
   return [
     inside('Text')?.text,
@@ -729,7 +730,7 @@ test('[YGcZIglkdalBtLwTfSxYsS] [XjeNnbn7Kl8VuKCKOvxWTg] [84On5duQNgJOsDei7vuM8k]
         .findAll({ type: 'Text' })
         .filter(
           (item) =>
-            item.path.includes(`/change-page-time-item-${key}/`)
+            isInside(item, `change-page-time-item-${key}`)
             && !item.path.includes('-time-amount-')
         )
         .map((item) => [

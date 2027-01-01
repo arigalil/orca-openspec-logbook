@@ -65,7 +65,7 @@ function artifacts({
  *   of that name, including its notes-only "Workflow follow-up" section, and a busy time, its tasks'
  *   own included;
  * - `add-data-worker`: being applied, with its current group second, and no timing log, so a rough
- *   span from its creation date;
+ *   span from its creation date. Some of its tasks name scenarios, by their IDs (see `sampleScenarios`);
  * - `show-change-time`: being applied, with real timing data: the tasks of this repository's archived
  *   change of that name, ticked up to 4.2, and the busy times its `timing.jsonl` gives when cut at that
  *   tick (see `showChangeTimeGroups()`);
@@ -149,22 +149,22 @@ const activeSamples: readonly Change[] = [
           {
             id: '2.1',
             done: true,
-            text: 'Run `openspec list --json` from the worker and parse its `changes` into `Change` values. Verify with a worker test that feeds it recorded CLI output.',
+            text: 'Run `openspec list --json` from the worker and parse its `changes` into `Change` values. Verify with a worker test that feeds it recorded CLI output ([READ-1], [READ-2]).',
           },
           {
             id: '2.2',
             done: true,
-            text: "Parse each change's `tasks.md` into task groups:\n- `## ` headings start a group;\n- `- [ ] X.Y` and `- [x] X.Y` lines are its tasks.\n\nVerify with fixtures that include a notes-only group.",
+            text: "Parse each change's `tasks.md` into task groups:\n- `## ` headings start a group;\n- `- [ ] X.Y` and `- [x] X.Y` lines are its tasks.\n\nVerify with fixtures that include a notes-only group. Covers [READ-3].",
           },
           {
             id: '2.3',
             done: false,
-            text: "Map `openspec status --change <name> --json` onto each change's artifacts. Verify that skipped specs come through as `skipped`.",
+            text: "Map `openspec status --change <name> --json` onto each change's artifacts. Verify that skipped specs come through as `skipped` ([READ-4]).",
           },
           {
             id: '2.4',
             done: false,
-            text: 'Report a missing or failing `openspec` CLI as an error the panel can show. Verify with a worker test that runs without `openspec` on the path.',
+            text: 'Report a missing or failing `openspec` CLI as an error the panel can show. Verify with a worker test that runs without `openspec` on the path ([FAIL-1], [REFRESH-1], [FAIL-2]).',
           },
         ],
       },
@@ -174,12 +174,12 @@ const activeSamples: readonly Change[] = [
           {
             id: '3.1',
             done: false,
-            text: 'Replace `loadNothing` in `src/panel.tsx` with a request to the worker. Verify that pressing Refresh fills `panelData`.',
+            text: 'Replace `loadNothing` in `src/panel.tsx` with a request to the worker. Verify that pressing Refresh fills `panelData` ([REFRESH-2]).',
           },
           {
             id: '3.2',
             done: false,
-            text: 'Show a load error under the views in place of the list. Verify with a panel test whose loader rejects.',
+            text: 'Show a load error under the views in place of the list. Verify with a panel test whose loader rejects ([FAIL-2], [FAIL-3]).',
           },
           {
             id: '3.3',
@@ -189,12 +189,12 @@ const activeSamples: readonly Change[] = [
           {
             id: '3.4',
             done: false,
-            text: 'Remove the sample changes from `src/sample-changes.ts`. Verify that `npx -p typescript tsc -p .` exits 0.',
+            text: 'Remove the sample changes from `src/sample-changes.ts`. Verify that `npx -p typescript tsc -p .` exits 0.\nThe specs no longer have [SAMPLE-1].',
           },
           {
             id: '3.5',
             done: false,
-            text: 'Walk the scenarios with the person in Orca. Verify that each one is observed or covered by a passing test.',
+            text: 'Walk the scenarios with the person in Orca. Verify that each one is observed or covered by a passing test.\nStart with [FAIL-1], which no test can show.',
           },
         ],
       },

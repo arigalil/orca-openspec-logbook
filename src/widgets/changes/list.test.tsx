@@ -30,6 +30,7 @@ import {
   group,
   guide,
   guideKeys,
+  isInside,
   layoutSize,
   listed,
   localTime,
@@ -862,7 +863,7 @@ test("[uMQSiRAr3pgkW7p20qJQIt] [c6pPs5B3LYuyg7IZ8VYfSI] [QYzFzxxeFdzVaTpMruAMbH]
     const inside = (type: 'Text' | 'IconButton' | 'Progress') =>
       view
         .findAll({ type })
-        .filter(({ path }) => path.includes(`/changes-children-${key}/`))
+        .filter((item) => isInside(item, `changes-children-${key}`))
     return [
       detailRows(view, key),
       inside('Text').map(({ text }) => text),
@@ -921,7 +922,7 @@ test('[vhWqtPHC6Ssz8lv16Qa4FV] [a1KjFcpna15iqzVbxm9AWI] says in the details of a
     detailRows(view, key),
     view
       .findAll({ type: 'Text' })
-      .filter(({ path }) => path.includes(`/changes-children-${key}/`))
+      .filter((item) => isInside(item, `changes-children-${key}`))
       .map((item) => [item.text, item.props.size, item.props.muted]),
   ]
   // "A change with only a proposal": after its goal and days, if it has any.
@@ -1342,7 +1343,7 @@ const rowTexts = (view: TestPanel, key: string) =>
     .findAll({ type: 'Text' })
     .filter(
       (item) =>
-        item.path.includes(`/changes-row-${key}/`)
+        isInside(item, `changes-row-${key}`)
         && !item.path.includes('/changes-count-')
     )
     .map((item) => [
@@ -1454,7 +1455,7 @@ test("[57hdoMn75m4JIgMsexmvIx] [MyRaeGi4QwwwGRMOHRxPZG] [sVT0ZuG52AwImC4hcCcS7S]
         'ghost',
       ]
     )
-    assert.ok(button?.path.includes(`/changes-row-${key}/`), 'in the row')
+    assert.ok(button && isInside(button, `changes-row-${key}`), 'in the row')
     await openPage(view, key)
     assert.equal(pageTitle(view), title)
     await goBack(view)

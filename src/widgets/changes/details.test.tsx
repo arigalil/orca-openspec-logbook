@@ -17,6 +17,7 @@ import {
   goBack,
   group,
   headerEntries,
+  isInside,
   localDaysAgo,
   mountPanel,
   mountWith,
@@ -54,7 +55,7 @@ pinTimeZone()
 function strip(view: TestPanel, name: string) {
   return view
     .findAll({ type: 'ListItem' })
-    .filter((item) => item.path.includes(`/change-page-artifacts-${name}/`))
+    .filter((item) => isInside(item, `change-page-artifacts-${name}`))
     .map((item) => [
       item.text,
       item.props.current,
@@ -66,7 +67,7 @@ function strip(view: TestPanel, name: string) {
 function artifactRow(view: TestPanel, name: string) {
   return view
     .findAll({ type: 'ListItem' })
-    .filter((item) => item.path.includes(`/change-page-artifact-row-${name}/`))
+    .filter((item) => isInside(item, `change-page-artifact-row-${name}`))
     .map((item) => [
       item.text,
       item.props.current,
@@ -78,7 +79,7 @@ function artifactRow(view: TestPanel, name: string) {
 function logRow(view: TestPanel, name: string) {
   return view
     .findAll({ type: 'ListItem' })
-    .filter((item) => item.path.includes(`/change-page-log-row-${name}/`))
+    .filter((item) => isInside(item, `change-page-log-row-${name}`))
     .map((item) => [
       item.text,
       item.props.current,
@@ -102,8 +103,8 @@ const mutedEntries = (view: TestPanel, name: string) =>
   view
     .findAll({ type: 'Text' })
     .filter(
-      ({ path, props }) =>
-        path.includes(`/change-page-artifacts-${name}/`) && props.muted
+      (item) =>
+        isInside(item, `change-page-artifacts-${name}`) && item.props.muted
     )
     .map((item) => item.text)
 
@@ -1090,8 +1091,7 @@ test('[sykOtj9Aj4iFSEu4pS5Q55] [UVwd2DAqMzmEiYhyL6XwaO] [UvhrBUeVlD3nWTm1s04Nn1]
       .findAll({ type: 'IconButton' })
       .filter(
         (button) =>
-          button.path.includes(`/${within}/`)
-          && !/-(open|groups)-/.test(button.key ?? '')
+          isInside(button, within) && !/-(open|groups)-/.test(button.key ?? '')
       )
       .map((button) => [
         button.key?.replace(/-add-data-worker.*$/, ''),
@@ -1136,7 +1136,7 @@ test('[OXt1lqO1rU2tOmp13LRMe8] [RJRtzgQjcYTxDLqJJuZUzn] draws a full line as a f
   const texts = (name: string) =>
     view
       .findAll({ type: 'Text' })
-      .filter((item) => item.path.includes(`/change-page-progress-${name}/`))
+      .filter((item) => isInside(item, `change-page-progress-${name}`))
       .slice(progressTitles(view, name).length)
       .map((item) => [
         item.text,
@@ -1180,7 +1180,7 @@ async function underLine(
   await openPage(view, key)
   const texts = view
     .findAll({ type: 'Text' })
-    .filter((item) => item.path.includes(`/change-page-progress-${key}/`))
+    .filter((item) => isInside(item, `change-page-progress-${key}`))
     // After those over the line.
     .slice(progressTitles(view, key).length)
     .map((item): [string | undefined, string] => [
@@ -1311,7 +1311,7 @@ test("[tpCv3vvcBovZWq84mPYziQ] [pboB0KdPvPl9JM8aScz4H6] [UEaLFfbQ1v9LNvyVuNeKfv]
   const words = (item: string) =>
     view
       .findAll({ type: 'Text' })
-      .filter((text) => text.path.includes(`/${item}/`))
+      .filter((text) => isInside(text, item))
       .map((text) => [text.text, text.props.size, text.props.muted])
   assert.deepEqual(words(`change-page-task-time-${key}:1:1`), [
     ['1m', 'xs', true],
@@ -1674,9 +1674,7 @@ test("[iqFa1q8abqBROeI5uCwTlh] [hD3SHLv1i4FG29LhCfKqUJ] [cBKKkefW7mRlAC279X07Zg]
   assert.deepEqual(
     view
       .findAll({ type: 'Box' })
-      .filter((item) =>
-        item.path.includes(`/change-page-progress-archive/${name}/`)
-      )
+      .filter((item) => isInside(item, `change-page-progress-archive/${name}`))
       .map(({ props }) => [
         props.grow,
         props.width,
@@ -1694,9 +1692,7 @@ test("[iqFa1q8abqBROeI5uCwTlh] [hD3SHLv1i4FG29LhCfKqUJ] [cBKKkefW7mRlAC279X07Zg]
   assert.deepEqual(
     view
       .findAll({ type: 'Text' })
-      .filter((item) =>
-        item.path.includes(`/change-page-progress-archive/${name}/`)
-      )
+      .filter((item) => isInside(item, `change-page-progress-archive/${name}`))
       .slice(progressTitles(view, `archive/${name}`).length)
       .map(({ props }) => props.truncate ?? false),
     [true, false, true]
@@ -2221,14 +2217,15 @@ test("[0MUZf8hcxt4VFlOp7depVz] [5yprubRqHgEZYXE3MCUB5N] gives a task's full text
     done: false,
     text: 'Read `tasks.md`\nkeep `## ` headings\nand the `last` line',
   }
+  const none = new Map<string, string>()
   assert.equal(
-    taskText(three),
+    taskText(three, none),
     'Read tasks.md\nkeep ##  headings\nand the last line',
     'every line kept, no backticks'
   )
-  assert.equal(taskLine(three), 'Read tasks.md', 'the first line alone')
+  assert.equal(taskLine(three, none), 'Read tasks.md', 'the first line alone')
   assert.equal(
-    taskLine({ id: '1', done: false, text: '' }),
+    taskLine({ id: '1', done: false, text: '' }, none),
     '',
     'an empty text'
   )

@@ -204,13 +204,14 @@ function withoutInlineComments(text: string): string {
 
 /**
  * `lines` with the links that name their address having it in place, `[text](address)`, so that each block has its own.
- * A line is taken for an address only where a link names it: any other, such as a label in brackets, stays text. Where
- * the addresses would make the text longer than one `Markdown` may be, it is `whole`: the lines stay as they are.
+ * A line is taken for an address only where a link names it: any other, such as a label in brackets, stays text. A line
+ * that `isTitle` keeps its links as they are written. Where the addresses would make the text longer than one `Markdown`
+ * may be, it is `whole`: the lines stay as they are.
  */
-function withAddresses(lines: readonly string[]): {
-  lines: string[]
-  whole: boolean
-} {
+function withAddresses(
+  lines: readonly string[],
+  isTitle: (line: string) => boolean
+): { lines: string[]; whole: boolean } {
   const isFenced = fenceTracker()
   const fenced = lines.map(isFenced)
   /** What a link names its address by. */
@@ -241,7 +242,7 @@ function withAddresses(lines: readonly string[]): {
   let room =
     longestDocument - others.reduce((sum, line) => sum + line.length + 1, 0)
   const placed = others.map((line, index) =>
-    fenced[index]
+    fenced[index] || isTitle(line)
       ? line
       : line.replace(NAMED_LINK, (link, text?: string, name?: string) => {
           const address =
@@ -258,7 +259,9 @@ function withAddresses(lines: readonly string[]): {
 }
 
 /** A heading's level and text, or `undefined` for another line. */
-function headingOf(line: string): { level: number; text: string } | undefined {
+export function headingOf(
+  line: string
+): { level: number; text: string } | undefined {
   const [, signs, text] = line.match(HEADING) ?? []
   if (signs === undefined || text === undefined) return undefined
   // Signs at the end close the heading and are no part of it.
@@ -669,14 +672,17 @@ export function plainText(text: string): string {
 
 /**
  * Parses `text`, a file's, into its `##` sections (see this file's header), each as `sectionOf` makes it of its title
- * and its lines.
+ * and its lines. `isTitle` says which lines show as titles alone, where a link that names its address is no more than
+ * words in brackets (see `withAddresses`): none, unless it is given.
  */
 export function parseSections<Section>(
   text: string,
-  sectionOf: (part: Part) => Section
+  sectionOf: (part: Part) => Section,
+  isTitle: (line: string) => boolean = () => false
 ): Sectioned<Section> {
   const { lines, whole } = withAddresses(
-    withoutComments(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'))
+    withoutComments(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')),
+    isTitle
   )
   const { before, parts } = splitAt(lines, 2)
   // The first `#` heading is the file's title.

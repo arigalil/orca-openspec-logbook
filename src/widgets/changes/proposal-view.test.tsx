@@ -145,6 +145,9 @@ test("[bSf7tYZpMt4MvLvmlk9wDG] [ovDYJQl9Y82q35lqUdETHp] [0LAZqBdw05Y05pHaa7T06X]
       'Impact',
     ])
     assert.deepEqual(documentRequests(host), ['first'])
+    // Bold text that an item starts with is no keyword here, as it is in a scenario's step.
+    const { weight, tone } = view.find({ text: 'Reading.' })?.props ?? {}
+    assert.deepEqual([weight, tone], ['semibold', undefined])
     // Drawn as the task groups are: the chevron where a group's is, the guide under its middle, and the divider
     // that ends an open group, the last one's too, as nothing follows it on the page.
     const inset = startOf(view, 'change-page-section-chevron-first:1')

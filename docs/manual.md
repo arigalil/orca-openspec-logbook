@@ -39,9 +39,40 @@ Every change has a page, active or archived. From top to bottom, it shows:
 - **Its progress,** as a line in four named parts for its proposal, specs, design and tasks, with the share of the tasks done under it. The four parts are equally wide, but while the change is on its tasks, theirs takes half of the line, so you see each task done move it.
 - **How its session is doing.** While an open session is on an active change, the row under the progress line starts with that session's circle and says whether it is working, needs you or is idle, as the Sessions footer does. Without one, the change's time and cost stand there. Like the circle in the list, this comes from the logs that the [timing hook](timing-hook.md) writes.
 - **A switch between its tasks, its log and its artifacts.** The next three sections are about the log and the artifacts.
-- **Its tasks,** grouped as in its `tasks.md`.
+- **Its tasks,** grouped as in its `tasks.md`. Press **+** to read one in full, with [the scenarios it names](#the-scenarios-a-task-names).
 
 The header over the tasks stays in place while they scroll. It starts with the button that opens or collapses their groups, and its entries **Tasks**, **Busy** and **Cost** have each group and task show its time or cost, as in the lists. A full bar is then the group that took the most. The choice you make here is also that of the tab that the change is listed on.
+
+### The scenarios a task names
+
+A task can say which scenarios of your specs it is about, as in "Open the page from the list ([PAGE-1], [PAGE-2])." Once you press its **+**, they show under its text, below the titles of their requirements. Open one to read its steps. Where the text has the title of a scenario in quotes, it is yellow, and the name of its requirement is a little bolder, so you see which rows it is about.
+
+The panel finds a scenario by its ID, one word in brackets that its title starts with:
+
+```markdown
+#### Scenario: [PAGE-1] Opening a page from the list
+```
+
+Any word without a space will do, such as a number or random letters. The panel looks for it in the change's own specs first, then in the main ones in `openspec/specs`.
+
+The tasks' texts show without the IDs it finds, in the change's log too. An ID that no spec has stays in the text. An edit to the change's specs shows within seconds. After one to the main specs alone, press Refresh.
+
+### Give your scenarios IDs
+
+OpenSpec gives scenarios no IDs by itself, and doesn't have tasks name any. With these rules in your `openspec/config.yaml`, your agent does both in each change that it plans from then on:
+
+```yaml
+rules:
+  specs:
+    - "Start the title of each new scenario with an ID in brackets that no other scenario has: `#### Scenario: [PAGE-1] Opening a page from the list`"
+    - "In a MODIFIED requirement, keep the title of each existing scenario as it is, its ID included"
+  tasks:
+    - "Name the scenarios that a task covers by their IDs, in brackets, such as ([PAGE-1], [PAGE-2])"
+```
+
+Numbers are easy to read, but two branches can take the same next one. Where that can happen, ask for random letters and digits instead.
+
+To give IDs to the scenarios you already have, edit `openspec/specs` directly: OpenSpec refuses a change that renames a scenario. Do it while no change is open. An open one that copies a scenario under its old title is refused too, until you change the title there as well.
 
 ## See where time and money went
 
@@ -67,7 +98,7 @@ Press **Artifacts** on a change's page to read its proposal, and then **Design**
 - **The proposal's** sections fold. Each capability has a row that says whether it is new or modified, and breaking changes stand out.
 - **The design's** decisions show as a list of titles, so you see what was decided at a glance. Each one opens to its reasons and the alternatives it turned down.
 
-The specs don't show yet.
+**Specs** is a placeholder for now. A task shows [the scenarios it names](#the-scenarios-a-task-names), though.
 
 ## Keep an eye on your sessions
 

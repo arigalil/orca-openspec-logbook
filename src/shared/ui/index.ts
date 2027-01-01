@@ -13,8 +13,14 @@ export {
 export type { ProseBlock, ProseItem, ProseSpan } from './prose'
 export { bullet, prose, proseNodes } from './prose'
 export { endStrip, tabStrip } from './tab-strip'
-export type { PageTitle } from './text'
-export { badgedTitle, mutedLine, prefixedText, underTitle } from './text'
+export type { NameTones, PageTitle } from './text'
+export {
+  badgedTitle,
+  mutedLine,
+  prefixedText,
+  quotedNames,
+  underTitle,
+} from './text'
 export type { LeafMark } from './tree'
 export {
   boxedMark,
@@ -24,6 +30,7 @@ export {
   endDividerSpace,
   expanderTooltip,
   markWidth,
+  nameNodes,
   openBranchNodes,
   treeNode,
 } from './tree'

@@ -24,6 +24,13 @@ import {
 import { changeKey, isArchiveOf, readChangeKey } from './keys'
 import { forgetGone, movePage, shownPage } from './memory'
 import { sampleArchivedChanges, sampleChanges, sampleTimings } from './samples'
+import {
+  dropScenarioReads,
+  forgetScenarios,
+  moveScenarios,
+  readPageScenarios,
+  startScenarioViews,
+} from './scenarios'
 import { dataSource } from './source'
 import { isForAnotherWorktree, reasonOf } from './worktree'
 
@@ -315,9 +322,9 @@ function settleArchivedPage(): void {
 
 /**
  * Has the open page keyed `from` show the change keyed `to`, the same change where a read found it (see
- * `movePage`). What was read of its time, its events and its documents goes along, to be read again by the next heartbeat
- * (see `refreshTimes`, `refreshEvents` and `refreshDocuments`), so its Spent view, its Events view or a document's shows
- * at once.
+ * `movePage`). What was read of its time, its events, its documents and its tasks' scenarios goes along, to be read again
+ * by the next heartbeat (see `refreshTimes`, `refreshEvents`, `refreshDocuments` and `refreshScenarios`), so whichever of
+ * its views shows has it at once.
  */
 function followChange(from: string, to: string): void {
   const { [from]: time, ...times } = read(timingData)
@@ -328,15 +335,17 @@ function followChange(from: string, to: string): void {
     })
   moveEvents(from, to)
   moveDocuments(from, to)
+  moveScenarios(from, to)
   movePage(from, to)
   noteMissing('')
 }
 
 /**
- * Reads the list that the open page's change belongs in at once, where that list was read without it and isn't being
- * read: for a page that opens. The Sessions footer can name a change that the lists don't have yet, or no longer
- * have, as it is read apart from them, and its page would otherwise wait for the next reload. What a look found
- * before the page opened no longer counts (see `missingPage`), nor does one still running.
+ * Reads the scenarios that the tasks of the open page's change name at once (see `readPageScenarios`), or, where the
+ * list that the change belongs in was read without it and isn't being read, that list: for a page that opens. The
+ * Sessions footer can name a change that the lists don't have yet, or no longer have, as it is read apart from them,
+ * and its page would otherwise wait for the next reload. What a look found before the page opened no longer counts (see
+ * `missingPage`), nor does one still running.
  *
  * It doesn't look in the archive itself (see `lookForPage`): a change just created would be looked for there while
  * only its list is behind.
@@ -350,10 +359,13 @@ export function readOpenPage(): void {
   const { changes, archive } = read(panelData)
   if ((archived ? archiveListState() : activeListState()).kind !== 'changes')
     return
-  if (
-    (archived ? archive : changes).some((change) => changeKey(change) === key)
+  const found = (archived ? archive : changes).find(
+    (change) => changeKey(change) === key
   )
+  if (found) {
+    readPageScenarios(found)
     return
+  }
   if (archived ? archiveReading : worktreeReading) return
   void (archived ? readArchived() : readWorktree())
 }
@@ -447,6 +459,7 @@ export function dropReads(): void {
   newestTimingReads.clear()
   dropEventsReads()
   dropDocumentReads()
+  dropScenarioReads()
 }
 
 /**
@@ -462,6 +475,7 @@ export function forgetWorktree(): void {
   set(timingData, {})
   forgetEvents()
   forgetDocuments()
+  forgetScenarios()
   noteMissing('')
 }
 
@@ -579,13 +593,14 @@ export async function readChangeTime(
 let drawnSpentViews = new Map<string, number | undefined>()
 
 /**
- * Starts a new drawing pass: the Spent, Events and documents' views it draws note themselves again (see
- * `noteSpentView`).
+ * Starts a new drawing pass: the Spent, Events and documents' views it draws, and those with a change's tasks, note
+ * themselves again (see `noteSpentView`).
  */
 export function startDrawing(): void {
   drawnSpentViews = new Map()
   startEventsViews()
   startDocumentViews()
+  startScenarioViews()
 }
 
 /** Notes, while drawing, that the Spent view of the change keyed `key`, whose busy time is `busyMs`, shows. */

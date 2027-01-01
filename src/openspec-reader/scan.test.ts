@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { assert, test } from 'orca/testing'
 import type { Change } from '../shared/openspec'
 import { mostEvents, readTimingLog } from '../shared/openspec'
+import { withWorktree } from '../testing'
 import {
   artifactStates,
   findDocument,
@@ -21,6 +22,7 @@ import {
   readEvents,
   readerMemory,
   readMetadata,
+  readScenarios,
   readTiming,
 } from './scan'
 
@@ -1224,6 +1226,7 @@ test('[qRvb1m7hxpAEPcDlKY4mfM] [2zQHSL6lSxGxrF8Jr44qxY] reads one archived chang
             completedTasks: 2,
             totalTasks: 2,
             lastModified: ago(30).toISOString(),
+            specFiles: 1,
             status: 'complete',
             artifacts: ['proposal', 'specs', 'design', 'tasks'].map((id) => ({
               id,
@@ -1883,6 +1886,37 @@ test('reads a longer log, and a file added or removed, while the newest file sta
   )
 })
 
+test('counts the specs of a change, also once one goes away while the newest file stays the same', async () => {
+  await withChanges(
+    {
+      'add-rows/tasks.md': ['- [ ] 1.1 Test it ([ROW-1])', 5],
+      'add-rows/specs/list/spec.md': ['# Spec Delta', 30],
+      'add-rows/specs/page/rows/spec.md': ['# Spec Delta', 30],
+      // No specs: one without a capability, one under a dot, and another file.
+      'add-rows/specs/spec.md': ['# Spec Delta', 30],
+      'add-rows/specs/.old/spec.md': ['# Spec Delta', 30],
+      'add-rows/specs/list/notes.md': ['# Notes', 30],
+      'without/tasks.md': ['- [ ] 1.1 Test it', 40],
+    },
+    async (changesDir) => {
+      const memory = readerMemory()
+      const read = () =>
+        readChanges(changesDir, memory).map((change) => [
+          change.name,
+          change.specFiles,
+          change.lastModified,
+        ])
+      const newest = ago(5).toISOString()
+      const without = ['without', undefined, ago(40).toISOString()]
+      assert.deepEqual(read(), [['add-rows', 2, newest], without])
+      await rm(`${changesDir}/add-rows/specs/list/spec.md`)
+      assert.deepEqual(read(), [['add-rows', 1, newest], without])
+      await rm(`${changesDir}/add-rows/specs`, { recursive: true })
+      assert.deepEqual(read(), [['add-rows', undefined, newest], without])
+    }
+  )
+})
+
 test("[9p8VwVoPGUHNNdeYTb02a3] reads a change's new time when a file of it was only touched", async () => {
   await withChanges(
     {
@@ -2132,4 +2166,279 @@ test('[VXfIKs702YkqyKTKr5xLnl] [ScZuUioFRkW59pkv62wHVw] reads a document of up t
         )
       }
     )
+})
+
+// The scenarios that a change's tasks name (panel-data, "Scenarios that a task names", "Reading one change's scenarios"
+// and "Length and number of a change's scenarios").
+
+/** A spec of one requirement, "Rows", with these scenarios, each as [its title, with its ID, and its text]. */
+const specOf = (...scenarios: [title: string, text: string][]) =>
+  ['## Requirements', '### Requirement: Rows']
+    .concat(
+      scenarios.map(([title, text]) => `#### Scenario: ${title}\n${text}`)
+    )
+    .join('\n\n')
+
+/** The scenarios read for the change keyed `key` of the worktree in `path`, each as [its ID, its title, its text]. */
+const namedIn = (path: string, key: string) =>
+  readScenarios(`${path}/openspec`, key).scenarios.map(
+    ({ id, title, text }) => [id, title, text]
+  )
+
+test('gives the scenarios that the tasks name, in the order in which they first name them, each once', async () => {
+  const tasks = [
+    'Covers [ROW-3], [ROW-1] and [ROW-3].',
+    '## 1. Rows',
+    '- [x] 1.1 Draw them ([ROW-2], `[ROW-1]`).',
+    '  Then [`more`], see [the design](design.md) and [ROW-2].',
+    '- [ ] Test [NESTED-1], [ROOT-1] and [HIDDEN-1].',
+  ].join('\n')
+  await withWorktree(
+    {
+      'openspec/changes/add-rows/tasks.md': tasks,
+      'openspec/changes/add-rows/specs/list/spec.md': specOf(
+        ['[ROW-1] One `row`', '- **WHEN** one\n- **THEN** it'],
+        ['[ROW-2] Two rows', '- **WHEN** two'],
+        ['[ROW-3] Named by no task', ''],
+        ['Without an ID', '']
+      ),
+      // Of two scenarios with one ID, the first counts, by the files' paths.
+      'openspec/changes/add-rows/specs/page/spec.md': specOf(
+        ['[ROW-2] Another', ''],
+        ['[more] The rest', '']
+      ),
+      // A spec is a `spec.md` in a capability's folder, at any depth.
+      'openspec/changes/add-rows/specs/page/rows/spec.md': specOf([
+        '[NESTED-1] Nested',
+        '',
+      ]),
+      'openspec/changes/add-rows/specs/spec.md': specOf(['[ROOT-1] No', '']),
+      'openspec/changes/add-rows/specs/list/notes.md': specOf([
+        '[ROOT-1] No',
+        '',
+      ]),
+      'openspec/changes/add-rows/specs/.old/list/spec.md': specOf([
+        '[HIDDEN-1] No',
+        '',
+      ]),
+    },
+    async (path) => {
+      const answer = readScenarios(`${path}/openspec`, 'add-rows')
+      assert.deepEqual(answer.scenarios[1], {
+        id: 'ROW-1',
+        capability: 'list',
+        requirement: 'Rows',
+        title: 'One row',
+        text: '- **WHEN** one\n- **THEN** it',
+      })
+      assert.deepEqual(
+        answer.scenarios.map(({ id, capability, title }) => [
+          id,
+          capability,
+          title,
+        ]),
+        [
+          ['ROW-2', 'list', 'Two rows'],
+          ['ROW-1', 'list', 'One row'],
+          ['more', 'page', 'The rest'],
+          ['NESTED-1', 'page/rows', 'Nested'],
+        ]
+      )
+    }
+  )
+})
+
+/** A change whose task 2.1 names PAGE-003, and its worktree's other files. */
+const naming = (files: Record<string, string>) => ({
+  'openspec/changes/add-rows/tasks.md': '- [ ] 2.1 Test it ([PAGE-003]).',
+  ...files,
+})
+
+test("[smS6KJsGn8I1ZSi6hBUvlv] gives a scenario as the change's own specs have it, where the main ones have it too", async () => {
+  await withWorktree(
+    naming({
+      'openspec/changes/add-rows/specs/page/spec.md': `## MODIFIED Requirements\n${specOf(
+        ['[PAGE-003] Opening', '- **WHEN** pressed\n- **AND** a new step']
+      )}`,
+      'openspec/specs/page/spec.md': specOf([
+        '[PAGE-003] Opening',
+        '- **WHEN** pressed',
+      ]),
+    }),
+    async (path) =>
+      assert.deepEqual(namedIn(path, 'add-rows'), [
+        ['PAGE-003', 'Opening', '- **WHEN** pressed\n- **AND** a new step'],
+      ])
+  )
+})
+
+test('[xTCnaeAP2vwCjpZTP67k9s] gives a scenario as the main specs have it, where the change has none of its ID', async () => {
+  await withWorktree(
+    naming({
+      'openspec/changes/add-rows/specs/page/spec.md': specOf([
+        '[PAGE-004] Another',
+        '',
+      ]),
+      'openspec/specs/page/spec.md': specOf(
+        ['[PAGE-003] Opening', '- **WHEN** pressed'],
+        ['[PAGE-004] Not named', '']
+      ),
+    }),
+    async (path) =>
+      assert.deepEqual(namedIn(path, 'add-rows'), [
+        ['PAGE-003', 'Opening', '- **WHEN** pressed'],
+      ])
+  )
+})
+
+test('[TP00IZ23VU5G17r8kt7dCy] gives nothing for an ID that no spec has', async () => {
+  await withWorktree(
+    naming({
+      'openspec/changes/add-rows/tasks.md':
+        '- [ ] 2.1 Test it ([PAGE-999], [PAGE-003]).',
+      'openspec/specs/page/spec.md': specOf(['[PAGE-003] Opening', '']),
+    }),
+    async (path) =>
+      assert.deepEqual(namedIn(path, 'add-rows'), [['PAGE-003', 'Opening', '']])
+  )
+})
+
+test("[nlLaBu69YArN0fhOzByGSq] gives an archived change's scenarios as that change left them", async () => {
+  const folder = 'openspec/changes/archive/2026-12-20-add-change-views'
+  await withWorktree(
+    {
+      [`${folder}/tasks.md`]: '- [x] 1.1 Test it ([PAGE-003]).',
+      [`${folder}/specs/page/spec.md`]: specOf(['[PAGE-003] As it was', '']),
+      'openspec/specs/page/spec.md': specOf(['[PAGE-003] Reworded', '']),
+    },
+    async (path) =>
+      assert.deepEqual(namedIn(path, 'archive/2026-12-20-add-change-views'), [
+        ['PAGE-003', 'As it was', ''],
+      ])
+  )
+})
+
+test('[pDEFHJtRFpAvCMPNvEWcK7] counts a linked spec, or a linked folder of specs, as absent', async () => {
+  const main = ['PAGE-003', 'In the main specs', '']
+  await withWorktree(
+    naming({
+      'openspec/changes/add-rows/specs/page/notes.md': '',
+      'openspec/changes/other/tasks.md': '- [ ] 1.1 Test it ([PAGE-003]).',
+      'openspec/specs/page/spec.md': specOf([
+        '[PAGE-003] In the main specs',
+        '',
+      ]),
+      'elsewhere/page/spec.md': specOf(['[PAGE-003] Elsewhere', '']),
+    }),
+    async (path) => {
+      const changes = `${path}/openspec/changes`
+      await symlink(
+        `${path}/elsewhere/page/spec.md`,
+        `${changes}/add-rows/specs/page/spec.md`
+      )
+      await symlink(`${path}/elsewhere`, `${changes}/other/specs`)
+      assert.deepEqual(
+        [namedIn(path, 'add-rows'), namedIn(path, 'other')],
+        [[main], [main]]
+      )
+      // The main ones too.
+      await rm(`${path}/openspec/specs`, { recursive: true })
+      await symlink(`${path}/elsewhere`, `${path}/openspec/specs`)
+      assert.deepEqual(namedIn(path, 'add-rows'), [])
+    }
+  )
+})
+
+test('reads no spec that no task needs, and fails for one that it needs and the account may not read', async () => {
+  await withWorktree(
+    {
+      'openspec/changes/plain/tasks.md': '- [ ] 1.1 Draw [the rows](rows.md).',
+      'openspec/changes/plain/specs/list/spec.md': '',
+      'openspec/changes/own/tasks.md': '- [ ] 1.1 Test it ([ROW-1]).',
+      'openspec/changes/own/specs/list/spec.md': specOf(['[ROW-1] One', '']),
+      'openspec/changes/main/tasks.md': '- [ ] 1.1 Test it ([ROW-2]).',
+      'openspec/specs/list/spec.md': specOf(['[ROW-2] Two', '']),
+    },
+    async (path) => {
+      const closed = [
+        `${path}/openspec/changes/plain/specs/list/spec.md`,
+        `${path}/openspec/specs/list/spec.md`,
+      ]
+      for (const file of closed) await chmod(file, 0o000)
+      try {
+        assert.deepEqual(namedIn(path, 'plain'), [])
+        assert.deepEqual(namedIn(path, 'own'), [['ROW-1', 'One', '']])
+        assert.throws(() => namedIn(path, 'main'), /EACCES/)
+      } finally {
+        for (const file of closed) await chmod(file, 0o644)
+      }
+      assert.deepEqual(namedIn(path, 'main'), [['ROW-2', 'Two', '']])
+    }
+  )
+})
+
+test('[VKp1EC7mhXIG5lN7Q4jGlu] cuts what a scenario says after 10,000 characters, with an ellipsis', async () => {
+  const long = 'steps '.repeat(40_000).slice(0, 200_000)
+  await withWorktree(
+    {
+      'openspec/changes/add-rows/tasks.md':
+        '- [ ] 1.1 Test it ([LONG-1], [LONG-2], [LONG-3]).',
+      'openspec/specs/list/spec.md': specOf(
+        ['[LONG-1] Too long', `${long}.`],
+        ['[LONG-2] Just fits', `${long.slice(0, 9_999)}.`],
+        // The cut would part the two halves of an emoji.
+        ['[LONG-3] An emoji', `${long.slice(0, 9_999)}😀.`]
+      ),
+    },
+    async (path) =>
+      assert.deepEqual(namedIn(path, 'add-rows'), [
+        ['LONG-1', 'Too long', `${long.slice(0, 10_000)}…`],
+        ['LONG-2', 'Just fits', `${long.slice(0, 9_999)}.`],
+        ['LONG-3', 'An emoji', `${long.slice(0, 9_999)}…`],
+      ])
+  )
+})
+
+test('[bt4G8EXv67i4OILfrb71dO] gives the first of 20,000 scenarios, as many as Orca passes on', async () => {
+  const ids = Array.from({ length: 20_000 }, (_, i) => `ROW-${i}`)
+  // Each in the main specs, in another order than the tasks name them.
+  const readAll = async (steps: string) => {
+    let read: ReturnType<typeof readScenarios>['scenarios'] = []
+    await withWorktree(
+      {
+        'openspec/changes/add-rows/tasks.md': ids
+          .map((id) => `- [ ] Test [${id}].`)
+          .join('\n'),
+        'openspec/specs/list/spec.md': specOf(
+          ...ids
+            .map((id): [string, string] => [`[${id}] A row`, steps])
+            .reverse()
+        ),
+      },
+      async (path) => {
+        read = readScenarios(`${path}/openspec`, 'add-rows').scenarios
+      }
+    )
+    assert.ok(read.length > 0 && read.length < ids.length, `${read.length}`)
+    assert.deepEqual(
+      read.map(({ id }) => id),
+      ids.slice(0, read.length)
+    )
+    const counted = countedByOrca({
+      kind: 'scenarios',
+      scenarios: read,
+      workspaceId: 'identity:app::wt',
+    })
+    assert.ok(
+      counted.bytes <= 1_048_576 && counted.objects <= 10_000,
+      JSON.stringify(counted)
+    )
+    // With one more like them, it would pass the limit kept below Orca's.
+    const more = (read.length + 1) / read.length
+    return [counted.bytes * more > 1_000_000, counted.objects * more > 9_500]
+  }
+  // Short steps: the objects run out first.
+  assert.deepEqual(await readAll(''), [false, true])
+  // 1,000 characters each, in Chinese, of three bytes: the bytes do.
+  assert.deepEqual(await readAll('行'.repeat(1_000)), [true, false])
 })

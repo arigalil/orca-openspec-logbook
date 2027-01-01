@@ -31,6 +31,7 @@ import {
   readDocument,
   readEvents,
   readerMemory,
+  readScenarios,
   readSessions,
   readTiming,
   sessionsMemory,
@@ -48,6 +49,7 @@ import type {
   InstallAnswer,
   ModeAnswer,
   NoteAnswer,
+  ScenariosAnswer,
   TimingAnswer,
   Unchanged,
   VersionsAnswer,
@@ -505,6 +507,16 @@ export default function activate(orca: OrcaWorkerApi): void {
         await findOpenspec('openspec.events')
       if (typeof openspec !== 'string') return { ...openspec, workspaceId }
       return { ...readEvents(`${openspec}/changes`, key), workspaceId }
+    }
+  )
+  orca.panels.handle(
+    'openspec.scenarios',
+    async (input): Promise<ScenariosAnswer & ForWorkspace> => {
+      const key = keyInput('openspec.scenarios', input)
+      const { workspaceId, found: openspec } =
+        await findOpenspec('openspec.scenarios')
+      if (typeof openspec !== 'string') return { ...openspec, workspaceId }
+      return { ...readScenarios(openspec, key), workspaceId }
     }
   )
   orca.panels.handle(

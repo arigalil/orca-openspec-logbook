@@ -17,9 +17,11 @@ import {
   readWorktree,
   refreshDocuments,
   refreshEvents,
+  refreshScenarios,
   refreshTimes,
   retryDocuments,
   retryEvents,
+  retryScenarios,
   worktreeReads,
 } from '../entities/change'
 import {
@@ -115,8 +117,8 @@ function localToday(): string {
  *
  * Each heartbeat while the panel is visible also reads the time of each change whose Spent view shows
  * and was never read, or whose busy time a read of the changes found changed (see `refreshTimes`), and the
- * events and the documents whose views do, once their change was modified (see `refreshEvents` and
- * `refreshDocuments`).
+ * events and the documents whose views do, and the scenarios that a change's tasks name while those show, once their
+ * change was modified (see `refreshEvents`, `refreshDocuments` and `refreshScenarios`).
  *
  * While a chat in the footer works or needs the person, each heartbeat has its mark pulse or blink, over the sample
  * changes too (see `pulse`).
@@ -276,6 +278,7 @@ export function setup(ctx: PanelContext): void {
     refreshTimes()
     refreshEvents()
     refreshDocuments()
+    refreshScenarios()
     // Asked for while the panel was hidden.
     if (chatReads().due && !chatReads().reading) void readChats()
     // Plain values, not an atom: a read's start and end draw nothing by themselves.
@@ -287,6 +290,7 @@ export function setup(ctx: PanelContext): void {
       // The next beat reads them, so one that goes on failing is asked for once in each reload.
       retryEvents()
       retryDocuments()
+      retryScenarios()
     }
     beats += 1
     if (missed || beats >= 5) {

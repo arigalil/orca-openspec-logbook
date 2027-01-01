@@ -270,6 +270,20 @@ test("[hBUKCPb664NvTbGSAl6DTZ] [6ag1vA3mQwu48kpR8T1TqH] remembers a change's des
   assert.deepEqual(read(shownMemory).changes, {})
 })
 
+test("remembers which scenarios are open under a change's tasks with its other choices, and forgets them with it", () => {
+  reset()
+  const scenarios = ['1:4:PAGE-1', '2:2:PAGE-1']
+  rememberChange('add-data-worker', () => ({ tasks: ['1:4'], scenarios }))
+  rememberChange('update-readme', () => ({ scenarios: [] }))
+  assert.deepEqual(
+    read(shownMemory).changes,
+    { 'add-data-worker': { tasks: ['1:4'], scenarios } },
+    'none: gone'
+  )
+  forgetGone({ found: [], archived: false })
+  assert.deepEqual(read(shownMemory).changes, {})
+})
+
 test("moves the page left open to its change's new key, with every choice about it", () => {
   reset()
   const [from, to] = ['tidy-up', 'archive/2026-12-24-tidy-up']
@@ -277,6 +291,7 @@ test("moves the page left open to its change's new key, with every choice about 
     details: true,
     groups: { '1. Work\n0': true },
     tasks: ['1:1'],
+    scenarios: ['1:1:PAGE-1'],
     view: 'log',
     artifact: 'design',
     log: 'events' as const,

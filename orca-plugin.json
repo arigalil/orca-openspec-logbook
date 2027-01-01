@@ -23,6 +23,10 @@
       "alt": "Review a change's proposal and design in the sidebar, section by section, with each capability marked as new or modified."
     },
     {
+      "path": "images/listing/task-scenarios.png",
+      "alt": "Check a task against your specs: open it to read the scenarios that it names, each under its requirement, down to their steps."
+    },
+    {
       "path": "images/listing/sessions.png",
       "alt": "Know which agent is working and which one needs you: the open sessions, with the changes that each one works on."
     },

@@ -1,7 +1,8 @@
 import type { OrcaNode } from 'orca'
 import { Box, env, IconButton, Image, Row, Separator, Text } from 'orca'
 import { indent, slot } from './layout'
-import { prefixedText } from './text'
+import type { NameTones } from './text'
+import { prefixedText, quotedNames } from './text'
 
 /** How far in from its left edge an `xs` icon button draws its chevron: about 10px. */
 const chevronInset = 10
@@ -201,7 +202,8 @@ export function childInset(
  * Text inline, so the prefix and `after` flow with the line: what wraps starts under the prefix, and with
  * no-break spaces around the dot and in `after`, the dot and `after` wrap with the line's last word. With
  * `truncate` the line is shortened at its end. The space, 3.12px in Geist at 12px, is the same whether
- * the line is shortened or wraps. With `medium`, `line` alone is in medium weight, for a branch. Where
+ * the line is shortened or wraps. With `medium`, `line` alone is in medium weight, for a branch, and otherwise those of
+ * `names` stand out that it has in quotes (see `withNames`). Where
  * `line` is empty, all that shows is muted, and so is the Text around it: Orca draws an ellipsis in the
  * color of the Text that it shortens.
  */
@@ -210,12 +212,14 @@ function inlineLine({
   line,
   truncate = false,
   medium = false,
+  names,
   after,
 }: {
   prefix?: string
   line: string
   truncate?: boolean
   medium?: boolean
+  names?: NameTones
   after?: string
 }): OrcaNode {
   const looks = {
@@ -233,7 +237,7 @@ function inlineLine({
   if (prefix === undefined) {
     return (
       <Text size="xs" {...looks}>
-        {line}
+        {withNames(line, names)}
         {end}
       </Text>
     )
@@ -243,11 +247,33 @@ function inlineLine({
       <Text size="xs" muted {...regular}>
         {prefix}
       </Text>
-      {line === '' ? null : ` ${line}`}
+      {line === '' ? null : withNames(` ${line}`, names)}
       {end}
     </Text>
   )
 }
+
+/**
+ * `line` for a Text to hold, with those of `names` that it has in quotes in medium weight, and one that has a tone in that
+ * too, with the quotes around it (see `quotedNames`). Each takes `nameNodes` in a layout, as the line has a piece more
+ * after it.
+ */
+function withNames(line: string, names?: NameTones): OrcaNode {
+  const found = names ? quotedNames(line, names) : []
+  if (found.length === 0) return line
+  return [
+    line.slice(0, found[0].start),
+    ...found.flatMap(({ start, end, tone }, i) => [
+      <Text size="xs" weight="medium" {...(tone === 'neutral' ? {} : { tone })}>
+        {line.slice(start, end)}
+      </Text>,
+      line.slice(end, found[i + 1]?.start),
+    ]),
+  ]
+}
+
+/** The nodes that a name in a line adds to it, as Orca counts them: its Text, the string in it and the one after it. */
+export const nameNodes = 3
 
 /**
  * The lines a wrapped label draws for `text` (see `treeNode`'s `wrap`): its lines, blank ones left
@@ -261,20 +287,22 @@ function wrappedLines(text: string): string[] {
 /**
  * `text` whole, in a column keyed `key` that takes the room its row has left: each of its lines in an
  * untruncated 12px Text (see `wrappedLines`), the first starting with `prefix` and the last ending with
- * `after` (see `inlineLine`), so what wraps starts under the prefix. 4px above and below make one line as
- * tall as a row (see `slot`).
+ * `after`, and `names` standing out in each (see `withNames`), so what wraps starts under the prefix. 4px above and
+ * below make one line as tall as a row (see `slot`).
  */
 function wrappedText({
   key,
   prefix,
   text,
   medium,
+  names,
   after,
 }: {
   key: string
   prefix?: string
   text: string
   medium: boolean
+  names?: NameTones
   after?: string
 }): OrcaNode {
   const lines = wrappedLines(text)
@@ -285,6 +313,7 @@ function wrappedText({
           ...(index === 0 && prefix !== undefined ? { prefix } : {}),
           line,
           medium,
+          names,
           ...(index === lines.length - 1 && after !== undefined
             ? { after }
             : {}),
@@ -318,7 +347,8 @@ const snugRise = (slot - 16) / 2
  *   a line break as a space, wrapping onto the next line where it doesn't fit, the first starting
  *   with `prefix`, muted, and a space, so the lines after it start under `prefix`. They sit in a column
  *   keyed `wrap.key`, padded 4px above and below, so one line is as tall as a row, the last ending with
- *   `wrap.after`, muted, after a dot, when given. A blank line is
+ *   `wrap.after`, muted, after a dot, when given. In a leaf's, those of `wrap.names` stand out that a line has in
+ *   quotes, in medium weight and in their tones (see `withNames`), and each counts for `nameNodes`. A blank line is
  *   left out, but a text with none still gets one line, so `prefix` shows (see `wrappedLines`). The row then aligns its parts to the top, so the lead and `end` stay level with the
  *   first line while the text grows down. With `tail`, `tail.mark` stands right after a one-line `text`, 4px on, in
  *   a box keyed `tail.key` that keeps its width (see `boxedMark`), while `text` is shortened before it. It has no
@@ -378,7 +408,7 @@ export function treeNode({
   medium?: boolean
   inlinePrefix?: boolean
   after?: string
-  wrap?: { key: string; after?: string }
+  wrap?: { key: string; after?: string; names?: NameTones }
   tail?: { key: string; mark: LeafMark }
   trailing?: OrcaNode
   end?: readonly OrcaNode[]
@@ -397,6 +427,7 @@ export function treeNode({
         prefix,
         text,
         medium,
+        names: wrap.names,
         ...(wrap.after === undefined ? {} : { after: wrap.after }),
       })
     : inlinePrefix

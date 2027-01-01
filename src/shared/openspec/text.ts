@@ -5,6 +5,15 @@
  */
 const TEXT_LIMIT = 300
 
+/**
+ * `text`, cut after its first `most` characters, with an ellipsis after them, when it is longer. They count as in
+ * JavaScript, where an emoji has two, which the cut never parts.
+ */
+export function cutAfter(text: string, most: number): string {
+  if (text.length <= most) return text
+  return `${text.slice(0, most).replace(/[\uD800-\uDBFF]$/, '')}…`
+}
+
 /** `text`, cut to `TEXT_LIMIT` characters, the last an ellipsis, when it is longer. */
 export function shortened(text: string): string {
   // By code points, so the cut doesn't part the two halves of an emoji.

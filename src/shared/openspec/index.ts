@@ -5,6 +5,7 @@ export { parseDesign } from './design'
 export type { ChangeEvent } from './events'
 export { changeEvents } from './events'
 export type { Block, ListItem, Sectioned, Span } from './markdown'
+export { parseBlocks } from './markdown'
 export type { Capability, Proposal, ProposalSection } from './proposal'
 export { parseProposal } from './proposal'
 export type {
@@ -23,9 +24,11 @@ export type {
   Installable,
   ListInput,
   ModeAnswer,
+  NamedScenario,
   NoteAnswer,
   OpenChat,
   PluginOrigin,
+  ScenariosAnswer,
   TimingAnswer,
   Unchanged,
   VersionsAnswer,
@@ -40,7 +43,9 @@ export {
 } from './protocol'
 export type { PricedRow, Rate } from './rates'
 export { costOf, rates } from './rates'
-export { shortened } from './text'
+export { idsIn, withoutIds } from './scenario-ids'
+export { parseSpec } from './spec'
+export { cutAfter, shortened } from './text'
 export type {
   Price,
   TimingAmounts,

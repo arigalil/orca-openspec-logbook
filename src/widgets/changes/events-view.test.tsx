@@ -24,6 +24,7 @@ import {
   footerRows,
   goBack,
   group,
+  isInside,
   isMuted,
   landed,
   layoutSize,
@@ -532,8 +533,7 @@ test('[P2dezW33l1qS91YvYPfkPp] [8f6EqpMdtbpngP4OzeFBZc] [Zp8lWnRTozQJaaHU3RZQmQ]
         .findAll({ type: 'ListItem' })
         .filter(
           (item) =>
-            item.path.includes(`/change-page-log-row-${key}/`)
-            && item.props.current
+            isInside(item, `change-page-log-row-${key}`) && item.props.current
         )
         .map((item) => item.text)
     assert.deepEqual(current(view, 'second'), ['Spent'])
@@ -978,7 +978,7 @@ test('counts for each kind of row what it uses up of a layout, whatever its word
         assert.equal(rows.length, events.length)
         const titles = new Map(
           item.taskGroups.flatMap(({ tasks }) =>
-            tasks.map((it) => [it.id, taskLine(it)] as const)
+            tasks.map((it) => [it.id, taskLine(it, new Map())] as const)
           )
         )
         for (const [index, row] of rows.entries()) {

@@ -26,8 +26,9 @@ export type Unchanged = { kind: 'unchanged' }
 /**
  * Which workspace the worker read for: the id of the one Orca's context named as the request arrived, or
  * `null` when it named none, or one without an id. Each answer of `openspec.changes`, `openspec.archive`,
- * `openspec.timing`, `openspec.events`, `openspec.document`, `openspec.chats` and `openspec.note` carries it, as Orca may focus another
- * workspace while the panel's read is on its way, and tell the panel only later. An answer without it, as a test may write it, names no workspace.
+ * `openspec.timing`, `openspec.events`, `openspec.scenarios`, `openspec.document`, `openspec.chats` and `openspec.note`
+ * carries it, as Orca may focus another workspace while the panel's read is on its way, and tell the panel only later. An
+ * answer without it, as a test may write it, names no workspace.
  */
 export type ForWorkspace = { workspaceId?: string | null }
 
@@ -89,6 +90,28 @@ export type EventsAnswer =
   | { kind: 'events'; start: number; events: ChangeEvent[]; older: number }
   /** The worktree holds no change of that key, or the change has no log with an event. */
   | { kind: 'no-log' }
+  /** Nowhere to read from, for the same reasons as the active changes. */
+  | Exclude<ChangesAnswer, { kind: 'changes' }>
+
+/**
+ * A scenario that a change's tasks name, by its ID, `id`: the capability and the title of the requirement it belongs to,
+ * its own title, both titles without marks, and `text`, what its spec says under that, as Markdown.
+ */
+export type NamedScenario = {
+  id: string
+  capability: string
+  requirement: string
+  title: string
+  text: string
+}
+
+/** What the worker found in that worktree of the scenarios that one change's tasks name. */
+export type ScenariosAnswer =
+  /**
+   * They come in the order in which the tasks first name them, as many as one answer holds. None for a key that names
+   * no change. An ID without a scenario here is one that no spec has, or past those.
+   */
+  | { kind: 'scenarios'; scenarios: NamedScenario[] }
   /** Nowhere to read from, for the same reasons as the active changes. */
   | Exclude<ChangesAnswer, { kind: 'changes' }>
 
@@ -262,6 +285,14 @@ declare module 'orca' {
     'openspec.events': {
       input: { key: string }
       output: EventsAnswer & ForWorkspace
+    }
+    /**
+     * Reads the scenarios that one change's tasks name, by the same key, from the change's own specs and the main ones.
+     * A request of its own, as only the views that show the tasks' texts need them.
+     */
+    'openspec.scenarios': {
+      input: { key: string }
+      output: ScenariosAnswer & ForWorkspace
     }
     /**
      * Reads one of a change's documents, by the same key. A request of its own, as only the view that shows it needs

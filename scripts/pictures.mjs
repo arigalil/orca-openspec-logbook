@@ -96,6 +96,20 @@ const pictures = {
     ],
     images: [],
   },
+  scenarios: {
+    top: 343,
+    height: 313,
+    marks: [
+      [31, 369, 309, 66],
+      [45, 443, 238, 19],
+      [45, 466, 295, 163],
+    ],
+    images: [
+      [...bullet, 67.5, 499],
+      [...bullet, 67.5, 539],
+      [...bullet, 67.5, 579],
+    ],
+  },
   spent: {
     top: 238,
     height: 440,
@@ -239,6 +253,23 @@ const listing = {
           [...bullet, 38.4, 458.4],
           [...bullet, 38.4, 555.4],
           [...bullet, 38.4, 619.5],
+        ],
+        fade: true,
+      },
+    ],
+  },
+  'task-scenarios': {
+    title: 'Check tasks against your specs',
+    text: 'Open a task to read the scenarios it names, down to their steps.',
+    panels: [
+      { state: 'requirements', images: [[...dot, 18.1, 222.1]], fade: true },
+      {
+        state: 'scenarios',
+        images: [
+          [...dot, 18.1, 222.1],
+          [...bullet, 67.5, 499],
+          [...bullet, 67.5, 539],
+          [...bullet, 67.5, 579],
         ],
         fade: true,
       },

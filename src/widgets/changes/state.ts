@@ -24,7 +24,8 @@ import type { Change } from '../../shared/openspec'
  * `shownMemory`), which last across panel runs and Orca restarts: the changes whose details the person
  * showed (true) or hid (false) themselves, by `<change>`, the task groups the person opened (true) or collapsed (false)
  * themselves, by `<change>\n<title>\n<index>` (see `groupKey`), and the tasks showing their details,
- * as `<change>:<n>:<i>` for the ith task of the nth shown group, the view the person chose for each
+ * as `<change>:<n>:<i>` for the ith task of the nth shown group, the scenarios open under a task, as the same with
+ * `:<id>` after it (see `toggleScenario`), the view the person chose for each
  * change in its artifact strip and those chosen in its Artifacts row and its Log row, all by `<change>` (see
  * `chooseView`, `chooseArtifact` and `chooseLog`), what the rows of each list's changes show at their end and their Spent views measure (see `rowAmount`), the phases of
  * Spent views the person opened (true) or collapsed (false), by `<change>\n<phase>` (see `choosePhase`), and the
@@ -44,6 +45,7 @@ export type ChangeListState = {
   detailChoices: ReadonlyAtom<Readonly<Record<string, boolean>>>
   groupChoices: ReadonlyAtom<Readonly<Record<string, boolean>>>
   taskDetails: ReadonlyAtom<readonly string[]>
+  openScenarios: ReadonlyAtom<readonly string[]>
   views: ReadonlyAtom<Readonly<Record<string, string>>>
   artifacts: ReadonlyAtom<Readonly<Record<string, string>>>
   logViews: ReadonlyAtom<Readonly<Record<string, LogView>>>
@@ -81,6 +83,11 @@ export function changeListState(): ChangeListState {
     taskDetails: derived(() =>
       rememberedChanges().flatMap(([key, { tasks = [] }]) =>
         tasks.map((task) => `${key}:${task}`)
+      )
+    ),
+    openScenarios: derived(() =>
+      rememberedChanges().flatMap(([key, { scenarios = [] }]) =>
+        scenarios.map((scenario) => `${key}:${scenario}`)
       )
     ),
     views: derived(() =>
@@ -190,13 +197,27 @@ export function choosePhaseStates(
   }))
 }
 
+/** `list` without `item`, or with it where it lacks it. */
+const toggled = (list: readonly string[], item: string): readonly string[] =>
+  list.includes(item) ? list.filter((other) => other !== item) : [...list, item]
+
 /** Shows the details of the task `task`, as `<n>:<i>`, of the change keyed `key`, or hides them while they show. */
 export function toggleTaskDetails(key: string, task: string): void {
   rememberChange(key, ({ tasks = [], ...memory }) => ({
     ...memory,
-    tasks: tasks.includes(task)
-      ? tasks.filter((item) => item !== task)
-      : [...tasks, task],
+    tasks: toggled(tasks, task),
+  }))
+}
+
+/**
+ * Opens the scenario `scenario`, as `<n>:<i>:<id>`, under a task of the change keyed `key`, by the task's place and the
+ * scenario's ID, or collapses it while it is open. Under another task that names it, it stays as it is, so a press
+ * changes the height of one row alone, which the count of what fits relies on (see `taskNodes`).
+ */
+export function toggleScenario(key: string, scenario: string): void {
+  rememberChange(key, ({ scenarios = [], ...memory }) => ({
+    ...memory,
+    scenarios: toggled(scenarios, scenario),
   }))
 }
 

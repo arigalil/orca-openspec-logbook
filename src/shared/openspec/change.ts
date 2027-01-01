@@ -72,6 +72,11 @@ export type Change = {
   archivedAt?: string
   /** When the last line of the `timing.jsonl` in its folder was written, ISO 8601: set only when it holds a timed event. */
   loggedAt?: string
+  /**
+   * How many specs its folder has, each a capability's `spec.md`: set only when there is one. One that goes away can
+   * leave `lastModified` as it was, and this then tells it.
+   */
+  specFiles?: number
   /** The planning artifacts in the schema's order. */
   artifacts: readonly { id: string; status: ArtifactStatus }[]
   taskGroups: readonly TaskGroup[]

@@ -1,4 +1,4 @@
-import type { OrcaNode } from 'orca'
+import type { OrcaNode, Tone } from 'orca'
 import { Badge, Box, Text } from 'orca'
 import { indent, slot } from './layout'
 
@@ -33,6 +33,39 @@ export function prefixedText(
       {rest}
     </Box>
   )
+}
+
+/** The marks that a name in quotes stands between: double and single ones, straight, curly or of another script. */
+const quoteMarks = `"'“”„‘’‚«»‹›「」『』`
+
+/** The names that stand out in a text where it has them in quotes, each with its tone, `neutral` for the text's own. */
+export type NameTones = ReadonlyMap<string, Tone>
+
+/**
+ * Where `text` has one of `names` in quotes, whole and right between two quotation marks, in order: from `start` up to
+ * `end`, the name alone, or together with the quotes around it where it has a tone of its own. Of two such names with one
+ * mark between them, the first has it.
+ */
+export function quotedNames(
+  text: string,
+  names: NameTones
+): { start: number; end: number; tone: Tone }[] {
+  const words = [...names.keys()]
+    .filter((name) => name !== '')
+    .map((name) => name.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'))
+  if (words.length === 0) return []
+  const quoted = new RegExp(
+    `(?<=[${quoteMarks}])(?:${words.join('|')})(?=[${quoteMarks}])`,
+    'g'
+  )
+  let end = 0
+  return [...text.matchAll(quoted)].map(({ 0: name, index }) => {
+    const tone = names.get(name) ?? 'neutral'
+    const quote = tone === 'neutral' ? 0 : 1
+    const start = Math.max(end, index - quote)
+    end = index + name.length + quote
+    return { start, end, tone }
+  })
 }
 
 /** A muted 12px line keyed `key`, `inset` in, as tall as a row: 4px above and below its 16px text. */

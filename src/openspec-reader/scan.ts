@@ -11,6 +11,8 @@ import type {
   DocumentAnswer,
   DocumentId,
   EventsAnswer,
+  NamedScenario,
+  ScenariosAnswer,
   Task,
   TaskGroup,
   TimingAnswer,
@@ -20,11 +22,14 @@ import {
   busyTime,
   changeEvents,
   costOf,
+  cutAfter,
   documentFiles,
+  idsIn,
   isCalendarDate,
   logCost,
   longestDocument,
   mostEvents,
+  parseSpec,
   readTimingLog,
   shortened,
   splitArchiveName,
@@ -484,6 +489,7 @@ function changeOf({
     archived && events !== undefined ? archiveTime(events) : undefined
   // `readTimingLog` gives the events oldest first.
   const loggedAt = events?.at(-1)?.at
+  const specFiles = read.files.filter((file) => SPEC_FILE.test(file)).length
   // Each task with its busy time and cost, when the log holds a tick of it.
   const taskGroups = tasks.taskGroups.map((group) => ({
     ...group,
@@ -512,6 +518,7 @@ function changeOf({
     ...(loggedAt === undefined
       ? {}
       : { loggedAt: new Date(loggedAt).toISOString() }),
+    ...(specFiles === 0 ? {} : { specFiles }),
   }
 }
 
@@ -635,8 +642,9 @@ export function readChanges(
 const ARCHIVE_LIMIT = 100
 
 /**
- * The most the archived changes in one answer may add up to, as `weigh` counts them. Orca refuses a
- * worker's answer whole past 1,048,576 bytes or 10,000 objects, and these stay about 5% below both.
+ * The most that the list in one answer may add up to, the archived changes or a change's scenarios, as `weigh`
+ * counts it. Orca refuses a worker's answer whole past 1,048,576 bytes or 10,000 objects, and these stay about
+ * 5% below both.
  */
 const ANSWER_LIMIT = { bytes: 1_000_000, objects: 9_500 }
 
@@ -662,6 +670,23 @@ function weigh(value: unknown): Weight {
     total.objects += added.objects
   }
   return total
+}
+
+/** The first of `items` that one answer holds (see `ANSWER_LIMIT`), where each adds what `weightOf` says to it. */
+function thoseThatFit<Item>(
+  items: readonly Item[],
+  weightOf: (item: Item) => Weight
+): Item[] {
+  const answer = { bytes: 0, objects: 0 }
+  const end = items.findIndex((item) => {
+    const { bytes, objects } = weightOf(item)
+    answer.bytes += bytes
+    answer.objects += objects
+    return (
+      answer.bytes > ANSWER_LIMIT.bytes || answer.objects > ANSWER_LIMIT.objects
+    )
+  })
+  return end < 0 ? [...items] : items.slice(0, end)
 }
 
 /** The date an archived change's folder name starts with, or `''` without one, which sorts last. */
@@ -740,20 +765,11 @@ export function readArchive(
   })
   if (memory) memory.folders = byName(found)
   const read = found.sort((a, b) => byArchiveTime(a.change, b.change))
-  const changes: Change[] = []
-  const answer = { bytes: 0, objects: 0 }
-  for (const item of read.slice(0, ARCHIVE_LIMIT)) {
+  const changes = thoseThatFit(read.slice(0, ARCHIVE_LIMIT), (item) => {
     // Weighing walks the whole change, so its weight is kept with what the memory remembers of it.
     item.weight ??= weigh(item.change)
-    answer.bytes += item.weight.bytes
-    answer.objects += item.weight.objects
-    if (
-      answer.bytes > ANSWER_LIMIT.bytes
-      || answer.objects > ANSWER_LIMIT.objects
-    )
-      break
-    changes.push(item.change)
-  }
+    return item.weight
+  }).map((item) => item.change)
   return { changes, older: read.length - changes.length + names.length - end }
 }
 
@@ -849,4 +865,72 @@ export function readEvents(
     events: latest,
     older: events.length - latest.length,
   }
+}
+
+/**
+ * A spec's path, in a change's folder or in `openspec`, with its capability in group 1, as OpenSpec 2.5.0 finds specs: a
+ * `spec.md` in a capability's folder in `specs`, at any depth, but not in a folder whose name starts with a dot.
+ */
+const SPEC_FILE = /^specs\/((?:[^/.][^/]*\/)*[^/.][^/]*)\/spec\.md$/
+
+/** How many characters of a scenario's text an answer holds: its spec may say any amount under a title. */
+const longestScenario = 10_000
+
+/**
+ * Looks in the specs of `dir`, a folder with a `specs` folder in it, for the scenarios whose IDs are in `wanted`, and
+ * takes the ID of each one found from there to `found`. The specs are read in the order of their paths, and of two
+ * scenarios with one ID the first counts. Nothing is read once no ID is wanted.
+ */
+function findScenarios({
+  dir,
+  wanted,
+  found,
+}: {
+  dir: string
+  wanted: Set<string>
+  found: Map<string, NamedScenario>
+}): void {
+  // Looked for among the folders of `dir`, so a link in its place counts as missing.
+  if (wanted.size === 0 || !listFolders(dir).includes('specs')) return
+  for (const name of listFiles(`${dir}/specs`).files.sort()) {
+    const file = `specs/${name}`
+    const capability = SPEC_FILE.exec(file)?.[1]
+    if (capability === undefined || wanted.size === 0) continue
+    const spec = readListed(`${dir}/${file}`)
+    for (const { title: requirement, scenarios } of parseSpec(spec ?? ''))
+      for (const { id, title, text } of scenarios)
+        if (id !== undefined && wanted.delete(id))
+          found.set(id, {
+            id,
+            capability,
+            requirement,
+            title,
+            text: cutAfter(text, longestScenario),
+          })
+  }
+}
+
+/**
+ * The scenarios that one change's tasks name (see `idsIn`), in the order in which they first name them, as many as one
+ * answer holds: from the specs in the change's folder (see `changeFolder`), and from the main ones, in the `specs` folder
+ * of `openspecDir`, for an ID that those have no scenario of. No spec is read for tasks without a word in brackets, nor
+ * the main ones where the change's own have them all. No link is followed. None for a key that names no change.
+ */
+export function readScenarios(
+  openspecDir: string,
+  key: string
+): Extract<ScenariosAnswer, { kind: 'scenarios' }> {
+  const folder = changeFolder(`${openspecDir}/changes`, key)
+  if (folder === undefined) return { kind: 'scenarios', scenarios: [] }
+  const { taskGroups } = parseTasks(readOptional(`${folder}/tasks.md`) ?? '')
+  const named = new Set(
+    taskGroups.flatMap((group) =>
+      group.tasks.flatMap(({ text }) => idsIn(text))
+    )
+  )
+  const wanted = new Set(named)
+  const found = new Map<string, NamedScenario>()
+  for (const dir of [folder, openspecDir]) findScenarios({ dir, wanted, found })
+  const scenarios = [...named].flatMap((id) => found.get(id) ?? [])
+  return { kind: 'scenarios', scenarios: thoseThatFit(scenarios, weigh) }
 }

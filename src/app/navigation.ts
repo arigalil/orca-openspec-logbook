@@ -10,6 +10,7 @@ import {
   readWorktree,
   refreshDocuments,
   refreshEvents,
+  refreshScenarios,
   refreshTimes,
   rememberTab,
   sampleArchivedChanges,
@@ -20,6 +21,7 @@ import {
   showPage,
   staleDocuments,
   staleEvents,
+  staleScenarios,
   staleTimes,
 } from '../entities/change'
 import { forgetChats, readChats } from '../entities/chat'
@@ -184,9 +186,9 @@ const noteWaitMs = 2000
  * Reads the focused worktree's changes: its archived ones while they show (see `showsArchive`), and its
  * active ones whatever does, so a press on Active shows them at once, as they are now, and then
  * the time of each change whose Spent view shows (see `refreshTimes`), the events of each whose Events view does (see
- * `refreshEvents`) and the documents whose views do (see `refreshDocuments`), all of them read again. It also reads the
- * worktree's chats, and the workspace's note while that can show (see `readNote`). None of the others waits for the
- * note, and this doesn't wait for the chats.
+ * `refreshEvents`), the documents whose views do (see `refreshDocuments`) and the scenarios of each whose tasks show (see
+ * `refreshScenarios`), all of them read again. It also reads the worktree's chats, and the workspace's note while that
+ * can show (see `readNote`). None of the others waits for the note, and this doesn't wait for the chats.
  *
  * For `fresh`, the Refresh button's read, the worker reads each of those lists past what it remembers
  * of it (see `readWorktree`): the person's way out, should what it remembers ever be wrong. That read ends once the
@@ -201,6 +203,7 @@ export async function readShown({
   staleTimes()
   staleEvents()
   staleDocuments()
+  staleScenarios()
   void readChats()
   const note = readNote()
   const noteWaited = fresh ? waitUpTo(note, noteWaitMs) : undefined
@@ -211,6 +214,7 @@ export async function readShown({
   refreshTimes()
   refreshEvents()
   refreshDocuments()
+  refreshScenarios()
   await noteWaited
 }
 
@@ -228,8 +232,9 @@ export function showTab(tab: Tab): void {
 }
 
 /**
- * Opens the page of the change keyed `key` (see `changeKey`) in place of the list, and reads its list at once where
- * that lacks the change, as it can for one opened from the Sessions footer (see `readOpenPage`).
+ * Opens the page of the change keyed `key` (see `changeKey`) in place of the list, and reads at once the scenarios that
+ * its tasks name, or its list where that lacks the change, as it can for one opened from the Sessions footer (see
+ * `readOpenPage`).
  */
 export function open(key: string): void {
   showPage(key)
