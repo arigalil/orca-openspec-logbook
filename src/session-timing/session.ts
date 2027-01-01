@@ -204,6 +204,12 @@ export type Session = {
 /** How long it can take, in milliseconds, until a session's file and the timing hook have what just happened. */
 export const ON_ITS_WAY = 1000
 
+/**
+ * How many milliseconds a file's time can be behind: Linux takes it from a clock that moves on only every few of them, so what
+ * a call saves right after its start can seem to be older than that.
+ */
+export const BEHIND = 10
+
 /** A session whose file, made at `madeAt`, wasn't read yet, by its whole id. Its turns count from `since` on. */
 export function newSession(id: string, since: number, madeAt: number): Session {
   return {
@@ -226,15 +232,15 @@ export function newSession(id: string, since: number, madeAt: number): Session {
 export const UNDER_WAY = 60 * 60 * 1000
 
 /**
- * When the last of the session's calls and subagents began that were running at `at`: `undefined` if none was, as far as
- * its file is read.
+ * When the last of the session's calls and subagents began that were running at `at`, a file's time: `undefined` if none was,
+ * as far as the session's file is read.
  */
 export function runningSince(session: Session, at: number): number | undefined {
   if (at > session.at + UNDER_WAY) return undefined
   const starts = [
     ...Object.values(session.calls).map((call) => startOf(call) ?? at),
     ...Object.values(session.agents),
-  ].filter((start) => start <= at)
+  ].filter((start) => start <= at + BEHIND)
   return starts.length === 0 ? undefined : Math.max(...starts)
 }
 
@@ -522,7 +528,7 @@ export function sessionReader(
   ): string[] {
     const { hasFailed, isSure, written } = call
     if (isSure) return hasFailed ? [] : [...files]
-    const from = startOf(call) ?? at
+    const from = (startOf(call) ?? at) - BEHIND
     const isEdited = (name: string, until: number) =>
       worktree.findEdits(name, from, until).length > 0
     const edited = files.filter((name) => {

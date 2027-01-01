@@ -81,6 +81,9 @@ const withSessions = (use: (worktree: Worktree) => Promise<void>) =>
 const applies = (at: number, change: string) =>
   command(at, 'openspec-apply-change', change)
 
+/** A millisecond, in minutes. */
+const ms = 1 / 60_000
+
 test('[XH3fBADSVf7jv3ruDKQpXB] logs what a script ticked for the session that ran it', () =>
   withSessions(async ({ tick, pass, ticks }) => {
     await tick(3, 'add-notes', '1.1', '1.2', '1.3')
@@ -300,15 +303,35 @@ test('leaves a session on its change whose command only reads another one, thoug
     })
 })
 
-test('logs a first edit of a change for the session that goes there with it', () =>
-  withSessions(async ({ tick, pass, ticks }) => {
-    await tick(3, 'fix-footer', '1.1')
-    pass(6, {
-      a1: [...applies(0, 'fix-footer'), ...bash(1, 4, 'pnpm test')],
-      b2: [
-        ...applies(0, 'add-notes'),
-        ...bash(2, 5, "sed -i '' s/a/b/ openspec/changes/fix-footer/tasks.md"),
-      ],
+test('logs a first edit of a change for the session that goes there with it', async () => {
+  // The time of its file can be behind its call's start.
+  for (const at of [3, 2 - 8 * ms])
+    await withSessions(async ({ tick, pass, ticks }) => {
+      await tick(at, 'fix-footer', '1.1')
+      pass(6, {
+        a1: [...applies(0, 'fix-footer'), ...bash(1, 4, 'pnpm test')],
+        b2: [
+          ...applies(0, 'add-notes'),
+          ...bash(
+            2,
+            5,
+            "sed -i '' s/a/b/ openspec/changes/fix-footer/tasks.md"
+          ),
+        ],
+      })
+      assert.deepEqual(ticks('fix-footer'), ['b2 1.1 at 5 +0'])
     })
-    assert.deepEqual(ticks('fix-footer'), ['b2 1.1 at 5 +0'])
+})
+
+test("logs a tick from right before its call, as its file's time can be behind, but none from before that", () =>
+  withSessions(async ({ tick, pass, ticks }) => {
+    await tick(1 - 8 * ms, 'add-notes', '1.1')
+    await tick(1 - 50 * ms, 'fix-footer', '1.1')
+    pass(6, {
+      a1: [...applies(0, 'add-notes'), ...bash(1, 4, 'node finish.mjs')],
+      b2: [...applies(0, 'fix-footer'), ...bash(1, 4, 'node finish.mjs')],
+    })
+    // At the session's next entry after that time.
+    assert.deepEqual(ticks('add-notes'), ['a1 1.1 at 1 +1'])
+    assert.deepEqual(ticks('fix-footer'), [])
   }))

@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 import { lstatSync, readdirSync } from 'node:fs'
 import { isGone, listFolders, readListed } from '../openspec-reader'
 import { splitArchiveName } from '../shared/openspec'
-import type { Edit } from './session'
+import { BEHIND, type Edit } from './session'
 
 /** What a look keeps of a document: which save it saw, a mark of its text, and in `tasks.md` the ticked tasks. */
 type SeenDocument = { save: string; mark: string; ticks?: string[] }
@@ -62,9 +62,8 @@ const TASK = /^\s*- \[([ xX])\] (\d+(?:\.\d+)*)/gm
  * nobody can tell who did that.
  */
 export function look(changesDir: string, last?: Seen): Look {
-  // Some file systems take the time of a move from a clock that is a few milliseconds behind: a move that is
-  // newer than this is for the next look.
-  const at = Date.now() - 10
+  // A move that is newer than this is for the next look, as one that is still to come could have the same time.
+  const at = Date.now() - BEHIND
   const changes: Seen['changes'] = {}
   const places = new Map<string, Place>()
   const edits: Edit[] = []

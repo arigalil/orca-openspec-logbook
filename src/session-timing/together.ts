@@ -11,6 +11,7 @@
 // is given up: somebody else made it, such as the person in an editor.
 import type { Place } from './look'
 import {
+  BEHIND,
   type Edit,
   type Entry,
   isAtWork,
@@ -68,9 +69,9 @@ export function readTogether({
     })
   }
 
-  /** Not in the millisecond of the archive, as the command that makes it can begin in that one. */
+  /** Not right after the archive's time, as the command that made it can have begun then (see `BEHIND`). */
   const isArchived = (name: string, at: number): boolean =>
-    (places.get(name)?.archivedAt ?? Infinity) < at
+    (places.get(name)?.archivedAt ?? Infinity) < at - BEHIND
 
   const readers = gained.map(({ session, entries, log }) => ({
     entries,

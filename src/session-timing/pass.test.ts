@@ -35,7 +35,7 @@ import {
 } from '../testing'
 import { type Bookmark, newBookmark, openBookmark, storable } from './bookmark'
 import { pass } from './pass'
-import type { Entry } from './session'
+import { BEHIND, type Entry } from './session'
 
 /** The whole ids of two sessions. */
 const a1 = 'a1a1a1a1-0000-4000-8000-000000000001'
@@ -43,6 +43,10 @@ const b2 = 'b2b2b2b2-0000-4000-8000-000000000002'
 
 /** The real time, in the minutes of the made-up sessions: a session's file is made now, and what is older is a copy. */
 const clock = (): number => (Date.now() - sessionStart) / 60_000
+
+/** For a project where logging was turned on right before that minute, as the time of a file that is made then can be behind. */
+const turnedOnBefore = (at: number): Bookmark =>
+  newBookmark(minute(at) - BEHIND)
 
 /**
  * A project where logging was just turned on: a Git repository with the changes "add-notes" and "fix-footer", and Claude
@@ -87,7 +91,7 @@ const withProject = (use: (project: Project) => Promise<void>) =>
     git('add', '.')
     git('commit', '--quiet', '--message', 'Before')
     const start = clock()
-    let stored = newBookmark(minute(start))
+    let stored = turnedOnBefore(start)
     const project: Project = {
       root,
       changes,
@@ -254,16 +258,14 @@ test('[18vQYMvIg781BRhFACG941] ends the log with the archive, also when it is co
     assert.equal(git('status', '--porcelain'), '')
   }))
 
-test('logs an archive from the millisecond in which its command began', () =>
+test('logs an archive from right before its command began, as the time of its move can be behind', () =>
   withProject(async ({ writes, pass, log, changes }) => {
     const folder = `${changes}/${await archive(changes, 'add-notes')}`
     const times = [
       lstatSync(folder).ctimeMs,
       lstatSync(`${changes}/archive`).mtimeMs,
     ]
-    // In the middle of it, so that no rounding leads out of it.
-    const at = Math.floor(Math.min(...times)) + 0.5
-    const began = (at - sessionStart) / 60_000
+    const began = (Math.min(...times) + 8 - sessionStart) / 60_000
     await writes(
       a1,
       typed(began, 'Archive it'),
@@ -563,7 +565,7 @@ test('keeps two worktrees apart that have one folder for their sessions', () =>
     await tick(one, 0)
     await tick(other, 0)
     const start = clock()
-    const bookmark = newBookmark(minute(start))
+    const bookmark = turnedOnBefore(start)
     const passes = () => {
       for (const root of [one, other, one])
         pass(bookmark, root, projects).write()
