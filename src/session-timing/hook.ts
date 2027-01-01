@@ -4,10 +4,13 @@
 import { lstatSync, mkdirSync } from 'node:fs'
 import { isGone } from '../openspec-reader'
 import { textOf } from './logs'
-import { ON_ITS_WAY } from './together'
+import { ON_ITS_WAY } from './session'
 
 /** The hook's folder in a worktree's `openspec`. It has Git ignore everything in there. */
 const FOLDER = ['.local', 'timing']
+
+/** How long the hook takes at most to write its state, in milliseconds. */
+const WRITING = 10_000
 
 export type Hook = {
   /** Whether it logs the turn of a session, by its short id, that began at `start`. */
@@ -60,14 +63,16 @@ type State = {
   spent?: Record<string, { at?: number }>
 }
 
-/** The hook's state, or `undefined` where it has none. */
+/** The hook's state, or `undefined` where it has none, or a damaged one: then the hook stops at that, and logs nothing. */
 function stateIn(path: string): State | undefined {
   const text = textOf(path)
   if (text === undefined) return undefined
   try {
     return (JSON.parse(text) ?? {}) as State
   } catch {
-    // As while the hook writes it. The next pass can tell, so this one does nothing.
+    const age = Date.now() - lstatSync(path).mtimeMs
+    if (Math.abs(age) > WRITING) return undefined
+    // The hook may be writing it. The next pass can tell, so this one does nothing.
     throw new Error(`can't read the timing hook's state, ${path}`)
   }
 }

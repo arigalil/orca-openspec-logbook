@@ -16,7 +16,7 @@ const b2 = 'b2b2b2b2-0000-4000-8000-000000000002'
 const read = (id: string, changedAt: number): ReadSession => ({
   offset: 10,
   changedAt,
-  state: newSession(id, 0),
+  state: newSession(id, 0, 0),
 })
 
 const looked = { seen: { at: 0, changes: {} }, waiting: [], unwritten: [] }
@@ -65,6 +65,24 @@ test('stores all of a bookmark that is small enough', () => {
     worktrees: { '/work': looked },
   }
   assert.deepEqual(storable(bookmark), bookmark)
+})
+
+test('stores only the latest of many lines that no log has yet', () => {
+  const lines = Array.from({ length: 300 }, (_, n) => ({
+    t: new Date(n).toISOString(),
+    s: 'a1a1a1a1',
+    e: 'prompt',
+    ms: 0,
+  }))
+  const unwritten = [{ change: 'add-notes', isOfHook: false, lines }]
+  const { worktrees } = storable({
+    ...newBookmark(5),
+    worktrees: { '/work': { ...looked, unwritten } },
+  })
+  assert.deepEqual(worktrees['/work']?.unwritten, [
+    { ...unwritten[0], lines: lines.slice(-200) },
+  ])
+  assert.equal(unwritten[0]?.lines.length, 300, 'as it was')
 })
 
 test('stores no folder that a session works in, as that is from its file', () => {

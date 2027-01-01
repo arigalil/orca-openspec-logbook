@@ -49,15 +49,28 @@ export function rootOf(worktree: string): string | undefined {
   return unlessGone(() => realpathSync(worktree).normalize('NFC'))
 }
 
-/** How Claude Code names its folder for a path: with a dash for every character but the letters A to Z and digits. */
-const dashed = (path: string): string => path.replace(/[^A-Za-z0-9]/g, '-')
+/** How many characters of a path are in the name of its folder at most. */
+const MOST = 200
+
+/**
+ * How Claude Code names its folder for a path: with a dash for every character but the letters A to Z and digits. A name that
+ * gets too long is cut, and ends in a number that it works out of the whole path, as tried with 2.1.358.
+ */
+function folderFor(path: string): string {
+  const name = path.replace(/[^A-Za-z0-9]/g, '-')
+  if (name.length <= MOST) return name
+  let number = 0
+  for (let n = 0; n < path.length; n += 1)
+    number = (number * 31 + path.charCodeAt(n)) | 0
+  return `${name.slice(0, MOST)}-${Math.abs(number).toString(36)}`
+}
 
 /**
  * The files of the sessions that work in the worktree at `root`, or in another one with the same name for its folder (see
  * `homeOf`). `projects` is where Claude Code keeps these folders.
  */
 export function sessionFiles(projects: string, root: string): SessionFile[] {
-  const folder = `${projects}/${dashed(root)}`
+  const folder = `${projects}/${folderFor(root)}`
   return idsIn(folder).flatMap((id) => {
     const path = `${folder}/${id}.jsonl`
     const stats = unlessGone(() => statSync(path))
@@ -75,7 +88,7 @@ export function homeOf(folder: string, root: string): string | undefined {
   const path = folder.normalize('NFC')
   const home = path.slice(0, root.length)
   const isInside = /^(?:$|[/\\])/.test(path.slice(root.length))
-  return isInside && dashed(home) === dashed(root) ? home : undefined
+  return isInside && folderFor(home) === folderFor(root) ? home : undefined
 }
 
 /** The ids of all sessions that have a file, whatever they work in. Fails where `projects` can't be read, or isn't there. */

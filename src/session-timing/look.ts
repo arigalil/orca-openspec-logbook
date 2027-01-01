@@ -2,8 +2,9 @@
 // unticked, and changes archived. It reads only the documents that were saved since, and follows no link. What it may not
 // read stays as it was seen last, for a later look.
 //
-// A document's edit has the document's save time, and an archive the time of its folder's move (see `movedAt`). Several edits
-// between two looks are one, with the time of the last.
+// A document's edit has the document's save time, and an archive the time of its folder's move (see `movedAt`), in whole
+// milliseconds as in a session's file: else a call could seem to be over before it saved something. Several edits between
+// two looks are one, with the time of the last.
 import { createHash } from 'node:crypto'
 import { lstatSync, readdirSync } from 'node:fs'
 import { isGone, listFolders, readListed } from '../openspec-reader'
@@ -138,10 +139,9 @@ function archivesIn(
  */
 function movedAt(changesDir: string, folder: string): number | undefined {
   try {
-    return Math.min(
-      lstatSync(`${changesDir}/${folder}`).ctimeMs,
-      lstatSync(`${changesDir}/archive`).mtimeMs
-    )
+    const { ctimeMs } = lstatSync(`${changesDir}/${folder}`)
+    const { mtimeMs } = lstatSync(`${changesDir}/archive`)
+    return Math.floor(Math.min(ctimeMs, mtimeMs))
   } catch (error) {
     if (isGone(error)) return undefined
     throw error
@@ -174,7 +174,7 @@ function changeIn(
       ...editsOf(file, found.seen, old).map((what) => ({ at: found.at, what }))
     )
   }
-  if (other > (before?.other ?? 0)) news.push({ at: other })
+  if (other > (before?.other ?? 0)) news.push({ at: Math.floor(other) })
   return { seen: { documents, other }, news }
 }
 
@@ -202,8 +202,9 @@ function readDocument(
   old?: SeenDocument
 ): { seen: SeenDocument; at: number } | undefined {
   const path = `${folder}/${file}`
-  const { mtimeMs: at, size } = lstatSync(path)
-  const save = `${at}:${size}`
+  const { mtimeMs, size } = lstatSync(path)
+  const save = `${mtimeMs}:${size}`
+  const at = Math.floor(mtimeMs)
   if (old?.save === save) return { seen: old, at }
   const text = readListed(path)
   if (text === undefined) return undefined

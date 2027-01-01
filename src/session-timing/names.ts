@@ -141,10 +141,14 @@ const WITH_VALUE = '--(?:description|goal|preset|schema|store)'
 const VALUE = String.raw`(?:"[^"]*"|'[^']*'|[^\s"'])+`
 const OPTIONS = String.raw`(?:${WITH_VALUE}${IS}${VALUE}${GAP}|(?!${WITH_VALUE}\b)-[\w-]+${GAP})*`
 const OPENSPEC = String.raw`\bopenspec(?:@[\w.^~-]+)?${GAP}`
-/** The folder of a change, by its path from the project's or from `openspec`, and no file of such a name. */
-const FOLDER = /(?<![\w-])changes\/([a-z0-9][a-z0-9-]*)(?![\w-]|\.\w)/g
-/** The folder of all changes, as in a `cd` to it, and a name that can be a folder's in there. */
-const ALL = /\bopenspec\/changes\/?(?![\w./$*{-])/
+/** The folder of a change, by its path from the project's or from `openspec`, and no file of such a name, nor the archive. */
+const FOLDER =
+  /(?<![\w-])changes\/(?!archive(?![\w-]))([a-z0-9][a-z0-9-]*)(?![\w-]|\.\w)/g
+/**
+ * Where a change can go by its name alone: in the folder of all of them, as after a `cd` to it, and in a loop over some to
+ * archive. And a word that can be its name there.
+ */
+const ALL = /\bopenspec\/changes\/?(?![\w./$*{-])|\barchive\b/
 const AMONG_ALL = /(?<=^|[\s"'=(])(?:\.\/)?([a-z0-9][a-z0-9-]*)/g
 /** A command of OpenSpec's that works on a change. */
 const WORKS_ON = new RegExp(
@@ -153,15 +157,26 @@ const WORKS_ON = new RegExp(
 )
 /** Any command of OpenSpec's about a change. */
 const ASKS_ABOUT = new RegExp(`${OPENSPEC}${WITHIN}--change${IS}${NAME}`, 'g')
-/** A command that writes files, by its words: where it only puts something into one, as with ">", into one of a change. */
-const WRITES =
-  /\bsed\s+-i|\bperl\s+-\w*i|\bmv\s|\bopen\([^)]*,\s*(?:mode=)?['"][wa]|\bwrite_text\(|\bwriteFile|\bappendFile|(?:>|\btee\s+(?:-a\s+)?)\s*["']?[^\s"'|;&]*\bchanges\//
-/** A command that brings files with Git. */
-const BRINGS =
-  /\bgit\b[^\n;&|]*?\s(?:merge|pull|checkout|switch|rebase|reset|restore|stash|cherry-pick|revert|am|apply)\b|\bgh\s+pr\s+(?:checkout|merge)\b/
+/** What puts something into a file of a change, as ">" does. */
+const PUTS_INTO =
+  /(?:>|\btee\s+(?:-a\s+)?)\s*["']?[^\s"'|;&]*\bchanges\/(?!archive\/)([a-z0-9][a-z0-9-]*)/g
+/** A command that changes files where they are, and a program that writes some, by the words in its text. */
+const CHANGES_FILES = /\bsed\s+-i|\bperl\s+-\w*i|\bmv\s/
+const WRITES_FILES =
+  /\bopen\([^)]*,\s*(?:mode=)?['"][wa]|\bwrite_text\(|\bwriteFile|\bappendFile/
+/** A command that goes to a folder, and what stands for words from elsewhere, outside of single quotes. */
+const GOES_TO = /(?:^|[\s(])(?:cd|pushd)\s/
+const STANDS_FOR = /\$[\w{(@*]|`|\bxargs\b/
+/** A command that brings files with Git. Options of Git's own can come first. */
+const BRINGS = new RegExp(
+  String.raw`\bgit${GAP}(?:-[Cc]${GAP}[^\s-]\S*${GAP}|-(?![Cc]\s)[\w-]+(?:=\S+)?${GAP})*(?:merge|pull|checkout|switch|rebase|reset|restore|stash|cherry-pick|revert|am|apply)\b|\bgh${GAP}pr${GAP}(?:checkout|merge)\b`
+)
 /** A heredoc, whose text runs up to a line with the word that it starts with. */
 const HEREDOC =
-  /(?<!<)<<-?\s*["'\\]?([\w-]+)["']?([^\n]*)\n(?:[\s\S]*?\n)?[ \t]*\1(?![\w-])/g
+  /(?<!<)<<-?\s*["'\\]?([\w-]+)["']?([^\n]*)\n((?:[\s\S]*?\n)?)[ \t]*\1(?![\w-])/g
+/** One of the commands on a line, or on several, up to what parts it from the next. */
+const ONE =
+  /(?:\\[\s\S]|"(?:[^"\\]|\\[\s\S])*"|'[^']*'|(?<!\S)#[^\n]*|[^\n;&|])+/g
 /**
  * Another part of a command that may be text: something quoted, or a comment. What `-c` hands to a shell is none, nor is a
  * character after a backslash.
@@ -177,8 +192,10 @@ export type Named = {
   asked?: string[]
   /** It may change a file of theirs, as it names their folder or runs in there. */
   files?: string[]
-  /** Whether it does: a tool that writes a file, unless it fails, and a command that writes files, as far as its words tell. */
-  writes?: 'surely' | 'likely'
+  /** Those of them that it writes to, as far as its words tell. */
+  written?: string[]
+  /** Whether that is sure unless it fails, as for a tool that writes a file. */
+  isSure?: true
 }
 
 /** Where a call runs: the folder that its session is in, the paths of the worktree, and which changes that has. */
@@ -201,32 +218,58 @@ export function changesOfCall(
     // A path that isn't in the worktree as it is written may still lead there, by a link.
     return change === undefined
       ? { files: namesBy(FOLDER, path) }
-      : { files: [change], writes: 'surely' }
+      : { files: [change], written: [change], isSure: true }
   }
   if (tool !== 'Bash') return {}
   const text = textOr(command)
   const bare = withoutTexts(text)
-  const isWriting = WRITES.test(text)
+  const { files, written } = filesOf(text, where)
   return {
     names: namesBy(WORKS_ON, bare),
     asked: namesBy(ASKS_ABOUT, bare),
     // What Git brought isn't the command's own.
-    files: BRINGS.test(text) && !isWriting ? [] : filesOf(text, where),
-    ...(isWriting ? { writes: 'likely' } : {}),
+    files: BRINGS.test(bare) ? written : files,
+    written,
   }
 }
 
-/** The changes that a command may change a file of (see `Named`). */
-function filesOf(text: string, { cwd, roots, isChange }: Where): string[] {
+/**
+ * The changes that a command may change a file of, and those that it writes to (see `Named`). Of the commands on its lines,
+ * one that writes does so to the changes that it names or is in the folder of, or, if its words come from elsewhere, to any
+ * that are named.
+ */
+function filesOf(
+  text: string,
+  { cwd, roots, isChange }: Where
+): { files: string[]; written: string[] } {
   const folder = `${slashed(cwd)}/`
-  const isAmongAll = folder.endsWith('/openspec/changes/') || ALL.test(text)
   const own = changeAt(folder, roots)
-  return [
-    ...namesBy(FOLDER, text),
+  const isAmongAll = folder.endsWith('/openspec/changes/') || ALL.test(text)
+  const namesIn = (words: string): string[] => [
+    ...namesBy(FOLDER, words),
     // Any other word could stand there as well, and none of those is to be kept.
-    ...(isAmongAll ? namesBy(AMONG_ALL, text).filter(isChange) : []),
-    ...(own === undefined ? [] : [own]),
+    ...(isAmongAll ? namesBy(AMONG_ALL, words).filter(isChange) : []),
   ]
+  let here = own === undefined ? [] : [own]
+  const files = [...namesIn(text), ...here]
+  // The text of a heredoc belongs to the command that it starts in, and the rest of that line to the next ones too.
+  const texts: string[] = []
+  const lines = text.replace(
+    HEREDOC,
+    (_all, _word, rest: string, its: string) =>
+      `<<${texts.push(its) - 1}${rest}\n`
+  )
+  const written = namesBy(PUTS_INTO, lines)
+  for (const [one] of lines.matchAll(ONE)) {
+    const bare = withoutTexts(one)
+    const whole = one.replace(/<<(\d+)/g, (_all, n) => texts[Number(n)] ?? '')
+    if (GOES_TO.test(bare)) here = namesIn(one)
+    else if (CHANGES_FILES.test(bare) || WRITES_FILES.test(whole)) {
+      const isOpen = STANDS_FOR.test(one.replace(/'[^']*'/g, ''))
+      written.push(...(isOpen ? files : [...namesIn(whole), ...here]))
+    }
+  }
+  return { files, written: [...new Set(written)] }
 }
 
 const slashed = (path: string): string => path.replaceAll('\\', '/')

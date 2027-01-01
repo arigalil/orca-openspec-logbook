@@ -1,12 +1,17 @@
-// One pass over a worktree: reads what its sessions' files gained, looks at what was done to its changes, and appends the
-// lines that this makes to the changes' logs.
+// One pass over a worktree: reads what its sessions' files gained, looks at what was done to its changes, and makes the
+// lines of this for the changes' logs.
 //
 // The sizes of the files are taken first and the look second, so that it finds every edit of a call whose result is read.
-// The lines are written before the caller stores the bookmark. If the plugin stops in between, the next pass makes the
-// same lines again, and writes none twice (see `append`). Lines that couldn't be written go into the bookmark, for the next
-// pass.
+// The lines go into the bookmark first, and to the logs only once the caller has stored that. So if the plugin stops in
+// between, the next pass has the very same lines, and writes none twice (see `append`). Made again they could differ, as by
+// then a later edit can hide one (see look.ts). Lines that can't be written stay in the bookmark, for the next pass.
 import { isGone } from '../openspec-reader'
-import type { Bookmark, Lines, ReadSession } from './bookmark'
+import {
+  type Bookmark,
+  type Lines,
+  latestOf,
+  type ReadSession,
+} from './bookmark'
 import {
   entriesOf,
   homeOf,
@@ -23,30 +28,37 @@ import {
   isAtWork,
   type Line,
   newSession,
+  ON_ITS_WAY,
   type Session,
 } from './session'
-import { ON_ITS_WAY, readTogether } from './together'
+import { readTogether } from './together'
 
 /** A line that a pass made for a change's log, and the turn in which its session made it. */
 type Made = { change: string; line: Line; turn: Session['turn'] }
 
-/** How many of a worktree's lines wait at most until they can be written: the latest, as the storage has little room. */
-const MOST_UNWRITTEN = 200
+/**
+ * What a step of a pass came to. `isNews` says whether the bookmark is worth storing now, and `problems` are the reasons for
+ * what couldn't be read or written.
+ */
+export type Step = { isNews: boolean; problems: string[] }
 
 /**
  * Reads a worktree on from where `bookmark` says, and moves that along. `projects` is the folder of Claude Code's session
- * files (see `sessionFiles`). `isNews` says whether the bookmark is worth storing: once lines were written, an edit was found
- * or given up, or a turn ended. `problems` are the reasons for what couldn't be read or written. It fails where nothing
- * can be read, and then changes nothing.
+ * files (see `sessionFiles`). It is news if that made lines, if an edit was found or given up, or if a turn ended. `write`
+ * then appends the lines that wait to their logs, for which the bookmark has to be stored first. It fails where nothing can
+ * be read, and then changes nothing.
  */
 export function pass(
   bookmark: Bookmark,
   worktree: string,
   projects: string
-): { isNews: boolean; problems: string[] } {
+): Step & { write: () => Step } {
   const now = Date.now()
   const root = rootOf(worktree)
-  if (root === undefined) return { isNews: false, problems: [] }
+  if (root === undefined) {
+    const nothing = { isNews: false, problems: [] }
+    return { ...nothing, write: () => nothing }
+  }
   refuseLink(`${worktree}/openspec`)
   const changesDir = `${worktree}/openspec/changes`
   const hook = hookIn(worktree)
@@ -113,29 +125,31 @@ export function pass(
     isCommand: (name) => isCommandIn(worktree, name),
     unread,
   })
-  const due = before?.unwritten ?? []
-  const unwritten: Lines[] = []
-  for (const each of linesFor(due, made, hooks)) {
-    const { change, isOfHook, lines } = each
-    const place = places.get(change)
-    // A change that is away, as while another branch is checked out, has no log.
-    if (!place) continue
-    try {
-      const isArchived = place.archivedAt !== undefined
-      if (isArchived && isCommitted(changesDir, place.folder)) continue
-      const path = isOfHook
-        ? `${folderBeside(worktree)}/${change}.jsonl`
-        : `${changesDir}/${place.folder}/timing.jsonl`
-      append(path, lines, isArchived)
-    } catch (error) {
-      problems.push(reasonOf(error))
-      unwritten.push(each)
+  const all = linesFor(before?.unwritten ?? [], made, hooks)
+  const read = { seen, waiting, unwritten: all }
+  bookmark.worktrees[worktree] = read
+  const write = (): Step => {
+    const unwritten: Lines[] = []
+    const problems: string[] = []
+    for (const each of all) {
+      const { change, isOfHook, lines } = each
+      const place = places.get(change)
+      // A change that is away, as while another branch is checked out, has no log.
+      if (!place) continue
+      try {
+        const isArchived = place.archivedAt !== undefined
+        if (isArchived && isCommitted(changesDir, place.folder)) continue
+        const path = isOfHook
+          ? `${folderBeside(worktree)}/${change}.jsonl`
+          : `${changesDir}/${place.folder}/timing.jsonl`
+        append(path, lines, isArchived)
+      } catch (error) {
+        problems.push(reasonOf(error))
+        unwritten.push(each)
+      }
     }
-  }
-  bookmark.worktrees[worktree] = {
-    seen,
-    waiting,
-    unwritten: latestOf(unwritten),
+    read.unwritten = latestOf(unwritten)
+    return { isNews: unwritten.length < all.length, problems }
   }
   const hasEnded = files.some(
     ({ session, readTo }) => session.offset > readTo && !isAtWork(session.state)
@@ -146,25 +160,14 @@ export function pass(
       || made.length > 0
       || found.length > 0
       || waiting.length < edits.length
-      || unwritten.length < due.length
       || hasEnded,
     problems,
+    write,
   }
 }
 
 const reasonOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error)
-
-/** The latest of the lines that no log took (see `MOST_UNWRITTEN`). */
-function latestOf(unwritten: readonly Lines[]): Lines[] {
-  const all = unwritten.flatMap(({ lines }) => lines)
-  all.sort((a, b) => Date.parse(a.t) - Date.parse(b.t))
-  const latest = new Set(all.slice(-MOST_UNWRITTEN))
-  return unwritten.map((each) => ({
-    ...each,
-    lines: each.lines.filter((line) => latest.has(line)),
-  }))
-}
 
 /** The lines for each log, with those that are `due` there first. `hooks` are the turns whose lines go beside the log. */
 function linesFor(
@@ -194,10 +197,8 @@ function sessionOf(
 ): ReadSession | undefined {
   const known = sessions[id]
   if (known || changedAt <= since) return known
-  // A copy of another session begins with that one's entries, which are older than its file. A session's own first
-  // entry can be a moment older too.
-  const from = Math.max(since, madeAt - ON_ITS_WAY)
-  const session = { offset: 0, changedAt, state: newSession(id, from) }
+  const state = newSession(id, since, madeAt)
+  const session = { offset: 0, changedAt, state }
   sessions[id] = session
   return session
 }

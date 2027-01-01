@@ -3,11 +3,12 @@
 // of these, as Claude Code can write late. The panel's reads have one come too, for what nobody told of.
 //
 // Which projects those are is in the plugin's storage, which holds a bookmark for each (see bookmark.ts). Orca reads the
-// storage's whole file at each call, so this run of the worker asks once and then keeps it in mind.
+// storage's whole file at each call, so this run of the worker asks once and then keeps it in mind. A line is written only
+// once the bookmark is stored that has it. While Orca can't store that, nothing is written and nothing more read.
 import { homedir } from 'node:os'
 import type { Logging } from '../shared/openspec'
 import { type Bookmark, newBookmark, openBookmark, storable } from './bookmark'
-import { pass } from './pass'
+import { pass, type Step } from './pass'
 
 /** A workspace on this computer, with the key of its project in the storage. */
 export type Workspace = { id: string; path: string; project: string }
@@ -35,6 +36,8 @@ const sessionsFolder = (): string => `${homedir()}/.claude/projects`
 export function sessionLogger({ storage, listWorkspaces, log }: Host) {
   /** The projects that are on, by their keys, with the bookmarks of those that this run needed so far. */
   let known: Map<string, Bookmark | undefined> | undefined
+  /** Those whose bookmark is yet to be stored. */
+  const unstored = new Set<string>()
   const soon = new Map<string, ReturnType<typeof setTimeout>>()
   const later = new Map<string, ReturnType<typeof setTimeout>>()
   const told = new Set<string>()
@@ -62,16 +65,10 @@ export function sessionLogger({ storage, listWorkspaces, log }: Host) {
     log(`logging times: ${reason}`)
   }
 
-  /** Runs a pass, and says whether the bookmark is worth storing. */
-  function readOn(bookmark: Bookmark, worktree: string): boolean {
-    try {
-      const { isNews, problems } = pass(bookmark, worktree, sessionsFolder())
-      problems.forEach(tell)
-      return isNews
-    } catch (error) {
-      tell(error)
-      return false
-    }
+  async function store(project: string, bookmark: Bookmark): Promise<void> {
+    unstored.add(project)
+    await storage.set(project, storable(bookmark))
+    unstored.delete(project)
   }
 
   async function passOver(id: string): Promise<void> {
@@ -84,7 +81,14 @@ export function sessionLogger({ storage, listWorkspaces, log }: Host) {
       on.get(project)
       ?? openBookmark(await storage.get(project), sessionsFolder(), Date.now())
     on.set(project, bookmark)
-    if (readOn(bookmark, path)) await storage.set(project, storable(bookmark))
+    const keep = async ({ isNews, problems }: Step) => {
+      problems.forEach(tell)
+      if (isNews) await store(project, bookmark)
+    }
+    if (unstored.has(project)) await store(project, bookmark)
+    const read = pass(bookmark, path, sessionsFolder())
+    await keep(read)
+    await keep(read.write())
   }
 
   /** Has a pass over a workspace come after `wait`, unless that one's timer is in `timers` already. */
@@ -127,8 +131,14 @@ export function sessionLogger({ storage, listWorkspaces, log }: Host) {
         }
         const workspaces = await listWorkspaces()
         const bookmark = newBookmark(Date.now())
-        for (const { path, project: its } of workspaces)
-          if (its === project) readOn(bookmark, path)
+        for (const { path, project: its } of workspaces) {
+          if (its !== project) continue
+          try {
+            pass(bookmark, path, sessionsFolder()).problems.forEach(tell)
+          } catch (error) {
+            tell(error)
+          }
+        }
         await storage.set(project, storable(bookmark))
         on.set(project, bookmark)
       }),

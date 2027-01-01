@@ -41,8 +41,9 @@ import {
 type Found = {
   changes?: Record<string, number | undefined>
   edits?: [at: number, change: string, what: Edit['what']][]
-  /** From when on the session counts. */
+  /** From when on the session counts, and when its file was made. */
   since?: number
+  madeAt?: number
 }
 
 const tick = (id: string): Edit['what'] => ({ e: 'task', id, done: true })
@@ -56,7 +57,12 @@ const created = (file: string): Edit['what'] => ({
 const two = { 'add-notes': undefined, 'fix-footer': undefined }
 
 /** A session's reader over a made-up worktree, with the lines that it wrote to each change's log. */
-function readerOver({ changes = two, edits = [], since = 0 }: Found = {}): {
+function readerOver({
+  changes = two,
+  edits = [],
+  since = 0,
+  madeAt = 0,
+}: Found = {}): {
   logs: Record<string, Line[]>
   session: Session
   read: (entries: readonly Entry[]) => void
@@ -71,8 +77,8 @@ function readerOver({ changes = two, edits = [], since = 0 }: Found = {}): {
   }))
   const isThere = (name: string) => Object.hasOwn(changes, name)
   const isArchived = (name: string, at: number) =>
-    minute(changes[name] ?? Number.POSITIVE_INFINITY) <= at
-  let session = newSession('5e551011-aaaa-bbbb', minute(since))
+    minute(changes[name] ?? Number.POSITIVE_INFINITY) < at
+  let session = newSession('5e551011-aaaa-bbbb', minute(since), minute(madeAt))
   const makeReader = () =>
     sessionReader(session, {
       hasChange: (name, at) => isThere(name) && !isArchived(name, at),
@@ -89,8 +95,8 @@ function readerOver({ changes = two, edits = [], since = 0 }: Found = {}): {
         return own
       },
       roots: ['/w', 'C:\\w'],
-      isEdited: (change, from, until) =>
-        left.some(
+      findEdits: (change, from, until) =>
+        left.filter(
           (edit) =>
             edit.change === change && edit.at >= from && edit.at <= until
         ),
@@ -222,26 +228,23 @@ test('goes to the change of a command that was stopped while it ran', () => {
 
 test('stays on its change after an edit of the other one that failed, or was in another worktree', () => {
   const file = 'openspec/changes/fix-footer/tasks.md'
-  for (const [root, hasFailed] of [
-    ['/w', true],
-    ['/other', false],
-  ] as const)
+  const edit = (root: string) => ({
+    name: 'Edit',
+    input: { file_path: `${root}/${file}` },
+  })
+  const command = `sed -i '' 's/a/b/' ${file}`
+  for (const call of [
+    { ...edit('/w'), hasFailed: true },
+    edit('/other'),
+    { name: 'Bash', input: { command }, hasFailed: true },
+  ])
     assert.deepEqual(
-      logsOf(
-        [
-          ...applies(0),
-          ...runs(1, 2, {
-            name: 'Edit',
-            input: { file_path: `${root}/${file}` },
-            hasFailed,
-          }),
-          ...ends(5),
-        ],
+      logsOf([...applies(0), ...runs(1, 2, call), ...ends(5)], {
         // Somebody else's.
-        { edits: [[4, 'fix-footer', tick('1.1')]] }
-      ),
+        edits: [[4, 'fix-footer', tick('1.1')]],
+      }),
       { 'add-notes': [...applied, '5 stop +5'] },
-      root
+      JSON.stringify(call)
     )
 })
 
@@ -347,6 +350,87 @@ test('goes on with its own change after a command that also edits another one', 
     )
 })
 
+test('logs each change that one command archived or edited', () => {
+  const as = (change: string) => `2026-12-14-${change}`
+  const archived = (
+    at: number,
+    change: string
+  ): [number, string, Edit['what']] => [
+    at,
+    change,
+    { e: 'archived', as: as(change) },
+  ]
+  const folder = 'openspec/changes'
+  for (const archive of [
+    'openspec archive add-notes --yes && openspec archive fix-footer --yes',
+    'for c in add-notes fix-footer; do openspec archive "$c" --yes; done',
+    `for c in add-notes fix-footer; do mv ${folder}/$c ${folder}/archive/2026-12-14-$c; done`,
+  ])
+    for (const before of [[], [...applies(0), ...ends(0)]]) {
+      const logs = logsOf(
+        [
+          ...before,
+          ...command(10, 'openspec-bulk-archive-change'),
+          ...bash(11, 14, archive),
+          ...ends(15),
+        ],
+        {
+          changes: { 'add-notes': 12, 'fix-footer': 13 },
+          edits: [archived(12, 'add-notes'), archived(13, 'fix-footer')],
+        }
+      )
+      assert.deepEqual(
+        [logs['add-notes']?.at(-1), logs['fix-footer']?.at(-1)].map((line) =>
+          line?.replace(/ \+\d+$/, '')
+        ),
+        [`14 archived ${as('add-notes')}`, `14 archived ${as('fix-footer')}`],
+        archive
+      )
+    }
+  // Two others than its own.
+  const logs = logsOf(
+    [
+      ...applies(0),
+      ...bash(1, 3, `node tick.mjs ${folder}/fix-footer/ ${folder}/add-list/`),
+      ...ends(5),
+    ],
+    {
+      changes: { ...two, 'add-list': undefined },
+      edits: [
+        [2, 'fix-footer', tick('1.1')],
+        [2, 'add-list', tick('2.1')],
+      ],
+    }
+  )
+  assert.deepEqual(logs, {
+    'add-notes': [...applied, '3 stop +3'],
+    'add-list': [
+      '3 prompt openspec-apply-change',
+      '3 task 2.1',
+      '3 stop',
+      '3 prompt openspec-apply-change',
+      '5 stop +2',
+    ],
+    'fix-footer': ['3 prompt openspec-apply-change', '3 task 1.1', '3 stop'],
+  })
+  assert.deepEqual(
+    logsOf(
+      [
+        ...command(0, 'openspec-apply-change'),
+        ...bash(
+          1,
+          3,
+          'openspec instructions apply --change fix-footer && openspec instructions apply --change add-list'
+        ),
+        ...ends(5),
+      ],
+      { changes: { ...two, 'add-list': undefined } }
+    ),
+    { 'add-list': [...applied, '5 stop +5'] },
+    'it edits none of them, and goes to the last'
+  )
+})
+
 test('takes a command that writes for an edit that a later one hides, as after a while without a look', () => {
   const logs = (command: string) =>
     logsOf(
@@ -394,6 +478,37 @@ test('takes a change that it only looks at for that of a phase that names none',
     '10 phase verify',
     '15 stop +5',
   ])
+})
+
+test('takes such a phase along to its change from the middle of a turn, with what was done since', () => {
+  const verifies = runs(5, 6, {
+    name: 'Skill',
+    input: { skill: 'openspec-verify-change' },
+  })
+  const logs = (...rest: Entry[][]) =>
+    logsOf([...applies(0), ...bash(1, 4, 'ls'), ...verifies, ...rest.flat()], {
+      edits: [[9, 'fix-footer', tick('2.1')]],
+    })
+  const there = [
+    '5 prompt openspec-apply-change',
+    '5 phase verify',
+    '10 task 2.1 +5',
+    '12 stop +2',
+  ]
+  for (const names of [
+    'openspec status --change fix-footer --json',
+    'openspec instructions apply --change fix-footer --json',
+  ])
+    assert.deepEqual(
+      logs(bash(7, 8, names), bash(8, 10, 'node tick.mjs'), ends(12)),
+      { 'add-notes': [...applied, '5 stop +5'], 'fix-footer': there },
+      names
+    )
+  assert.deepEqual(
+    logs(ends(12)),
+    { 'add-notes': [...applied, '5 phase verify +5', '12 stop +7'] },
+    'it never names one'
+  )
 })
 
 test('starts a phase where the agent itself uses the skill', () => {
@@ -758,7 +873,7 @@ test('counts a request once, and those of each model, effort and speed on their 
 // Copied sessions
 
 test('[P6ZEM4T3mYjW9VCJfWdM7w] counts only what a copied session did itself', () => {
-  const { logs, read } = readerOver({ since: 30 })
+  const { logs, read } = readerOver({ madeAt: 30 })
   read([
     // Copied: its times are older than the copy.
     ...applies(0),
@@ -769,6 +884,48 @@ test('[P6ZEM4T3mYjW9VCJfWdM7w] counts only what a copied session did itself', ()
   ])
   assert.deepEqual(logs['add-notes']?.map(brief), ['31 prompt', '34 stop +3'])
   assert.deepEqual(logs['add-notes']?.at(-1)?.use, [tokensOf(1)])
+})
+
+test("counts a prompt that came ahead of the session's file, if what follows it is newer, as it isn't in a copy", () => {
+  const logs = (...entries: Entry[][]) => logsOf(entries.flat(), { madeAt: 30 })
+  const own = [
+    '25 prompt openspec-apply-change',
+    '25 phase apply',
+    '34 stop +9',
+  ]
+  assert.deepEqual(logs(applies(25), ends(34)), { 'add-notes': own })
+  assert.deepEqual(
+    logs(applies(0), ends(20), applies(25), ends(34)),
+    { 'add-notes': own },
+    'a copy with a prompt of its own'
+  )
+  assert.deepEqual(
+    logs(applies(0), bash(1, 4, 'ls'), interrupted(31)),
+    {},
+    'a copied turn that is cut off in the copy'
+  )
+  assert.deepEqual(
+    logs(
+      applies(0),
+      ends(20),
+      command(25, 'openspec-verify-change'),
+      bash(31, 32, 'openspec status --change fix-footer --json'),
+      ends(34)
+    ),
+    {
+      'fix-footer': [
+        '25 prompt openspec-verify-change',
+        '25 phase verify',
+        '34 stop +9',
+      ],
+    },
+    'a phase that has yet to name its change'
+  )
+  assert.deepEqual(
+    logsOf([...applies(25), ...ends(34)], { since: 28, madeAt: 30 }),
+    {},
+    'a turn from before the press'
+  )
 })
 
 // What began a turn

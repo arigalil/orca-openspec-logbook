@@ -30,6 +30,13 @@ export async function save(
   await utimes(path, new Date(at), new Date(at))
 }
 
+/**
+ * Long enough for what comes next to have a later time, by the disk's clock too, and for the next look to take what came
+ * before.
+ */
+export const moment = (): Promise<void> =>
+  new Promise((done) => setTimeout(done, 30))
+
 /** A `tasks.md` of four tasks, of which those with the numbers in `ticked` are done. */
 export function tasksText(...ticked: string[]): string {
   const lines = ['1.1', '1.2', '1.3', '1.4'].map(

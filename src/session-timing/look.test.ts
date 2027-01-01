@@ -1,6 +1,6 @@
-import { chmod, mkdir, rename, rm, symlink } from 'node:fs/promises'
+import { chmod, mkdir, rename, rm, symlink, utimes } from 'node:fs/promises'
 import { assert, test } from 'orca/testing'
-import { minute, save, tasksText, withWorktree } from '../testing'
+import { minute, moment, save, tasksText, withWorktree } from '../testing'
 import { type Look, look } from './look'
 
 /** What a look found, as "add-notes 1.1 done" at its minute. */
@@ -27,9 +27,6 @@ const withNotes = (
     await save(`${notes}/design.md`, 'As before', minute(0))
     await use(dir, notes, look(dir))
   })
-
-/** Long enough for what comes next to have a later time, and for the next look to take what came before. */
-const moment = () => new Promise((done) => setTimeout(done, 30))
 
 test('only notes what is there at the first look', () =>
   withNotes(async (dir, _, first) => {
@@ -63,6 +60,32 @@ test('tells once of any other file that was saved beside them, but not of the lo
     const second = look(dir, first.seen)
     assert.deepEqual(found(second), [[4, 'add-notes another file']])
     assert.deepEqual(look(dir, second.seen).edits, [])
+  }))
+
+test("tells the times in whole milliseconds, as a session's file does", () =>
+  withNotes(async (dir, notes, first) => {
+    // A call that ends in the millisecond of its save would else be over before that.
+    const at = minute(3) / 1000 + 0.0007
+    for (const file of ['tasks.md', '.openspec.yaml']) {
+      await save(`${notes}/${file}`, tasksText('1.2'), minute(3))
+      await utimes(`${notes}/${file}`, at, at)
+    }
+    await mkdir(`${dir}/archive`)
+    await moment()
+    const second = look(dir, first.seen)
+    assert.deepEqual(
+      new Set(second.edits.map((edit) => edit.at)),
+      new Set([minute(3)])
+    )
+    await rename(notes, `${dir}/archive/2026-12-14-add-notes`)
+    await moment()
+    const { edits, places } = look(dir, second.seen)
+    const { archivedAt } = places.get('add-notes') ?? {}
+    assert.deepEqual(
+      edits.map((edit) => edit.at),
+      [archivedAt]
+    )
+    assert.equal(Number.isInteger(archivedAt), true)
   }))
 
 test('tells a tick from other edits of the tasks, and a save without an edit from both', () =>
@@ -184,6 +207,12 @@ test('passes over what it may not read, and finds later what was done there', ()
     const second = look(dir, first.seen)
     await chmod(`${notes}/design.md`, 0o644)
     await chmod(`${notes}/specs`, 0o755)
+    const { documents } = second.seen.changes['add-notes'] ?? {}
+    assert.deepEqual(
+      documents?.['design.md'],
+      first.seen.changes['add-notes']?.documents['design.md'],
+      'as it was seen last'
+    )
     assert.deepEqual(found(second), [[3, 'add-notes 1.2 done']])
     assert.deepEqual(
       second.problems.map((error) => (error as { code?: string }).code),

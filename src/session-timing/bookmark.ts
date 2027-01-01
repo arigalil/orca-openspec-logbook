@@ -29,7 +29,7 @@ type ReadWorktree = {
   seen: Seen
   /** The edits that wait for the call that made them. */
   waiting: Edit[]
-  /** The lines that no log took, as while nobody may write to it: the next pass tries again. */
+  /** The lines that no log has yet: those of the last pass, and those that no log took, as while nobody may write to it. */
   unwritten: Lines[]
 }
 
@@ -47,6 +47,9 @@ export type Bookmark = {
 /** The most bytes that a stored one may take, as Orca takes up to 256 KiB for a value, and that its worktrees may. */
 const MOST = 250_000
 const MOST_OF_WORKTREES = 180_000
+
+/** How many of a worktree's lines wait at most until they are written. */
+const MOST_UNWRITTEN = 200
 
 export const newBookmark = (since: number): Bookmark => ({
   form: 1,
@@ -87,15 +90,30 @@ function isThereIn(projects: string): (id: string) => boolean {
   }
 }
 
+/** The latest of the lines that no log has yet (see `MOST_UNWRITTEN`). */
+export function latestOf(unwritten: readonly Lines[]): Lines[] {
+  const all = unwritten.flatMap(({ lines }) => lines)
+  all.sort((a, b) => Date.parse(a.t) - Date.parse(b.t))
+  const kept = new Set(all.slice(-MOST_UNWRITTEN))
+  return unwritten.map((each) => ({
+    ...each,
+    lines: each.lines.filter((line) => kept.has(line)),
+  }))
+}
+
 /**
- * The bookmark as it is stored. If it is too large, the worktrees that were looked at the longest ago stay out, whose next
- * look then only notes what is there. So do the sessions whose files changed the longest ago, and `since` moves on to the
- * last of those changes: should one of them go on, what it did before that isn't logged again.
+ * The bookmark as it is stored, with the latest of the lines that no log has yet. If it is too large, the worktrees that were
+ * looked at the longest ago stay out, whose next look then only notes what is there. So do the sessions whose files changed
+ * the longest ago, and `since` moves on to the last of those changes: should one of them go on, what it did before that
+ * isn't logged again.
  */
 export function storable(bookmark: Bookmark): Bookmark {
   const { since, sessions, worktrees } = bookmark
   const looked = latest(
-    Object.entries(worktrees),
+    Object.entries(worktrees).map(([path, each]): [string, ReadWorktree] => [
+      path,
+      { ...each, unwritten: latestOf(each.unwritten) },
+    ]),
     ({ seen }) => seen.at,
     MOST_OF_WORKTREES
   )

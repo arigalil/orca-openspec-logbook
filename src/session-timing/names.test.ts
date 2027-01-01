@@ -144,8 +144,9 @@ test('finds the changes that a command names to OpenSpec, to work on them or onl
   )
 })
 
-test('finds the changes whose files a command may change, and whether it writes', () => {
+test('finds the changes whose files a command may change, and those that it writes to', () => {
   const folder = 'openspec/changes/fix-footer'
+  const other = 'openspec/changes/add-notes'
   for (const command of [
     `cat > ${folder}/design.md <<'EOF'\n## Context\nEOF`,
     `date | tee -a "${folder}/design.md"`,
@@ -153,12 +154,28 @@ test('finds the changes whose files a command may change, and whether it writes'
     `mv ${folder} openspec/changes/archive/2026-12-14-fix-footer`,
     `python3 - <<'EOF'\nopen('${folder}/tasks.md', 'w').write('')\nEOF`,
     "cd openspec && perl -pi -e 's/a/b/' changes/fix-footer/tasks.md",
+    // Another one that it only reads, or names in a text.
+    `cat ${other}/design.md > ${folder}/design.md`,
+    `cat > ${folder}/design.md <<'EOF' && cat ${other}/design.md\nIt's like date > ${other}/a.md\nEOF`,
+    `cat ${other}/tasks.md; sed -i '' 's/a;b/$c/' ${folder}/tasks.md`,
+    `cd ${other} && cat tasks.md; cd /w/${folder} && mv a.md design.md`,
+    // Where its words come from elsewhere.
+    `f=${folder}/tasks.md; sed -i '' s/a/b/ "$f"`,
+    `for f in ${folder}/*.md; do perl -pi -e 's/a/b/' \${f}; done`,
+    `grep -l a ${folder}/*.md | xargs sed -i '' s/a/b/`,
+    `python3 - ${folder}/a.md <<'EOF'\nopen(sys.argv[1], 'w')\nEOF`,
+    'for c in fix-footer; do mv openspec/changes/$c openspec/changes/archive/$c; done',
   ]) {
-    const { files, writes } = inCommand(command)
+    const { files, written } = inCommand(command)
     assert.equal(files?.includes('fix-footer'), true, command)
-    assert.equal(writes, 'likely', command)
+    assert.deepEqual(written, ['fix-footer'], command)
   }
   for (const command of [
+    `cat ${folder}/design.md; sed -i '' s/a/b/ src/app.ts`,
+    `sed -i '' 's/$/;/' src/app.ts && cat ${folder}/design.md`,
+    `grep -n "sed -i" ${folder}/design.md`,
+    `git commit -m "mv the rows\n\nSee ${folder}"`,
+    `cd ${folder} && cat design.md; cd /w && sed -i '' s/a/b/ src/app.ts`,
     `node tick.mjs ${folder}/tasks.md 1.1`,
     `grep -c '\\[x\\]' ${folder}/tasks.md 2>&1 | head`,
     `cat ${folder}/tasks.md > /tmp/tasks.md`,
@@ -167,7 +184,7 @@ test('finds the changes whose files a command may change, and whether it writes'
   ])
     assert.deepEqual(
       inCommand(command),
-      { names: [], asked: [], files: ['fix-footer'] },
+      { names: [], asked: [], files: ['fix-footer'], written: [] },
       command
     )
   assert.deepEqual(
@@ -195,6 +212,25 @@ test('takes no name from a command where Git may have brought the change, or whe
     ['fix-footer'],
     'one that writes there itself'
   )
+  for (const command of [
+    'git commit -am "feat: apply the notes"',
+    "git commit -m 'Merge both' -m 'Then pull'",
+    `git commit -F - <<'EOF'\ngit merge fix-footer\nEOF`,
+    'git log --grep merge',
+    'git branch --list apply',
+  ])
+    assert.deepEqual(
+      inCommand(`node tick.mjs ${file} && ${command}`).files,
+      ['fix-footer'],
+      command
+    )
+})
+
+test('reads a command with many options at once, as the worker does nothing else meanwhile', () => {
+  const start = performance.now()
+  inCommand(`git ${'-c '.repeat(33)}status openspec/changes/fix-footer`)
+  const took = performance.now() - start
+  assert.equal(took < 500, true, `${took} ms`)
 })
 
 test('knows the change that a tool writes a file of', () => {
@@ -204,11 +240,13 @@ test('knows the change that a tool writes a file of', () => {
   for (const tool of ['Edit', 'Write', 'MultiEdit'])
     assert.deepEqual(wrote(tool, `/w/${file}`), {
       files: ['fix-footer'],
-      writes: 'surely',
+      written: ['fix-footer'],
+      isSure: true,
     })
   assert.deepEqual(wrote('Edit', `C:\\w\\${file}`, ['C:\\w']), {
     files: ['fix-footer'],
-    writes: 'surely',
+    written: ['fix-footer'],
+    isSure: true,
   })
   // In another worktree, or this one by a link.
   for (const root of ['/w-2', '/w/nested', '/link'])
@@ -226,6 +264,7 @@ test('finds no change in a call whose input has another form', () => {
       names: [],
       asked: [],
       files: [],
+      written: [],
     })
   const path = ['openspec/changes/add-notes/tasks.md']
   assert.deepEqual(changesOfCall('Edit', { file_path: path }, where), {

@@ -18,7 +18,7 @@
 //   A line     goes to the log of the change that the session works on. The lines that start a turn, its prompt and
 //              the phase that this starts, are held until the turn does something: they go where that goes.
 //   A session  counts from its `since` on. A turn that began before makes no line, and only tells which change the
-//              session works on.
+//              session works on. So does one that is older than the session's file, as in a copy of another session.
 //
 // The form of these files is Claude Code's own and can change with any version: an entry that the reader doesn't know is
 // passed over, and one that lacks something counts without it.
@@ -129,8 +129,8 @@ export type Worktree = {
   isArchived: (name: string, at: number) => boolean
   /** Whether a prompt that starts with "/" and this name is a command. */
   isCommand: (name: string) => boolean
-  /** Whether a file of a change was saved from `from` to `until`, by the session or after what it did so far. */
-  isEdited: (change: string, from: number, until: number) => boolean
+  /** The edits of a change that were saved from `from` to `until`, by the session or after what it did so far. */
+  findEdits: (change: string, from: number, until: number) => readonly Edit[]
   /** Hands over the edits of a change that the session made up to `until`, oldest first. */
   takeEdits: (change: string, until: number) => Edit[]
   /** Takes a line for the log of a change. */
@@ -158,7 +158,7 @@ type Call = Named & {
 type Turn = {
   start: number
   opener: Opener
-  /** Whether it began before the session counts. */
+  /** Whether it makes no line, as it began before the session counts, or its file was made. */
   isSilent?: true
   isOver?: true
   /** The lines that start it, as long as it did nothing. */
@@ -171,8 +171,9 @@ type Turn = {
 export type Session = {
   /** The first 8 characters of its id, by which the logs name it. */
   id: string
-  /** From when on its turns count. */
+  /** From when on its turns count, and when its file was made. */
   since: number
+  madeAt: number
   /** Up to when its time is counted: its last entry that counts. */
   at: number
   /** Its working time and its requests' tokens since its last line, and the request that was counted last. */
@@ -200,11 +201,15 @@ export type Session = {
   agents: Record<string, number>
 }
 
-/** A session whose file wasn't read yet, by its whole id. Its turns count from `since` on. */
-export function newSession(id: string, since: number): Session {
+/** How long it can take, in milliseconds, until a session's file and the timing hook have what just happened. */
+export const ON_ITS_WAY = 1000
+
+/** A session whose file, made at `madeAt`, wasn't read yet, by its whole id. Its turns count from `since` on. */
+export function newSession(id: string, since: number, madeAt: number): Session {
   return {
     id: id.slice(0, 8),
     since,
+    madeAt,
     at: 0,
     ms: 0,
     use: [],
@@ -237,8 +242,7 @@ export function runningSince(session: Session, at: number): number | undefined {
 export const worksOn = ({ change, calls }: Session, name: string): boolean =>
   change === name
   || Object.values(calls).some(
-    ({ names, files, writes }) =>
-      names?.includes(name) || (writes && files?.includes(name))
+    ({ names, written }) => names?.includes(name) || written?.includes(name)
   )
 
 /** When a call began to run, or was asked for where its start isn't noted. */
@@ -289,11 +293,16 @@ export function sessionReader(
   /** Writes the lines that start the turn. */
   function addHeld(): void {
     const { turn } = session
-    if (!turn) return
+    if (!turn || turn.isSilent) return
     const { held } = turn
     turn.held = []
     turn.hasWorked = true
     add(held)
+  }
+
+  /** The same once a phase is among them: by that the panel knows the session's change, so it doesn't wait for an edit. */
+  function addPhase(): void {
+    if (session.turn?.held.some(({ e }) => e === 'phase')) addHeld()
   }
 
   function write(at: number, event: LineEvent): void {
@@ -313,10 +322,13 @@ export function sessionReader(
     session.at = start
     session.ms = 0
     session.use = []
+    const { since, madeAt } = session
     session.turn = {
       start,
       opener,
-      ...(start < session.since ? { isSilent: true } : {}),
+      ...(start < Math.max(since, madeAt - ON_ITS_WAY)
+        ? { isSilent: true }
+        : {}),
       held: [],
     }
     delete session.told
@@ -338,6 +350,14 @@ export function sessionReader(
   /** Counts the time up to `at` as work, but for `waited` of it. */
   function work(at: number, waited = 0): void {
     if (!isAtWork(session)) begin(session.told ?? at, {})
+    const { turn, since, madeAt } = session
+    // A session's first prompt can be older than its file as well, as with a hook of the person's that runs before that is
+    // made. Then what follows the prompt is newer, and in a copy it isn't.
+    const isFirst = turn?.start === session.at
+    if (turn?.isSilent && isFirst && turn.start >= since && at >= madeAt) {
+      delete turn.isSilent
+      if (!session.isUnnamed) addPhase()
+    }
     session.ms += Math.max(0, at - session.at - waited)
     session.at = Math.max(session.at, at)
   }
@@ -355,10 +375,30 @@ export function sessionReader(
     delete session.change
   }
 
+  /**
+   * Has the turn's part in the change so far end where the phase began that it still holds, which named no change and turns
+   * out to be for another one. What came since goes along with the phase.
+   */
+  function endAtPhase(): void {
+    const { turn, change } = session
+    const [first, ...others] = turn?.held ?? []
+    if (!turn?.hasWorked || !first || change === undefined) return
+    const { t, s, ms, use, ...phase } = first
+    add([{ t, s, e: 'stop', ms, ...(use ? { use } : {}) }])
+    turn.held = [
+      { t, s, e: 'prompt', ...turn.opener, ms: 0 },
+      { t, s, ...phase, ms: 0 },
+      ...others,
+    ]
+    turn.hasWorked = false
+  }
+
   /** Has the session work on a change, whose log gets what waited for one. */
   function goTo(change: string, at: number): void {
+    const { isUnnamed } = session
     delete session.isUnnamed
     if (change === session.change) return
+    if (isUnnamed) endAtPhase()
     leave(at)
     session.change = change
     const { waiting } = session
@@ -388,8 +428,7 @@ export function sessionReader(
     session.isInPhase = true
     session.isUnnamed = change === undefined && isForExisting
     session.turn?.held.push(line(at, { e: 'phase', phase, skill }))
-    // The panel knows by these lines which change the session works on, so they don't wait for its first edit.
-    if (change !== undefined) addHeld()
+    if (change !== undefined) addPhase()
   }
 
   /** Writes the edits that the session made up to `until` in the change that it works on. */
@@ -481,19 +520,26 @@ export function sessionReader(
     files: readonly string[],
     at: number
   ): string[] {
-    if (call.writes === 'surely') return call.hasFailed ? [] : [...files]
+    const { hasFailed, isSure, written } = call
+    if (isSure) return hasFailed ? [] : [...files]
     const from = startOf(call) ?? at
-    // A later edit hides what was written before it.
-    const until = call.writes ? Number.POSITIVE_INFINITY : at
-    const edited = files.filter((name) => worktree.isEdited(name, from, until))
+    const isEdited = (name: string, until: number) =>
+      worktree.findEdits(name, from, until).length > 0
+    const edited = files.filter((name) => {
+      // A later edit hides what was written before it.
+      const isHidden = !hasFailed && written?.includes(name)
+      return isEdited(name, isHidden ? Number.POSITIVE_INFINITY : at)
+    })
     const own = session.change
     // A command needn't name that one.
-    const isOwnToo =
-      edited.length > 0 && own !== undefined && worktree.isEdited(own, from, at)
+    const isOwnToo = edited.length > 0 && own !== undefined && isEdited(own, at)
     return isOwnToo ? [...edited, own] : edited
   }
 
-  /** Writes what calls edited that ended at `at`, and has the session go on to the change that they worked on. */
+  /**
+   * Writes what calls edited that ended at `at`, each in its change's log, and has the session go on to the change that they
+   * worked on.
+   */
   function followCalls(
     calls: readonly (Call & { hasFailed: boolean })[],
     at: number
@@ -517,17 +563,18 @@ export function sessionReader(
     const change = worked ?? asked[0]
     if (change === undefined) return
     goTo(change, at)
-    const { held } = session.turn ?? {}
-    if (worked !== undefined && held?.some(({ e }) => e === 'phase')) addHeld()
+    if (worked !== undefined) addPhase()
     takeEdits(at)
+    // One command can archive several changes, or edit them.
+    for (const name of new Set([...named, ...edited])) {
+      if (!worktree.findEdits(name, 0, at).some(({ what }) => what)) continue
+      goTo(name, at)
+      takeEdits(at)
+    }
     // An edit of its own change next to that of another one leaves it there.
-    if (
-      change === other
-      && own !== undefined
-      && edited.includes(own)
-      && worktree.hasChange(own, at)
-    )
-      goTo(own, at)
+    const isBack = change === other && own !== undefined && edited.includes(own)
+    const last = isBack ? own : change
+    if (worktree.hasChange(last, at)) goTo(last, at)
   }
 
   function readPrompt(text: string, at: number, opener: Opener): void {

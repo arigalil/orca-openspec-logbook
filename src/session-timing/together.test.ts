@@ -40,7 +40,9 @@ const withSessions = (use: (worktree: Worktree) => Promise<void>) =>
     await tick(0, 'fix-footer')
     let { seen } = look(dir)
     const logs: Record<string, Line[]> = {}
-    let sessions = [newSession('a1', minute(0)), newSession('b2', minute(0))]
+    let sessions = ['a1', 'b2'].map((id) =>
+      newSession(id, minute(0), minute(0))
+    )
     let waiting: ReturnType<typeof readTogether> = []
     await use({
       tick,
@@ -275,6 +277,28 @@ test('leaves a tick to the session on that change while another only reads there
     })
     assert.deepEqual(ticks('fix-footer'), ['a1 1.1 at 5 +5'])
   }))
+
+test('leaves a session on its change whose command only reads another one, though somebody edits that later', async () => {
+  const reads = 'cat openspec/changes/fix-footer/design.md'
+  for (const command of [
+    `${reads}; sed -i '' s/a/b/ src/app.ts`,
+    `${reads} > openspec/changes/add-notes/design.md`,
+  ])
+    await withSessions(async ({ tick, pass, ticks }) => {
+      await tick(6, 'fix-footer', '1.1')
+      await tick(9, 'add-notes', '1.1')
+      pass(11, {
+        a1: [
+          ...applies(0, 'add-notes'),
+          ...bash(1, 2, command),
+          ...bash(8, 10, 'node finish.mjs'),
+        ],
+        b2: [...applies(4, 'fix-footer'), ...bash(5, 7, 'node finish.mjs')],
+      })
+      assert.deepEqual(ticks('add-notes'), ['a1 1.1 at 10 +10'], command)
+      assert.deepEqual(ticks('fix-footer'), ['b2 1.1 at 7 +3'], command)
+    })
+})
 
 test('logs a first edit of a change for the session that goes there with it', () =>
   withSessions(async ({ tick, pass, ticks }) => {

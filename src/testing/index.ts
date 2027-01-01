@@ -149,4 +149,4 @@ export {
   typed,
   writeEntries,
 } from './session-file'
-export { save, tasksText, withWorktree } from './worktree'
+export { moment, save, tasksText, withWorktree } from './worktree'

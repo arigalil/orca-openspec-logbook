@@ -38,8 +38,8 @@ export function hasArchive(path: string): boolean {
 }
 
 /**
- * Appends lines to a log, the earliest first and an archive's last, but none that the log has already: a pass that was
- * stopped before it noted what it wrote makes the same lines again. An archived change's log ends with the archive.
+ * Appends lines to a log, the earliest first and an archive's last, but none that the log has already, as after a pass that
+ * was stopped before it noted what it wrote. An archived change's log ends with the archive.
  */
 export function append(
   path: string,

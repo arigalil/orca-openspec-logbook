@@ -1,10 +1,10 @@
 // Reads the sessions of one worktree on together, so that each edit goes to the one that made it.
 //
 // That is a session with a call or a subagent at work when the file was saved, and only for the change that the session
-// works on. Of two such sessions, it is the one whose call began last. An edit of another change has a session go on to
-// that one only if its call names it and none on that change was at work. The edit is logged at the next entry of its
-// session, such as the call's result, so its line counts the time up to there. What a subagent does while its session rests
-// has no such entry, and is logged at once.
+// works on or that its call writes to. Of two such sessions, it is the one whose call began last. Another call that names a
+// change can have edited it too, as with a script, but only where no session on that change was at work. The edit is logged
+// at the next entry of its session, such as the call's result, so its line counts the time up to there. What a subagent does
+// while its session rests has no such entry, and is logged at once.
 //
 // Claude Code writes an answer into the session's file only once it is complete, and its calls run before that. So an
 // edit that nobody has made yet waits for as long as a session under way may still turn out to have. After that it
@@ -15,6 +15,7 @@ import {
   type Entry,
   isAtWork,
   type Line,
+  ON_ITS_WAY,
   runningSince,
   type Session,
   sessionReader,
@@ -30,9 +31,6 @@ export type Gained = {
 
 /** How long an edit waits at most: a session that was closed in the middle of a call never tells of its end. */
 const PATIENCE = 24 * 60 * 60 * 1000
-
-/** How long it can take, in milliseconds, until a session's file and the timing hook have what just happened. */
-export const ON_ITS_WAY = 1000
 
 /** Reads what the sessions gained, and returns the edits that wait for the call that made them. */
 export function readTogether({
@@ -70,19 +68,19 @@ export function readTogether({
     })
   }
 
+  /** Not in the millisecond of the archive, as the command that makes it can begin in that one. */
+  const isArchived = (name: string, at: number): boolean =>
+    (places.get(name)?.archivedAt ?? Infinity) < at
+
   const readers = gained.map(({ session, entries, log }) => ({
     entries,
     reader: sessionReader(session, {
       roots,
-      hasChange: (name, at) => {
-        const place = places.get(name)
-        return place !== undefined && at < (place.archivedAt ?? Infinity)
-      },
-      isArchived: (name, at) =>
-        (places.get(name)?.archivedAt ?? Infinity) <= at,
+      hasChange: (name, at) => places.has(name) && !isArchived(name, at),
+      isArchived,
       isCommand,
-      isEdited: (change, from, until) =>
-        left.some(
+      findEdits: (change, from, until) =>
+        left.filter(
           (edit) =>
             edit.change === change
             && edit.at >= from

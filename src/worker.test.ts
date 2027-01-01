@@ -2537,11 +2537,17 @@ test('refuses to turn logging on or off for anything but a press in the worktree
     await worker.deactivate()
   }))
 
-/** Has Orca refuse to store anything. */
-const refuseToStore = (worker: Worker): void =>
+/** Has Orca refuse to store anything, until the function that it returns is called. */
+function refuseToStore(worker: Worker): () => void {
+  let isFull = true
   worker.host.respond('storage.set', () => {
-    throw hostError('action_failed', 'the disk is full')
+    if (isFull) throw hostError('action_failed', 'the disk is full')
+    return { ok: true }
   })
+  return () => {
+    isFull = false
+  }
+}
 
 test("stays off when Orca can't store that it was turned on", () =>
   atHome(async (home) => {
@@ -2579,20 +2585,48 @@ test('asks Orca for what it stored only once in a run, as Orca reads the whole f
     await worker.deactivate()
   }))
 
-test("goes on where it was when Orca can't store how far it read, and prints the reason once", () =>
+test("writes nothing while Orca can't store how far it read, prints the reason once, and goes on when it can", () =>
   atHome(async (home) => {
     const desk = await deskIn(home, 'main')
     const worker = await mountDesks([desk])
     await turn(worker, 'on')
-    refuseToStore(worker)
+    const letStore = refuseToStore(worker)
     await appliesIn(desk)
     await agentWorks(worker, desk)
     await desk.writes(ends(clock() + 5))
     await agentWorks(worker, desk)
+    assert.deepEqual(await desk.log(), [])
+    assert.deepEqual(worker.logs, ['logging times: the disk is full'])
+    letStore()
+    await agentWorks(worker, desk)
     const lines = await desk.log()
     assert.deepEqual(lines.slice(0, 3), applied)
     assert.equal(lines.length, 4)
-    assert.deepEqual(worker.logs, ['logging times: the disk is full'])
+    assert.equal(worker.logs.length, 1)
+    await worker.deactivate()
+  }))
+
+test("logs nothing twice where Orca couldn't store how far it read before it stopped", () =>
+  atHome(async (home) => {
+    const desk = await deskIn(home, 'main')
+    const first = await mountDesks([desk])
+    await turn(first, 'on')
+    const { storage } = first.host.data()
+    refuseToStore(first)
+    await appliesIn(desk)
+    await agentWorks(first, desk)
+    await first.deactivate()
+    await goOn(6 * 60_000)
+    const worker = await mountDesks([desk], storage)
+    const start = clock()
+    await desk.writes(bash(start, start + 2, 'node finish.mjs'))
+    await desk.tick(start + 1, '1.1', '1.2')
+    await agentWorks(worker, desk)
+    const ticks = (await desk.log()).filter((line) => line.includes('task'))
+    assert.deepEqual(
+      ticks.map((line) => line.replace(/ \+.*/, '')),
+      ['a1 task 1.1', 'a1 task 1.2']
+    )
     await worker.deactivate()
   }))
 

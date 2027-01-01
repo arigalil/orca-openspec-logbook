@@ -5,6 +5,7 @@ import { withWorktree } from '../testing'
 import {
   allSessions,
   entriesOf,
+  homeOf,
   rootOf,
   type SessionFile,
   sessionFiles,
@@ -29,6 +30,28 @@ const withFile = (
       sessionFiles(projects, rootOf(work) ?? '')
     )
   })
+
+test("finds the sessions of a worktree with a long path, of whose folder's name Claude Code writes only the start", () =>
+  withWorktree({}, async (home) => {
+    const root = realpathSync(home)
+    // As Claude Code 2.1.358 names them: 200 characters are whole, and more are cut there.
+    const long = `/work/${'a-rather-long-name/'.repeat(12)}app`
+    const names = {
+      [`/${'x'.repeat(199)}`]: `-${'x'.repeat(199)}`,
+      [long]: `${long.replaceAll('/', '-').slice(0, 200)}-bacyxe`,
+    }
+    for (const [path, name] of Object.entries(names)) {
+      await mkdir(`${root}/${name}`)
+      await writeFile(`${root}/${name}/${a1}.jsonl`, lineOf('One'))
+      assert.deepEqual(
+        sessionFiles(root, path).map(({ id }) => id),
+        [a1],
+        path
+      )
+      assert.equal(homeOf(`${path}/src`, path), path)
+    }
+    assert.equal(homeOf(long.replace('/app', '-app'), long), undefined)
+  }))
 
 const entry = (content: string, at?: number) => ({
   type: 'user',

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, realpathSync } from 'node:fs'
+import { existsSync, lstatSync, realpathSync } from 'node:fs'
 import {
   chmod,
   mkdir,
@@ -21,6 +21,7 @@ import {
   inFolder,
   logLines,
   minute,
+  moment,
   runs,
   save,
   sent,
@@ -45,7 +46,8 @@ const clock = (): number => (Date.now() - sessionStart) / 60_000
 
 /**
  * A project where logging was just turned on: a Git repository with the changes "add-notes" and "fix-footer", and Claude
- * Code's folder beside it. The bookmark takes the way through the storage between any two passes.
+ * Code's folder beside it. The bookmark takes the way through the storage between any two passes, and before the lines of
+ * one are written.
  */
 type Project = {
   root: string
@@ -58,8 +60,8 @@ type Project = {
   writes: (session: string, ...entries: Entry[][]) => Promise<void>
   /** Has the tasks with these numbers ticked in a change, by a save at that minute. */
   tick: (at: number, change: string, ...ticked: string[]) => Promise<void>
-  /** Reads on and returns the problems. */
-  pass: () => string[]
+  /** Reads on, writes the lines unless it `stops` before that, and returns the problems. */
+  pass: (stops?: 'stops') => string[]
   bookmark: () => Bookmark
   /** Goes back to an earlier bookmark. */
   restore: (bookmark: Bookmark) => void
@@ -97,11 +99,17 @@ const withProject = (use: (project: Project) => Promise<void>) =>
         writeEntries(project.fileOf(session), ...entries),
       tick: (at, change, ...ticked) =>
         save(`${changes}/${change}/tasks.md`, tasksText(...ticked), minute(at)),
-      pass: () => {
+      pass: (stops) => {
         const bookmark = openBookmark(stored, projects, Date.now())
-        const { problems } = pass(bookmark, root, projects)
-        stored = JSON.parse(JSON.stringify(storable(bookmark)))
-        return problems
+        const store = () => {
+          stored = JSON.parse(JSON.stringify(storable(bookmark)))
+        }
+        const { problems, write } = pass(bookmark, root, projects)
+        store()
+        if (stops) return problems
+        const written = write()
+        store()
+        return [...problems, ...written.problems]
       },
       bookmark: () => stored,
       restore: (bookmark) => {
@@ -134,7 +142,7 @@ test('[YJTxBbrX7zAsljmGnwioNM] logs the rest of a turn in whose middle the plugi
     assert.deepEqual(await log('add-notes'), [...before, 'a1 stop +3'])
   }))
 
-test('writes no line twice when the plugin stopped before it noted what it wrote', () =>
+test('writes each line once when the plugin stopped right before it wrote it, or before it noted that', () =>
   withProject(async ({ start, writes, tick, pass, log, bookmark, restore }) => {
     await writes(
       a1,
@@ -142,14 +150,23 @@ test('writes no line twice when the plugin stopped before it noted what it wrote
       bash(start + 1, start + 4, 'node finish.mjs')
     )
     await tick(start + 3, 'add-notes', '1.1')
+    pass('stops')
+    assert.deepEqual(await log('add-notes'), [])
     const before = bookmark()
+    // Nobody could tell the first tick's time any more.
+    await writes(a1, bash(start + 5, start + 7, 'node finish.mjs'))
+    await tick(start + 6, 'add-notes', '1.1', '1.2')
+    const lines = [
+      'a1 prompt +0',
+      'a1 phase apply +0',
+      'a1 task 1.1 +4',
+      'a1 task 1.2 +3',
+    ]
     pass()
-    const lines = await log('add-notes')
-    assert.equal(lines.length, 3)
+    assert.deepEqual(await log('add-notes'), lines)
     restore(before)
-    await writes(a1, ends(start + 7))
     pass()
-    assert.deepEqual(await log('add-notes'), [...lines, 'a1 stop +3'])
+    assert.deepEqual(await log('add-notes'), lines)
   }))
 
 test('[j2ltyRYy6NHfkKh3xUvnmc] brings no line back that the person discarded', () =>
@@ -208,8 +225,7 @@ async function archive(changes: string, change: string): Promise<string> {
   await mkdir(`${changes}/archive`, { recursive: true })
   const folder = `archive/2026-12-14-${change}`
   await rename(`${changes}/${change}`, `${changes}/${folder}`)
-  // So that the move isn't newer than what the next look may take for sure.
-  await new Promise((done) => setTimeout(done, 30))
+  await moment()
   return folder
 }
 
@@ -236,6 +252,29 @@ test('[18vQYMvIg781BRhFACG941] ends the log with the archive, also when it is co
     pass()
     assert.deepEqual(await events(), ['prompt', 'phase', 'archived'])
     assert.equal(git('status', '--porcelain'), '')
+  }))
+
+test('logs an archive from the millisecond in which its command began', () =>
+  withProject(async ({ writes, pass, log, changes }) => {
+    const folder = `${changes}/${await archive(changes, 'add-notes')}`
+    const times = [
+      lstatSync(folder).ctimeMs,
+      lstatSync(`${changes}/archive`).mtimeMs,
+    ]
+    // In the middle of it, so that no rounding leads out of it.
+    const at = Math.floor(Math.min(...times)) + 0.5
+    const began = (at - sessionStart) / 60_000
+    await writes(
+      a1,
+      typed(began, 'Archive it'),
+      bash(began, clock(), 'openspec archive add-notes --yes')
+    )
+    pass()
+    const lines = await log('', `${folder}/timing.jsonl`)
+    assert.deepEqual(
+      lines.map((line) => line.split(' ')[1]),
+      ['prompt', 'archived']
+    )
   }))
 
 test('[q0qG6kN5Wrfvw6Gz5feUaa] writes nothing to an archive that its own command committed', () =>
@@ -464,6 +503,18 @@ test('does nothing while it cannot tell what the timing hook logs', () =>
     assert.equal((await log('add-notes')).length, 2)
   }))
 
+test("logs by itself where the timing hook's state stays damaged, as the hook then logs nothing", () =>
+  withProject(async ({ root, writes, pass, log }) => {
+    await writes(a1, applies(clock(), 'add-notes'))
+    const state = `${root}/openspec/.local/timing/state.json`
+    // Also where the clock was set back after that.
+    for (const ago of [60_000, -60_000]) {
+      await save(state, '{"seen":{"a1a1', Date.now() - ago)
+      assert.deepEqual(pass(), [])
+      assert.equal((await log('add-notes')).length, 2)
+    }
+  }))
+
 test("[uHWAtpeUQbtJaZYYYKs0Jf] changes no log while Claude Code's folder can't be opened", () =>
   withProject(async ({ start, projects, writes, tick, pass, log }) => {
     await writes(a1, applies(start, 'add-notes'))
@@ -514,7 +565,8 @@ test('keeps two worktrees apart that have one folder for their sessions', () =>
     const start = clock()
     const bookmark = newBookmark(minute(start))
     const passes = () => {
-      for (const root of [one, other, one]) pass(bookmark, root, projects)
+      for (const root of [one, other, one])
+        pass(bookmark, root, projects).write()
     }
     passes()
     const file = sessionFile(projects, other, a1)
@@ -768,6 +820,39 @@ test("counts nothing that is older than the session's file, as it is copied", ()
     assert.deepEqual(await log('add-notes'), ['a1 prompt +0', 'a1 stop +2'])
   }))
 
+test('counts a first turn whose prompt is older than the file, as a hook of the person ran before that was made', () =>
+  withProject(async ({ writes, pass, log, restore }) => {
+    restore(newBookmark(minute(clock() - 60)))
+    const second = 1 / 60
+    await writes(a1, applies(clock() - 5 * second, 'add-notes'))
+    pass()
+    assert.deepEqual(await log('add-notes'), [], 'it may still be a copy')
+    await writes(a1, bash(clock(), clock(), 'ls'))
+    pass()
+    const events = async () =>
+      (await log('add-notes')).map((line) => line.replace(/ \+.*/, ''))
+    assert.deepEqual(await events(), ['a1 prompt', 'a1 phase apply'])
+    await writes(a1, ends(clock()))
+    pass()
+    assert.deepEqual(await events(), ['a1 prompt', 'a1 phase apply', 'a1 stop'])
+    // A copy that was made seconds after its last turn began, whose own first prompt came ahead of the file too.
+    const began = clock() - 20 * second
+    await writes(
+      b2,
+      applies(began, 'fix-footer'),
+      ends(began + 10 * second),
+      typed(clock() - 5 * second, 'Another way')
+    )
+    await moment()
+    await writes(b2, ends(clock()))
+    pass()
+    const lines = await log('fix-footer')
+    assert.deepEqual(
+      lines.map((line) => line.replace(/ \+.*/, '')),
+      ['b2 prompt', 'b2 stop']
+    )
+  }))
+
 test('reads no session that did nothing since the person turned it on', () =>
   withProject(async ({ start, fileOf, writes, pass, bookmark }) => {
     await writes(a1, applies(start - 30, 'add-notes'), ends(start - 20))
@@ -782,30 +867,37 @@ test('reads no session that did nothing since the person turned it on', () =>
 test('says when there is something to store', () =>
   withProject(async (project) => {
     const { root, changes, projects, start, writes, tick, bookmark } = project
-    const isNews = () => pass(state, root, projects).isNews
+    /** Before it writes lines, after that, both or never. */
+    const news = (): string => {
+      const { isNews, write } = pass(state, root, projects)
+      const steps = { before: isNews, after: write().isNews }
+      return Object.entries(steps)
+        .flatMap(([step, isIts]) => (isIts ? step : []))
+        .join(' and ')
+    }
     const state = bookmark()
-    assert.equal(isNews(), false, 'nothing new')
+    assert.equal(news(), '', 'nothing new')
     await writes(a1, typed(start, 'Hello'))
-    assert.equal(isNews(), false, 'a turn under way that made no line')
+    assert.equal(news(), '', 'a turn under way that made no line')
     await tick(start + 1, 'add-notes', '1.1')
-    assert.equal(isNews(), true, 'an edit that waits')
-    assert.equal(isNews(), false)
+    assert.equal(news(), 'before', 'an edit that waits')
+    assert.equal(news(), '')
     await writes(a1, ends(start + 2))
-    assert.equal(isNews(), true, 'a turn that ended')
+    assert.equal(news(), 'before', 'a turn that ended')
     await writes(a1, applies(start + 3, 'add-notes'))
-    assert.equal(isNews(), true, 'lines')
-    assert.equal(isNews(), false)
+    assert.equal(news(), 'before and after', 'lines')
+    assert.equal(news(), '')
     await chmod(`${changes}/add-notes/timing.jsonl`, 0o444)
     await writes(a1, ends(start + 4))
-    assert.equal(isNews(), true, 'lines that no log takes')
-    assert.equal(isNews(), false, 'nor does it now')
+    assert.equal(news(), 'before', 'lines that no log takes')
+    assert.equal(news(), '', 'nor does it now')
     await chmod(`${changes}/add-notes/timing.jsonl`, 0o644)
-    assert.equal(isNews(), true, 'now it does')
-    assert.equal(isNews(), false)
+    assert.equal(news(), 'after', 'now it does')
+    assert.equal(news(), '')
     await tick(clock(), 'add-notes', '1.1', '1.2')
-    assert.equal(isNews(), true, 'an edit that somebody may still tell of')
-    assert.equal(later(isNews), true, 'nobody did')
-    assert.equal(later(isNews), false)
+    assert.equal(news(), 'before', 'an edit that somebody may still tell of')
+    assert.equal(later(news), 'before', 'nobody did')
+    assert.equal(later(news), '')
   }))
 
 test('logs what a subagent did in the background, though its session wrote nothing', () =>
